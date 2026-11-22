@@ -22,6 +22,7 @@
  */
 import 'server-only';
 import { z } from 'zod';
+import { effectiveMode, resolvePath } from '@/lib/agent-policy';
 import type { AppRole } from '@/lib/supabase/auth-verify';
 import { adCreateSchema, adUpdateSchema, planUpdateSchema, subscriptionCreateSchema } from '@/lib/validations/subscriptions';
 import { ambulanceCreateSchema, ambulanceUpdateSchema } from '@/lib/validations/ambulance';
@@ -152,16 +153,7 @@ export function getOperation(id: string): Operation | undefined {
   return BY_ID.get(id);
 }
 
-/** Grant modes an operation may take (critical can never be auto-allowed). */
-export function effectiveMode(operation: Operation, granted: GrantMode | undefined): GrantMode {
-  const mode: GrantMode = granted ?? 'approve';
-  if (mode === 'allow' && operation.tier === 'critical') return 'approve';
-  return mode;
-}
-
-export function resolvePath(operation: Operation, id: string | undefined): string {
-  return operation.requiresId ? operation.route.replace(':id', id ?? '') : operation.route;
-}
+export { effectiveMode, resolvePath };
 
 type FieldInfo = { name: string; type: string; required: boolean };
 

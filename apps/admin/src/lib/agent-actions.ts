@@ -20,15 +20,13 @@
  *     is charged to the daily quota; critical operations are never auto-allowed.
  */
 import 'server-only';
-import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { hashRequest, stableStringify, validateBodyShape, effectiveMode, resolvePath } from '@/lib/agent-policy';
 import { runAsAgent } from '@/lib/agent-context';
 import { consumeAgentQuota, type AgentContext } from '@/lib/agent-auth';
 import {
   OPERATIONS,
-  effectiveMode,
   getOperation,
-  resolvePath,
   type GrantMode,
   type Operation,
 } from '@/lib/agent-operations';
@@ -74,20 +72,7 @@ export type ProposeResult =
   | { ok: true; status: 'executed' | 'failed' | 'pending_approval'; action: ActionRow; reused?: boolean }
   | { ok: false; httpStatus: number; error: string; detail?: unknown };
 
-export function stableStringify(value: unknown): string {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
-  const obj = value as Record<string, unknown>;
-  return `{${Object.keys(obj)
-    .sort()
-    .filter((k) => obj[k] !== undefined)
-    .map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`)
-    .join(',')}}`;
-}
-
-function hashRequest(operation: string, id: string | undefined, body: unknown): string {
-  return createHash('sha256').update(stableStringify({ operation, id: id ?? null, body: body ?? null })).digest('hex');
-}
+export { stableStringify };
 
 export async function loadGrants(db: SupabaseClient, tokenId: string): Promise<Map<string, GrantMode>> {
   const { data } = await db.from('agent_grants').select('operation, mode').eq('token_id', tokenId);
@@ -104,21 +89,6 @@ async function loadAdminSession(db: SupabaseClient, adminId: string): Promise<Ad
   const row = data as { id: string; name: string; role: AppRole; permissions: Record<string, unknown> | null } | null;
   if (!row) return null;
   return { id: row.id, name: row.name, role: row.role, permissions: row.permissions ?? {}, isActive: true };
-}
-
-function validateBodyShape(operation: Operation, body: unknown): string | null {
-  if (operation.method === 'DELETE') {
-    return body === undefined || body === null ? null : 'This operation takes no body.';
-  }
-  if (body === null || typeof body !== 'object' || Array.isArray(body)) return 'body must be a JSON object.';
-  const keys = Object.keys(body as Record<string, unknown>);
-  const banned = keys.filter((k) => operation.forbiddenKeys?.includes(k));
-  if (banned.length) return `Field(s) not allowed in ${operation.id}: ${banned.join(', ')}.`;
-  if (operation.onlyKeys) {
-    const extra = keys.filter((k) => !operation.onlyKeys!.includes(k));
-    if (extra.length || keys.length === 0) return `${operation.id} accepts only: ${operation.onlyKeys.join(', ')}.`;
-  }
-  return null;
 }
 
 async function expireStale(db: SupabaseClient): Promise<void> {
