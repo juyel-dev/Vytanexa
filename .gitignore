@@ -47,3 +47,6 @@ coverage/
 # Misc
 .turbo/
 .vercel/
+
+# Generated local UI screenshots
+artifacts/screenshots/
