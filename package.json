@@ -19,7 +19,10 @@
     "db:reset:local": "npx --yes supabase@3.1.0 db reset --local",
     "db:test": "npx --yes supabase@3.1.0 test db",
     "db:lint": "npx --yes supabase@3.1.0 db lint --level error",
-    "db:stop": "npx --yes supabase@3.1.0 stop"
+    "db:stop": "npx --yes supabase@3.1.0 stop",
+    "screenshots:install": "npm install --prefix tools/screenshots",
+    "screenshots:auth": "npm --prefix tools/screenshots run auth",
+    "screenshots": "npm --prefix tools/screenshots run capture"
   },
   "engines": {
     "node": ">=18.18.0"
