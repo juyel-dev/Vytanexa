@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import type { Review } from '@/lib/agent-review';
+import { MAX_BATCH, NO_FILTERS, distinct, filterItems, isBatchable, selectableIds, type Filters } from '@/lib/agent-batch';
 
 export type ActionView = {
   id: string;
@@ -84,7 +85,7 @@ function when(iso: string) {
   return new Date(iso).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function Card({ a, role, onDecide, busy }: { a: ActionView; role: string; onDecide?: (id: string, d: 'approve' | 'decline', note: string, ackStale: boolean) => void; busy?: boolean }) {
+function Card({ a, role, onDecide, busy, selected, onToggle }: { a: ActionView; role: string; onDecide?: (id: string, d: 'approve' | 'decline', note: string, ackStale: boolean) => void; busy?: boolean; selected?: boolean; onToggle?: (id: string) => void }) {
   const [note, setNote] = useState('');
   const [open, setOpen] = useState(false);
   const stale = Boolean(a.review?.stale);
@@ -92,6 +93,13 @@ function Card({ a, role, onDecide, busy }: { a: ActionView; role: string; onDeci
   return (
     <div className="rounded-lg border border-neutral-200 bg-white p-4">
       <div className="flex flex-wrap items-center gap-2">
+        {onToggle && (
+          <input
+            type="checkbox" aria-label="ব্যাচে বাছাই করুন" checked={Boolean(selected)}
+            disabled={!isBatchable({ tier: a.tier, stale: Boolean(a.review?.stale) }) || needsSuper}
+            onChange={() => onToggle(a.id)} className="h-4 w-4"
+          />
+        )}
         <span className="font-mono text-admin-body font-semibold text-neutral-900">{a.operation}</span>
         <span className={`rounded px-2 py-0.5 text-admin-small ${TIER_STYLE[a.tier]}`}>{TIER_LABEL[a.tier]}</span>
         <span className="text-admin-small text-neutral-500">এজেন্ট: {a.agent_tokens?.name ?? '—'} · {when(a.created_at)}</span>
@@ -143,6 +151,56 @@ export function AgentApprovals({ pending, history, role }: { pending: ActionView
   const router = useRouter();
   const toast = useToast();
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [batchBusy, setBatchBusy] = useState(false);
+
+  const items = pending.map((a) => ({ a, id: a.id, operation: a.operation, tier: a.tier, agentName: a.agent_tokens?.name ?? null, stale: Boolean(a.review?.stale) }));
+  const visible = filterItems(items, filters);
+  const eligible = (x: (typeof items)[number]) => isBatchable(x) && !(x.tier === 'critical' && role !== 'super_admin');
+  const visibleSelected = visible.filter((x) => selected.has(x.id) && eligible(x));
+
+  function toggle(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else if (next.size < MAX_BATCH) next.add(id);
+      return next;
+    });
+  }
+
+  function selectAllVisible() {
+    setSelected(new Set(selectableIds(visible)));
+  }
+
+  async function approveSelected() {
+    const ids = visibleSelected.map((x) => x.id);
+    if (ids.length === 0) return;
+    if (!window.confirm(`${ids.length}টি কাজ একসাথে অনুমোদন করবেন? (প্রতিটি আলাদাভাবে চলবে)`)) return;
+    setBatchBusy(true);
+    let ok = 0;
+    const failed: string[] = [];
+    try {
+      for (const id of ids) {
+        try {
+          const res = await fetch(`/api/admin/agent/actions/${id}/decide`, {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ decision: 'approve', note: 'ব্যাচ অনুমোদন' }),
+          });
+          const json = await res.json().catch(() => ({}));
+          if (res.ok && json.status !== 'failed') ok += 1;
+          else failed.push(json.error ?? `HTTP ${res.status}`);
+        } catch {
+          failed.push('network');
+        }
+      }
+      toast.push(failed.length ? `${ok}টি সম্পন্ন, ${failed.length}টি ব্যর্থ/বাদ (${Array.from(new Set(failed)).join(', ')})` : `${ok}টি কাজ অনুমোদিত ও সম্পন্ন`, failed.length ? 'error' : undefined);
+      setSelected(new Set());
+      router.refresh();
+    } finally {
+      setBatchBusy(false);
+    }
+  }
 
   async function decide(id: string, decision: 'approve' | 'decline', note: string, ackStale: boolean) {
     setBusyId(id);
@@ -168,7 +226,32 @@ export function AgentApprovals({ pending, history, role }: { pending: ActionView
     <section className="flex flex-col gap-4">
       <h2 className="text-admin-h2 text-neutral-900">অনুমোদনের অপেক্ষায় ({pending.length})</h2>
       {pending.length === 0 && <p className="text-admin-body text-neutral-500">এই মুহূর্তে কিছু অপেক্ষায় নেই।</p>}
-      {pending.map((a) => <Card key={a.id} a={a} role={role} onDecide={decide} busy={busyId === a.id} />)}
+      {pending.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-admin-small">
+          <select aria-label="ঝুঁকি" value={filters.tier} onChange={(e) => setFilters({ ...filters, tier: e.target.value as Filters['tier'] })} className="rounded border border-neutral-300 bg-white px-2 py-1">
+            <option value="all">সব ঝুঁকি</option><option value="standard">সাধারণ</option><option value="high">উচ্চ ঝুঁকি</option><option value="critical">ক্রিটিক্যাল</option>
+          </select>
+          <select aria-label="এজেন্ট" value={filters.agent} onChange={(e) => setFilters({ ...filters, agent: e.target.value })} className="rounded border border-neutral-300 bg-white px-2 py-1">
+            <option value="all">সব এজেন্ট</option>
+            {distinct(pending.map((a) => a.agent_tokens?.name ?? null)).map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+          <select aria-label="কাজ" value={filters.operation} onChange={(e) => setFilters({ ...filters, operation: e.target.value })} className="rounded border border-neutral-300 bg-white px-2 py-1">
+            <option value="all">সব কাজ</option>
+            {distinct(pending.map((a) => a.operation)).map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+          <span className="text-neutral-500">{visible.length}/{pending.length} দেখাচ্ছে</span>
+          <span className="ml-auto flex items-center gap-2">
+            <button type="button" onClick={selectAllVisible} disabled={batchBusy} className="rounded border border-neutral-300 bg-white px-3 py-1 disabled:opacity-50">
+              নিরাপদগুলো বাছুন
+            </button>
+            <button type="button" onClick={approveSelected} disabled={batchBusy || visibleSelected.length === 0} className="rounded bg-life-600 px-3 py-1 font-medium text-white disabled:opacity-50">
+              {batchBusy ? 'চলছে…' : `✅ বাছাইকৃত ${visibleSelected.length}টি অনুমোদন`}
+            </button>
+          </span>
+          <p className="w-full text-neutral-500">ক্রিটিক্যাল ও “রেকর্ড বদলে গেছে” চিহ্নিত কাজ ব্যাচে যায় না — সেগুলো আলাদা করে দেখে অনুমোদন দিন। সর্বোচ্চ {MAX_BATCH}টি।</p>
+        </div>
+      )}
+      {visible.map(({ a }) => <Card key={a.id} a={a} role={role} onDecide={decide} busy={busyId === a.id || batchBusy} selected={selected.has(a.id)} onToggle={pending.length > 1 ? toggle : undefined} />)}
 
       <h2 className="mt-4 text-admin-h2 text-neutral-900">সাম্প্রতিক ইতিহাস</h2>
       {history.length === 0 && <p className="text-admin-body text-neutral-500">এখনো কিছু নেই।</p>}
