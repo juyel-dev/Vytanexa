@@ -1,12 +1,13 @@
 /**
- * Agent (MCP) authentication — machine access to a deliberately small slice
- * of the admin panel (moderation queues only).
+ * Agent (MCP) authentication — machine access to the admin panel through
+ * guarded routes only: read views, moderation (`moderate`) and approval-gated
+ * action proposals (`propose`, see agent-actions.ts).
  *
  * Why a separate path from `requireRole()`:
  *   - Human admins authenticate with a Supabase session cookie. Agents (an
  *     MCP server driven by OpenCode / Claude / Hermes) send a bearer token.
  *   - Agents must NOT inherit a human role. Each token carries explicit
- *     scopes ('read' | 'moderate'), an expiry, a revoke switch and a daily
+ *     scopes ('read' | 'moderate' | 'propose'), an expiry, a revoke switch and a daily
  *     action cap, and everything it does is audited with actor_type 'agent'.
  *
  * Token format: `vtx_agent_<random>`. Only its sha256 is stored
@@ -20,7 +21,7 @@ import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 
-export type AgentScope = 'read' | 'moderate';
+export type AgentScope = 'read' | 'moderate' | 'propose';
 
 export type AgentContext = {
   tokenId: string;
@@ -79,7 +80,7 @@ export async function requireAgent(
   }
 
   const scopes = (row.scopes ?? []).filter(
-    (s): s is AgentScope => s === 'read' || s === 'moderate'
+    (s): s is AgentScope => s === 'read' || s === 'moderate' || s === 'propose'
   );
   if (!scopes.includes(scope)) return fail(403, 'insufficient_scope');
 
