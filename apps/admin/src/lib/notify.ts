@@ -11,13 +11,11 @@ import { approvalsUrl, formatPendingMessage, type PendingNotice } from '@/lib/no
 
 const TIMEOUT_MS = 3000;
 
-export async function notifyPending(notice: PendingNotice): Promise<void> {
+/** Low-level send; returns false when not configured or on any failure. */
+export async function sendTelegram(text: string): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return;
-
-  const base = process.env.NOTIFY_BASE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const text = formatPendingMessage(notice, approvalsUrl(base));
+  if (!token || !chatId) return false;
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
@@ -26,8 +24,18 @@ export async function notifyPending(notice: PendingNotice): Promise<void> {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) console.error('[notify] telegram HTTP', res.status);
+    return res.ok;
   } catch (e) {
     // Never log the URL (it contains the bot token).
     console.error('[notify] telegram failed:', (e as Error)?.name ?? 'error');
+    return false;
   }
+}
+
+export function approvalsLink(): string | null {
+  return approvalsUrl(process.env.NOTIFY_BASE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL);
+}
+
+export async function notifyPending(notice: PendingNotice): Promise<void> {
+  await sendTelegram(formatPendingMessage(notice, approvalsLink()));
 }
