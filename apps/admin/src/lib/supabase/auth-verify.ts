@@ -19,6 +19,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { Database } from '@vytanexa/database';
+import { currentAgentExecution } from '@/lib/agent-context';
 
 export const APP_ROLES = ['super_admin', 'admin', 'moderator', 'editor'] as const;
 export type AppRole = (typeof APP_ROLES)[number];
@@ -66,6 +67,11 @@ function createSessionClient() {
  * round-trip beyond the session check.
  */
 export async function getAdminSession(): Promise<AdminSession | null> {
+  // An approved agent action runs under the delegated human session (see
+  // agent-context.ts). Only the executor can enter this scope.
+  const delegated = currentAgentExecution();
+  if (delegated) return delegated.session;
+
   const supabase = createSessionClient();
   const {
     data: { user },
@@ -163,6 +169,19 @@ export async function requireRole(required: AppRole): Promise<AdminSession> {
 export async function requireRoleApi(
   required: AppRole
 ): Promise<{ session: AdminSession } | { error: Response }> {
+  const delegated = currentAgentExecution();
+  if (delegated) {
+    const s = delegated.session;
+    const ok =
+      s.role === 'super_admin' ||
+      ROLE_RANK[s.role] >= ROLE_RANK[required] ||
+      s.permissions?.[`${required}_access`] === true ||
+      s.permissions?.all_access === true;
+    return ok
+      ? { session: s }
+      : { error: Response.json({ error: 'এই কাজের অনুমতি নেই' }, { status: 403 }) };
+  }
+
   const supabase = createSessionClient();
   const {
     data: { user },

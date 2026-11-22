@@ -8,34 +8,48 @@ The agent sits **outside** the app. The app stays deterministic; AI cost and ris
 
 | Tool | Scope | Effect |
 |---|---|---|
-| `get_pending_counts` | read | backlog sizes |
-| `list_pending` | read | pending items, oldest first, no phone numbers / user ids |
-| `preview_decision` | moderate | **dry run** of approve/reject (reviews, questions) or resolve/dismiss (reports) |
-| `apply_decision` | moderate | applies it; requires `user_confirmed: true` |
+| `get_pending_counts`, `list_pending` | read | moderation backlog (no phone numbers / user ids) |
+| `preview_decision` / `apply_decision` | moderate | dry-run / apply approve·reject·resolve·dismiss on pending reviews, questions, reports (`apply_decision` needs `user_confirmed: true`) |
+| `list_operations` | read | every admin operation this token may propose, with its mode and body fields |
+| `query_data` | read | read doctors, hospitals, categories, locations, articles, polls, ads, ambulance, custom pages, plans, subscriptions, leads, donors, notifications, audit log, app settings — never personal data |
+| `propose_action` | propose | propose any registered admin operation (create/edit/delete/verify/broadcast/settings…) |
+| `get_action_status`, `list_my_actions`, `cancel_action` | read / propose | follow or withdraw your proposals |
 
-There is intentionally **no tool** to verify/suspend doctors, delete or ban anything, or change users, roles, settings, subscriptions. Those stay human-only in the admin UI.
+### Approval model: allow / approve / decline
 
-Server-side guard rails (enforced in `apps/admin/src/app/api/agent/*`, not in prompts):
+An agent never executes an admin route directly. It **proposes** a named operation and the server decides, per token **and** per operation:
 
-- only items still `pending` / `open` can change; already-moderated items are skipped
-- `dry_run` defaults to `true`
-- max 50 ids per call + atomic per-token **daily action cap**
-- a `reason` is required for every action except approve
-- tokens are scoped (`read` / `moderate`), expire, can be revoked, and only their sha256 is stored
-- `AGENT_API_ENABLED=true` must be set on the admin deployment (kill switch: unset it → all agent routes answer 503)
-- every write → `audit_logs` row with `actor_type='agent'`, the token id, the before-state and the reason
+| Mode | What happens |
+|---|---|
+| `approve` (default) | queued in the admin panel under **Agent → অনুমোদন**; a human approves or declines. Approval runs the real admin handler under the **approver's own role**. Pending proposals expire after 24 h. |
+| `allow` | runs immediately on behalf of the token owner (the admin who created it), counted against the daily cap. |
+| `deny` | refused. |
+
+Operations have a risk tier: `standard` (reversible edits), `high` (deletes, verification, bulk, donor data, ads, push broadcasts) and `critical` (site settings/god-mode, plans, subscriptions). **Critical operations can never be `allow`** and need a `super_admin` to approve. Super admins set modes in **Agent → টোকেন ও অ্যাক্সেস**.
+
+Not reachable at all (no operation exists): admin accounts and roles, login/sign-out, agent tokens and grants. An agent therefore cannot widen its own access or approve its own proposals (approval needs a human cookie session and a same-origin request).
+
+Server-side guard rails (enforced in `apps/admin/src/app/api/agent/*` and `src/lib/agent-*.ts`, not in prompts):
+
+- only registry operations exist; body is validated at proposal time and again by the real route handler at execution time; verification changes cannot be smuggled through generic edit operations
+- the stored request is immutable and executed at most once (atomic claim); identical pending proposals are de-duplicated; max 50 pending per token
+- tokens are scoped (`read` / `moderate` / `propose`), expire, can be revoked (which cancels their pending proposals), and only their sha256 is stored
+- `AGENT_API_ENABLED=true` must be set on the deployment (kill switch: unset → every agent route answers 503)
+- every executed write → `audit_logs` row with `actor_type='agent'`, `agent_token_id`, `agent_action_id` (admin_id = the human who authorised it)
 
 ## One-time setup
 
 ### 1. Apply the migration
 
-`supabase/migrations/20261121100000_agent_access.sql` (adds `agent_tokens`, `agent_usage`, the audit columns and `agent_consume_quota()`). Follow `supabase/README.md` — review it before applying to the hosted project.
+`supabase/migrations/20261121100000_agent_access.sql` and `20261122000000_agent_actions.sql` (tokens, usage/quota, audit columns, `agent_actions`, `agent_grants`, the `propose` scope). Follow `supabase/README.md` — review it before applying to the hosted project.
 
 ### 2. Enable the agent API on the admin deployment
 
 Set `AGENT_API_ENABLED=true` in the admin app's environment and redeploy.
 
-### 3. Create a token (the raw token never goes in SQL or git)
+### 3. Create a token
+
+Easiest: a super admin creates it in the admin panel (**Agent → টোকেন ও অ্যাক্সেস**); the raw token is shown once. Manual alternative (the raw token never goes in SQL or git):
 
 ```bash
 TOKEN="vtx_agent_$(openssl rand -hex 32)"
@@ -49,7 +63,7 @@ In the Supabase SQL editor (replace the hash and your admin user id):
 insert into public.agent_tokens
   (name, token_hash, scopes, daily_action_cap, created_by, expires_at)
 values
-  ('opencode-laptop', '<sha256 hex from above>', array['read','moderate'], 200,
+  ('opencode-laptop', '<sha256 hex from above>', array['read','moderate','propose'], 200,
    '<your admin_users.id>', now() + interval '90 days');
 ```
 
@@ -110,9 +124,10 @@ Keep the token out of git: put the config file in a gitignored location or injec
 ## Suggested rollout
 
 1. **Interactive**: you chat with the agent ("show pending reviews, reject obvious spam"). It must `preview_decision` and wait for your explicit yes before `apply_decision`.
-2. After 2–3 weeks, check `audit_logs where actor_type = 'agent'` against your own decisions. Only a category where the agent matches you ~95%+ is worth automating.
-3. Unattended runs: use a separate **read-only** token first (daily digest), and only consider a `moderate` token for the categories that earned it.
+2. Leave every operation on `approve`. After a few weeks, flip individual low-risk `standard` operations to `allow` where the approval history shows you always say yes.
+3. After 2–3 weeks, check `audit_logs where actor_type = 'agent'` against your own decisions. Only a category where the agent matches you ~95%+ is worth automating.
+4. Unattended runs: use a separate **read-only** token first (daily digest), and only consider a `moderate` token for the categories that earned it.
 
 ## Prompt-injection note
 
-Review/question/report text is written by the public. The server prefixes every `list_pending` response with an untrusted-content notice, and the destructive/high-risk actions simply do not exist as tools, so a malicious review can at worst cause a wrong approve/reject of a *pending* item — which is audited and revertible from the before-state in `audit_logs`.
+Review/question/report text and other stored content are written by the public or by staff. Read tools prefix responses with an untrusted-content notice. A prompt-injected agent can at worst *propose* something: anything beyond `allow` operations waits for a human who sees the exact JSON, high-risk operations are never auto-allowed by default, critical ones never at all, and everything executed is audited and linked to its action.
