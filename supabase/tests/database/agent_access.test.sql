@@ -4,7 +4,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 BEGIN;
-SELECT plan(31);
+SELECT plan(33);
 
 -- Fixtures -------------------------------------------------------------
 CREATE TEMP TABLE _t (id uuid);
@@ -76,6 +76,12 @@ SELECT throws_ok(
 SELECT throws_ok(
   $$INSERT INTO public.agent_grants (token_id, operation, mode) SELECT id, 'polls.create', 'yolo' FROM _t$$,
   '23514', NULL, 'invalid grant mode is rejected');
+SELECT throws_ok(
+  $$INSERT INTO public.agent_grants (token_id, operation, mode, daily_limit) SELECT id, 'polls.update', 'allow', 0 FROM _t$$,
+  '23514', NULL, 'daily_limit below 1 is rejected');
+SELECT lives_ok(
+  $$INSERT INTO public.agent_grants (token_id, operation, mode, daily_limit) SELECT id, 'polls.update', 'allow', 5 FROM _t$$,
+  'a daily_limit of 5 is accepted');
 INSERT INTO public.agent_grants (token_id, operation, mode) SELECT id, 'polls.create', 'allow' FROM _t;
 SELECT throws_ok(
   $$DELETE FROM public.agent_tokens WHERE id = (SELECT id FROM _t)$$,

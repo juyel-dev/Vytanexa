@@ -41,15 +41,21 @@ export default async function AgentPage() {
   if (isSuper) {
     const [{ data: t }, { data: g }] = await Promise.all([
       db.from('agent_tokens').select('id, name, scopes, daily_action_cap, is_active, expires_at, revoked_at, last_used_at, created_at').order('created_at', { ascending: false }),
-      db.from('agent_grants').select('token_id, operation, mode'),
+      db.from('agent_grants').select('token_id, operation, mode, daily_limit'),
     ]);
     const grants = new Map<string, Record<string, 'allow' | 'deny'>>();
-    for (const row of (g ?? []) as { token_id: string; operation: string; mode: 'allow' | 'deny' }[]) {
+    const limits = new Map<string, Record<string, number>>();
+    for (const row of (g ?? []) as { token_id: string; operation: string; mode: 'allow' | 'deny'; daily_limit: number | null }[]) {
       const m = grants.get(row.token_id) ?? {};
       m[row.operation] = row.mode;
       grants.set(row.token_id, m);
+      if (row.daily_limit != null) {
+        const l = limits.get(row.token_id) ?? {};
+        l[row.operation] = row.daily_limit;
+        limits.set(row.token_id, l);
+      }
     }
-    tokens = ((t ?? []) as Omit<TokenView, 'grants'>[]).map((x) => ({ ...x, grants: grants.get(x.id) ?? {} }));
+    tokens = ((t ?? []) as Omit<TokenView, 'grants' | 'limits'>[]).map((x) => ({ ...x, grants: grants.get(x.id) ?? {}, limits: limits.get(x.id) ?? {} }));
   }
 
   return (

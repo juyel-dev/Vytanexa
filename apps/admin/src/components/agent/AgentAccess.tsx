@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
+import { PRESET_HELP, PRESET_LABEL, type PresetId } from '@/lib/agent-presets';
 
 export type TokenView = {
   id: string; name: string; scopes: string[]; daily_action_cap: number; is_active: boolean;
   expires_at: string | null; revoked_at: string | null; last_used_at: string | null; created_at: string;
   grants: Record<string, 'allow' | 'deny'>;
+  limits: Record<string, number>;
 };
 type Op = { id: string; summary: string; tier: 'standard' | 'high' | 'critical' };
 type Mode = 'allow' | 'approve' | 'deny';
@@ -19,6 +21,19 @@ function GrantRow({ token, op }: { token: TokenView; op: Op }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(token.grants[op.id] ?? 'approve');
   const [busy, setBusy] = useState(false);
+  const [limit, setLimit] = useState<string>(token.limits[op.id] ? String(token.limits[op.id]) : '');
+
+  async function saveLimit() {
+    const n = limit.trim() === '' ? null : Number(limit);
+    if (n !== null && (!Number.isInteger(n) || n < 1 || n > 1000)) { toast.push('সীমা ১–১০০০ এর মধ্যে হতে হবে', 'error'); return; }
+    setBusy(true);
+    const res = await fetch('/api/admin/agent/grants', {
+      method: 'PUT', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token_id: token.id, operation: op.id, mode: 'allow', daily_limit: n }),
+    });
+    setBusy(false);
+    if (!res.ok) toast.push('সংরক্ষণ ব্যর্থ', 'error'); else { toast.push('সংরক্ষিত'); router.refresh(); }
+  }
 
   async function change(next: Mode) {
     const prev = mode;
@@ -40,6 +55,17 @@ function GrantRow({ token, op }: { token: TokenView; op: Op }) {
           className="rounded border border-neutral-300 bg-white px-2 py-1 text-admin-small">
           {(['approve', 'deny', ...(op.tier === 'critical' ? [] : ['allow'])] as Mode[]).map((m) => <option key={m} value={m}>{MODE_LABEL[m]}</option>)}
         </select>
+        {mode === 'allow' && (
+          <span className="ml-2 inline-flex items-center gap-1 text-admin-small text-neutral-500">
+            দিনে
+            <input
+              type="number" min={1} max={1000} value={limit} disabled={busy} placeholder="∞"
+              onChange={(e) => setLimit(e.target.value)} onBlur={saveLimit}
+              className="w-16 rounded border border-neutral-300 px-1 py-0.5"
+            />
+            টি, তারপর অনুমোদন লাগবে
+          </span>
+        )}
       </td>
     </tr>
   );
@@ -52,6 +78,15 @@ export function AgentAccess({ tokens, operations }: { tokens: TokenView[]; opera
   const [scopes, setScopes] = useState<string[]>(['read', 'propose']);
   const [raw, setRaw] = useState<string | null>(null);
   const [openToken, setOpenToken] = useState<string | null>(null);
+
+  async function applyPreset(tokenId: string, preset: PresetId) {
+    if (!window.confirm(`“${PRESET_LABEL[preset]}” প্রয়োগ করবেন?\n${PRESET_HELP[preset]}\n(এই টোকেনের আগের সব সেটিং মুছে যাবে)`)) return;
+    const res = await fetch('/api/admin/agent/grants/preset', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token_id: tokenId, preset }),
+    });
+    if (!res.ok) toast.push('প্রয়োগ ব্যর্থ', 'error'); else { toast.push('প্রিসেট প্রয়োগ হয়েছে'); router.refresh(); }
+  }
 
   const toggle = (s: string) => setScopes((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
 
@@ -120,6 +155,15 @@ export function AgentAccess({ tokens, operations }: { tokens: TokenView[]; opera
                 </>
               )}
             </div>
+            {openToken === t.id && !dead && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-admin-small">
+                <span className="text-neutral-500">প্রিসেট:</span>
+                {(Object.keys(PRESET_LABEL) as PresetId[]).map((p) => (
+                  <button key={p} type="button" title={PRESET_HELP[p]} onClick={() => applyPreset(t.id, p)}
+                    className="rounded border border-neutral-300 bg-white px-2 py-1 hover:bg-neutral-50">{PRESET_LABEL[p]}</button>
+                ))}
+              </div>
+            )}
             {openToken === t.id && !dead && (
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left">

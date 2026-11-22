@@ -23,6 +23,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { hashRequest, stableStringify, validateBodyShape, effectiveMode, resolvePath } from '@/lib/agent-policy';
 import { OPERATION_TARGETS, buildReview, isMissing, takeSnapshot, type Review, type Snapshot } from '@/lib/agent-review';
+import { limitReached, utcDayStart } from '@/lib/agent-presets';
 import { notifyPending } from '@/lib/notify';
 import { runAsAgent } from '@/lib/agent-context';
 import { consumeAgentQuota, type AgentContext } from '@/lib/agent-auth';
@@ -109,7 +110,7 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
   if (!operation) return { ok: false, httpStatus: 404, error: 'unknown_operation' };
 
   const grants = await loadGrants(agent.db, agent.tokenId);
-  const mode = effectiveMode(operation, grants.get(operation.id));
+  let mode = effectiveMode(operation, grants.get(operation.id));
   if (mode === 'deny') return { ok: false, httpStatus: 403, error: 'operation_denied' };
 
   if (operation.requiresId && !(input.id && UUID.test(input.id))) {
@@ -152,6 +153,20 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
     .eq('status', 'pending');
   if ((count ?? 0) >= MAX_PENDING_PER_TOKEN) {
     return { ok: false, httpStatus: 429, error: 'too_many_pending', detail: `Max ${MAX_PENDING_PER_TOKEN} pending actions per token.` };
+  }
+
+  // `allow` may carry a daily ceiling; beyond it the action waits for a human.
+  if (mode === 'allow') {
+    const { data: g } = await agent.db
+      .from('agent_grants').select('daily_limit').eq('token_id', agent.tokenId).eq('operation', operation.id).maybeSingle();
+    const limit = (g as { daily_limit: number | null } | null)?.daily_limit ?? null;
+    if (limit != null) {
+      const { count: used } = await agent.db
+        .from('agent_actions').select('id', { count: 'exact', head: true })
+        .eq('token_id', agent.tokenId).eq('operation', operation.id).eq('mode', 'allow')
+        .gte('created_at', utcDayStart());
+      if (limitReached(limit, used ?? 0)) mode = 'approve';
+    }
   }
 
   let ownerSession: AdminSession | null = null;
