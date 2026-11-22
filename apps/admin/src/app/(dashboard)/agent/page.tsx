@@ -3,6 +3,7 @@ import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { OPERATIONS } from '@/lib/agent-operations';
 import { reviewFor, type ActionRow } from '@/lib/agent-actions';
+import { loadReport } from '@/lib/agent-digest';
 import { AgentApprovals, type ActionView } from '@/components/agent/AgentApprovals';
 import { AgentAccess, type TokenView } from '@/components/agent/AgentAccess';
 
@@ -36,6 +37,8 @@ export default async function AgentPage() {
     })
   );
 
+  const week = await loadReport(db, 7).catch(() => null);
+
   const isSuper = session.role === 'super_admin';
   let tokens: TokenView[] = [];
   if (isSuper) {
@@ -66,6 +69,14 @@ export default async function AgentPage() {
           MCP এজেন্টের প্রস্তাবিত কাজ এখানে আপনার অনুমোদনের অপেক্ষায় থাকে। অনুমোদন দিলে আপনার নিজের রোল নিয়ে কাজটি চলে।
         </p>
       </div>
+
+      {week && (
+        <p className="rounded-lg border border-neutral-200 bg-white p-3 text-admin-small text-neutral-600">
+          গত ৭ দিন: <b>{week.total}</b> প্রস্তাব (অটো {week.autoAllowed}) · অনুমোদিত {week.approved} · প্রত্যাখ্যাত {week.declined} · ব্যর্থ {week.failed}
+          {week.approvalRate !== null && <> · অনুমোদনের হার {Math.round(week.approvalRate * 100)}%</>}
+          {week.medianDecisionMinutes !== null && <> · সিদ্ধান্তে median {Math.round(week.medianDecisionMinutes)} মিনিট</>}
+        </p>
+      )}
 
       <AgentApprovals
         pending={pendingViews}
