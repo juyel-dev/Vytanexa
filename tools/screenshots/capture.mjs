@@ -79,7 +79,6 @@ const unresolvedDynamic = dynamicTemplates.filter(template =>
 );
 
 if (routes.length === 0) throw new Error('No App Router pages were discovered.');
-await access(baseURL).catch(() => {}); // URL reachability is checked by the first navigation.
 await rm(runDir, { recursive: true, force: true });
 for (const device of devicesToRun) await mkdir(path.join(runDir, device.name), { recursive: true });
 
