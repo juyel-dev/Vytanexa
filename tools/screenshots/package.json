@@ -1,0 +1,14 @@
+{
+  "name": "@vytanexa/screenshot-automation",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Desktop and mobile screenshot automation for the Vytanexa user app",
+  "scripts": {
+    "auth": "node auth.mjs",
+    "capture": "node capture.mjs",
+    "install:browsers": "playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "^1.56.1"
+  }
+}
