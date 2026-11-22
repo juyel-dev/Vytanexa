@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { OPERATIONS } from '@/lib/agent-operations';
+import { reviewFor, type ActionRow } from '@/lib/agent-actions';
 import { AgentApprovals, type ActionView } from '@/components/agent/AgentApprovals';
 import { AgentAccess, type TokenView } from '@/components/agent/AgentAccess';
 
@@ -19,12 +20,21 @@ export default async function AgentPage() {
 
   const [{ data: pending }, { data: history }] = await Promise.all([
     db.from('agent_actions')
-      .select('id, operation, tier, mode, path, params, body, summary, status, created_at, expires_at, result_status, result, decision_note, agent_tokens(name)')
+      .select('id, token_id, operation, tier, mode, method, path, params, body, snapshot, summary, status, created_at, expires_at, result_status, result, decision_note, agent_tokens(name)')
       .eq('status', 'pending').order('created_at', { ascending: true }).limit(100),
     db.from('agent_actions')
       .select('id, operation, tier, mode, path, params, body, summary, status, created_at, expires_at, result_status, result, decision_note, agent_tokens(name)')
       .neq('status', 'pending').order('created_at', { ascending: false }).limit(30),
   ]);
+
+  // Attach a before/after review (and stale detection) to each pending action.
+  const pendingViews: ActionView[] = await Promise.all(
+    ((pending ?? []) as unknown as (ActionRow & { agent_tokens: { name: string } | null })[]).map(async (row) => {
+      const { snapshot: _snapshot, token_id: _token, ...rest } = row;
+      void _snapshot; void _token;
+      return { ...(rest as unknown as ActionView), review: await reviewFor(db, row) };
+    })
+  );
 
   const isSuper = session.role === 'super_admin';
   let tokens: TokenView[] = [];
@@ -52,7 +62,7 @@ export default async function AgentPage() {
       </div>
 
       <AgentApprovals
-        pending={(pending ?? []) as unknown as ActionView[]}
+        pending={pendingViews}
         history={(history ?? []) as unknown as ActionView[]}
         role={session.role}
       />

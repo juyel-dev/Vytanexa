@@ -11,6 +11,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 const schema = z.object({
   decision: z.enum(['approve', 'decline']),
   note: z.string().trim().max(500).optional(),
+  acknowledge_stale: z.boolean().optional(),
 });
 
 /**
@@ -28,11 +29,11 @@ export async function POST(request: Request, { params }: { params: { id: string 
   if (!parsed.success) return NextResponse.json({ error: 'অবৈধ ডেটা' }, { status: 400 });
 
   const db = createServiceRoleClient() as unknown as SupabaseClient;
-  const result = await decideAction(db, params.id, parsed.data.decision, gate.session, parsed.data.note);
+  const result = await decideAction(db, params.id, parsed.data.decision, gate.session, parsed.data.note, parsed.data.acknowledge_stale === true);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.httpStatus });
 
   await writeAudit(db as never, gate.session.id, 'update', 'agent_action', params.id, {
-    after: { decision: parsed.data.decision, status: result.action.status, operation: result.action.operation, note: parsed.data.note ?? null },
+    after: { decision: parsed.data.decision, status: result.action.status, operation: result.action.operation, note: parsed.data.note ?? null, acknowledged_stale: parsed.data.acknowledge_stale === true },
   });
   return NextResponse.json({ ok: true, status: result.action.status, result_status: result.action.result_status, result: result.action.result });
 }
