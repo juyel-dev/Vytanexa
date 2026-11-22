@@ -83,7 +83,7 @@ const decisionShape = {
     .describe('Short factual reason. Required for every action except approve.'),
 };
 
-const server = new McpServer({ name: 'vytanexa-admin', version: '0.1.0' });
+const server = new McpServer({ name: 'vytanexa-admin', version: '0.2.0' });
 
 server.registerTool(
   'get_pending_counts',
@@ -116,6 +116,70 @@ server.registerTool(
     })
 );
 
+server.registerTool(
+  'list_operations',
+  {
+    description:
+      'List every admin operation this token may propose, with its mode: "allow" (runs immediately), "approve" (queued until a human approves it in the admin panel) or "deny". Includes body field names. Call this before proposing anything.',
+    inputSchema: {},
+  },
+  async () => safe(async () => render(await api('/api/agent/operations')))
+);
+
+server.registerTool(
+  'query_data',
+  {
+    description:
+      'Read admin data (doctors, hospitals, categories, locations, articles, polls, ads, ambulance, custom_pages, subscription_plans, subscriptions, leads, blood_donors, notifications, audit_logs, app_settings). Personal data (names/phones of patients and donors, IPs) is never returned. Pass id for one record with full detail (e.g. article body).',
+    inputSchema: {
+      entity: z.string().describe('Entity name, e.g. "doctors".'),
+      id: z.string().uuid().optional().describe('Fetch one record with detail fields.'),
+      q: z.string().max(100).optional().describe('Text search (name/slug/title).'),
+      filters: z
+        .record(z.union([z.string(), z.number(), z.boolean()]))
+        .optional()
+        .describe('Exact-match filters, e.g. {"verification_status":"pending"}. Allowed keys depend on the entity.'),
+      limit: z.number().int().min(1).max(50).default(20),
+      offset: z.number().int().min(0).max(10000).default(0),
+    },
+  },
+  async ({ entity, id, q, filters, limit, offset }) =>
+    safe(async () => {
+      const qs = new URLSearchParams({ entity, limit: String(limit), offset: String(offset) });
+      if (id) qs.set('id', id);
+      if (q) qs.set('q', q);
+      if (filters) qs.set('filters', JSON.stringify(filters));
+      return render(await api(`/api/agent/query?${qs.toString()}`), UNTRUSTED_NOTICE);
+    })
+);
+
+server.registerTool(
+  'get_action_status',
+  {
+    description:
+      'Status of an action you proposed: pending (waiting for a human), executed, failed, declined, expired or cancelled. Includes the result when it ran.',
+    inputSchema: { id: z.string().uuid() },
+  },
+  async ({ id }) => safe(async () => render(await api(`/api/agent/actions/${id}`)))
+);
+
+server.registerTool(
+  'list_my_actions',
+  {
+    description: 'Your recent proposed actions, newest first. Optionally filter by status.',
+    inputSchema: {
+      status: z.enum(['pending', 'executing', 'executed', 'failed', 'declined', 'expired', 'cancelled']).optional(),
+      limit: z.number().int().min(1).max(50).default(20),
+    },
+  },
+  async ({ status, limit }) =>
+    safe(async () => {
+      const qs = new URLSearchParams({ limit: String(limit) });
+      if (status) qs.set('status', status);
+      return render(await api(`/api/agent/actions?${qs.toString()}`));
+    })
+);
+
 if (!READ_ONLY) {
   server.registerTool(
     'preview_decision',
@@ -141,6 +205,30 @@ if (!READ_ONLY) {
     },
     async ({ user_confirmed: _confirmed, ...rest }) =>
       safe(async () => render(await api('/api/agent/decide', { ...rest, dry_run: false })))
+  );
+
+  server.registerTool(
+    'propose_action',
+    {
+      description:
+        'Propose an admin operation (see list_operations). Depending on the grant it either runs immediately (mode "allow") or is queued for a human to approve/decline in the admin panel (mode "approve", the default). You cannot approve anything yourself. After proposing, tell the human what you proposed and why; poll get_action_status instead of re-proposing. Always give a clear summary of intent.',
+      inputSchema: {
+        operation: z.string().describe('Operation id from list_operations, e.g. "articles.update".'),
+        id: z.string().uuid().optional().describe('Target record id for operations that need one.'),
+        body: z.record(z.unknown()).optional().describe('Request body for the operation (field names from list_operations).'),
+        summary: z.string().min(5).max(500).describe('Why: one or two plain sentences the approver will read.'),
+      },
+    },
+    async (args) => safe(async () => render(await api('/api/agent/actions', args)))
+  );
+
+  server.registerTool(
+    'cancel_action',
+    {
+      description: 'Withdraw one of your own proposals that is still pending.',
+      inputSchema: { id: z.string().uuid() },
+    },
+    async ({ id }) => safe(async () => render(await api(`/api/agent/actions/${id}/cancel`, {})))
   );
 }
 

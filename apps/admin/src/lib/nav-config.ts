@@ -87,6 +87,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/analytics', labelKey: 'nav.analytics', icon: '📈' },
       { href: '/admins', labelKey: 'nav.admins', icon: '👤', roles: ['super_admin'] },
+      { href: '/agent', labelKey: 'nav.agent', icon: '🤖', roles: ['super_admin', 'admin'] },
       { href: '/audit-log', labelKey: 'nav.auditLog', icon: '📜' },
       { href: '/settings', labelKey: 'nav.settings', icon: '⚙️', roles: ['super_admin'] },
     ],

@@ -17,6 +17,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
+import { currentAgentExecution } from '@/lib/agent-context';
 
 export type AuditAction = 'create' | 'update' | 'delete' | 'restore' | 'publish';
 
@@ -55,8 +56,19 @@ export async function writeAudit(
   entityId: string | null,
   opts?: AuditOpts
 ): Promise<void> {
+  // Inside an approved agent action the human who authorised it stays in
+  // admin_id, but the row is marked as agent-originated and linked to the
+  // action + token so it is distinguishable in the audit log.
+  const delegated = currentAgentExecution();
   await insertAudit(supabase as unknown as SupabaseClient, {
     admin_id: adminId,
+    ...(delegated
+      ? {
+          actor_type: 'agent',
+          agent_token_id: delegated.tokenId,
+          agent_action_id: delegated.actionId,
+        }
+      : {}),
     action,
     entity_type: entityType,
     entity_id: entityId,

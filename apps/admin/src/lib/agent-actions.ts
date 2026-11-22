@@ -1,0 +1,380 @@
+/**
+ * Approval-gated agent actions: propose → (grant) → approve → execute.
+ *
+ * State machine (agent_actions.status):
+ *   pending ──approve──▶ executing ──▶ executed | failed
+ *      ├────decline────▶ declined
+ *      ├────cancel─────▶ cancelled      (by the proposing token)
+ *      └────time───────▶ expired        (24h)
+ *   mode 'allow' skips `pending`: the row is inserted as `executing`.
+ *
+ * Guarantees enforced here (not in prompts):
+ *   - only operations in the registry exist; params/body are validated at
+ *     proposal time AND again by the real route handler at execution time;
+ *   - the stored request is never updated, so what a human approves is exactly
+ *     what runs (request_hash + immutable body);
+ *   - approval/decline is claimed atomically (`status='pending'` guard), so an
+ *     action can run at most once;
+ *   - the approver's role must satisfy the operation's minApproverRole;
+ *   - 'allow' runs under the token OWNER's (created_by) live admin account and
+ *     is charged to the daily quota; critical operations are never auto-allowed.
+ */
+import 'server-only';
+import { createHash } from 'node:crypto';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { runAsAgent } from '@/lib/agent-context';
+import { consumeAgentQuota, type AgentContext } from '@/lib/agent-auth';
+import {
+  OPERATIONS,
+  effectiveMode,
+  getOperation,
+  resolvePath,
+  type GrantMode,
+  type Operation,
+} from '@/lib/agent-operations';
+import type { AdminSession, AppRole } from '@/lib/supabase/auth-verify';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_PENDING_PER_TOKEN = 50;
+const ACTION_TTL_MS = 24 * 60 * 60 * 1000;
+const MAX_RESULT_CHARS = 20_000;
+const ROLE_RANK: Record<AppRole, number> = { editor: 0, moderator: 1, admin: 2, super_admin: 3 };
+
+export type ActionRow = {
+  id: string;
+  token_id: string;
+  operation: string;
+  tier: 'standard' | 'high' | 'critical';
+  mode: 'approve' | 'allow';
+  method: 'POST' | 'PATCH' | 'DELETE';
+  path: string;
+  params: { id?: string };
+  body: unknown;
+  request_hash: string;
+  summary: string | null;
+  status: string;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  executed_at: string | null;
+  result_status: number | null;
+  result: unknown;
+  expires_at: string;
+  created_at: string;
+};
+
+export type ProposeInput = {
+  operation: string;
+  id?: string;
+  body?: unknown;
+  summary?: string;
+};
+
+export type ProposeResult =
+  | { ok: true; status: 'executed' | 'failed' | 'pending_approval'; action: ActionRow; reused?: boolean }
+  | { ok: false; httpStatus: number; error: string; detail?: unknown };
+
+export function stableStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  const obj = value as Record<string, unknown>;
+  return `{${Object.keys(obj)
+    .sort()
+    .filter((k) => obj[k] !== undefined)
+    .map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`)
+    .join(',')}}`;
+}
+
+function hashRequest(operation: string, id: string | undefined, body: unknown): string {
+  return createHash('sha256').update(stableStringify({ operation, id: id ?? null, body: body ?? null })).digest('hex');
+}
+
+export async function loadGrants(db: SupabaseClient, tokenId: string): Promise<Map<string, GrantMode>> {
+  const { data } = await db.from('agent_grants').select('operation, mode').eq('token_id', tokenId);
+  return new Map(((data ?? []) as { operation: string; mode: GrantMode }[]).map((g) => [g.operation, g.mode]));
+}
+
+async function loadAdminSession(db: SupabaseClient, adminId: string): Promise<AdminSession | null> {
+  const { data } = await db
+    .from('admin_users')
+    .select('id, name, role, permissions, is_active')
+    .eq('id', adminId)
+    .eq('is_active', true)
+    .maybeSingle();
+  const row = data as { id: string; name: string; role: AppRole; permissions: Record<string, unknown> | null } | null;
+  if (!row) return null;
+  return { id: row.id, name: row.name, role: row.role, permissions: row.permissions ?? {}, isActive: true };
+}
+
+function validateBodyShape(operation: Operation, body: unknown): string | null {
+  if (operation.method === 'DELETE') {
+    return body === undefined || body === null ? null : 'This operation takes no body.';
+  }
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) return 'body must be a JSON object.';
+  const keys = Object.keys(body as Record<string, unknown>);
+  const banned = keys.filter((k) => operation.forbiddenKeys?.includes(k));
+  if (banned.length) return `Field(s) not allowed in ${operation.id}: ${banned.join(', ')}.`;
+  if (operation.onlyKeys) {
+    const extra = keys.filter((k) => !operation.onlyKeys!.includes(k));
+    if (extra.length || keys.length === 0) return `${operation.id} accepts only: ${operation.onlyKeys.join(', ')}.`;
+  }
+  return null;
+}
+
+async function expireStale(db: SupabaseClient): Promise<void> {
+  await db
+    .from('agent_actions')
+    .update({ status: 'expired' })
+    .eq('status', 'pending')
+    .lt('expires_at', new Date().toISOString());
+}
+
+/** Agent entry point: validate, apply the grant, then queue or run. */
+export async function proposeAction(agent: AgentContext, input: ProposeInput): Promise<ProposeResult> {
+  const operation = getOperation(input.operation);
+  if (!operation) return { ok: false, httpStatus: 404, error: 'unknown_operation' };
+
+  const grants = await loadGrants(agent.db, agent.tokenId);
+  const mode = effectiveMode(operation, grants.get(operation.id));
+  if (mode === 'deny') return { ok: false, httpStatus: 403, error: 'operation_denied' };
+
+  if (operation.requiresId && !(input.id && UUID.test(input.id))) {
+    return { ok: false, httpStatus: 400, error: 'id_required', detail: 'Provide the target id (uuid).' };
+  }
+  if (!operation.requiresId && input.id) {
+    return { ok: false, httpStatus: 400, error: 'id_not_allowed' };
+  }
+
+  const shapeError = validateBodyShape(operation, input.body);
+  if (shapeError) return { ok: false, httpStatus: 400, error: 'invalid_body', detail: shapeError };
+
+  if (operation.schema) {
+    const parsed = operation.schema.safeParse(input.body);
+    if (!parsed.success) {
+      return { ok: false, httpStatus: 400, error: 'invalid_body', detail: parsed.error.issues.slice(0, 10) };
+    }
+  }
+
+  const body = operation.method === 'DELETE' ? null : (input.body ?? null);
+  const requestHash = hashRequest(operation.id, input.id, body);
+  const summary = input.summary?.trim().slice(0, 500) || null;
+
+  await expireStale(agent.db);
+
+  // Same request already waiting → idempotent.
+  const { data: existing } = await agent.db
+    .from('agent_actions')
+    .select('*')
+    .eq('token_id', agent.tokenId)
+    .eq('request_hash', requestHash)
+    .eq('status', 'pending')
+    .maybeSingle();
+  if (existing) return { ok: true, status: 'pending_approval', action: existing as ActionRow, reused: true };
+
+  const { count } = await agent.db
+    .from('agent_actions')
+    .select('id', { count: 'exact', head: true })
+    .eq('token_id', agent.tokenId)
+    .eq('status', 'pending');
+  if ((count ?? 0) >= MAX_PENDING_PER_TOKEN) {
+    return { ok: false, httpStatus: 429, error: 'too_many_pending', detail: `Max ${MAX_PENDING_PER_TOKEN} pending actions per token.` };
+  }
+
+  let ownerSession: AdminSession | null = null;
+  if (mode === 'allow') {
+    const { data: token } = await agent.db.from('agent_tokens').select('created_by').eq('id', agent.tokenId).maybeSingle();
+    const ownerId = (token as { created_by: string | null } | null)?.created_by;
+    ownerSession = ownerId ? await loadAdminSession(agent.db, ownerId) : null;
+    if (!ownerSession) {
+      return { ok: false, httpStatus: 409, error: 'token_has_no_active_owner', detail: 'Auto-allow needs the token owner to be an active admin. Use approve mode.' };
+    }
+    if (ROLE_RANK[ownerSession.role] < ROLE_RANK[operation.minApproverRole]) {
+      return { ok: false, httpStatus: 403, error: 'owner_role_too_low' };
+    }
+    if (!(await consumeAgentQuota(agent, 1))) {
+      return { ok: false, httpStatus: 429, error: 'daily_cap_reached' };
+    }
+  }
+
+  const now = new Date();
+  const insert = {
+    token_id: agent.tokenId,
+    operation: operation.id,
+    tier: operation.tier,
+    mode: mode as 'approve' | 'allow',
+    method: operation.method,
+    path: resolvePath(operation, input.id),
+    params: input.id ? { id: input.id } : {},
+    body,
+    request_hash: requestHash,
+    summary,
+    status: mode === 'allow' ? 'executing' : 'pending',
+    decided_by: ownerSession?.id ?? null,
+    decided_at: mode === 'allow' ? now.toISOString() : null,
+    expires_at: new Date(now.getTime() + ACTION_TTL_MS).toISOString(),
+  };
+  const { data: created, error } = await agent.db.from('agent_actions').insert(insert).select('*').single();
+  if (error || !created) {
+    // unique(token, hash) race → treat as the idempotent case
+    if (error?.code === '23505') {
+      const { data: dup } = await agent.db
+        .from('agent_actions').select('*').eq('token_id', agent.tokenId).eq('request_hash', requestHash).eq('status', 'pending').maybeSingle();
+      if (dup) return { ok: true, status: 'pending_approval', action: dup as ActionRow, reused: true };
+    }
+    return { ok: false, httpStatus: 500, error: 'queue_failed' };
+  }
+
+  if (mode === 'approve') return { ok: true, status: 'pending_approval', action: created as ActionRow };
+
+  const finished = await runAction(agent.db, created as ActionRow, ownerSession!);
+  return { ok: true, status: finished.status === 'executed' ? 'executed' : 'failed', action: finished };
+}
+
+type HandlerResult = { status: number; body: unknown };
+
+function truncate(value: unknown): unknown {
+  const text = JSON.stringify(value) ?? 'null';
+  if (text.length <= MAX_RESULT_CHARS) return value;
+  return { truncated: true, preview: text.slice(0, MAX_RESULT_CHARS) };
+}
+
+async function invokeHandler(operation: Operation, row: ActionRow, session: AdminSession): Promise<HandlerResult> {
+  const mod = await operation.load();
+  const handler = mod[row.method] as ((req: Request, ctx: { params: { id: string } }) => Promise<Response>) | undefined;
+  if (typeof handler !== 'function') return { status: 501, body: { error: 'handler_missing' } };
+
+  const request = new Request(`http://agent.internal/api/admin${row.path}`, {
+    method: row.method,
+    headers: { 'content-type': 'application/json', 'user-agent': 'vytanexa-agent-executor' },
+    body: row.method === 'DELETE' || row.body == null ? undefined : JSON.stringify(row.body),
+  });
+
+  try {
+    const response = await runAsAgent({ session, tokenId: row.token_id, actionId: row.id }, () =>
+      handler(request, { params: { id: row.params.id ?? '' } })
+    );
+    const text = await response.text();
+    let body: unknown;
+    try { body = JSON.parse(text); } catch { body = { raw: text.slice(0, 500) }; }
+    return { status: response.status, body };
+  } catch (e) {
+    const digest = (e as { digest?: string } | null)?.digest;
+    if (typeof digest === 'string' && digest.startsWith('NEXT_REDIRECT')) {
+      return { status: 403, body: { error: 'access_denied' } };
+    }
+    console.error('[agent-action] handler threw:', e);
+    return { status: 500, body: { error: 'handler_threw' } };
+  }
+}
+
+/** Runs a claimed (`executing`) action and records the outcome. */
+export async function runAction(db: SupabaseClient, row: ActionRow, session: AdminSession): Promise<ActionRow> {
+  const operation = getOperation(row.operation);
+  const outcome: HandlerResult = operation
+    ? await invokeHandler(operation, row, session)
+    : { status: 410, body: { error: 'operation_removed' } };
+
+  const ok = outcome.status >= 200 && outcome.status < 300;
+  const { data } = await db
+    .from('agent_actions')
+    .update({
+      status: ok ? 'executed' : 'failed',
+      executed_at: new Date().toISOString(),
+      result_status: outcome.status,
+      result: truncate(outcome.body) as never,
+    })
+    .eq('id', row.id)
+    .select('*')
+    .single();
+  return (data as ActionRow) ?? { ...row, status: ok ? 'executed' : 'failed' };
+}
+
+export type DecideResult =
+  | { ok: true; action: ActionRow }
+  | { ok: false; httpStatus: number; error: string };
+
+/** Human entry point (cookie-authenticated route): approve or decline. */
+export async function decideAction(
+  db: SupabaseClient,
+  actionId: string,
+  decision: 'approve' | 'decline',
+  approver: AdminSession,
+  note?: string
+): Promise<DecideResult> {
+  await expireStale(db);
+  const { data: current } = await db.from('agent_actions').select('*').eq('id', actionId).maybeSingle();
+  const row = current as ActionRow | null;
+  if (!row) return { ok: false, httpStatus: 404, error: 'not_found' };
+  if (row.status !== 'pending') return { ok: false, httpStatus: 409, error: `already_${row.status}` };
+
+  // A revoked/expired token's proposals are no longer approvable.
+  const { data: tok } = await db
+    .from('agent_tokens').select('is_active, revoked_at, expires_at').eq('id', row.token_id).maybeSingle();
+  const t = tok as { is_active: boolean; revoked_at: string | null; expires_at: string | null } | null;
+  if (!t || !t.is_active || t.revoked_at || (t.expires_at && new Date(t.expires_at).getTime() <= Date.now())) {
+    await db.from('agent_actions').update({ status: 'cancelled' }).eq('id', actionId).eq('status', 'pending');
+    return { ok: false, httpStatus: 409, error: 'token_no_longer_valid' };
+  }
+
+  const operation = getOperation(row.operation);
+  const minRole = operation?.minApproverRole ?? 'super_admin';
+  if (ROLE_RANK[approver.role] < ROLE_RANK[minRole]) return { ok: false, httpStatus: 403, error: 'approver_role_too_low' };
+
+  const decidedAt = new Date().toISOString();
+  const cleanNote = note?.trim().slice(0, 500) || null;
+
+  if (decision === 'decline') {
+    const { data } = await db
+      .from('agent_actions')
+      .update({ status: 'declined', decided_by: approver.id, decided_at: decidedAt, decision_note: cleanNote })
+      .eq('id', actionId).eq('status', 'pending')
+      .select('*').maybeSingle();
+    return data ? { ok: true, action: data as ActionRow } : { ok: false, httpStatus: 409, error: 'already_decided' };
+  }
+
+  // Atomic claim: only one approver wins, and only while not expired.
+  const { data: claimed } = await db
+    .from('agent_actions')
+    .update({ status: 'executing', decided_by: approver.id, decided_at: decidedAt, decision_note: cleanNote })
+    .eq('id', actionId).eq('status', 'pending').gt('expires_at', decidedAt)
+    .select('*').maybeSingle();
+  if (!claimed) return { ok: false, httpStatus: 409, error: 'already_decided_or_expired' };
+
+  const finished = await runAction(db, claimed as ActionRow, approver);
+  return { ok: true, action: finished };
+}
+
+export async function cancelAction(agent: AgentContext, actionId: string): Promise<DecideResult> {
+  const { data } = await agent.db
+    .from('agent_actions')
+    .update({ status: 'cancelled' })
+    .eq('id', actionId).eq('token_id', agent.tokenId).eq('status', 'pending')
+    .select('*').maybeSingle();
+  return data ? { ok: true, action: data as ActionRow } : { ok: false, httpStatus: 409, error: 'not_pending' };
+}
+
+/** Catalog for an agent: each operation with its effective mode for the token. */
+export async function catalogFor(db: SupabaseClient, tokenId: string) {
+  const grants = await loadGrants(db, tokenId);
+  return OPERATIONS.map((o) => ({ operation: o, mode: effectiveMode(o, grants.get(o.id)) }));
+}
+
+/** What an agent may see about an action (no internal columns). */
+export function publicAction(a: ActionRow) {
+  return {
+    id: a.id,
+    operation: a.operation,
+    tier: a.tier,
+    mode: a.mode,
+    status: a.status,
+    summary: a.summary,
+    target: a.params.id ?? null,
+    decision_note: a.decision_note,
+    result_status: a.result_status,
+    result: a.status === 'executed' || a.status === 'failed' ? a.result : undefined,
+    created_at: a.created_at,
+    decided_at: a.decided_at,
+    executed_at: a.executed_at,
+    expires_at: a.expires_at,
+  };
+}
