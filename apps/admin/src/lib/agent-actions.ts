@@ -23,6 +23,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { hashRequest, stableStringify, validateBodyShape, effectiveMode, resolvePath } from '@/lib/agent-policy';
 import { OPERATION_TARGETS, buildReview, isMissing, takeSnapshot, type Review, type Snapshot } from '@/lib/agent-review';
+import { notifyPending } from '@/lib/notify';
 import { runAsAgent } from '@/lib/agent-context';
 import { consumeAgentQuota, type AgentContext } from '@/lib/agent-auth';
 import {
@@ -209,10 +210,32 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
     return { ok: false, httpStatus: 500, error: 'queue_failed' };
   }
 
-  if (mode === 'approve') return { ok: true, status: 'pending_approval', action: created as ActionRow };
+  if (mode === 'approve') {
+    await announcePending(agent, created as ActionRow);
+    return { ok: true, status: 'pending_approval', action: created as ActionRow };
+  }
 
   const finished = await runAction(agent.db, created as ActionRow, ownerSession!);
   return { ok: true, status: finished.status === 'executed' ? 'executed' : 'failed', action: finished };
+}
+
+/** Best-effort heads-up to the admin (never fails the proposal). */
+async function announcePending(agent: AgentContext, row: ActionRow): Promise<void> {
+  try {
+    const [{ data: tok }, { count }] = await Promise.all([
+      agent.db.from('agent_tokens').select('name').eq('id', agent.tokenId).maybeSingle(),
+      agent.db.from('agent_actions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    ]);
+    await notifyPending({
+      agentName: (tok as { name: string } | null)?.name ?? 'agent',
+      operation: row.operation,
+      tier: row.tier,
+      summary: row.summary,
+      pendingCount: count ?? 1,
+    });
+  } catch {
+    /* notifications are optional */
+  }
 }
 
 type HandlerResult = { status: number; body: unknown };
