@@ -18,6 +18,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
 import { currentAgentExecution } from '@/lib/agent-context';
+import { redactAudit } from '@/lib/audit-redact';
 
 export type AuditAction = 'create' | 'update' | 'delete' | 'restore' | 'publish';
 
@@ -27,8 +28,13 @@ type AuditOpts = {
   ip?: string;
 };
 
-function toJson(value: unknown): unknown {
-  return value ? JSON.parse(JSON.stringify(value)) : null;
+/**
+ * Serialises a snapshot for storage. Secrets are always redacted, and personal
+ * data of members of the public (lead/donor phones, emails, names…) is masked
+ * so the audit log itself never becomes a second copy of it (see audit-redact).
+ */
+function toJson(value: unknown, entityType: string): unknown {
+  return value ? redactAudit(JSON.parse(JSON.stringify(value)), entityType) : null;
 }
 
 async function insertAudit(
@@ -72,8 +78,8 @@ export async function writeAudit(
     action,
     entity_type: entityType,
     entity_id: entityId,
-    before_data: toJson(opts?.before),
-    after_data: toJson(opts?.after),
+    before_data: toJson(opts?.before, entityType),
+    after_data: toJson(opts?.after, entityType),
     ip_address: opts?.ip ?? null,
   });
 }
@@ -97,8 +103,8 @@ export async function writeAgentAudit(
     action,
     entity_type: entityType,
     entity_id: entityId,
-    before_data: toJson(opts?.before),
-    after_data: toJson(opts?.after),
+    before_data: toJson(opts?.before, entityType),
+    after_data: toJson(opts?.after, entityType),
     ip_address: opts?.ip ?? null,
   });
 }

@@ -14,6 +14,10 @@ type Log = {
   after_data: unknown | null;
   ip_address: unknown | null;
   created_at: string;
+  actor_type?: 'human' | 'agent';
+  agent_token_id?: string | null;
+  agent_action_id?: string | null;
+  agent_token_name?: string | null;
   admin_users: { name: string } | null;
 };
 
@@ -23,7 +27,7 @@ type Props = {
   page: number;
   perPage: number;
   admins: { id: string; name: string }[];
-  currentFilters: { q: string; admin: string; action: string; entity: string };
+  currentFilters: { q: string; admin: string; action: string; entity: string; actor: string };
 };
 
 function buildUrl(f: Props['currentFilters'] & { page?: number }) {
@@ -32,6 +36,7 @@ function buildUrl(f: Props['currentFilters'] & { page?: number }) {
   if (f.admin) p.set('admin', f.admin);
   if (f.action) p.set('action', f.action);
   if (f.entity) p.set('entity', f.entity);
+  if (f.actor) p.set('actor', f.actor);
   if (f.page && f.page > 1) p.set('page', String(f.page));
   const s = p.toString();
   return s ? `/audit-log?${s}` : '/audit-log';
@@ -45,7 +50,7 @@ export function AuditLogViewer({ logs, total, page, perPage, admins, currentFilt
 
   const push = (patch: Partial<Props['currentFilters']> & { page?: number }) => {
     const next = { ...currentFilters, ...patch } as Props['currentFilters'] & { page?: number };
-    if (patch.q !== undefined || patch.admin !== undefined || patch.action !== undefined || patch.entity !== undefined) if (patch.page === undefined) next.page = 1;
+    if (patch.q !== undefined || patch.admin !== undefined || patch.action !== undefined || patch.entity !== undefined || patch.actor !== undefined) if (patch.page === undefined) next.page = 1;
     router.push(buildUrl(next));
   };
 
@@ -59,6 +64,11 @@ export function AuditLogViewer({ logs, total, page, perPage, admins, currentFilt
         <select value={currentFilters.admin} onChange={(e) => push({ admin: e.target.value })} className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body">
           <option value="">সব অ্যাডমিন</option>
           {admins.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+        </select>
+        <select value={currentFilters.actor} onChange={(e) => push({ actor: e.target.value })} className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body">
+          <option value="">মানুষ + এজেন্ট</option>
+          <option value="human">শুধু মানুষ</option>
+          <option value="agent">🤖 শুধু এজেন্ট</option>
         </select>
         <select value={currentFilters.action} onChange={(e) => push({ action: e.target.value })} className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body">
           <option value="">সব অ্যাকশন</option>
@@ -76,6 +86,13 @@ export function AuditLogViewer({ logs, total, page, perPage, admins, currentFilt
           <option value="article">article</option>
           <option value="app_settings">app_settings</option>
           <option value="admin_user">admin_user</option>
+          <option value="review">review</option>
+          <option value="question">question</option>
+          <option value="lead">lead</option>
+          <option value="blood_donor">blood_donor</option>
+          <option value="agent_action">agent_action</option>
+          <option value="agent_token">agent_token</option>
+          <option value="agent_grant">agent_grant</option>
         </select>
       </div>
 
@@ -89,7 +106,17 @@ export function AuditLogViewer({ logs, total, page, perPage, admins, currentFilt
               {logs.length === 0 ? <tr><td colSpan={7} className="px-6 py-10 text-center text-admin-body text-neutral-500">কোনো লগ নেই।</td></tr> : logs.map((l) => (
                 <tr key={l.id} className="hover:bg-neutral-50">
                   <td className="px-3 py-2 text-admin-small text-neutral-600">{new Date(l.created_at).toLocaleString('bn-IN')}</td>
-                  <td className="px-3 py-2 text-admin-body text-neutral-700">{l.admin_users?.name ?? l.admin_id?.slice(0, 8) ?? '—'}</td>
+                  <td className="px-3 py-2 text-admin-body text-neutral-700">
+                    {l.admin_users?.name ?? l.admin_id?.slice(0, 8) ?? '—'}
+                    {l.actor_type === 'agent' && (
+                      <span
+                        title={l.agent_action_id ? `action ${l.agent_action_id}` : 'agent'}
+                        className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700"
+                      >
+                        🤖 {l.agent_token_name ?? 'agent'}
+                      </span>
+                    )}
+                  </td>
                   <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${l.action === 'create' ? 'bg-life-100 text-life-700' : l.action === 'delete' ? 'bg-emergency-100 text-emergency-700' : l.action === 'publish' ? 'bg-brand-100 text-brand-700' : 'bg-neutral-100 text-neutral-600'}`}>{l.action}</span></td>
                   <td className="px-3 py-2 text-admin-small text-neutral-600">{l.entity_type}</td>
                   <td className="px-3 py-2 text-admin-small text-neutral-500">{l.entity_id ? l.entity_id.slice(0, 8) : '—'}</td>
