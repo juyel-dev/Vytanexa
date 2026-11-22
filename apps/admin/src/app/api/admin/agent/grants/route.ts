@@ -12,6 +12,8 @@ const schema = z.object({
   token_id: z.string().uuid(),
   operation: z.string().min(3).max(80),
   mode: z.enum(['allow', 'approve', 'deny']),
+  /** Max auto-allowed runs per UTC day (only with mode=allow); null = unlimited. */
+  daily_limit: z.number().int().min(1).max(1000).nullable().optional(),
 });
 
 /**
@@ -42,7 +44,7 @@ export async function PUT(request: Request) {
     await db.from('agent_grants').delete().eq('token_id', parsed.data.token_id).eq('operation', operation.id);
   } else {
     const { error } = await db.from('agent_grants').upsert(
-      { token_id: parsed.data.token_id, operation: operation.id, mode: parsed.data.mode, updated_by: gate.session.id, updated_at: new Date().toISOString() },
+      { token_id: parsed.data.token_id, operation: operation.id, mode: parsed.data.mode, daily_limit: parsed.data.mode === 'allow' ? (parsed.data.daily_limit ?? null) : null, updated_by: gate.session.id, updated_at: new Date().toISOString() },
       { onConflict: 'token_id,operation' }
     );
     if (error) return NextResponse.json({ error: 'সংরক্ষণ করা যায়নি' }, { status: 500 });
@@ -50,7 +52,7 @@ export async function PUT(request: Request) {
 
   await writeAudit(db as never, gate.session.id, 'update', 'agent_grant', parsed.data.token_id, {
     before: { operation: operation.id, mode: (before as { mode: string } | null)?.mode ?? 'approve' },
-    after: { operation: operation.id, mode: parsed.data.mode },
+    after: { operation: operation.id, mode: parsed.data.mode, daily_limit: parsed.data.mode === 'allow' ? (parsed.data.daily_limit ?? null) : null },
   });
   return NextResponse.json({ ok: true });
 }
