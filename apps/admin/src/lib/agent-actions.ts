@@ -22,6 +22,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { hashRequest, stableStringify, validateBodyShape, effectiveMode, resolvePath } from '@/lib/agent-policy';
+import { OPERATION_TARGETS, buildReview, isMissing, takeSnapshot, type Review, type Snapshot } from '@/lib/agent-review';
 import { runAsAgent } from '@/lib/agent-context';
 import { consumeAgentQuota, type AgentContext } from '@/lib/agent-auth';
 import {
@@ -49,6 +50,8 @@ export type ActionRow = {
   params: { id?: string };
   body: unknown;
   request_hash: string;
+  /** Target state at proposal time (admin-only; never sent to agents). */
+  snapshot: Snapshot | null;
   summary: string | null;
   status: string;
   decided_by: string | null;
@@ -166,6 +169,17 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
     }
   }
 
+  // Remember what the target looks like now (approvals diff against this).
+  let snapshot: Snapshot | null = null;
+  const target = OPERATION_TARGETS[operation.id];
+  if (target && input.id) {
+    const { data: current } = await agent.db.from(target.table).select('*').eq('id', input.id).maybeSingle();
+    if (!current || isMissing(target.table, current as Record<string, unknown>)) {
+      return { ok: false, httpStatus: 404, error: 'target_not_found', detail: `${operation.id}: no such record (or it was deleted).` };
+    }
+    snapshot = takeSnapshot(current as Record<string, unknown>, body, target.entity);
+  }
+
   const now = new Date();
   const insert = {
     token_id: agent.tokenId,
@@ -177,6 +191,7 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
     params: input.id ? { id: input.id } : {},
     body,
     request_hash: requestHash,
+    snapshot: snapshot as never,
     summary,
     status: mode === 'allow' ? 'executing' : 'pending',
     decided_by: ownerSession?.id ?? null,
@@ -259,6 +274,24 @@ export async function runAction(db: SupabaseClient, row: ActionRow, session: Adm
   return (data as ActionRow) ?? { ...row, status: ok ? 'executed' : 'failed' };
 }
 
+/** Review for the approver: diff + stale detection against the live target. */
+export async function reviewFor(db: SupabaseClient, row: ActionRow): Promise<Review> {
+  const target = OPERATION_TARGETS[row.operation];
+  let current: Record<string, unknown> | null = null;
+  if (target && row.params.id) {
+    const { data } = await db.from(target.table).select('*').eq('id', row.params.id).maybeSingle();
+    current = (data as Record<string, unknown> | null) ?? null;
+  }
+  return buildReview({
+    operation: row.operation,
+    method: row.method,
+    body: row.body,
+    hasTarget: Boolean(target && row.params.id),
+    snapshot: row.snapshot,
+    current,
+  });
+}
+
 export type DecideResult =
   | { ok: true; action: ActionRow }
   | { ok: false; httpStatus: number; error: string };
@@ -269,7 +302,8 @@ export async function decideAction(
   actionId: string,
   decision: 'approve' | 'decline',
   approver: AdminSession,
-  note?: string
+  note?: string,
+  acknowledgeStale = false
 ): Promise<DecideResult> {
   await expireStale(db);
   const { data: current } = await db.from('agent_actions').select('*').eq('id', actionId).maybeSingle();
@@ -300,6 +334,13 @@ export async function decideAction(
       .eq('id', actionId).eq('status', 'pending')
       .select('*').maybeSingle();
     return data ? { ok: true, action: data as ActionRow } : { ok: false, httpStatus: 409, error: 'already_decided' };
+  }
+
+  // The target changed (or vanished) after the agent looked at it: the approver
+  // must explicitly accept that, otherwise they would approve a stale diff.
+  if (!acknowledgeStale) {
+    const review = await reviewFor(db, row);
+    if (review.stale) return { ok: false, httpStatus: 409, error: review.target_missing ? 'target_missing' : 'target_changed' };
   }
 
   // Atomic claim: only one approver wins, and only while not expired.
