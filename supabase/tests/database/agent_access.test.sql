@@ -4,7 +4,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 BEGIN;
-SELECT plan(33);
+SELECT plan(38);
 
 -- Fixtures -------------------------------------------------------------
 CREATE TEMP TABLE _t (id uuid);
@@ -71,6 +71,22 @@ SELECT throws_ok(
   $$INSERT INTO public.agent_actions (token_id, operation, tier, mode, method, path, request_hash, expires_at)
     SELECT id, 'polls.create', 'standard', 'allow', 'GET', '/polls', repeat('3', 64), now() + interval '1 day' FROM _t$$,
   '23514', NULL, 'GET is not a valid action method');
+
+-- 4b. Shadow-mode suggestions ---------------------------------------------
+SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid = 'public.agent_suggestions'::regclass), 'agent_suggestions has RLS');
+SELECT ok(NOT has_table_privilege('authenticated', 'public.agent_suggestions', 'SELECT'), 'authenticated cannot read agent_suggestions');
+SELECT lives_ok(
+  $$INSERT INTO public.agent_suggestions (token_id, entity_type, entity_id, suggested_action, reason, confidence)
+    SELECT id, 'reviews', gen_random_uuid(), 'approve', 'genuine experience', 80 FROM _t$$,
+  'a suggestion can be recorded');
+SELECT throws_ok(
+  $$INSERT INTO public.agent_suggestions (token_id, entity_type, entity_id, suggested_action, reason)
+    SELECT id, 'reviews', gen_random_uuid(), 'delete', 'not a valid action' FROM _t$$,
+  '23514', NULL, 'an unknown suggested action is rejected');
+SELECT throws_ok(
+  $$INSERT INTO public.agent_suggestions (token_id, entity_type, entity_id, suggested_action, reason, confidence)
+    SELECT id, 'questions', gen_random_uuid(), 'reject', 'confidence out of range', 101 FROM _t$$,
+  '23514', NULL, 'confidence above 100 is rejected');
 
 -- 5. Grants + referential rules ---------------------------------------------------
 SELECT throws_ok(
