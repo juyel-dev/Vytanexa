@@ -121,6 +121,10 @@ claude mcp add vytanexa-admin \
 
 Keep the token out of git: put the config file in a gitignored location or inject the token from your shell environment.
 
+## Shadow mode (recommended first step for moderation)
+
+Set `VYTANEXA_SHADOW_ONLY=true` for the agent. It then gets the read tools, `get_moderation_playbook` and `suggest_moderation` only: it records what it *would* decide for each pending review/question/report and changes nothing. You keep moderating as usual; the **/agent** page compares its suggestions with your final decisions (agreement %, "false approvals" = agent said approve, you rejected). A category shows ✅ only after at least 50 decisions with 95%+ agreement and at most 1% false approvals. Items the agent moderated itself never count. The token needs the `moderate` scope.
+
 ## Suggested rollout
 
 1. **Interactive**: you chat with the agent ("show pending reviews, reject obvious spam"). It must `preview_decision` and wait for your explicit yes before `apply_decision`.

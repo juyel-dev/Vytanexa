@@ -4,6 +4,8 @@ import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { OPERATIONS } from '@/lib/agent-operations';
 import { reviewFor, type ActionRow } from '@/lib/agent-actions';
 import { loadReport } from '@/lib/agent-digest';
+import { loadAgreement } from '@/lib/moderation-agreement-loader';
+import { autopilotReady, READY_MIN_RATE, READY_MIN_SAMPLES } from '@/lib/moderation-agreement';
 import { AgentApprovals, type ActionView } from '@/components/agent/AgentApprovals';
 import { AgentAccess, type TokenView } from '@/components/agent/AgentAccess';
 
@@ -38,6 +40,8 @@ export default async function AgentPage() {
   );
 
   const week = await loadReport(db, 7).catch(() => null);
+  const agreement = await loadAgreement(db, 30).catch(() => []);
+  const TYPE_LABEL = { reviews: 'রিভিউ', questions: 'প্রশ্ন', reports: 'ডেটা রিপোর্ট' } as const;
 
   const isSuper = session.role === 'super_admin';
   let tokens: TokenView[] = [];
@@ -76,6 +80,31 @@ export default async function AgentPage() {
           {week.approvalRate !== null && <> · অনুমোদনের হার {Math.round(week.approvalRate * 100)}%</>}
           {week.medianDecisionMinutes !== null && <> · সিদ্ধান্তে median {Math.round(week.medianDecisionMinutes)} মিনিট</>}
         </p>
+      )}
+
+      {agreement.some((a) => a.suggested > 0) && (
+        <div className="rounded-lg border border-neutral-200 bg-white p-4">
+          <h2 className="text-admin-h2 text-neutral-900">মডারেশন শ্যাডো মোড (গত ৩০ দিন)</h2>
+          <p className="mt-1 text-admin-small text-neutral-500">
+            এজেন্ট কিছু না বদলে শুধু সুপারিশ করে; আপনার চূড়ান্ত সিদ্ধান্তের সঙ্গে মেলানো হয়। অটোপাইলটের জন্য কমপক্ষে {READY_MIN_SAMPLES}টি সিদ্ধান্তে {Math.round(READY_MIN_RATE * 100)}% মিল আর প্রায় শূন্য “ভুল অনুমোদন” দরকার।
+          </p>
+          <table className="mt-2 w-full text-left text-admin-small">
+            <thead className="text-neutral-500"><tr><th className="py-1">ধরন</th><th>সুপারিশ</th><th>আপনি সিদ্ধান্ত নিয়েছেন</th><th>মিল</th><th>ভুল অনুমোদন</th><th>অপেক্ষায়</th><th></th></tr></thead>
+            <tbody>
+              {agreement.filter((a) => a.suggested > 0).map((a) => (
+                <tr key={a.type} className="border-t border-neutral-100">
+                  <td className="py-1">{TYPE_LABEL[a.type]}</td>
+                  <td>{a.suggested}</td>
+                  <td>{a.decided}</td>
+                  <td>{a.rate === null ? '—' : `${Math.round(a.rate * 100)}%`}</td>
+                  <td className={a.falseApprove > 0 ? 'text-emergency-700' : ''}>{a.falseApprove}</td>
+                  <td>{a.open}</td>
+                  <td>{autopilotReady(a) ? '✅ প্রস্তুত' : '⏳ আরও তথ্য দরকার'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <AgentApprovals

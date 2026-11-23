@@ -11,16 +11,20 @@
  *   VYTANEXA_ADMIN_URL    base URL of the admin app, e.g. https://admin.example.com
  *   VYTANEXA_AGENT_TOKEN  bearer token created for this agent (vtx_agent_...)
  *   VYTANEXA_READ_ONLY    "true" → do not register preview/apply (read tools only)
+ *   VYTANEXA_SHADOW_ONLY  "true" → read tools + suggest_moderation (records suggestions, changes nothing)
  *
  * stdout is the MCP protocol channel; all diagnostics go to stderr.
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
+import { MODERATION_PLAYBOOK } from './playbook.js';
 
 const BASE_URL = (process.env.VYTANEXA_ADMIN_URL ?? '').trim().replace(/\/+$/, '');
 const TOKEN = (process.env.VYTANEXA_AGENT_TOKEN ?? '').trim();
 const READ_ONLY = process.env.VYTANEXA_READ_ONLY === 'true';
+// Read tools + suggest_moderation only: the agent can never change content.
+const SHADOW_ONLY = process.env.VYTANEXA_SHADOW_ONLY === 'true';
 
 if (!BASE_URL || !TOKEN) {
   console.error('vytanexa-admin-mcp: VYTANEXA_ADMIN_URL and VYTANEXA_AGENT_TOKEN are required.');
@@ -83,7 +87,41 @@ const decisionShape = {
     .describe('Short factual reason. Required for every action except approve.'),
 };
 
-const server = new McpServer({ name: 'vytanexa-admin', version: '0.2.0' });
+const server = new McpServer({ name: 'vytanexa-admin', version: '0.3.0' });
+
+server.registerTool(
+  'get_moderation_playbook',
+  {
+    description: 'The moderation rules and workflow to follow when judging pending reviews, questions and data reports. Read it before judging anything.',
+    inputSchema: {},
+  },
+  async () => ({ content: [{ type: 'text' as const, text: MODERATION_PLAYBOOK }] })
+);
+
+if (!READ_ONLY) {
+  server.registerTool(
+    'suggest_moderation',
+    {
+      description:
+        'SHADOW MODE: record what you would decide for pending items WITHOUT changing them. A human moderates as usual and the admin panel compares your suggestions with their decisions. Needs the moderate scope. Follow get_moderation_playbook. Use this instead of apply_decision unless a human explicitly told you to apply.',
+      inputSchema: {
+        type: itemType,
+        suggestions: z
+          .array(
+            z.object({
+              id: z.string().uuid(),
+              action: z.enum(['approve', 'reject', 'resolve', 'dismiss']).describe("reviews/questions: approve|reject. reports: resolve|dismiss."),
+              reason: z.string().min(5).max(300).describe('Short factual reason; never repeat personal data from the item.'),
+              confidence: z.number().int().min(0).max(100).optional().describe('0-100; use < 60 when unsure.'),
+            })
+          )
+          .min(1)
+          .max(50),
+      },
+    },
+    async (args) => safe(async () => render(await api('/api/agent/suggest', args)))
+  );
+}
 
 server.registerTool(
   'get_pending_counts',
@@ -180,7 +218,7 @@ server.registerTool(
     })
 );
 
-if (!READ_ONLY) {
+if (!READ_ONLY && !SHADOW_ONLY) {
   server.registerTool(
     'preview_decision',
     {
@@ -233,4 +271,4 @@ if (!READ_ONLY) {
 }
 
 await server.connect(new StdioServerTransport());
-console.error(`vytanexa-admin-mcp ready (${READ_ONLY ? 'read-only' : 'read+moderate'}) → ${BASE_URL}`);
+console.error(`vytanexa-admin-mcp ready (${READ_ONLY ? 'read-only' : SHADOW_ONLY ? 'shadow (read+suggest)' : 'read+suggest+moderate'}) → ${BASE_URL}`);
