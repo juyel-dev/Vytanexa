@@ -1,6 +1,6 @@
 {
   "name": "vytanexa-admin-mcp",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "private": true,
   "description": "MCP server that lets an AI agent (OpenCode, Claude, Hermes, ...) work the Vytanexa admin moderation queues through the guarded /api/agent/* routes.",
   "type": "module",
@@ -8,19 +8,20 @@
     "vytanexa-admin-mcp": "dist/index.js"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/index.js --banner:js=\"import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);\"",
     "typecheck": "tsc --noEmit",
     "start": "node dist/index.js"
   },
   "engines": {
-    "node": ">=18.18.0"
+    "node": ">=20.3"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.17.0",
-    "zod": "^3.25.76"
+    "@vytanexa/agent-mcp": "*",
+    "@modelcontextprotocol/server": "^2.3.1"
   },
   "devDependencies": {
     "@types/node": "^20.14.15",
+    "esbuild": "^0.25.0",
     "typescript": "^5.5.4"
   }
 }
