@@ -135,7 +135,18 @@ claude mcp add --transport http vytanexa-admin https://<your-admin-domain>/api/m
 - The tool list follows the token: no `moderate`/`propose` scope → read-only tools. Add `?mode=shadow` or `?mode=read_only` to narrow further (it can never widen).
 - Every call runs the real `/api/agent/*` handler, so token checks, scopes, daily caps, grants, approvals and audit apply exactly as for stdio. The `AGENT_API_ENABLED` kill switch covers it too.
 - Browser requests (anything with an `Origin` header) are refused.
-- **Claude.ai custom connectors cannot use this**: they require OAuth, not a static bearer header. Use the stdio server or a client that supports headers.
+- Claude.ai / Desktop / mobile use OAuth instead of a static header: see the next section.
+
+### Connect Claude.ai (OAuth)
+
+The admin app is its own OAuth 2.1 authorization server (design: `docs/adr/0001-oauth-for-remote-mcp.md`).
+
+1. On the admin deployment set `AGENT_API_ENABLED=true` and `ADMIN_PUBLIC_URL=https://<your-admin-domain>` (the exact origin you will give Claude; no path). Optional: `OAUTH_REDIRECT_HOSTS=host1,host2` to allow more https redirect hosts (Claude's `claude.ai` and loopback addresses are always allowed). Redeploy.
+2. Claude.ai → Settings → Connectors → Add custom connector → URL `https://<your-admin-domain>/api/mcp`.
+3. Claude opens the consent page. Sign in as a **super_admin**, check the client name/redirect host, untick any scope you don't want, **Approve**.
+4. The connection appears in **Agent Access** as `OAuth: <client>` (90-day lifetime, daily cap 200). Set its per-operation modes there (new connections default to approval-gated); **Revoke** there kills it at once.
+
+Notes: access tokens last 1 h, refresh tokens rotate on every use (a replayed one revokes the connection); tokens only work on `/api/mcp`, not on `/api/agent/*`. If you later change domains, reconnect: the resource URL is part of the token. Custom-connector availability depends on your Claude plan.
 
 **Hermes / any other MCP client**: register a local stdio server with the command and environment above (use that client's own MCP config format).
 
