@@ -36,7 +36,9 @@ export async function POST(request: Request) {
       action: publicAction(result.action),
       next:
         result.status === 'pending_approval'
-          ? 'A human must approve this in the admin panel (Agent → Approvals). Poll get_action_status; do not retry.'
+          ? `A human must approve this in the admin panel (Agent → Approvals)${
+              result.action.tier === 'critical' ? ' — this is a critical operation: only a super_admin can approve it' : ''
+            }. Poll get_action_status; do not retry.`
           : undefined,
     },
     { status: result.status === 'pending_approval' ? 202 : 200 }
