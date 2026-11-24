@@ -23,7 +23,9 @@ export default function AdminLogin() {
   // The dashboard lives at `/` (the `(dashboard)` route group adds no
   // path segment), NOT `/dashboard` — defaulting there would land an
   // admin on a 404 right after signing in.
-  const next = searchParams.get('next') ?? '/';
+  // Same-site paths only: an absolute or protocol-relative `next` would be an open redirect.
+  const requested = searchParams.get('next') ?? '/';
+  const next = requested.startsWith('/') && !requested.startsWith('//') && !requested.startsWith('/\\') ? requested : '/';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
