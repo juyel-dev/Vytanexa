@@ -17,6 +17,8 @@ export type PolicyOperation = {
   requiresId: boolean;
   forbiddenKeys?: string[];
   onlyKeys?: string[];
+  /** Every key the body schema knows; anything else is rejected instead of silently dropped. */
+  allowedKeys?: string[];
 };
 
 /** Deterministic JSON: sorted keys, `undefined` dropped. */
@@ -54,6 +56,10 @@ export function validateBodyShape(operation: PolicyOperation, body: unknown): st
   const keys = Object.keys(body as Record<string, unknown>);
   const banned = keys.filter((k) => operation.forbiddenKeys?.includes(k));
   if (banned.length) return `Field(s) not allowed in ${operation.id}: ${banned.join(', ')}.`;
+  if (operation.allowedKeys) {
+    const unknown = keys.filter((k) => !operation.allowedKeys!.includes(k));
+    if (unknown.length) return `Unknown field(s) for ${operation.id}: ${unknown.join(', ')}. Allowed: ${operation.allowedKeys.join(', ')}.`;
+  }
   if (operation.onlyKeys) {
     const extra = keys.filter((k) => !operation.onlyKeys!.includes(k));
     if (extra.length || keys.length === 0) return `${operation.id} accepts only: ${operation.onlyKeys.join(', ')}.`;

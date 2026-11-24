@@ -57,15 +57,18 @@ export type Operation = {
   forbiddenKeys?: string[];
   /** If set, the body may contain ONLY these keys. */
   onlyKeys?: string[];
+  /** Derived from the schema: unknown body keys are rejected, not silently dropped. */
+  allowedKeys?: string[];
   load: () => Promise<RouteModule>;
 };
 
-type OpInput = Omit<Operation, 'minApproverRole' | 'requiresId'>;
+type OpInput = Omit<Operation, 'minApproverRole' | 'requiresId' | 'allowedKeys'>;
 
 function op(input: OpInput): Operation {
   return {
     ...input,
     requiresId: input.route.includes(':id'),
+    allowedKeys: describeFields(input.schema)?.map((f) => f.name),
     minApproverRole: input.tier === 'critical' ? 'super_admin' : 'admin',
   };
 }

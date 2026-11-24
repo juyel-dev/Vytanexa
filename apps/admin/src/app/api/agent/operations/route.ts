@@ -28,7 +28,8 @@ export async function GET(request: Request) {
       method: o.method,
       needs_id: o.requiresId,
       needs_super_admin_approval: o.minApproverRole === 'super_admin',
-      body_fields: describeFields(o.schema),
+      // A key that is forbidden here (e.g. verification_status) is not offered as a body field.
+      body_fields: describeFields(o.schema)?.filter((f) => !o.forbiddenKeys?.includes(f.name)),
       body_hint: o.bodyHint,
       forbidden_fields: o.forbiddenKeys,
       only_fields: o.onlyKeys,
