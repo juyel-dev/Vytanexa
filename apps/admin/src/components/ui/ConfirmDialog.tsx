@@ -21,6 +21,7 @@ export function ConfirmDialog({
   cancelLabel = 'বাতিল',
   variant = 'danger',
   busy = false,
+  busyLabel = 'প্রসেস হচ্ছে...',
   onConfirm,
   onCancel,
   children,
@@ -32,6 +33,8 @@ export function ConfirmDialog({
   cancelLabel?: string;
   variant?: ConfirmVariant;
   busy?: boolean;
+  /** Text shown on the confirm button while `busy`. */
+  busyLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
   // TODO.md Phase 9.4: optional extra content between the description
@@ -109,7 +112,7 @@ export function ConfirmDialog({
             disabled={busy}
             className={`h-10 rounded-md px-4 text-admin-body font-semibold text-white ${s.button} disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600`}
           >
-            {busy ? 'প্রসেস হচ্ছে...' : confirmLabel}
+            {busy ? busyLabel : confirmLabel}
           </button>
         </div>
       </div>

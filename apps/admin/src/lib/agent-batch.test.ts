@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_BATCH, NO_FILTERS, distinct, filterItems, isBatchable, selectableIds, type BatchItem } from './agent-batch.ts';
+import { MAX_BATCH, NO_FILTERS, distinct, filterItems, isBatchable, needsConfirmation, selectableIds, type BatchItem } from './agent-batch.ts';
 
 const mk = (id: string, o: Partial<BatchItem> = {}): BatchItem => ({ id, operation: 'polls.create', tier: 'standard', agentName: 'hermes', stale: false, ...o });
 
@@ -27,4 +27,13 @@ test('selectableIds skips unsafe items and caps the batch', () => {
 
 test('distinct sorts and maps null to a dash', () => {
   assert.deepEqual(distinct(['b', null, 'a', 'b']), ['a', 'b', '—']);
+});
+
+test('needsConfirmation: critical, deletes and stale targets only', () => {
+  assert.equal(needsConfirmation({ tier: 'standard', kind: 'update', stale: false }), false);
+  assert.equal(needsConfirmation({ tier: 'high', kind: 'create', stale: false }), false);
+  assert.equal(needsConfirmation({ tier: 'critical', kind: 'update', stale: false }), true);
+  assert.equal(needsConfirmation({ tier: 'high', kind: 'delete', stale: false }), true);
+  assert.equal(needsConfirmation({ tier: 'standard', kind: 'update', stale: true }), true);
+  assert.equal(needsConfirmation({ tier: 'standard', stale: false }), false);
 });

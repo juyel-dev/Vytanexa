@@ -21,12 +21,12 @@ const schema = z.object({
  * approver's own role; critical operations need a super_admin.
  */
 export async function POST(request: Request, { params }: { params: { id: string } }) {
-  if (!isSameOrigin(request)) return NextResponse.json({ error: 'অবৈধ অনুরোধ' }, { status: 403 });
+  if (!isSameOrigin(request)) return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
   const gate = await requireRoleApi('admin');
   if ('error' in gate) return gate.error;
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: 'অবৈধ ডেটা' }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid request data' }, { status: 400 });
 
   const db = createServiceRoleClient() as unknown as SupabaseClient;
   const result = await decideAction(db, params.id, parsed.data.decision, gate.session, parsed.data.note, parsed.data.acknowledge_stale === true);
