@@ -53,6 +53,8 @@ test('validateBodyShape rejects unknown keys when allowedKeys is set', () => {
   const op = { ...base, allowedKeys: ['is_featured', 'slug'] };
   assert.equal(validateBodyShape(op, { is_featured: true }), null);
   assert.match(validateBodyShape(op, { is_featuredd: true })!, /Unknown field\(s\) for x\.update: is_featuredd/);
+  // the hint never lists a forbidden key as allowed
+  assert.doesNotMatch(validateBodyShape({ ...op, forbiddenKeys: ['slug'] }, { zzz: 1 })!, /Allowed:.*slug/);
   // forbidden keys keep their own, more specific message
   const both = { ...op, forbiddenKeys: ['slug'] };
   assert.match(validateBodyShape(both, { slug: 'a' })!, /not allowed/);
