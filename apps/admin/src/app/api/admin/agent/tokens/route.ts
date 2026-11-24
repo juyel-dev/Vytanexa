@@ -19,11 +19,11 @@ const revokeSchema = z.object({ id: z.string().uuid() });
 
 /** POST — create a token (super_admin). The raw token is returned ONCE; only its sha256 is stored. */
 export async function POST(request: Request) {
-  if (!isSameOrigin(request)) return NextResponse.json({ error: 'অবৈধ অনুরোধ' }, { status: 403 });
+  if (!isSameOrigin(request)) return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
   const gate = await requireRoleApi('super_admin');
   if ('error' in gate) return gate.error;
   const parsed = createSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: 'অবৈধ ডেটা' }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid request data' }, { status: 400 });
 
   const raw = `vtx_agent_${randomBytes(32).toString('hex')}`;
   const db = createServiceRoleClient() as unknown as SupabaseClient;
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     })
     .select('id')
     .single();
-  if (error || !data) return NextResponse.json({ error: 'তৈরি করা যায়নি' }, { status: 500 });
+  if (error || !data) return NextResponse.json({ error: 'Could not create the token' }, { status: 500 });
 
   await writeAudit(db as never, gate.session.id, 'create', 'agent_token', (data as { id: string }).id, {
     after: { name: parsed.data.name, scopes: parsed.data.scopes, cap: parsed.data.daily_action_cap },
@@ -49,11 +49,11 @@ export async function POST(request: Request) {
 
 /** PATCH — revoke a token (super_admin). */
 export async function PATCH(request: Request) {
-  if (!isSameOrigin(request)) return NextResponse.json({ error: 'অবৈধ অনুরোধ' }, { status: 403 });
+  if (!isSameOrigin(request)) return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
   const gate = await requireRoleApi('super_admin');
   if ('error' in gate) return gate.error;
   const parsed = revokeSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: 'অবৈধ ডেটা' }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid request data' }, { status: 400 });
 
   const db = createServiceRoleClient() as unknown as SupabaseClient;
   const { data } = await db
@@ -61,7 +61,7 @@ export async function PATCH(request: Request) {
     .update({ is_active: false, revoked_at: new Date().toISOString() })
     .eq('id', parsed.data.id).is('revoked_at', null)
     .select('id, name').maybeSingle();
-  if (!data) return NextResponse.json({ error: 'টোকেন পাওয়া যায়নি' }, { status: 404 });
+  if (!data) return NextResponse.json({ error: 'Token not found' }, { status: 404 });
 
   // Pending proposals from a revoked token must not stay approvable.
   await db.from('agent_actions').update({ status: 'cancelled' }).eq('token_id', parsed.data.id).eq('status', 'pending');

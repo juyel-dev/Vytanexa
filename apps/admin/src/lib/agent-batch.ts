@@ -37,3 +37,11 @@ export function selectableIds<T extends BatchItem>(items: T[]): string[] {
 export function distinct(values: (string | null)[]): string[] {
   return Array.from(new Set(values.map((v) => v ?? '—'))).sort();
 }
+
+/**
+ * Approving these needs an explicit confirmation step: critical changes,
+ * deletes, and anything whose target changed since it was proposed.
+ */
+export function needsConfirmation(a: { tier: BatchItem['tier']; kind?: 'create' | 'update' | 'delete' | 'other'; stale: boolean }): boolean {
+  return a.tier === 'critical' || a.kind === 'delete' || a.stale;
+}
