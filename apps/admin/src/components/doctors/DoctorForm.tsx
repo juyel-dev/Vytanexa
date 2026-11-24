@@ -15,7 +15,8 @@ type DoctorInitial = {
   photo_url: string | null;
   category_id: string;
   degree: string[];
-  bmdc_registration_no: string | null;
+  registration_no: string | null;
+  registration_council: string | null;
   experience_years: number;
   bio_translations: { bn?: string; en?: string; hi?: string } | null;
   expertise_tags: string[];
@@ -91,7 +92,8 @@ export function DoctorForm({ mode, initial, categories, locations }: Props) {
   const [photoUrl, setPhotoUrl] = useState(initial?.photo_url ?? '');
   const [categoryId, setCategoryId] = useState(initial?.category_id ?? '');
   const [degree, setDegree] = useState<string[]>(initial?.degree ?? []);
-  const [bmdc, setBmdc] = useState(initial?.bmdc_registration_no ?? '');
+  const [regNo, setRegNo] = useState(initial?.registration_no ?? '');
+  const [regCouncil, setRegCouncil] = useState(initial?.registration_council ?? '');
   const [exp, setExp] = useState(String(initial?.experience_years ?? '0'));
   const [languages, setLanguages] = useState<string[]>(initial?.languages ?? ['bn']);
   const [bioBn, setBioBn] = useState((initial?.bio_translations as { bn?: string } | null)?.bn ?? '');
@@ -128,7 +130,8 @@ export function DoctorForm({ mode, initial, categories, locations }: Props) {
       photo_url: photoUrl.trim() || undefined,
       category_id: categoryId,
       degree,
-      bmdc_registration_no: bmdc.trim() || undefined,
+      registration_no: regNo.trim() || undefined,
+      registration_council: regCouncil.trim() || undefined,
       experience_years: Number(exp) || 0,
       bio_translations: { bn: bioBn.trim(), en: bioEn.trim(), hi: bioHi.trim() },
       expertise_tags: expertise,
@@ -229,8 +232,16 @@ export function DoctorForm({ mode, initial, categories, locations }: Props) {
               </select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-admin-small font-medium text-neutral-700">BMDC নম্বর</span>
-              <input value={bmdc} onChange={(e) => setBmdc(e.target.value)} placeholder="A-12345" className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
+              <span className="text-admin-small font-medium text-neutral-700">মেডিক্যাল কাউন্সিল</span>
+              <input list="doctor-councils" value={regCouncil} onChange={(e) => setRegCouncil(e.target.value)} placeholder="NMC / WBMC" className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
+              <datalist id="doctor-councils">
+                <option value="NMC" />
+                <option value="WBMC" />
+              </datalist>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-admin-small font-medium text-neutral-700">রেজিস্ট্রেশন নম্বর</span>
+              <input value={regNo} onChange={(e) => setRegNo(e.target.value)} placeholder="WBMC-12345" className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
             </label>
             <label className="flex flex-col gap-1">
               <span className="text-admin-small font-medium text-neutral-700">অভিজ্ঞতা (বছর)</span>

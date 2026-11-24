@@ -38,7 +38,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     updates.category_id = body.category_id;
   }
   if (body.degree !== undefined) updates.degree = [...new Set(body.degree.map((s: string) => s.trim()).filter(Boolean))];
-  if (body.bmdc_registration_no !== undefined) updates.bmdc_registration_no = body.bmdc_registration_no || null;
+  if (body.registration_no !== undefined) updates.registration_no = body.registration_no || null;
+  if (body.registration_council !== undefined) updates.registration_council = body.registration_council || null;
   if (body.experience_years !== undefined) updates.experience_years = body.experience_years;
   if (body.bio_translations !== undefined) updates.bio_translations = body.bio_translations;
   if (body.expertise_tags !== undefined) updates.expertise_tags = [...new Set(body.expertise_tags.map((s: string) => s.trim()).filter(Boolean))];
