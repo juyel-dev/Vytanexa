@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
+import { purgeOAuth } from '@/lib/oauth-store-supabase';
 import { findAnomalies, sendAnomalyAlert, sendWeeklyReport } from '@/lib/agent-digest';
 
 export const dynamic = 'force-dynamic';
@@ -35,5 +36,7 @@ export async function GET(request: Request) {
   const force = new URL(request.url).searchParams.get('force') === 'weekly';
   const weekly = force || new Date().getUTCDay() === 1 ? await sendWeeklyReport(db) : false;
 
-  return NextResponse.json({ ok: true, anomalies: anomalies.map((a) => a.code), alerted, weekly });
+  const purged = await purgeOAuth(db).catch(() => null); // housekeeping must never fail the digest
+
+  return NextResponse.json({ ok: true, anomalies: anomalies.map((a) => a.code), alerted, weekly, purged });
 }

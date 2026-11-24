@@ -14,6 +14,20 @@ const nextConfig = {
       },
     ],
   },
+  async headers() {
+    // The consent page must never be framed (clickjacking) or cached, and must not leak the request id.
+    return [
+      {
+        source: '/oauth/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+        ],
+      },
+    ];
+  },
   // Deploy target: admin.vytanexa.app subdomain (ADMIN-PANEL-SPEC.md § A02)
   // — never the main consumer domain. Configured at the Vercel project
   // level in Phase 6, not here.

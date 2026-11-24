@@ -20,6 +20,9 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
+import { isMcpAudience } from '@/lib/agent-mcp-audience';
+import { oauthContext } from '@/lib/oauth-env';
+import { verifyAccessToken } from '@/lib/oauth-service';
 
 export type AgentScope = 'read' | 'moderate' | 'propose';
 
@@ -33,6 +36,7 @@ export type AgentContext = {
 };
 
 const TOKEN_PREFIX = 'vtx_agent_';
+const OAUTH_PREFIX = 'vtx_oat_';
 const MAX_TOKEN_LENGTH = 200;
 
 export function hashAgentToken(token: string): string {
@@ -61,16 +65,32 @@ export async function requireAgent(
 
   const match = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '');
   const token = match?.[1];
-  if (!token || !token.startsWith(TOKEN_PREFIX) || token.length > MAX_TOKEN_LENGTH) {
+  const isOAuth = !!token && token.startsWith(OAUTH_PREFIX);
+  if (!token || (!token.startsWith(TOKEN_PREFIX) && !isOAuth) || token.length > MAX_TOKEN_LENGTH) {
     return fail(401, 'unauthorized');
   }
 
+  // OAuth tokens are audience-bound to /api/mcp (ADR-0001): refuse them anywhere else, before any lookup.
+  if (isOAuth && !isMcpAudience(request)) return fail(401, 'unauthorized');
+
   const db = createServiceRoleClient() as unknown as SupabaseClient;
-  const { data, error } = await db
+  const select = db
     .from('agent_tokens')
-    .select('id, name, scopes, daily_action_cap, is_active, expires_at, revoked_at')
-    .eq('token_hash', hashAgentToken(token))
-    .maybeSingle();
+    .select('id, name, scopes, daily_action_cap, is_active, expires_at, revoked_at');
+
+  let oauthScopes: string[] | null = null;
+  let lookup;
+  if (isOAuth) {
+    const ctx = oauthContext();
+    if (!ctx) return fail(503, 'agent_api_disabled');
+    const verified = await verifyAccessToken(ctx, token);
+    if (!verified) return fail(401, 'invalid_token');
+    oauthScopes = verified.scopes;
+    lookup = select.eq('id', verified.agentTokenId).maybeSingle();
+  } else {
+    lookup = select.eq('token_hash', hashAgentToken(token)).maybeSingle();
+  }
+  const { data, error } = await lookup;
 
   const row = data as TokenRow | null;
   if (error || !row) return fail(401, 'unauthorized');
@@ -80,7 +100,8 @@ export async function requireAgent(
   }
 
   const scopes = (row.scopes ?? []).filter(
-    (s): s is AgentScope => s === 'read' || s === 'moderate' || s === 'propose'
+    (s): s is AgentScope =>
+      (s === 'read' || s === 'moderate' || s === 'propose') && (oauthScopes === null || oauthScopes.includes(s))
   );
   if (!scopes.includes(scope)) return fail(403, 'insufficient_scope');
 

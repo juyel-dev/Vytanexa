@@ -1,4 +1,5 @@
 import 'server-only';
+import { markMcpAudience } from '@/lib/agent-mcp-audience';
 import type { AgentApi, ApiResult } from '@vytanexa/agent-mcp';
 import * as counts from '@/app/api/agent/counts/route';
 import * as pending from '@/app/api/agent/pending/route';
@@ -58,14 +59,14 @@ export function inProcessApi(authorization: string, origin: string): AgentApi {
     const match = resolve(url.pathname, method);
     if (!match) return { ok: false, status: 404, data: { error: 'not_found' } };
 
-    const req = new Request(url, {
+    const req = markMcpAudience(new Request(url, {
       method,
       headers: {
         authorization,
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    }));
     const res = await match.handler(req, { params: { id: match.id } });
     const text = await res.text();
     let data: unknown;

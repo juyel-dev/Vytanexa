@@ -168,7 +168,7 @@ export async function loadConsent(ctx: Ctx, requestId: string) {
 export async function completeAuthorization(
   ctx: Ctx,
   input: { requestId: string; nonce: string; adminId: string; approve: boolean; scopes: string[] }
-): Promise<{ redirectUrl: string }> {
+): Promise<{ redirectUrl: string; grant?: { grantId: string; agentTokenId: string; clientName: string; scopes: OAuthScope[] } }> {
   const now = nowOf(ctx);
   const r = await ctx.store.getAuthRequest(input.requestId);
   if (!r || r.consumedAt || r.expiresAt <= now || !safeEqual(r.nonce, input.nonce)) {
@@ -184,7 +184,7 @@ export async function completeAuthorization(
   if (!scopes) {
     return { redirectUrl: buildRedirect(r.redirectUri, { error: 'access_denied', state: r.state ?? undefined, iss: ctx.issuer }) };
   }
-  const { grantId } = await ctx.store.createGrant({
+  const { grantId, agentTokenId } = await ctx.store.createGrant({
     clientId: client.clientId, clientName: client.clientName, adminId: input.adminId, scopes,
     resource: r.resource, dailyCap: DEFAULT_DAILY_CAP, expiresAt: addS(now, GRANT_MAX_DAYS * 86_400),
   });
@@ -193,7 +193,10 @@ export async function completeAuthorization(
     codeHash: sha256Hex(code), grantId, clientId: client.clientId, redirectUri: r.redirectUri,
     codeChallenge: r.codeChallenge, resource: r.resource, expiresAt: addS(now, CODE_TTL_S), usedAt: null,
   });
-  return { redirectUrl: buildRedirect(r.redirectUri, { code, state: r.state ?? undefined, iss: ctx.issuer }) };
+  return {
+    redirectUrl: buildRedirect(r.redirectUri, { code, state: r.state ?? undefined, iss: ctx.issuer }),
+    grant: { grantId, agentTokenId, clientName: client.clientName, scopes },
+  };
 }
 
 // ----------------------------------------------------------------- token
