@@ -32,7 +32,8 @@ CREATE TABLE doctors (
   photo_url             TEXT,
   category_id           UUID NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
   degree                TEXT[] NOT NULL DEFAULT '{}',      -- ['MBBS','MD (Medicine)']
-  bmdc_registration_no  TEXT,
+  registration_no       TEXT,
+  registration_council  TEXT,
   experience_years      INT NOT NULL DEFAULT 0,
   bio_translations      JSONB NOT NULL DEFAULT '{}'::jsonb,
   expertise_tags        TEXT[] NOT NULL DEFAULT '{}',      -- ['Diabetes','Thyroid']

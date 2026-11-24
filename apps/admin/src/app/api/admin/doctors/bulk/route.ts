@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   // verify all exist (and capture the before-state for the audit log)
   const { data: existing } = await supabase
     .from('doctors')
-    .select('id, verification_status, is_featured, bmdc_registration_no')
+    .select('id, verification_status, is_featured, registration_no')
     .in('id', ids)
     .is('deleted_at', null);
   const rows = existing ?? [];
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    const withoutRegistration = rows.filter((r) => !r.bmdc_registration_no?.trim());
+    const withoutRegistration = rows.filter((r) => !r.registration_no?.trim());
     if (withoutRegistration.length) {
       return NextResponse.json(
         {

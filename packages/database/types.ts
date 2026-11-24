@@ -828,7 +828,8 @@ export type Database = {
       doctors: {
         Row: {
           bio_translations: Json
-          bmdc_registration_no: string | null
+          registration_no: string | null
+          registration_council: string | null
           category_id: string
           consultation_fee_max: number | null
           consultation_fee_min: number | null
@@ -856,7 +857,8 @@ export type Database = {
         }
         Insert: {
           bio_translations?: Json
-          bmdc_registration_no?: string | null
+          registration_no?: string | null
+          registration_council?: string | null
           category_id: string
           consultation_fee_max?: number | null
           consultation_fee_min?: number | null
@@ -884,7 +886,8 @@ export type Database = {
         }
         Update: {
           bio_translations?: Json
-          bmdc_registration_no?: string | null
+          registration_no?: string | null
+          registration_council?: string | null
           category_id?: string
           consultation_fee_max?: number | null
           consultation_fee_min?: number | null
