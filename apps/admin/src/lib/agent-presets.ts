@@ -3,23 +3,24 @@
  * A preset expands to explicit per-operation grants. `approve` is the default
  * and is therefore never stored. Critical operations can never be `allow`.
  */
-export type PresetId = 'reset' | 'read_only' | 'content_editor' | 'moderator';
+export const PRESET_IDS = ['reset', 'read_only', 'content_editor', 'moderator'] as const;
+export type PresetId = (typeof PRESET_IDS)[number];
 
 export type PresetOp = { id: string; tier: 'standard' | 'high' | 'critical' };
 export type GrantSpec = { operation: string; mode: 'allow' | 'deny'; daily_limit: number | null };
 
 export const PRESET_LABEL: Record<PresetId, string> = {
-  reset: 'সব অনুমোদনসাপেক্ষ (ডিফল্ট)',
-  read_only: 'শুধু পড়া (সব নিষিদ্ধ)',
-  content_editor: 'কনটেন্ট এডিটর',
-  moderator: 'মডারেটর',
+  reset: 'Everything needs approval (default)',
+  read_only: 'Read-only (block everything)',
+  content_editor: 'Content editor',
+  moderator: 'Moderator',
 };
 
 export const PRESET_HELP: Record<PresetId, string> = {
-  reset: 'সব গ্র্যান্ট মুছে ডিফল্টে ফেরে: যা-ই propose করুক, আপনার অনুমোদন লাগবে।',
-  read_only: 'কোনো কাজ propose করা যাবে না।',
-  content_editor: 'আর্টিকেল/পোল/কাস্টম পেজ তৈরি ও এডিট নিজে নিজে চলে (দিনে ৩০টি পর্যন্ত); মুছে ফেলা নিষিদ্ধ; বাকি সব অনুমোদন লাগবে।',
-  moderator: 'লিড স্ট্যাটাস, অফিসিয়াল উত্তর ও পোল বন্ধ নিজে নিজে চলে (দিনে ৫০টি পর্যন্ত); মুছে ফেলা নিষিদ্ধ; বাকি সব অনুমোদন লাগবে।',
+  reset: 'Clears all custom permissions. Whatever the agent proposes waits for your approval.',
+  read_only: 'The agent can look at data, but every change it proposes is blocked.',
+  content_editor: 'Creating and editing articles, polls and custom pages runs automatically (up to 30 a day each). Deletes are blocked. Everything else needs approval.',
+  moderator: 'Lead status changes, official Q&A answers and closing polls run automatically (up to 50 a day each). Deletes are blocked. Everything else needs approval.',
 };
 
 const CONTENT_ALLOW = ['articles.create', 'articles.update', 'polls.create', 'polls.update', 'custom_pages.create', 'custom_pages.update'];
