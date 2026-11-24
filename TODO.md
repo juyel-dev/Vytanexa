@@ -978,7 +978,7 @@ clean (no new DB objects, pure application-layer change).
       (server, fetch categories+locations+doctor+chambers, pass to
       `DoctorForm`), `components/doctors/DoctorForm.tsx:1` (collapsible
       `Section` — মৌলিক তথ্য (bn*/en/hi, slug auto+touched, photo_url,
-      category*, degree `TagInput`, BMDC, exp, languages bn/en/hi toggles),
+      category*, degree `TagInput`, registration council+no, exp, languages bn/en/hi toggles),
       পরিচিতি (bio bn/en, expertise/tags `TagInput`, treats), যোগাযোগ (WA,
       fee min/max), সার্চ (aliases), চেম্বার (`ChamberEditor`), স্ট্যাটাস
       (verification, is_available, is_featured+priority), `খসড়া` vs

@@ -39,7 +39,9 @@ const baseDoctorSchema = z.object({
   photo_url: z.string().trim().optional().default(''),
   category_id: z.string().uuid('বিভাগ নির্বাচন করুন'),
   degree: z.array(z.string().trim()).optional().default([]),
-  bmdc_registration_no: z.string().trim().optional().default(''),
+  registration_no: z.string().trim().max(40).optional().default(''),
+  /** Issuing council: NMC or a State Medical Council (e.g. WBMC). */
+  registration_council: z.string().trim().max(60).optional().default(''),
   experience_years: z.coerce.number().int().min(0).max(80).optional().default(0),
   bio_translations: z
     .object({ bn: z.string().trim().default(''), en: z.string().trim().default(''), hi: z.string().trim().default('') })

@@ -23,7 +23,7 @@ const NAME_SEARCH = ['slug', 'name_translations->>bn', 'name_translations->>en']
 export const ENTITIES: Record<string, EntityConfig> = {
   doctors: {
     table: 'doctors', softDelete: true, order: 'created_at', search: NAME_SEARCH,
-    columns: 'id,slug,name_translations,category_id,degree,bmdc_registration_no,experience_years,expertise_tags,languages,consultation_fee_min,consultation_fee_max,verification_status,is_available,is_featured,featured_priority,rating_avg,rating_count,view_count,created_at,updated_at',
+    columns: 'id,slug,name_translations,category_id,degree,registration_no,registration_council,experience_years,expertise_tags,languages,consultation_fee_min,consultation_fee_max,verification_status,is_available,is_featured,featured_priority,rating_avg,rating_count,view_count,created_at,updated_at',
     detail: 'photo_url,bio_translations,treats_conditions,search_aliases,whatsapp_number,chambers(id,chamber_name,location_id,address_line,phone,schedule,consultation_fee,is_primary,is_active)',
     filterable: ['verification_status', 'category_id', 'is_featured', 'is_available'],
   },
