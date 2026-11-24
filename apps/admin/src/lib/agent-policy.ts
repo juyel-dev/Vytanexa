@@ -58,7 +58,7 @@ export function validateBodyShape(operation: PolicyOperation, body: unknown): st
   if (banned.length) return `Field(s) not allowed in ${operation.id}: ${banned.join(', ')}.`;
   if (operation.allowedKeys) {
     const unknown = keys.filter((k) => !operation.allowedKeys!.includes(k));
-    if (unknown.length) return `Unknown field(s) for ${operation.id}: ${unknown.join(', ')}. Allowed: ${operation.allowedKeys.join(', ')}.`;
+    if (unknown.length) return `Unknown field(s) for ${operation.id}: ${unknown.join(', ')}. Allowed: ${operation.allowedKeys.filter((k) => !operation.forbiddenKeys?.includes(k)).join(', ')}.`;
   }
   if (operation.onlyKeys) {
     const extra = keys.filter((k) => !operation.onlyKeys!.includes(k));

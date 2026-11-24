@@ -59,5 +59,6 @@ export async function GET(request: Request) {
   if (status && /^[a-z]+$/.test(status)) q = q.eq('status', status);
   const { data, error } = await q;
   if (error) return NextResponse.json({ error: 'query_failed' }, { status: 500 });
-  return NextResponse.json({ actions: ((data ?? []) as ActionRow[]).map(publicAction) });
+  const actions = ((data ?? []) as ActionRow[]).map(publicAction);
+  return NextResponse.json({ count: actions.length, actions });
 }
