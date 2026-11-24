@@ -56,8 +56,10 @@ export async function GET(request: Request) {
   const ascending = cfg.order === 'display_order';
   const { data, error, count } = await query
     .order(cfg.order, { ascending })
+    .order('id', { ascending: true }) // tie-breaker: stable pages whatever the limit
     .range(offset, offset + limit - 1);
-  if (error) return NextResponse.json({ error: 'query_failed' }, { status: 500 });
+  // PGRST103: offset is past the last row — an empty page, not a failure.
+  if (error && error.code !== 'PGRST103') return NextResponse.json({ error: 'query_failed' }, { status: 500 });
 
   return NextResponse.json({
     entity,
