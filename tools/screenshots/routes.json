@@ -1,0 +1,13 @@
+{
+  "routes": {
+    "/community/articles/[slug]": [],
+    "/community/qa/[id]": [],
+    "/doctors/[slug]": [],
+    "/hospitals/[slug]": [],
+    "/page/[slug]": [],
+    "/symptoms/[slug]": [],
+    "/[state]": [],
+    "/[state]/[district]": [],
+    "/[state]/[district]/[specialty]": []
+  }
+}
