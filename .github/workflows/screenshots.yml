@@ -11,7 +11,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   capture:
@@ -37,3 +37,18 @@ jobs:
           name: screenshots
           path: artifacts/screenshots
           retention-days: 14
+      # Also publish the images to the `ci-screenshots` branch (overwritten each run)
+      # so they can be browsed/fetched without downloading the artifact zip.
+      - name: Publish to ci-screenshots branch
+        run: |
+          set -e
+          dir=$(ls -d artifacts/screenshots/*/ | tail -1)
+          tmp=$(mktemp -d)
+          cp -r "$dir"/. "$tmp"/
+          cd "$tmp"
+          git init -q -b ci-screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Screenshots of ${{ inputs.base_url }} (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-screenshots
