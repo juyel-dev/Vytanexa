@@ -28,7 +28,7 @@ SCREENSHOT_ENABLE=true SCREENSHOT_PAGES=home,doctors SCREENSHOT_VIEWPORTS=mobile
   SCREENSHOT_BASE_URL=http://localhost:3000 node tools/screenshots/capture.mjs
 ```
 
-`node tools/screenshots/plan.mjs` validates a selection without a browser. `node --test tools/screenshots/lib/` runs the unit tests. `npm run screenshots:auth` (local only) saves a signed-in session to the git-ignored `.auth/user.json`.
+`node tools/screenshots/plan.mjs` validates a selection without a browser. `node --test tools/screenshots/lib/selection.test.mjs` runs the unit tests. `npm run screenshots:auth` (local only) saves a signed-in session to the git-ignored `.auth/user.json`.
 
 ## Layout
 
