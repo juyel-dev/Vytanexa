@@ -5,13 +5,15 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { makePlan, repoRoot } from './lib/plan.mjs';
 import { VIEWPORTS } from './lib/selection.mjs';
+import { runSteps } from './lib/states.mjs';
 import { buildReport, renderMarkdown } from './lib/report.mjs';
 
 const plan = await makePlan();
 if (plan.disabled) { console.log('Screenshot generation is OFF. Nothing captured.'); process.exit(0); }
 if (plan.errors.length) { console.error('Invalid selection:\n' + plan.errors.map((e) => `  - ${e}`).join('\n')); process.exit(2); }
 
-const { sel, selected, matrix, catalog } = plan;
+const { sel, selected, matrix, catalog, states } = plan;
+const stateResults = [];
 const runId = new Date().toISOString().replace(/[:.]/g, '-');
 const runDir = path.join(repoRoot, 'artifacts/screenshots', runId);
 await mkdir(runDir, { recursive: true });
@@ -93,6 +95,32 @@ try {
           await page.close();
         }
       }
+      // Explicit interaction states: once per auth+viewport (first selected theme), and never mutating: non-GET requests are blocked.
+      const firstTheme = [...new Set(matrix.map((m) => m.theme))][0];
+      if (states.length && theme === firstTheme) {
+        await context.route('**/*', (route) => (route.request().method() === 'GET' || route.request().method() === 'HEAD' ? route.continue() : route.abort('blockedbyclient')));
+        for (const sc of states) {
+          const file = path.join(auth === 'authenticated' && sel.auth === 'both' ? 'authenticated' : '', 'states', viewport, `${sc.id}.png`).replace(/^\//, '');
+          const sr = { id: sc.id, route: sc.route, auth, viewport, theme, status: 'failed', file: null, errors: [] };
+          stateResults.push(sr);
+          const page = await context.newPage();
+          const perr = [];
+          page.on('pageerror', (e) => perr.push(`page error: ${e.message.slice(0, 160)}`));
+          try {
+            const resp = await page.goto(`${sel.baseURL}${sc.route}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+            await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+            if (resp && resp.status() >= 400) sr.errors.push(`HTTP ${resp.status()}`);
+            await runSteps(page, sc.steps ?? []);
+            await mkdir(path.dirname(path.join(runDir, file)), { recursive: true });
+            await page.screenshot({ path: path.join(runDir, file), fullPage: false, animations: 'disabled' });
+            sr.file = file;
+            sr.errors.push(...perr);
+          } catch (error) { sr.errors.push(String(error.message).split('\n')[0]); }
+          finally { await page.close(); }
+          sr.status = sr.errors.length ? 'failed' : 'captured';
+        }
+        await context.unroute('**/*');
+      }
     } finally {
       await context.close();
     }
@@ -110,10 +138,13 @@ for (const r of results) {
 }
 
 const report = buildReport({ runId, baseURL: sel.baseURL, sel, selected, matrix, results, unresolvedDynamic: catalog.unresolvedDynamic });
+report.states = stateResults;
+report.summary.stateFailed = stateResults.filter((r) => r.status === 'failed').length;
 await writeFile(path.join(runDir, 'report.json'), JSON.stringify(report, null, 2));
-const md = renderMarkdown(report);
+let md = renderMarkdown(report);
+if (stateResults.length) md += `\n## Interaction states\n` + stateResults.map((r) => `- [${r.status}] ${r.auth}/${r.viewport} ${r.id} (${r.route})${r.errors.length ? ': ' + r.errors.join('; ') : ''}`).join('\n') + '\n';
 await writeFile(path.join(runDir, 'README.md'), md);
 console.log(md);
 console.log(`\nSaved to ${path.relative(repoRoot, runDir)}`);
 if (results.length !== matrix.length) { console.error('Internal error: result count differs from the capture matrix.'); process.exit(3); }
-if (report.summary.failed > 0) process.exitCode = 1;
+if (report.summary.failed > 0 || report.summary.stateFailed > 0) process.exitCode = 1;
