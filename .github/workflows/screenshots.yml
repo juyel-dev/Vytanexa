@@ -24,8 +24,8 @@ jobs:
           node-version: "22"
       - name: Install screenshot tooling
         run: |
-          npm --prefix tools/screenshots install
-          npx --prefix tools/screenshots playwright install --with-deps chromium
+          npm ci
+          npx playwright install --with-deps chromium
       - name: Capture
         env:
           SCREENSHOT_BASE_URL: ${{ inputs.base_url }}
