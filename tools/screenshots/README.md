@@ -1,67 +1,35 @@
-# Vytanexa user-app screenshot automation
+# Vytanexa user-app screenshots
 
-This tool discovers Next.js App Router pages under `apps/web/src/app` and captures full-page and viewport screenshots for desktop and mobile.
+Capture exactly what is requested — nothing more. Manual only (`workflow_dispatch`), default OFF, never part of regular CI.
 
-## Setup
+## GitHub Actions (Actions → Screenshots → Run workflow)
 
-From the repository root:
+| Input | Values | Notes |
+|---|---|---|
+| enable | true / false (default false) | Safety switch. Off = nothing runs. |
+| pages | `all` or comma-separated page ids | Ids are printed by the `validate` job (e.g. `home,doctors,hospitals`). |
+| routes | comma-separated paths | Real dynamic URLs, e.g. `/doctors/dr-x,/westbengal/kolkata`. Same origin only. |
+| themes | light / dark / both | The app currently has no dark theme; identical dark captures are flagged in the report. |
+| viewports | desktop / mobile / both | desktop = 1440×1000 @1x; mobile = Playwright `iPhone 13`. |
+| auth | anonymous / authenticated / both | `authenticated` needs the `SCREENSHOT_AUTH_STATE` secret (base64 Playwright storage state of a dedicated test account). |
+| publish | true / false | Also push PNGs + reports to the `screenshots-preview` branch (images/reports only). |
 
-```bash
-npm run screenshots:install
-npm --prefix tools/screenshots run install:browsers
-```
+Nothing is ever "all" by default: an empty or invalid selection fails in the `validate` job, before any install or build. Page ids come from route discovery (`apps/web/src/app`), so new pages appear automatically; dynamic routes are resolved from `routes.json` and the site's sitemap, and unresolved templates are reported.
 
-Start the user app in another terminal:
+Output: `artifacts/screenshots/{run}/{auth/}{viewport}/{theme}/{page-id}.png` (+ `.viewport.png`), `report.json`, `README.md`. Artifacts are kept 14 days and uploaded even when captures fail.
 
-```bash
-npm run dev:web
-```
+A capture is `captured` only if nothing went wrong. `failed` = HTTP ≥400, page JS error, timeout, unexpected redirect (e.g. back to onboarding), failed auth, or a missing file; the workflow then fails. `redirected` = anonymous visit to a protected page, which captured the login page (reported, not a failure).
 
-The default target is `http://localhost:3000`. Override it when needed:
-
-**PowerShell**
-```powershell
-$env:SCREENSHOT_BASE_URL = "https://your-preview-url.example"
-```
-
-## Capture authenticated pages
-
-Create a local browser session once. A visible browser opens; complete the normal Vytanexa sign-in/OTP flow and return to the terminal:
+## Locally
 
 ```bash
-npm run screenshots:auth
+npm ci && npx playwright install chromium
+SCREENSHOT_ENABLE=true SCREENSHOT_PAGES=home,doctors SCREENSHOT_VIEWPORTS=mobile \
+  SCREENSHOT_BASE_URL=http://localhost:3000 node tools/screenshots/capture.mjs
 ```
 
-The session is saved to `tools/screenshots/.auth/user.json`. It is sensitive and git-ignored. Never commit or share it. Re-run the auth command when the session expires.
+`node tools/screenshots/plan.mjs` validates a selection without a browser. `node --test tools/screenshots/lib/` runs the unit tests. `npm run screenshots:auth` (local only) saves a signed-in session to the git-ignored `.auth/user.json`.
 
-## Run all screenshots
+## Layout
 
-```bash
-npm run screenshots
-```
-
-Output is written to `artifacts/screenshots/<run-id>/`, with separate `desktop/` and `mobile/` folders. Each concrete route gets a full-page PNG and a viewport PNG. A JSON and Markdown report list failures, redirects, skipped pages, and unresolved dynamic route templates.
-
-## Dynamic routes
-
-Static pages are discovered from the App Router automatically. Dynamic routes require real URLs; the runner also imports same-origin URLs from `/sitemap.xml` when they match a discovered route template.
-
-If a dynamic page is not represented in the sitemap, add real paths to `routes.json`, for example:
-
-```json
-{
-  "routes": {
-    "/doctors/[slug]": ["/doctors/a-real-doctor-slug"],
-    "/hospitals/[slug]": ["/hospitals/a-real-hospital-slug"]
-  }
-}
-```
-
-Do not use made-up slugs. API route handlers are intentionally excluded.
-
-## Notes
-
-- The first-run onboarding bypass cookie is set in the isolated screenshot browser context.
-- Public onboarding/login/verify/offline routes use a clean browser context; other user pages reuse the local authenticated state.
-- The script does not submit forms, create records, or intentionally mutate user data.
-- Screenshots may contain personal data from the signed-in account. Keep the output private and inspect before sharing.
+`lib/discovery.mjs` route discovery · `lib/selection.mjs` selection, validation, matrix (pure) · `lib/plan.mjs` glue · `capture.mjs` Playwright engine · `lib/report.mjs` reports.
