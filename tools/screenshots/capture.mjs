@@ -59,20 +59,32 @@ try {
         try {
           const response = await page.goto(`${sel.baseURL}${m.route}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
           await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+          // The app sets html{scroll-behavior:smooth}; force instant scrolling so the reset to top is not still animating.
+          await page.addStyleTag({ content: 'html,body{scroll-behavior:auto !important}' });
           await page.evaluate(async () => {
             if (document.fonts?.ready) await document.fonts.ready;
             const step = Math.max(400, Math.floor(window.innerHeight * 0.75));
             for (let y = 0; y < document.body.scrollHeight; y += step) { window.scrollTo(0, y); await new Promise((res) => setTimeout(res, 100)); }
             window.scrollTo(0, 0);
+            await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
           });
-          await page.waitForTimeout(500);
+          await page.waitForTimeout(300);
+          const scrollY = await page.evaluate(() => window.scrollY);
+          if (scrollY !== 0) pageErrors.push(`capture not at top (scrollY=${scrollY})`);
           r.httpStatus = response?.status() ?? null;
           r.finalPath = normPath(new URL(page.url()).pathname);
 
           const full = path.join(runDir, m.file), vp = path.join(runDir, m.viewportFile);
           await mkdir(path.dirname(full), { recursive: true });
-          const buf = await page.screenshot({ path: full, fullPage: true, animations: 'disabled' });
           await page.screenshot({ path: vp, fullPage: false, animations: 'disabled' });
+          // Fixed chrome (bottom nav, FAB) would float mid-document in a full-page image: hide it for that shot only.
+          const hidden = await page.evaluate(() => {
+            const els = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed');
+            els.forEach((e) => { e.dataset.vtxPrev = e.style.visibility; e.style.visibility = 'hidden'; });
+            return els.length;
+          });
+          const buf = await page.screenshot({ path: full, fullPage: true, animations: 'disabled' });
+          if (hidden) await page.evaluate(() => document.querySelectorAll('[data-vtx-prev]').forEach((e) => { e.style.visibility = e.dataset.vtxPrev; delete e.dataset.vtxPrev; }));
           r.file = m.file; r.viewportFile = m.viewportFile;
           hashes.set(`${auth}|${viewport}|${theme}|${m.id}`, createHash('sha256').update(buf).digest('hex'));
 
