@@ -24,15 +24,16 @@ import 'server-only';
 import { z } from 'zod';
 import { effectiveMode, resolvePath } from '@/lib/agent-policy';
 import type { AppRole } from '@/lib/supabase/auth-verify';
-import { adCreateSchema, adUpdateSchema, planUpdateSchema, subscriptionCreateSchema } from '@/lib/validations/subscriptions';
+import { adCreateSchema, adUpdateSchema, planUpdateSchema, subscriptionCreateSchema, subscriptionUpdateSchema } from '@/lib/validations/subscriptions';
 import { ambulanceCreateSchema, ambulanceUpdateSchema } from '@/lib/validations/ambulance';
 import { answerCreateSchema, articleCreateSchema, articleUpdateSchema } from '@/lib/validations/articles';
-import { donorSchema } from '@/lib/validations/blood';
+import { donorPatchSchema, donorSchema } from '@/lib/validations/blood';
+import { footerSettingsSchema, generalSettingsSchema, themeSettingsSchema } from '@/lib/validations/app-settings';
 import { categoryCreateSchema, categoryUpdateSchema } from '@/lib/validations/categories';
 import { customPageCreateSchema, customPageUpdateSchema } from '@/lib/validations/custom-pages';
 import { doctorCreateSchema, doctorUpdateSchema } from '@/lib/validations/doctors';
 import { hospitalCreateSchema, hospitalUpdateSchema } from '@/lib/validations/hospitals';
-import { locationCreateSchema, locationUpdateSchema } from '@/lib/validations/locations';
+import { locationCreateSchema, locationImportSchema, locationUpdateSchema } from '@/lib/validations/locations';
 import { notificationCreateSchema, pollCreateSchema, pollUpdateSchema } from '@/lib/validations/polls';
 
 export type OperationTier = 'standard' | 'high' | 'critical';
@@ -103,7 +104,7 @@ export const OPERATIONS: Operation[] = [
   op({ id: 'locations.create', summary: 'Create a location.', method: 'POST', route: '/locations', tier: 'standard', schema: locationCreateSchema, load: () => import('@/app/api/admin/locations/route') }),
   op({ id: 'locations.update', summary: 'Edit a location.', method: 'PATCH', route: '/locations/:id', tier: 'standard', schema: locationUpdateSchema, load: () => import('@/app/api/admin/locations/[id]/route') }),
   op({ id: 'locations.delete', summary: 'Soft-delete a location.', method: 'DELETE', route: '/locations/:id', tier: 'high', load: () => import('@/app/api/admin/locations/[id]/route') }),
-  op({ id: 'locations.import', summary: 'Bulk import locations.', method: 'POST', route: '/locations/import', tier: 'high', bodyHint: 'Same body as the admin locations import screen: { rows: [...] }.', load: () => import('@/app/api/admin/locations/import/route') }),
+  op({ id: 'locations.import', summary: 'Bulk import locations.', method: 'POST', route: '/locations/import', tier: 'high', schema: locationImportSchema, load: () => import('@/app/api/admin/locations/import/route') }),
   op({ id: 'ambulance.create', summary: 'Create an ambulance service.', method: 'POST', route: '/ambulance', tier: 'standard', forbiddenKeys: ['verification_status'], schema: ambulanceCreateSchema, load: () => import('@/app/api/admin/ambulance/route') }),
   op({ id: 'ambulance.update', summary: 'Edit an ambulance service.', method: 'PATCH', route: '/ambulance/:id', tier: 'standard', forbiddenKeys: ['verification_status'], schema: ambulanceUpdateSchema, load: () => import('@/app/api/admin/ambulance/[id]/route') }),
   op({ id: 'ambulance.set_verification', summary: 'Change an ambulance service verification_status only.', method: 'PATCH', route: '/ambulance/:id', tier: 'high', schema: verificationOnlySchema, onlyKeys: ['verification_status'], load: () => import('@/app/api/admin/ambulance/[id]/route') }),
@@ -111,7 +112,7 @@ export const OPERATIONS: Operation[] = [
 
   // ───────── blood service (personal data → high) ─────────
   op({ id: 'blood_donors.create', summary: 'Create a blood donor record.', method: 'POST', route: '/blood-donors', tier: 'high', forbiddenKeys: ['verification_status'], schema: donorSchema, load: () => import('@/app/api/admin/blood-donors/route') }),
-  op({ id: 'blood_donors.update', summary: 'Edit/moderate a blood donor record.', method: 'PATCH', route: '/blood-donors/:id', tier: 'high', bodyHint: 'Partial donor fields or { verification_status }.', forbiddenKeys: ['verification_status'], load: () => import('@/app/api/admin/blood-donors/[id]/route') }),
+  op({ id: 'blood_donors.update', summary: 'Edit/moderate a blood donor record.', method: 'PATCH', route: '/blood-donors/:id', tier: 'high', schema: donorPatchSchema, forbiddenKeys: ['verification_status'], load: () => import('@/app/api/admin/blood-donors/[id]/route') }),
   op({ id: 'blood_donors.set_verification', summary: 'Change a blood donor verification_status only.', method: 'PATCH', route: '/blood-donors/:id', tier: 'high', schema: verificationOnlySchema, onlyKeys: ['verification_status'], load: () => import('@/app/api/admin/blood-donors/[id]/route') }),
   op({ id: 'blood_donors.delete', summary: 'Soft-delete a blood donor record.', method: 'DELETE', route: '/blood-donors/:id', tier: 'high', load: () => import('@/app/api/admin/blood-donors/[id]/route') }),
 
@@ -138,15 +139,15 @@ export const OPERATIONS: Operation[] = [
   // ───────── critical: money ─────────
   op({ id: 'subscription_plans.update', summary: 'Edit a subscription plan (prices/benefits).', method: 'PATCH', route: '/subscription-plans/:id', tier: 'critical', schema: planUpdateSchema, load: () => import('@/app/api/admin/subscription-plans/[id]/route') }),
   op({ id: 'subscriptions.create', summary: 'Create a subscription for a doctor/hospital.', method: 'POST', route: '/subscriptions', tier: 'critical', schema: subscriptionCreateSchema, load: () => import('@/app/api/admin/subscriptions/route') }),
-  op({ id: 'subscriptions.update', summary: 'Edit a subscription.', method: 'PATCH', route: '/subscriptions/:id', tier: 'critical', bodyHint: 'Partial subscription fields (status, expires_at, auto_renew…).', load: () => import('@/app/api/admin/subscriptions/[id]/route') }),
+  op({ id: 'subscriptions.update', summary: 'Edit a subscription.', method: 'PATCH', route: '/subscriptions/:id', tier: 'critical', schema: subscriptionUpdateSchema, load: () => import('@/app/api/admin/subscriptions/[id]/route') }),
   op({ id: 'subscriptions.delete', summary: 'Delete a subscription.', method: 'DELETE', route: '/subscriptions/:id', tier: 'critical', load: () => import('@/app/api/admin/subscriptions/[id]/route') }),
 
   // ───────── critical: god-mode / site-wide ─────────
   op({ id: 'settings.flags', summary: 'Toggle feature flags (merged into app_settings.features).', method: 'POST', route: '/app-settings/flags', tier: 'critical', schema: z.object({ features: z.record(z.boolean()) }), load: () => import('@/app/api/admin/app-settings/flags/route') }),
-  op({ id: 'settings.general', summary: 'Change app name, locales, SEO defaults.', method: 'POST', route: '/app-settings/general', tier: 'critical', bodyHint: '{ app_name?, default_locale?, supported_locales?, seo_defaults? }', load: () => import('@/app/api/admin/app-settings/general/route') }),
+  op({ id: 'settings.general', summary: 'Change app name, locales, SEO defaults.', method: 'POST', route: '/app-settings/general', tier: 'critical', schema: generalSettingsSchema, load: () => import('@/app/api/admin/app-settings/general/route') }),
   op({ id: 'settings.homepage', summary: 'Reorder/show/hide homepage sections.', method: 'POST', route: '/app-settings/homepage', tier: 'critical', schema: z.object({ sections: z.array(z.object({ id: z.string().min(1), visible: z.boolean(), order: z.number().int() })).min(1).max(30) }), load: () => import('@/app/api/admin/app-settings/homepage/route') }),
-  op({ id: 'settings.footer', summary: 'Change footer links, social links, contact details.', method: 'POST', route: '/app-settings/footer', tier: 'critical', bodyHint: '{ footer_links?, social_links?, contact_phone?, contact_email?, contact_whatsapp?, tagline? }', load: () => import('@/app/api/admin/app-settings/footer/route') }),
-  op({ id: 'settings.theme', summary: 'Change logo / favicon / theme.', method: 'POST', route: '/app-settings/theme', tier: 'critical', bodyHint: '{ logo_url?, favicon_url?, … }', load: () => import('@/app/api/admin/app-settings/theme/route') }),
+  op({ id: 'settings.footer', summary: 'Change footer links, social links, contact details.', method: 'POST', route: '/app-settings/footer', tier: 'critical', schema: footerSettingsSchema, load: () => import('@/app/api/admin/app-settings/footer/route') }),
+  op({ id: 'settings.theme', summary: 'Change logo / favicon / theme.', method: 'POST', route: '/app-settings/theme', tier: 'critical', schema: themeSettingsSchema, load: () => import('@/app/api/admin/app-settings/theme/route') }),
   op({ id: 'custom_pages.menu', summary: 'Reorder / show-hide custom pages in the site menu.', method: 'POST', route: '/custom-pages/menu', tier: 'critical', schema: z.object({ orderedIds: z.array(z.string().uuid()).max(200), visibility: z.record(z.boolean()).optional() }), load: () => import('@/app/api/admin/custom-pages/menu/route') }),
 ];
 

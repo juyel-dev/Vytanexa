@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
-import { donorSchema } from '@/lib/validations/blood';
+import { donorPatchSchema as patchSchema } from '@/lib/validations/blood';
 
 /**
  * PATCH /api/admin/blood-donors/[id] — partial update. Handles both
@@ -15,8 +15,6 @@ import { donorSchema } from '@/lib/validations/blood';
  * DELETE — soft-delete (spam/fake)
  * Gate: admin (requireRoleApi — see its comment for why not requireRole here)
  */
-const patchSchema = donorSchema.partial();
-
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
   const gate = await requireRoleApi('admin');
   if ('error' in gate) return gate.error;
