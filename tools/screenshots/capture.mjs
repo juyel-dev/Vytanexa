@@ -1,200 +1,119 @@
 import { chromium, devices } from 'playwright';
-import { readdir, mkdir, readFile, writeFile, rm, access } from 'node:fs/promises';
+import { mkdir, stat, writeFile, readFile, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { makePlan, repoRoot } from './lib/plan.mjs';
+import { VIEWPORTS } from './lib/selection.mjs';
+import { buildReport, renderMarkdown } from './lib/report.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(here, '../..');
-const appRoot = path.join(repoRoot, 'apps/web/src/app');
-const authFile = path.join(here, '.auth/user.json');
-const configFile = path.join(here, 'routes.json');
-const baseURL = (process.env.SCREENSHOT_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
-const outputRoot = path.join(repoRoot, 'artifacts/screenshots');
+const plan = await makePlan();
+if (plan.disabled) { console.log('Screenshot generation is OFF. Nothing captured.'); process.exit(0); }
+if (plan.errors.length) { console.error('Invalid selection:\n' + plan.errors.map((e) => `  - ${e}`).join('\n')); process.exit(2); }
+
+const { sel, selected, matrix, catalog } = plan;
 const runId = new Date().toISOString().replace(/[:.]/g, '-');
-const runDir = path.join(outputRoot, runId);
-const devicesToRun = [
-  { name: 'desktop', viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, isMobile: false },
-  { name: 'mobile', ...devices['iPhone 13'] }
-];
-// SCREENSHOT_ANON=1: capture every route as an anonymous visitor (used in CI; no login state).
-const anon = process.env.SCREENSHOT_ANON === '1';
-const publicRoutes = new Set(['/onboarding', '/auth/login', '/auth/verify', '/offline']);
+const runDir = path.join(repoRoot, 'artifacts/screenshots', runId);
+await mkdir(runDir, { recursive: true });
+const origin = new URL(sel.baseURL);
+const normPath = (p) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
 
-async function walk(dir) {
-  const entries = await readdir(dir, { withFileTypes: true });
-  const files = [];
-  for (const entry of entries) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) files.push(...await walk(full));
-    else if (/^page\.(tsx|ts|jsx|js)$/.test(entry.name)) files.push(full);
-  }
-  return files;
+// Authenticated state comes from a secret, is written outside the artifact dir and removed afterwards; it is never logged.
+let authFile = null;
+if (matrix.some((m) => m.auth === 'authenticated')) {
+  authFile = path.join(tmpdir(), `vtx-auth-${process.pid}.json`);
+  await writeFile(authFile, Buffer.from(process.env.SCREENSHOT_AUTH_STATE, 'base64'), { mode: 0o600 });
 }
 
-function fileToRoute(file) {
-  let relative = path.relative(appRoot, path.dirname(file)).split(path.sep);
-  relative = relative.filter(segment => !(segment.startsWith('(') && segment.endsWith(')')));
-  if (relative.some(segment => segment === 'api')) return null;
-  const route = '/' + relative.join('/');
-  return route === '/' ? '/' : route.replace(/\/+$/, '');
-}
-
-function templateMatches(template, pathname) {
-  const parts = template.split('/').filter(Boolean);
-  const actual = pathname.split('/').filter(Boolean);
-  if (parts.length !== actual.length) return false;
-  return parts.every((part, i) => /^\[\[?\.\.\./.test(part) || /^\[.+\]$/.test(part) || part === actual[i]);
-}
-
-async function getSitemapRoutes(templates) {
-  try {
-    const response = await fetch(`${baseURL}/sitemap.xml`);
-    if (!response.ok) return [];
-    const xml = await response.text();
-    const origin = new URL(baseURL).origin;
-    return [...xml.matchAll(/<loc>(.*?)<\/loc>/g)]
-      .map(match => {
-        try {
-          const url = new URL(match[1].trim());
-          return url.origin === origin ? url.pathname : null;
-        } catch { return null; }
-      })
-      .filter(Boolean)
-      .filter(route => templates.some(template => templateMatches(template, route)));
-  } catch {
-    return [];
-  }
-}
-
-const config = JSON.parse(await readFile(configFile, 'utf8'));
-const discoveredTemplates = (await walk(appRoot)).map(fileToRoute).filter(Boolean);
-const templates = [...new Set(discoveredTemplates)].sort();
-const staticRoutes = templates.filter(route => !route.includes('['));
-const dynamicTemplates = templates.filter(route => route.includes('['));
-const configuredRoutes = Object.entries(config.routes || {}).flatMap(([template, routes]) =>
-  Array.isArray(routes) ? routes.filter(route => typeof route === 'string' && route.startsWith('/')) : []
-);
-const sitemapRoutes = await getSitemapRoutes(dynamicTemplates);
-const routes = [...new Set([...staticRoutes, ...configuredRoutes, ...sitemapRoutes])].sort();
-const unresolvedDynamic = dynamicTemplates.filter(template =>
-  !(config.routes?.[template]?.length) && !sitemapRoutes.some(route => templateMatches(template, route))
-);
-
-if (routes.length === 0) throw new Error('No App Router pages were discovered.');
-await rm(runDir, { recursive: true, force: true });
-for (const device of devicesToRun) await mkdir(path.join(runDir, device.name), { recursive: true });
-
-let authAvailable = false;
-try { await access(authFile); authAvailable = true; } catch {}
-const report = {
-  baseURL,
-  generatedAt: new Date().toISOString(),
-  discoveredPageTemplates: templates,
-  routes,
-  unresolvedDynamicRoutes: unresolvedDynamic,
-  devices: {},
-  failures: [],
-  skippedProtectedRoutes: []
+const contextOptions = (viewport, theme, auth) => {
+  const base = viewport === 'mobile' ? { ...devices['iPhone 13'] } : { viewport: VIEWPORTS.desktop.viewport, deviceScaleFactor: 1, isMobile: false, hasTouch: false };
+  return { ...base, colorScheme: theme, reducedMotion: 'reduce', ...(auth === 'authenticated' ? { storageState: authFile } : {}) };
 };
 
-for (const device of devicesToRun) {
-  const browser = await chromium.launch({ headless: true });
-  const deviceReport = { captured: [], failed: [], skipped: [] };
-  report.devices[device.name] = deviceReport;
-  try {
-    for (const route of routes) {
-      const isPublic = anon || publicRoutes.has(route);
-      if (!isPublic && !authAvailable) {
-        deviceReport.skipped.push({ route, reason: 'Run npm run screenshots:auth to create a local signed-in session.' });
-        report.skippedProtectedRoutes.push(route);
-        continue;
-      }
-
-      const contextOptions = {
-        viewport: device.viewport,
-        deviceScaleFactor: device.deviceScaleFactor,
-        isMobile: device.isMobile,
-        hasTouch: device.hasTouch ?? false
-      };
-      if (!isPublic) contextOptions.storageState = authFile;
-      const context = await browser.newContext(contextOptions);
-      try {
-        const origin = new URL(baseURL);
-        await context.addCookies([{
-          name: 'vytanexa_first_run', value: 'done', domain: origin.hostname, path: '/',
-          secure: origin.protocol === 'https:', sameSite: 'Lax'
-        }]);
-        const page = await context.newPage();
-        const pageErrors = [];
-        page.on('pageerror', error => pageErrors.push(error.message));
-        const response = await page.goto(`${baseURL}${route}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
-        await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
-        await page.evaluate(async () => {
-          if (document.fonts?.ready) await document.fonts.ready;
-          const step = Math.max(400, Math.floor(window.innerHeight * 0.75));
-          for (let y = 0; y < document.body.scrollHeight; y += step) {
-            window.scrollTo(0, y);
-            await new Promise(resolve => setTimeout(resolve, 100));
-          }
-          window.scrollTo(0, 0);
-        });
-        await page.waitForTimeout(500);
-
-        const safeName = route === '/' ? 'home' : route.replace(/^\//, '').replace(/\//g, '__').replace(/\[|\]/g, '').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const routeDir = path.join(runDir, device.name);
-        await page.screenshot({ path: path.join(routeDir, `${safeName}.png`), fullPage: true, animations: 'disabled' });
-        await page.screenshot({ path: path.join(routeDir, `${safeName}.viewport.png`), fullPage: false, animations: 'disabled' });
-        const finalUrl = page.url();
-        const status = response?.status() ?? null;
-        const redirectedToAuth = !isPublic && !anon && new URL(finalUrl).pathname.startsWith('/auth/');
-        const item = { route, status, finalUrl, pageErrors };
-        if ((status && status >= 400) || redirectedToAuth || pageErrors.length) {
-          deviceReport.failed.push({ ...item, reason: redirectedToAuth ? 'Protected route redirected to authentication; session may be expired or unauthorized.' : 'HTTP error or browser page error.' });
-          report.failures.push({ device: device.name, ...deviceReport.failed.at(-1) });
-        } else {
-          deviceReport.captured.push(item);
-        }
-        await page.close();
-      } catch (error) {
-        const item = { route, error: error.message };
-        deviceReport.failed.push(item);
-        report.failures.push({ device: device.name, ...item });
-      } finally {
-        await context.close();
-      }
-    }
-  } finally {
-    await browser.close();
-  }
+const results = [];
+const hashes = new Map();
+const groups = new Map();
+for (const m of matrix) {
+  const key = `${m.auth}|${m.viewport}|${m.theme}`;
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key).push(m);
 }
 
+const browser = await chromium.launch({ headless: true });
+try {
+  for (const [key, entries] of groups) {
+    const [auth, viewport, theme] = key.split('|');
+    const context = await browser.newContext(contextOptions(viewport, theme, auth));
+    // Skip the first-run onboarding gate: the middleware reads the cookie, FirstRunGate reads localStorage.
+    await context.addCookies([{ name: 'vytanexa_first_run', value: 'done', domain: origin.hostname, path: '/', secure: origin.protocol === 'https:', sameSite: 'Lax' }]);
+    await context.addInitScript(() => { try { localStorage.setItem('vytanexa_first_run', 'done'); } catch {} });
+    try {
+      for (const m of entries) {
+        const r = { id: m.id, route: m.route, auth, viewport, theme, status: 'failed', httpStatus: null, finalPath: null, file: null, viewportFile: null, errors: [], note: null };
+        results.push(r);
+        const page = await context.newPage();
+        const pageErrors = [];
+        page.on('pageerror', (e) => pageErrors.push(e.message));
+        try {
+          const response = await page.goto(`${sel.baseURL}${m.route}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+          await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+          await page.evaluate(async () => {
+            if (document.fonts?.ready) await document.fonts.ready;
+            const step = Math.max(400, Math.floor(window.innerHeight * 0.75));
+            for (let y = 0; y < document.body.scrollHeight; y += step) { window.scrollTo(0, y); await new Promise((res) => setTimeout(res, 100)); }
+            window.scrollTo(0, 0);
+          });
+          await page.waitForTimeout(500);
+          r.httpStatus = response?.status() ?? null;
+          r.finalPath = normPath(new URL(page.url()).pathname);
+
+          const full = path.join(runDir, m.file), vp = path.join(runDir, m.viewportFile);
+          await mkdir(path.dirname(full), { recursive: true });
+          const buf = await page.screenshot({ path: full, fullPage: true, animations: 'disabled' });
+          await page.screenshot({ path: vp, fullPage: false, animations: 'disabled' });
+          r.file = m.file; r.viewportFile = m.viewportFile;
+          hashes.set(`${auth}|${viewport}|${theme}|${m.id}`, createHash('sha256').update(buf).digest('hex'));
+
+          const errs = [];
+          if (r.httpStatus && r.httpStatus >= 400) errs.push(`HTTP ${r.httpStatus}`);
+          if (pageErrors.length) errs.push(...pageErrors.map((e) => `page error: ${e.slice(0, 160)}`));
+          const toAuth = r.finalPath.startsWith('/auth/') && !m.route.startsWith('/auth/');
+          if (r.finalPath !== normPath(m.route)) {
+            if (auth === 'anonymous' && toAuth) { r.status = 'redirected'; r.note = 'requires sign-in; captured the login page'; }
+            else errs.push(auth === 'authenticated' && toAuth ? 'authentication failed (session expired or invalid)' : `unexpected redirect to ${r.finalPath}`);
+          }
+          const sizes = await Promise.all([stat(full), stat(vp)]).catch(() => null);
+          if (!sizes || sizes.some((s) => s.size === 0)) errs.push('screenshot file missing or empty');
+          r.errors = errs;
+          if (errs.length) r.status = 'failed'; else if (r.status !== 'redirected') r.status = 'captured';
+        } catch (error) {
+          r.errors = [String(error.message).split('\n')[0]];
+          r.status = 'failed';
+        } finally {
+          await page.close();
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  }
+} finally {
+  await browser.close();
+  if (authFile) await rm(authFile, { force: true });
+}
+
+// The app has no dark theme: a dark capture identical to its light twin says so instead of pretending to be a variant.
+for (const r of results) {
+  if (r.theme !== 'dark' || r.status === 'failed') continue;
+  const light = hashes.get(`${r.auth}|${r.viewport}|light|${r.id}`);
+  if (light && light === hashes.get(`${r.auth}|${r.viewport}|dark|${r.id}`)) r.note = [r.note, 'identical to the light capture (no dark theme in the app)'].filter(Boolean).join('; ');
+}
+
+const report = buildReport({ runId, baseURL: sel.baseURL, sel, selected, matrix, results, unresolvedDynamic: catalog.unresolvedDynamic });
 await writeFile(path.join(runDir, 'report.json'), JSON.stringify(report, null, 2));
-const summary = [
-  '# Vytanexa screenshot run',
-  '',
-  `- Base URL: ${baseURL}`,
-  `- Generated: ${report.generatedAt}`,
-  `- Discovered page templates: ${templates.length}`,
-  `- Concrete routes queued: ${routes.length}`,
-  `- Unresolved dynamic templates: ${unresolvedDynamic.length}`,
-  `- Failures: ${report.failures.length}`,
-  '',
-  '## Dynamic routes needing real URLs',
-  ...(unresolvedDynamic.length ? unresolvedDynamic.map(route => `- ${route}`) : ['- None']),
-  '',
-  '## Device results',
-  ...Object.entries(report.devices).flatMap(([name, result]) => [
-    `### ${name}`,
-    `- Captured: ${result.captured.length}`,
-    `- Failed: ${result.failed.length}`,
-    `- Skipped (auth unavailable): ${result.skipped.length}`
-  ]),
-  '',
-  'See report.json for route-by-route details.'
-].join('\n');
-await writeFile(path.join(runDir, 'README.md'), summary);
-console.log(summary);
-console.log(`\nScreenshots saved to: ${path.relative(repoRoot, runDir)}`);
-if (report.skippedProtectedRoutes.length) console.log('\nProtected routes were skipped because no local auth state was found. Run: npm run screenshots:auth');
-if (unresolvedDynamic.length) console.log('\nAdd real dynamic URLs to tools/screenshots/routes.json or make them available in the sitemap.');
-if (report.failures.length) process.exitCode = 1;
+const md = renderMarkdown(report);
+await writeFile(path.join(runDir, 'README.md'), md);
+console.log(md);
+console.log(`\nSaved to ${path.relative(repoRoot, runDir)}`);
+if (results.length !== matrix.length) { console.error('Internal error: result count differs from the capture matrix.'); process.exit(3); }
+if (report.summary.failed > 0) process.exitCode = 1;
