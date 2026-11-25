@@ -7,7 +7,7 @@ import { SeoBreadcrumbs } from '@/components/seo/SeoBreadcrumbs';
 import { SeoFaq } from '@/components/seo/SeoFaq';
 import { NearbyDistricts, OtherSpecialties } from '@/components/seo/SeoInternalLinks';
 import { DoctorCard } from '@/components/shared/DoctorCard';
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { queryDoctorList } from '@/lib/queries/doctor-list';
 import {
   getStateBySlug,
@@ -45,7 +45,7 @@ export const dynamicParams = true;
  */
 export async function generateStaticParams() {
   try {
-    const supabase = createClient();
+    const supabase = createPublicClient();
     const [states, districts, categories] = await Promise.all([
       getAllStates(supabase),
       getAllDistricts(supabase),
@@ -72,7 +72,7 @@ export async function generateStaticParams() {
 }
 
 const loadSeoData = cache(async (stateSlug: string, districtSlug: string, specialtySlug: string) => {
-  const supabase = createClient();
+  const supabase = createPublicClient();
 
   const state = await getStateBySlug(supabase, stateSlug);
   if (!state) return null;
