@@ -102,6 +102,13 @@ async function expireStale(db: SupabaseClient): Promise<void> {
     .update({ status: 'expired' })
     .eq('status', 'pending')
     .lt('expires_at', new Date().toISOString());
+  // An action claimed for execution but never finalised (the function died mid-run)
+  // would stay `executing` forever; after a generous window it is recorded as failed.
+  await db
+    .from('agent_actions')
+    .update({ status: 'failed', executed_at: new Date().toISOString(), result_status: 500, result: { error: 'executor_died' } as never })
+    .eq('status', 'executing')
+    .lt('decided_at', new Date(Date.now() - 5 * 60_000).toISOString());
 }
 
 /** Agent entry point: validate, apply the grant, then queue or run. */
@@ -262,10 +269,6 @@ function truncate(value: unknown): unknown {
 }
 
 async function invokeHandler(operation: Operation, row: ActionRow, session: AdminSession): Promise<HandlerResult> {
-  const mod = await operation.load();
-  const handler = mod[row.method] as ((req: Request, ctx: { params: { id: string } }) => Promise<Response>) | undefined;
-  if (typeof handler !== 'function') return { status: 501, body: { error: 'handler_missing' } };
-
   const request = new Request(`http://agent.internal/api/admin${row.path}`, {
     method: row.method,
     headers: { 'content-type': 'application/json', 'user-agent': 'vytanexa-agent-executor' },
@@ -273,6 +276,11 @@ async function invokeHandler(operation: Operation, row: ActionRow, session: Admi
   });
 
   try {
+    // Loading the route module can itself throw (bad import, missing dependency);
+    // it must be inside the try so the action is recorded as failed, not left `executing`.
+    const mod = await operation.load();
+    const handler = mod[row.method] as ((req: Request, ctx: { params: { id: string } }) => Promise<Response>) | undefined;
+    if (typeof handler !== 'function') return { status: 501, body: { error: 'handler_missing' } };
     const response = await runAsAgent({ session, tokenId: row.token_id, actionId: row.id }, () =>
       handler(request, { params: { id: row.params.id ?? '' } })
     );
