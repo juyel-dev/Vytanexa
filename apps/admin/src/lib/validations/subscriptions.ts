@@ -23,6 +23,12 @@ export const subscriptionCreateSchema = z.object({
 });
 export type SubscriptionCreateInput = z.infer<typeof subscriptionCreateSchema>;
 
+export const subscriptionUpdateSchema = z.object({
+  status: z.enum(['active', 'expired', 'cancelled', 'trial']).optional(),
+  expires_at: z.preprocess((v) => (v === '' ? null : v), z.coerce.date().nullable().optional()),
+  auto_renew: z.boolean().optional(),
+});
+
 const baseAdSchema = z.object({
   placement: placementSchema,
   sponsor_name: z.string().trim().min(1, 'স্পন্সরের নাম বাধ্যতামূলক'),

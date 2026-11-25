@@ -173,9 +173,11 @@ export function DoctorProfileClient({
       </div>
 
       {/* Trust strip */}
-      {(doctor.bmdc_registration_no || doctor.languages.length > 0) && (
+      {(doctor.registration_no || doctor.languages.length > 0) && (
         <div className="flex flex-wrap gap-4 border-b border-neutral-100 bg-white px-4 py-2.5 text-[12px] text-neutral-600">
-          {doctor.bmdc_registration_no && <span>🏛️ BMDC: {doctor.bmdc_registration_no}</span>}
+          {doctor.registration_no && (
+            <span>🏛️ {doctor.registration_council ? `${doctor.registration_council}: ` : 'Reg: '}{doctor.registration_no}</span>
+          )}
           {doctor.languages.length > 0 && (
             <span>
               🗣️{' '}

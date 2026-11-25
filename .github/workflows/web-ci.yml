@@ -6,6 +6,7 @@ on:
       - "apps/web/**"
       - "apps/admin/**"
       - "packages/**"
+      - "tools/**"
       - "scripts/i18n-check.mjs"
       - "scripts/verify-brand-assets.mjs"
       - "package.json"
@@ -18,6 +19,7 @@ on:
       - "apps/web/**"
       - "apps/admin/**"
       - "packages/**"
+      - "tools/**"
       - "scripts/i18n-check.mjs"
       - "scripts/verify-brand-assets.mjs"
       - "package.json"
@@ -75,3 +77,13 @@ jobs:
 
       - name: Typecheck and verify translation keys
         run: npm run typecheck --workspace=apps/admin
+
+      - name: Run admin unit tests
+        run: npm test --workspace=apps/admin
+
+      - name: Typecheck and test the agent MCP package and stdio server
+        run: |
+          npm run typecheck --workspace=packages/agent-mcp
+          npm test --workspace=packages/agent-mcp
+          npm run typecheck --workspace=tools/admin-mcp
+          npm run build --workspace=tools/admin-mcp

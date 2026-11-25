@@ -20,15 +20,16 @@
  *     is charged to the daily quota; critical operations are never auto-allowed.
  */
 import 'server-only';
-import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { hashRequest, stableStringify, validateBodyShape, effectiveMode, resolvePath } from '@/lib/agent-policy';
+import { OPERATION_TARGETS, buildReview, isMissing, takeSnapshot, type Review, type Snapshot } from '@/lib/agent-review';
+import { limitReached, utcDayStart } from '@/lib/agent-presets';
+import { notifyPending } from '@/lib/notify';
 import { runAsAgent } from '@/lib/agent-context';
 import { consumeAgentQuota, type AgentContext } from '@/lib/agent-auth';
 import {
   OPERATIONS,
-  effectiveMode,
   getOperation,
-  resolvePath,
   type GrantMode,
   type Operation,
 } from '@/lib/agent-operations';
@@ -51,6 +52,8 @@ export type ActionRow = {
   params: { id?: string };
   body: unknown;
   request_hash: string;
+  /** Target state at proposal time (admin-only; never sent to agents). */
+  snapshot: Snapshot | null;
   summary: string | null;
   status: string;
   decided_by: string | null;
@@ -74,20 +77,7 @@ export type ProposeResult =
   | { ok: true; status: 'executed' | 'failed' | 'pending_approval'; action: ActionRow; reused?: boolean }
   | { ok: false; httpStatus: number; error: string; detail?: unknown };
 
-export function stableStringify(value: unknown): string {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
-  const obj = value as Record<string, unknown>;
-  return `{${Object.keys(obj)
-    .sort()
-    .filter((k) => obj[k] !== undefined)
-    .map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`)
-    .join(',')}}`;
-}
-
-function hashRequest(operation: string, id: string | undefined, body: unknown): string {
-  return createHash('sha256').update(stableStringify({ operation, id: id ?? null, body: body ?? null })).digest('hex');
-}
+export { stableStringify };
 
 export async function loadGrants(db: SupabaseClient, tokenId: string): Promise<Map<string, GrantMode>> {
   const { data } = await db.from('agent_grants').select('operation, mode').eq('token_id', tokenId);
@@ -106,27 +96,19 @@ async function loadAdminSession(db: SupabaseClient, adminId: string): Promise<Ad
   return { id: row.id, name: row.name, role: row.role, permissions: row.permissions ?? {}, isActive: true };
 }
 
-function validateBodyShape(operation: Operation, body: unknown): string | null {
-  if (operation.method === 'DELETE') {
-    return body === undefined || body === null ? null : 'This operation takes no body.';
-  }
-  if (body === null || typeof body !== 'object' || Array.isArray(body)) return 'body must be a JSON object.';
-  const keys = Object.keys(body as Record<string, unknown>);
-  const banned = keys.filter((k) => operation.forbiddenKeys?.includes(k));
-  if (banned.length) return `Field(s) not allowed in ${operation.id}: ${banned.join(', ')}.`;
-  if (operation.onlyKeys) {
-    const extra = keys.filter((k) => !operation.onlyKeys!.includes(k));
-    if (extra.length || keys.length === 0) return `${operation.id} accepts only: ${operation.onlyKeys.join(', ')}.`;
-  }
-  return null;
-}
-
 async function expireStale(db: SupabaseClient): Promise<void> {
   await db
     .from('agent_actions')
     .update({ status: 'expired' })
     .eq('status', 'pending')
     .lt('expires_at', new Date().toISOString());
+  // An action claimed for execution but never finalised (the function died mid-run)
+  // would stay `executing` forever; after a generous window it is recorded as failed.
+  await db
+    .from('agent_actions')
+    .update({ status: 'failed', executed_at: new Date().toISOString(), result_status: 500, result: { error: 'executor_died' } as never })
+    .eq('status', 'executing')
+    .lt('decided_at', new Date(Date.now() - 5 * 60_000).toISOString());
 }
 
 /** Agent entry point: validate, apply the grant, then queue or run. */
@@ -135,7 +117,7 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
   if (!operation) return { ok: false, httpStatus: 404, error: 'unknown_operation' };
 
   const grants = await loadGrants(agent.db, agent.tokenId);
-  const mode = effectiveMode(operation, grants.get(operation.id));
+  let mode = effectiveMode(operation, grants.get(operation.id));
   if (mode === 'deny') return { ok: false, httpStatus: 403, error: 'operation_denied' };
 
   if (operation.requiresId && !(input.id && UUID.test(input.id))) {
@@ -180,6 +162,20 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
     return { ok: false, httpStatus: 429, error: 'too_many_pending', detail: `Max ${MAX_PENDING_PER_TOKEN} pending actions per token.` };
   }
 
+  // `allow` may carry a daily ceiling; beyond it the action waits for a human.
+  if (mode === 'allow') {
+    const { data: g } = await agent.db
+      .from('agent_grants').select('daily_limit').eq('token_id', agent.tokenId).eq('operation', operation.id).maybeSingle();
+    const limit = (g as { daily_limit: number | null } | null)?.daily_limit ?? null;
+    if (limit != null) {
+      const { count: used } = await agent.db
+        .from('agent_actions').select('id', { count: 'exact', head: true })
+        .eq('token_id', agent.tokenId).eq('operation', operation.id).eq('mode', 'allow')
+        .gte('created_at', utcDayStart());
+      if (limitReached(limit, used ?? 0)) mode = 'approve';
+    }
+  }
+
   let ownerSession: AdminSession | null = null;
   if (mode === 'allow') {
     const { data: token } = await agent.db.from('agent_tokens').select('created_by').eq('id', agent.tokenId).maybeSingle();
@@ -196,6 +192,17 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
     }
   }
 
+  // Remember what the target looks like now (approvals diff against this).
+  let snapshot: Snapshot | null = null;
+  const target = OPERATION_TARGETS[operation.id];
+  if (target && input.id) {
+    const { data: current } = await agent.db.from(target.table).select('*').eq('id', input.id).maybeSingle();
+    if (!current || isMissing(target.table, current as Record<string, unknown>)) {
+      return { ok: false, httpStatus: 404, error: 'target_not_found', detail: `${operation.id}: no such record (or it was deleted).` };
+    }
+    snapshot = takeSnapshot(current as Record<string, unknown>, body, target.entity);
+  }
+
   const now = new Date();
   const insert = {
     token_id: agent.tokenId,
@@ -207,6 +214,7 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
     params: input.id ? { id: input.id } : {},
     body,
     request_hash: requestHash,
+    snapshot: snapshot as never,
     summary,
     status: mode === 'allow' ? 'executing' : 'pending',
     decided_by: ownerSession?.id ?? null,
@@ -224,10 +232,32 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
     return { ok: false, httpStatus: 500, error: 'queue_failed' };
   }
 
-  if (mode === 'approve') return { ok: true, status: 'pending_approval', action: created as ActionRow };
+  if (mode === 'approve') {
+    await announcePending(agent, created as ActionRow);
+    return { ok: true, status: 'pending_approval', action: created as ActionRow };
+  }
 
   const finished = await runAction(agent.db, created as ActionRow, ownerSession!);
   return { ok: true, status: finished.status === 'executed' ? 'executed' : 'failed', action: finished };
+}
+
+/** Best-effort heads-up to the admin (never fails the proposal). */
+async function announcePending(agent: AgentContext, row: ActionRow): Promise<void> {
+  try {
+    const [{ data: tok }, { count }] = await Promise.all([
+      agent.db.from('agent_tokens').select('name').eq('id', agent.tokenId).maybeSingle(),
+      agent.db.from('agent_actions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    ]);
+    await notifyPending({
+      agentName: (tok as { name: string } | null)?.name ?? 'agent',
+      operation: row.operation,
+      tier: row.tier,
+      summary: row.summary,
+      pendingCount: count ?? 1,
+    });
+  } catch {
+    /* notifications are optional */
+  }
 }
 
 type HandlerResult = { status: number; body: unknown };
@@ -239,10 +269,6 @@ function truncate(value: unknown): unknown {
 }
 
 async function invokeHandler(operation: Operation, row: ActionRow, session: AdminSession): Promise<HandlerResult> {
-  const mod = await operation.load();
-  const handler = mod[row.method] as ((req: Request, ctx: { params: { id: string } }) => Promise<Response>) | undefined;
-  if (typeof handler !== 'function') return { status: 501, body: { error: 'handler_missing' } };
-
   const request = new Request(`http://agent.internal/api/admin${row.path}`, {
     method: row.method,
     headers: { 'content-type': 'application/json', 'user-agent': 'vytanexa-agent-executor' },
@@ -250,6 +276,11 @@ async function invokeHandler(operation: Operation, row: ActionRow, session: Admi
   });
 
   try {
+    // Loading the route module can itself throw (bad import, missing dependency);
+    // it must be inside the try so the action is recorded as failed, not left `executing`.
+    const mod = await operation.load();
+    const handler = mod[row.method] as ((req: Request, ctx: { params: { id: string } }) => Promise<Response>) | undefined;
+    if (typeof handler !== 'function') return { status: 501, body: { error: 'handler_missing' } };
     const response = await runAsAgent({ session, tokenId: row.token_id, actionId: row.id }, () =>
       handler(request, { params: { id: row.params.id ?? '' } })
     );
@@ -289,6 +320,24 @@ export async function runAction(db: SupabaseClient, row: ActionRow, session: Adm
   return (data as ActionRow) ?? { ...row, status: ok ? 'executed' : 'failed' };
 }
 
+/** Review for the approver: diff + stale detection against the live target. */
+export async function reviewFor(db: SupabaseClient, row: ActionRow): Promise<Review> {
+  const target = OPERATION_TARGETS[row.operation];
+  let current: Record<string, unknown> | null = null;
+  if (target && row.params.id) {
+    const { data } = await db.from(target.table).select('*').eq('id', row.params.id).maybeSingle();
+    current = (data as Record<string, unknown> | null) ?? null;
+  }
+  return buildReview({
+    operation: row.operation,
+    method: row.method,
+    body: row.body,
+    hasTarget: Boolean(target && row.params.id),
+    snapshot: row.snapshot,
+    current,
+  });
+}
+
 export type DecideResult =
   | { ok: true; action: ActionRow }
   | { ok: false; httpStatus: number; error: string };
@@ -299,7 +348,8 @@ export async function decideAction(
   actionId: string,
   decision: 'approve' | 'decline',
   approver: AdminSession,
-  note?: string
+  note?: string,
+  acknowledgeStale = false
 ): Promise<DecideResult> {
   await expireStale(db);
   const { data: current } = await db.from('agent_actions').select('*').eq('id', actionId).maybeSingle();
@@ -330,6 +380,13 @@ export async function decideAction(
       .eq('id', actionId).eq('status', 'pending')
       .select('*').maybeSingle();
     return data ? { ok: true, action: data as ActionRow } : { ok: false, httpStatus: 409, error: 'already_decided' };
+  }
+
+  // The target changed (or vanished) after the agent looked at it: the approver
+  // must explicitly accept that, otherwise they would approve a stale diff.
+  if (!acknowledgeStale) {
+    const review = await reviewFor(db, row);
+    if (review.stale) return { ok: false, httpStatus: 409, error: review.target_missing ? 'target_missing' : 'target_changed' };
   }
 
   // Atomic claim: only one approver wins, and only while not expired.

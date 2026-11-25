@@ -384,7 +384,7 @@ after filter (suggest relaxing filters), network error (retry button).
 ### Structure
 Transparent→solid topbar (80px threshold) → Gradient hero card (photo,
 name, specialty, rating, tier/popular/experience badges) → Trust strip
-(BMDC, languages) → Sticky 4-tab bar (Info/Chambers/Reviews/Hospitals)
+(registration, languages) → Sticky 4-tab bar (Info/Chambers/Reviews/Hospitals)
 → Sticky bottom action bar (fee + "অ্যাপয়েন্টমেন্ট অনুরোধ" CTA, replaces
 bottom nav on this page).
 

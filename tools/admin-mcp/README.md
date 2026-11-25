@@ -74,10 +74,11 @@ For a scheduled/unattended agent, create a second token with `array['read']` onl
 ### 4. Build the server
 
 ```bash
-cd tools/admin-mcp
-npm install
-npm run build
+npm install            # from the repo root (tools/admin-mcp is a workspace)
+npm run build --workspace=tools/admin-mcp
 ```
+
+This bundles the shared tool package (`packages/agent-mcp`, MCP SDK v2) into a single `dist/index.js`.
 
 ## Connect an agent
 
@@ -117,9 +118,43 @@ claude mcp add vytanexa-admin \
 }
 ```
 
+**Remote (no local install): `https://<your-admin-domain>/api/mcp`**
+
+The admin app also serves the same tools over Streamable HTTP (stateless). Use it from clients that can send a custom header; auth is the same agent token:
+
+```bash
+claude mcp add --transport http vytanexa-admin https://<your-admin-domain>/api/mcp \
+  --header "Authorization: Bearer vtx_agent_..."
+```
+
+```json
+{ "mcp": { "vytanexa-admin": { "type": "remote", "url": "https://<your-admin-domain>/api/mcp",
+  "headers": { "Authorization": "Bearer vtx_agent_..." }, "enabled": true } } }
+```
+
+- The tool list follows the token: no `moderate`/`propose` scope → read-only tools. Add `?mode=shadow` or `?mode=read_only` to narrow further (it can never widen).
+- Every call runs the real `/api/agent/*` handler, so token checks, scopes, daily caps, grants, approvals and audit apply exactly as for stdio. The `AGENT_API_ENABLED` kill switch covers it too.
+- Browser requests (anything with an `Origin` header) are refused.
+- Claude.ai / Desktop / mobile use OAuth instead of a static header: see the next section.
+
+### Connect Claude.ai (OAuth)
+
+The admin app is its own OAuth 2.1 authorization server (design: `docs/adr/0001-oauth-for-remote-mcp.md`).
+
+1. On the admin deployment set `AGENT_API_ENABLED=true` and `ADMIN_PUBLIC_URL=https://<your-admin-domain>` (the exact origin you will give Claude; no path). Optional: `OAUTH_REDIRECT_HOSTS=host1,host2` to allow more https redirect hosts (Claude's `claude.ai` and loopback addresses are always allowed). Redeploy.
+2. Claude.ai → Settings → Connectors → Add custom connector → URL `https://<your-admin-domain>/api/mcp`.
+3. Claude opens the consent page. Sign in as a **super_admin**, check the client name/redirect host, untick any scope you don't want, **Approve**.
+4. The connection appears in **Agent Access** as `OAuth: <client>` (90-day lifetime, daily cap 200). Set its per-operation modes there (new connections default to approval-gated); **Revoke** there kills it at once.
+
+Notes: access tokens last 1 h, refresh tokens rotate on every use (a replayed one revokes the connection); tokens only work on `/api/mcp`, not on `/api/agent/*`. If you later change domains, reconnect: the resource URL is part of the token. Custom-connector availability depends on your Claude plan.
+
 **Hermes / any other MCP client**: register a local stdio server with the command and environment above (use that client's own MCP config format).
 
 Keep the token out of git: put the config file in a gitignored location or inject the token from your shell environment.
+
+## Shadow mode (recommended first step for moderation)
+
+Set `VYTANEXA_SHADOW_ONLY=true` for the agent. It then gets the read tools, `get_moderation_playbook` and `suggest_moderation` only: it records what it *would* decide for each pending review/question/report and changes nothing. You keep moderating as usual; the **/agent** page compares its suggestions with your final decisions (agreement %, "false approvals" = agent said approve, you rejected). A category shows ✅ only after at least 50 decisions with 95%+ agreement and at most 1% false approvals. Items the agent moderated itself never count. The token needs the `moderate` scope.
 
 ## Suggested rollout
 
