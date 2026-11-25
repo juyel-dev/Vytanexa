@@ -1,0 +1,13 @@
+{
+  "_doc": "Explicit interaction-state scenarios. Allowed step kinds: click, hover, fill, press, waitFor, wait. Never submit forms: non-GET requests are blocked during state captures.",
+  "scenarios": [
+    { "id": "home-location-picker", "route": "/", "description": "Location picker open",
+      "steps": [{ "click": "button:has-text('Select location')" }, { "wait": 600 }] },
+    { "id": "home-emergency-fab", "route": "/", "description": "Emergency FAB expanded",
+      "steps": [{ "click": "button[aria-label*='mergency' i]" }, { "wait": 600 }] },
+    { "id": "doctors-filter-cardiology", "route": "/doctors", "description": "Specialty filter applied",
+      "steps": [{ "click": "button:has-text('Cardiology')" }, { "wait": 800 }] },
+    { "id": "search-typed", "route": "/search", "description": "Search with a query typed",
+      "steps": [{ "fill": ["input", "cardio"] }, { "wait": 1000 }] }
+  ]
+}

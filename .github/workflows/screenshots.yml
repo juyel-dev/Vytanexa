@@ -35,6 +35,10 @@ on:
         type: choice
         options: [anonymous, authenticated, both]
         default: anonymous
+      states:
+        description: 'Interaction states from tools/screenshots/states.json: "none", "all" or comma-separated ids'
+        type: string
+        default: none
       publish:
         description: Also publish images to the screenshots-preview branch
         type: boolean
@@ -55,6 +59,7 @@ env:
   SCREENSHOT_THEMES: ${{ inputs.themes }}
   SCREENSHOT_VIEWPORTS: ${{ inputs.viewports }}
   SCREENSHOT_AUTH: ${{ inputs.auth }}
+  SCREENSHOT_STATES: ${{ inputs.states }}
   SCREENSHOT_AUTH_STATE: ${{ secrets.SCREENSHOT_AUTH_STATE }}
 
 jobs:
