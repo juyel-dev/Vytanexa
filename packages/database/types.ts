@@ -4,9 +4,7 @@
  * Do not hand-edit — regenerate after any migration change instead.
  *
  * Source project: Vytanexa (ref: lfrvzdhonsnemdfmxthw)
- * Regenerated: after migrations 0017-0019 (blood_donors login-gate:
- * user_id + verification_status replacing is_active, view re-gated to
- * authenticated only)
+ * Regenerated: 2026-11-25 (agent/MCP tables, OAuth tables, doctor registration_no/registration_council)
  */
 
 export type Json =
@@ -102,6 +100,252 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      agent_actions: {
+        Row: {
+          body: Json | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          executed_at: string | null
+          expires_at: string
+          id: string
+          method: string
+          mode: string
+          operation: string
+          params: Json
+          path: string
+          request_hash: string
+          result: Json | null
+          result_status: number | null
+          snapshot: Json | null
+          status: string
+          summary: string | null
+          tier: string
+          token_id: string
+        }
+        Insert: {
+          body?: Json | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          executed_at?: string | null
+          expires_at: string
+          id?: string
+          method: string
+          mode: string
+          operation: string
+          params?: Json
+          path: string
+          request_hash: string
+          result?: Json | null
+          result_status?: number | null
+          snapshot?: Json | null
+          status?: string
+          summary?: string | null
+          tier: string
+          token_id: string
+        }
+        Update: {
+          body?: Json | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          executed_at?: string | null
+          expires_at?: string
+          id?: string
+          method?: string
+          mode?: string
+          operation?: string
+          params?: Json
+          path?: string
+          request_hash?: string
+          result?: Json | null
+          result_status?: number | null
+          snapshot?: Json | null
+          status?: string
+          summary?: string | null
+          tier?: string
+          token_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_actions_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "admin_users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_actions_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "agent_tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_grants: {
+        Row: {
+          daily_limit: number | null
+          mode: string
+          operation: string
+          token_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          daily_limit?: number | null
+          mode: string
+          operation: string
+          token_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          daily_limit?: number | null
+          mode?: string
+          operation?: string
+          token_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_grants_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "agent_tokens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_grants_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "admin_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_suggestions: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          reason: string
+          suggested_action: string
+          token_id: string
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          reason: string
+          suggested_action: string
+          token_id: string
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          reason?: string
+          suggested_action?: string
+          token_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_suggestions_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "agent_tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_tokens: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          daily_action_cap: number
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          last_used_at: string | null
+          name: string
+          revoked_at: string | null
+          scopes: string[]
+          token_hash: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          daily_action_cap?: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          last_used_at?: string | null
+          name: string
+          revoked_at?: string | null
+          scopes?: string[]
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          daily_action_cap?: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          scopes?: string[]
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_tokens_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "admin_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_usage: {
+        Row: {
+          actions: number
+          day: string
+          token_id: string
+        }
+        Insert: {
+          actions?: number
+          day: string
+          token_id: string
+        }
+        Update: {
+          actions?: number
+          day?: string
+          token_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_usage_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "agent_tokens"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ambulance_services: {
         Row: {
@@ -425,8 +669,11 @@ export type Database = {
       audit_logs: {
         Row: {
           action: string
+          actor_type: string
           admin_id: string | null
           after_data: Json | null
+          agent_action_id: string | null
+          agent_token_id: string | null
           before_data: Json | null
           created_at: string
           entity_id: string | null
@@ -436,8 +683,11 @@ export type Database = {
         }
         Insert: {
           action: string
+          actor_type?: string
           admin_id?: string | null
           after_data?: Json | null
+          agent_action_id?: string | null
+          agent_token_id?: string | null
           before_data?: Json | null
           created_at?: string
           entity_id?: string | null
@@ -447,8 +697,11 @@ export type Database = {
         }
         Update: {
           action?: string
+          actor_type?: string
           admin_id?: string | null
           after_data?: Json | null
+          agent_action_id?: string | null
+          agent_token_id?: string | null
           before_data?: Json | null
           created_at?: string
           entity_id?: string | null
@@ -464,7 +717,50 @@ export type Database = {
             referencedRelation: "admin_users"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "audit_logs_agent_token_id_fkey"
+            columns: ["agent_token_id"]
+            isOneToOne: false
+            referencedRelation: "agent_tokens"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      audit_logs_pre_agent_20261121: {
+        Row: {
+          action: string | null
+          admin_id: string | null
+          after_data: Json | null
+          before_data: Json | null
+          created_at: string | null
+          entity_id: string | null
+          entity_type: string | null
+          id: number | null
+          ip_address: unknown
+        }
+        Insert: {
+          action?: string | null
+          admin_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: number | null
+          ip_address?: unknown
+        }
+        Update: {
+          action?: string | null
+          admin_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: number | null
+          ip_address?: unknown
+        }
+        Relationships: []
       }
       blood_bank_inventory: {
         Row: {
@@ -828,8 +1124,6 @@ export type Database = {
       doctors: {
         Row: {
           bio_translations: Json
-          registration_no: string | null
-          registration_council: string | null
           category_id: string
           consultation_fee_max: number | null
           consultation_fee_min: number | null
@@ -847,6 +1141,8 @@ export type Database = {
           photo_url: string | null
           rating_avg: number
           rating_count: number
+          registration_council: string | null
+          registration_no: string | null
           search_aliases: string[]
           slug: string
           treats_conditions: string[]
@@ -857,8 +1153,6 @@ export type Database = {
         }
         Insert: {
           bio_translations?: Json
-          registration_no?: string | null
-          registration_council?: string | null
           category_id: string
           consultation_fee_max?: number | null
           consultation_fee_min?: number | null
@@ -876,6 +1170,8 @@ export type Database = {
           photo_url?: string | null
           rating_avg?: number
           rating_count?: number
+          registration_council?: string | null
+          registration_no?: string | null
           search_aliases?: string[]
           slug: string
           treats_conditions?: string[]
@@ -886,8 +1182,6 @@ export type Database = {
         }
         Update: {
           bio_translations?: Json
-          registration_no?: string | null
-          registration_council?: string | null
           category_id?: string
           consultation_fee_max?: number | null
           consultation_fee_min?: number | null
@@ -905,6 +1199,8 @@ export type Database = {
           photo_url?: string | null
           rating_avg?: number
           rating_count?: number
+          registration_council?: string | null
+          registration_no?: string | null
           search_aliases?: string[]
           slug?: string
           treats_conditions?: string[]
@@ -1180,45 +1476,6 @@ export type Database = {
           },
         ]
       }
-      push_subscriptions: {
-        Row: {
-          auth: string
-          created_at: string
-          endpoint: string
-          failed_count: number
-          id: string
-          last_seen_at: string
-          locale: string | null
-          p256dh: string
-          user_agent: string | null
-          user_id: string | null
-        }
-        Insert: {
-          auth: string
-          created_at?: string
-          endpoint: string
-          failed_count?: number
-          id?: string
-          last_seen_at?: string
-          locale?: string | null
-          p256dh: string
-          user_agent?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          auth?: string
-          created_at?: string
-          endpoint?: string
-          failed_count?: number
-          id?: string
-          last_seen_at?: string
-          locale?: string | null
-          p256dh?: string
-          user_agent?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
       notifications: {
         Row: {
           body: string
@@ -1272,6 +1529,211 @@ export type Database = {
             columns: ["target_user_id"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      oauth_auth_requests: {
+        Row: {
+          client_id: string
+          code_challenge: string
+          consumed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          nonce: string
+          redirect_uri: string
+          resource: string
+          scopes: string[]
+          state: string | null
+        }
+        Insert: {
+          client_id: string
+          code_challenge: string
+          consumed_at?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          nonce: string
+          redirect_uri: string
+          resource: string
+          scopes: string[]
+          state?: string | null
+        }
+        Update: {
+          client_id?: string
+          code_challenge?: string
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          nonce?: string
+          redirect_uri?: string
+          resource?: string
+          scopes?: string[]
+          state?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "oauth_auth_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "oauth_clients"
+            referencedColumns: ["client_id"]
+          },
+        ]
+      }
+      oauth_clients: {
+        Row: {
+          client_id: string
+          client_name: string
+          created_at: string
+          last_used_at: string | null
+          redirect_uris: string[]
+        }
+        Insert: {
+          client_id: string
+          client_name: string
+          created_at?: string
+          last_used_at?: string | null
+          redirect_uris: string[]
+        }
+        Update: {
+          client_id?: string
+          client_name?: string
+          created_at?: string
+          last_used_at?: string | null
+          redirect_uris?: string[]
+        }
+        Relationships: []
+      }
+      oauth_codes: {
+        Row: {
+          client_id: string
+          code_challenge: string
+          code_hash: string
+          expires_at: string
+          grant_id: string
+          redirect_uri: string
+          resource: string
+          used_at: string | null
+        }
+        Insert: {
+          client_id: string
+          code_challenge: string
+          code_hash: string
+          expires_at: string
+          grant_id: string
+          redirect_uri: string
+          resource: string
+          used_at?: string | null
+        }
+        Update: {
+          client_id?: string
+          code_challenge?: string
+          code_hash?: string
+          expires_at?: string
+          grant_id?: string
+          redirect_uri?: string
+          resource?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "oauth_codes_grant_id_fkey"
+            columns: ["grant_id"]
+            isOneToOne: false
+            referencedRelation: "oauth_grants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      oauth_grants: {
+        Row: {
+          agent_token_id: string
+          client_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          resource: string
+          scopes: string[]
+        }
+        Insert: {
+          agent_token_id: string
+          client_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          resource: string
+          scopes: string[]
+        }
+        Update: {
+          agent_token_id?: string
+          client_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          resource?: string
+          scopes?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "oauth_grants_agent_token_id_fkey"
+            columns: ["agent_token_id"]
+            isOneToOne: true
+            referencedRelation: "agent_tokens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oauth_grants_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "oauth_clients"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "oauth_grants_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "admin_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      oauth_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string
+          grant_id: string
+          kind: string
+          revoked_at: string | null
+          token_hash: string
+          used_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          grant_id: string
+          kind: string
+          revoked_at?: string | null
+          token_hash: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          grant_id?: string
+          kind?: string
+          revoked_at?: string | null
+          token_hash?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "oauth_tokens_grant_id_fkey"
+            columns: ["grant_id"]
+            isOneToOne: false
+            referencedRelation: "oauth_grants"
             referencedColumns: ["id"]
           },
         ]
@@ -1429,6 +1891,45 @@ export type Database = {
           },
         ]
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          failed_count: number
+          id: string
+          last_seen_at: string
+          locale: string | null
+          p256dh: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          failed_count?: number
+          id?: string
+          last_seen_at?: string
+          locale?: string | null
+          p256dh: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          failed_count?: number
+          id?: string
+          last_seen_at?: string
+          locale?: string | null
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       question_upvotes: {
         Row: {
           created_at: string
@@ -1539,6 +2040,30 @@ export type Database = {
           created_at?: string
           id?: number
           limit_key?: string
+        }
+        Relationships: []
+      }
+      rating_seed_backup: {
+        Row: {
+          backed_up_at: string
+          entity_id: string
+          entity_type: Database["public"]["Enums"]["entity_type"]
+          rating_avg: number
+          rating_count: number
+        }
+        Insert: {
+          backed_up_at?: string
+          entity_id: string
+          entity_type: Database["public"]["Enums"]["entity_type"]
+          rating_avg: number
+          rating_count: number
+        }
+        Update: {
+          backed_up_at?: string
+          entity_id?: string
+          entity_type?: Database["public"]["Enums"]["entity_type"]
+          rating_avg?: number
+          rating_count?: number
         }
         Relationships: []
       }
@@ -1961,42 +2486,38 @@ export type Database = {
       }
     }
     Functions: {
+      agent_consume_quota: {
+        Args: { p_amount: number; p_cap: number; p_token_id: string }
+        Returns: boolean
+      }
       check_rate_limit: {
         Args: { p_key: string; p_max_count: number; p_window: string }
         Returns: boolean
       }
+      delete_my_account: { Args: never; Returns: string }
       get_donor_phone: { Args: { p_donor_id: string }; Returns: string }
-      register_blood_donor: {
-        Args: {
-          p_name: string
-          p_phone: string
-          p_blood_group: string
-          p_location_id: string
-          p_consent: boolean
-        }
-        Returns: string
-      }
-      register_push_subscription: {
-        Args: {
-          p_endpoint: string
-          p_p256dh: string
-          p_auth: string
-          p_locale?: string
-          p_user_agent?: string
-        }
-        Returns: string
-      }
-      unregister_push_subscription: { Args: { p_endpoint: string }; Returns: string }
-      prune_push_subscriptions: { Args: Record<PropertyKey, never>; Returns: number }
-      delete_my_account: { Args: Record<PropertyKey, never>; Returns: string }
-      list_blood_donors: {
-        Args: { p_blood_group?: string; p_location_id?: string; p_limit?: number }
+      get_my_questions: {
+        Args: never
         Returns: {
+          answer_count: number
+          created_at: string
           id: string
-          name: string
-          blood_group: string
-          location_id: string
-          last_donated_at: string | null
+          status: Database["public"]["Enums"]["moderation_status"]
+          title: string
+          upvote_count: number
+        }[]
+      }
+      get_my_reviews: {
+        Args: never
+        Returns: {
+          admin_reply: string
+          created_at: string
+          entity_id: string
+          entity_type: Database["public"]["Enums"]["entity_type"]
+          id: string
+          rating: number
+          review_text: string
+          status: Database["public"]["Enums"]["moderation_status"]
         }[]
       }
       get_trending_searches: {
@@ -2007,9 +2528,108 @@ export type Database = {
         }[]
       }
       is_admin: { Args: never; Returns: boolean }
+      list_blood_donors: {
+        Args: {
+          p_blood_group?: string
+          p_limit?: number
+          p_location_id?: string
+        }
+        Returns: {
+          blood_group: string
+          id: string
+          last_donated_at: string
+          location_id: string
+          name: string
+        }[]
+      }
+      prune_push_subscriptions: { Args: never; Returns: number }
+      refresh_entity_rating: {
+        Args: {
+          p_id: string
+          p_type: Database["public"]["Enums"]["entity_type"]
+        }
+        Returns: undefined
+      }
+      register_blood_donor: {
+        Args: {
+          p_blood_group: string
+          p_consent: boolean
+          p_location_id: string
+          p_name: string
+          p_phone: string
+        }
+        Returns: string
+      }
+      register_push_subscription: {
+        Args: {
+          p_auth: string
+          p_endpoint: string
+          p_locale?: string
+          p_p256dh: string
+          p_user_agent?: string
+        }
+        Returns: string
+      }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      submit_answer: {
+        Args: { p_author_name: string; p_body: string; p_question_id: string }
+        Returns: Json
+      }
+      submit_data_report: {
+        Args: {
+          p_detail?: string
+          p_entity_id: string
+          p_entity_type: Database["public"]["Enums"]["entity_type"]
+          p_reason: string
+        }
+        Returns: Json
+      }
+      submit_patient_lead: {
+        Args: {
+          p_chamber_id: string
+          p_doctor_id: string
+          p_message?: string
+          p_patient_name: string
+          p_patient_phone: string
+          p_preferred_time?: string
+        }
+        Returns: Json
+      }
+      submit_poll_vote: {
+        Args: { p_option_id: string; p_poll_id: string; p_voter_key?: string }
+        Returns: Json
+      }
+      submit_question: {
+        Args: {
+          p_author_name: string
+          p_author_phone: string
+          p_body: string
+          p_category_id: string
+          p_is_anonymous: boolean
+          p_title: string
+        }
+        Returns: Json
+      }
+      submit_review: {
+        Args: {
+          p_entity_id: string
+          p_entity_type: Database["public"]["Enums"]["entity_type"]
+          p_rating: number
+          p_review_text: string
+          p_reviewer_name: string
+        }
+        Returns: Json
+      }
+      toggle_question_upvote: {
+        Args: { p_question_id: string; p_voter_key: string }
+        Returns: Json
+      }
       unaccent: { Args: { "": string }; Returns: string }
+      unregister_push_subscription: {
+        Args: { p_endpoint: string }
+        Returns: string
+      }
     }
     Enums: {
       ad_placement: "homepage_banner" | "native_feed"
