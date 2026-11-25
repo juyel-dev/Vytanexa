@@ -1,14 +1,9 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
-
-const schema = z.object({
-  logo_url: z.string().trim().nullable().optional(),
-  favicon_url: z.string().trim().nullable().optional(),
-});
+import { themeSettingsSchema as schema } from '@/lib/validations/app-settings';
 
 /**
  * POST /api/admin/app-settings/theme — publish logo/favicon.

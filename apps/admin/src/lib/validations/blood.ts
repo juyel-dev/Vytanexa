@@ -43,3 +43,6 @@ export const donorSchema = z.object({
   verification_status: z.enum(['pending', 'verified', 'rejected', 'suspended']).optional(),
 });
 export type DonorInput = z.infer<typeof donorSchema>;
+
+/** Partial edit of a donor record (verification has its own operation). */
+export const donorPatchSchema = donorSchema.partial();

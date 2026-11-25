@@ -1,22 +1,9 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
-
-const schema = z.object({
-  app_name: z.string().trim().min(1).optional(),
-  default_locale: z.string().trim().min(2).max(5).optional(),
-  supported_locales: z.array(z.string().trim().min(2).max(5)).min(1).optional(),
-  seo_defaults: z
-    .object({
-      title: z.string().trim().optional().default(''),
-      description: z.string().trim().optional().default(''),
-      og_image: z.string().trim().optional().default(''),
-    })
-    .optional(),
-});
+import { generalSettingsSchema as schema } from '@/lib/validations/app-settings';
 
 /**
  * POST /api/admin/app-settings/general — super_admin only (A15 Settings).
