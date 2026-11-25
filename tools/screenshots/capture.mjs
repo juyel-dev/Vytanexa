@@ -16,6 +16,8 @@ const devicesToRun = [
   { name: 'desktop', viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, isMobile: false },
   { name: 'mobile', ...devices['iPhone 13'] }
 ];
+// SCREENSHOT_ANON=1: capture every route as an anonymous visitor (used in CI; no login state).
+const anon = process.env.SCREENSHOT_ANON === '1';
 const publicRoutes = new Set(['/onboarding', '/auth/login', '/auth/verify', '/offline']);
 
 async function walk(dir) {
@@ -101,7 +103,7 @@ for (const device of devicesToRun) {
   report.devices[device.name] = deviceReport;
   try {
     for (const route of routes) {
-      const isPublic = publicRoutes.has(route);
+      const isPublic = anon || publicRoutes.has(route);
       if (!isPublic && !authAvailable) {
         deviceReport.skipped.push({ route, reason: 'Run npm run screenshots:auth to create a local signed-in session.' });
         report.skippedProtectedRoutes.push(route);
@@ -144,7 +146,7 @@ for (const device of devicesToRun) {
         await page.screenshot({ path: path.join(routeDir, `${safeName}.viewport.png`), fullPage: false, animations: 'disabled' });
         const finalUrl = page.url();
         const status = response?.status() ?? null;
-        const redirectedToAuth = !isPublic && new URL(finalUrl).pathname.startsWith('/auth/');
+        const redirectedToAuth = !isPublic && !anon && new URL(finalUrl).pathname.startsWith('/auth/');
         const item = { route, status, finalUrl, pageErrors };
         if ((status && status >= 400) || redirectedToAuth || pageErrors.length) {
           deviceReport.failed.push({ ...item, reason: redirectedToAuth ? 'Protected route redirected to authentication; session may be expired or unauthorized.' : 'HTTP error or browser page error.' });
