@@ -1,0 +1,39 @@
+name: Screenshots
+
+# Manual: captures desktop + mobile screenshots of the deployed user app as an
+# anonymous visitor and uploads them as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Site to capture
+        default: https://vytanexa-web.vercel.app
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install screenshot tooling
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Capture
+        env:
+          SCREENSHOT_BASE_URL: ${{ inputs.base_url }}
+          SCREENSHOT_ANON: "1"
+        run: node tools/screenshots/capture.mjs
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: artifacts/screenshots
+          retention-days: 14
