@@ -5,6 +5,7 @@ import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { slugify } from '@/lib/location-utils';
+import { locationImportSchema } from '@/lib/validations/locations';
 
 /**
  * POST /api/admin/locations/import — CSV bulk import (A04 "Bulk Import").
@@ -23,20 +24,7 @@ import { slugify } from '@/lib/location-utils';
  * on slug.
  */
 
-const importRowSchema = z.object({
-  state_bn: z.string().trim().default(''),
-  state_en: z.string().trim().default(''),
-  district_bn: z.string().trim().default(''),
-  district_en: z.string().trim().default(''),
-  sub_district_bn: z.string().trim().default(''),
-  sub_district_en: z.string().trim().default(''),
-  slug: z.string().trim().optional().default(''),
-  latitude: z.string().trim().optional().default(''),
-  longitude: z.string().trim().optional().default(''),
-});
-type Row = z.infer<typeof importRowSchema>;
-
-const importBodySchema = z.object({ rows: z.array(importRowSchema).min(1).max(5000) });
+type Row = z.infer<typeof locationImportSchema>['rows'][number];
 
 type Skip = { row: number; reason: string };
 
@@ -52,7 +40,7 @@ function baseSlug(...names: string[]): string {
 
 export async function POST(request: Request) {
   const session = await requireRole('admin');
-  const parsed = importBodySchema.safeParse(await request.json());
+  const parsed = locationImportSchema.safeParse(await request.json());
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ CSV ডেটা' }, { status: 400 });
   }

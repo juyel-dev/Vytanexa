@@ -1,26 +1,9 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
-
-const linkSchema = z.object({ label: z.string().trim().min(1), href: z.string().trim().min(1) });
-const schema = z.object({
-  footer_links: z.array(linkSchema).max(20).optional(),
-  social_links: z
-    .object({
-      facebook: z.string().trim().optional().default(''),
-      instagram: z.string().trim().optional().default(''),
-      twitter: z.string().trim().optional().default(''),
-      youtube: z.string().trim().optional().default(''),
-    })
-    .optional(),
-  contact_phone: z.string().trim().nullable().optional(),
-  contact_email: z.string().trim().nullable().optional(),
-  contact_whatsapp: z.string().trim().nullable().optional(),
-  tagline: z.string().trim().optional().default(''),
-});
+import { footerSettingsSchema as schema } from '@/lib/validations/app-settings';
 
 /**
  * POST /api/admin/app-settings/footer — super_admin only.

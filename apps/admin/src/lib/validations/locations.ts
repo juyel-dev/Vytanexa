@@ -48,3 +48,17 @@ export type LocationCreateInput = z.infer<typeof locationCreateSchema>;
 
 export const locationUpdateSchema = baseLocationSchema.partial();
 export type LocationUpdateInput = z.infer<typeof locationUpdateSchema>;
+
+/** Bulk import body; rows match the downloadable CSV template. */
+const locationImportRowSchema = z.object({
+  state_bn: z.string().trim().default(''),
+  state_en: z.string().trim().default(''),
+  district_bn: z.string().trim().default(''),
+  district_en: z.string().trim().default(''),
+  sub_district_bn: z.string().trim().default(''),
+  sub_district_en: z.string().trim().default(''),
+  slug: z.string().trim().optional().default(''),
+  latitude: z.string().trim().optional().default(''),
+  longitude: z.string().trim().optional().default(''),
+});
+export const locationImportSchema = z.object({ rows: z.array(locationImportRowSchema).min(1).max(5000) });
