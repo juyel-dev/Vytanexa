@@ -12,6 +12,7 @@ Capture exactly what is requested — nothing more. Manual only (`workflow_dispa
 | themes | light / dark / both | The app currently has no dark theme; identical dark captures are flagged in the report. |
 | viewports | desktop / mobile / both | desktop = 1440×1000 @1x; mobile = Playwright `iPhone 13`. |
 | auth | anonymous / authenticated / both | `authenticated` needs the `SCREENSHOT_AUTH_STATE` secret (base64 Playwright storage state of a dedicated test account). |
+| states | none / all / ids | Configured interaction states from `tools/screenshots/states.json` (menu open, filter applied, typed query…). Steps are limited to click/hover/fill/press/waitFor/wait and all non-GET requests are blocked, so nothing is ever submitted or modified. Output: `states/{viewport}/{id}.png`. |
 | publish | true / false | Also push PNGs + reports to the `screenshots-preview` branch (images/reports only). |
 
 Nothing is ever "all" by default: an empty or invalid selection fails in the `validate` job, before any install or build. Page ids come from route discovery (`apps/web/src/app`), so new pages appear automatically; dynamic routes are resolved from `routes.json` and the site's sitemap, and unresolved templates are reported.
