@@ -113,7 +113,7 @@ export function registerAgentTools(server: McpServer, opts: { api: AgentApi; mod
     {
       title: 'List operations',
       description:
-        'List every admin operation this token may propose, with its mode: "allow" (runs immediately), "approve" (queued until a human approves it in the admin panel) or "deny". Includes body field names. Call this before proposing anything.',
+        'List every admin operation this token may propose, with its mode: "allow" (runs immediately), "approve" (queued until a human approves it in the admin panel) or "deny". Includes body field names (body_fields), fields that are forbidden (forbidden_fields), the tier, and needs_super_admin_approval. Call this before proposing anything.',
       inputSchema: z.object({}),
       annotations: READ,
     },
@@ -125,7 +125,7 @@ export function registerAgentTools(server: McpServer, opts: { api: AgentApi; mod
     {
       title: 'Query admin data',
       description:
-        'Read admin data (doctors, hospitals, categories, locations, articles, polls, ads, ambulance, custom_pages, subscription_plans, subscriptions, leads, blood_donors, notifications, audit_logs, app_settings). Personal data (names/phones of patients and donors, IPs) is never returned. Pass id for one record with full detail (e.g. article body).',
+        'Read admin data (doctors, hospitals, categories, locations, articles, polls, ads, ambulance, custom_pages, subscription_plans, subscriptions, leads, blood_donors, notifications, audit_logs, app_settings). Personal data (names/phones of patients and donors, IPs) is never returned; public business contact details of doctors, hospitals and ambulance services (phone, WhatsApp) are. Returns JSON {entity, total, count, next_offset, items}; page with offset until next_offset is null (an offset past the end returns an empty page). Ordering is stable. An unknown filter key returns filter_not_allowed with the allowed keys for that entity. Pass id for one record with full detail (e.g. article body).',
       inputSchema: z.object({
         entity: z.string().describe('Entity name, e.g. "doctors".'),
         id: uuid.optional().describe('Fetch one record with detail fields.'),
@@ -249,7 +249,7 @@ export function registerAgentTools(server: McpServer, opts: { api: AgentApi; mod
     {
       title: 'Propose admin action',
       description:
-        'Propose an admin operation (see list_operations). Depending on the grant it either runs immediately (mode "allow") or is queued for a human to approve/decline in the admin panel (mode "approve", the default). You cannot approve anything yourself. After proposing, tell the human what you proposed and why; poll get_action_status instead of re-proposing. Always give a clear summary of intent.',
+        'Propose an admin operation (see list_operations). Depending on the grant it either runs immediately (mode "allow") or is queued for a human to approve/decline in the admin panel (mode "approve", the default). You cannot approve anything yourself. The body may only contain fields listed for the operation in list_operations; unknown or forbidden fields are rejected with 400. Proposing the identical request again while one is pending returns the existing action (reused_existing_pending: true) instead of creating a duplicate. Critical operations (subscriptions, plans, site settings) can only be approved by a super_admin and are never auto-allowed. After proposing, tell the human what you proposed and why; poll get_action_status instead of re-proposing. Always give a clear summary of intent.',
       inputSchema: z.object({
         operation: z.string().describe('Operation id from list_operations, e.g. "articles.update".'),
         id: uuid.optional().describe('Target record id for operations that need one.'),
