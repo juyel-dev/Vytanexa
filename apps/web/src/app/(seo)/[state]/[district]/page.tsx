@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { TopBarSection } from '@/components/layout/TopBar';
 import { SeoBreadcrumbs } from '@/components/seo/SeoBreadcrumbs';
 import { NearbyDistricts } from '@/components/seo/SeoInternalLinks';
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import {
   getStateBySlug,
   getDistrictBySlug,
@@ -26,7 +26,7 @@ export const dynamicParams = true;
 
 export async function generateStaticParams() {
   try {
-    const supabase = createClient();
+    const supabase = createPublicClient();
     const [states, districts] = await Promise.all([getAllStates(supabase), getAllDistricts(supabase)]);
     const byState = new Map<string, { id: string; slug: string }>();
     for (const s of states) byState.set(s.id, { id: s.id, slug: s.slug });
@@ -43,7 +43,7 @@ export async function generateStaticParams() {
 }
 
 const loadDistrict = cache(async (stateSlug: string, districtSlug: string) => {
-  const supabase = createClient();
+  const supabase = createPublicClient();
   const state = await getStateBySlug(supabase, stateSlug);
   if (!state) return null;
   const district = await getDistrictBySlug(supabase, districtSlug, state.id);

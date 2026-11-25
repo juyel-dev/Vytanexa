@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { TopBarSection } from '@/components/layout/TopBar';
 import { SeoBreadcrumbs } from '@/components/seo/SeoBreadcrumbs';
 import { StateDistrictList, StateSpecialtyGrid } from '@/components/seo/SeoInternalLinks';
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import {
   getStateBySlug,
   getDistrictsForState,
@@ -23,7 +23,7 @@ export const dynamicParams = true;
 export async function generateStaticParams() {
   // Empty locations table → honest zero pages (CHECKPOINT.md §3).
   try {
-    const supabase = createClient();
+    const supabase = createPublicClient();
     const states = await getAllStates(supabase);
     return states.map((s) => ({ state: s.slug }));
   } catch {
@@ -32,7 +32,7 @@ export async function generateStaticParams() {
 }
 
 const loadState = cache(async (stateSlug: string) => {
-  const supabase = createClient();
+  const supabase = createPublicClient();
   const state = await getStateBySlug(supabase, stateSlug);
   if (!state) return null;
   const [districts, categories] = await Promise.all([
