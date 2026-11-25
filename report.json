@@ -1,0 +1,1268 @@
+{
+  "baseURL": "https://vytanexa-web.vercel.app",
+  "generatedAt": "2026-11-25T04:21:37.183Z",
+  "discoveredPageTemplates": [
+    "/",
+    "/[state]",
+    "/[state]/[district]",
+    "/[state]/[district]/[specialty]",
+    "/account",
+    "/account/favorites",
+    "/account/history",
+    "/account/profile",
+    "/account/qa",
+    "/account/reviews",
+    "/auth/login",
+    "/auth/verify",
+    "/community/articles",
+    "/community/articles/[slug]",
+    "/community/polls",
+    "/community/qa",
+    "/community/qa/[id]",
+    "/doctors",
+    "/doctors/[slug]",
+    "/emergency",
+    "/health/blood-services",
+    "/health/lab-tests",
+    "/hospitals",
+    "/hospitals/[slug]",
+    "/more",
+    "/notifications",
+    "/offline",
+    "/onboarding",
+    "/page/[slug]",
+    "/search",
+    "/settings",
+    "/symptoms",
+    "/symptoms/[slug]"
+  ],
+  "routes": [
+    "/",
+    "/account",
+    "/account/favorites",
+    "/account/history",
+    "/account/profile",
+    "/account/qa",
+    "/account/reviews",
+    "/assam",
+    "/assam/kamrup",
+    "/assam/kamrup/cardiology",
+    "/assam/kamrup/gynecologyobstetrics",
+    "/assam/kamrup/neurology",
+    "/assam/kamrup/orthopedics",
+    "/assam/kamrup/pediatrics",
+    "/auth/login",
+    "/auth/verify",
+    "/community/articles",
+    "/community/articles/child-vaccination-schedule-bn",
+    "/community/articles/diabetes-management-bn",
+    "/community/articles/heart-health-tips-bn",
+    "/community/polls",
+    "/community/qa",
+    "/doctors",
+    "/doctors/dr-anindita-roy-cardiology",
+    "/doctors/dr-debojyoti-mitra-neuro",
+    "/doctors/dr-mousumi-das-gynae",
+    "/doctors/dr-rajat-sarkar-pediatrics",
+    "/doctors/dr-sourav-basak-orthopedics",
+    "/doctors/drtanmoysengupta",
+    "/emergency",
+    "/health/blood-services",
+    "/health/lab-tests",
+    "/hospitals",
+    "/hospitals/coochbehar-city-hospital",
+    "/hospitals/sadar-diagnostic-center",
+    "/hospitals/tufanganj-nursing-home",
+    "/more",
+    "/notifications",
+    "/offline",
+    "/onboarding",
+    "/page/about-us",
+    "/page/privacy",
+    "/page/terms",
+    "/search",
+    "/settings",
+    "/symptoms",
+    "/symptoms/chest-pain",
+    "/symptoms/fever",
+    "/symptoms/headache",
+    "/symptoms/joint-pain",
+    "/symptoms/pregnancy-checkup",
+    "/symptoms/skin-rash",
+    "/westbengal",
+    "/westbengal/coochbehar",
+    "/westbengal/coochbehar/cardiology",
+    "/westbengal/coochbehar/gynecologyobstetrics",
+    "/westbengal/coochbehar/neurology",
+    "/westbengal/coochbehar/orthopedics",
+    "/westbengal/coochbehar/pediatrics",
+    "/westbengal/kolkata",
+    "/westbengal/kolkata/cardiology",
+    "/westbengal/kolkata/gynecologyobstetrics",
+    "/westbengal/kolkata/neurology",
+    "/westbengal/kolkata/orthopedics",
+    "/westbengal/kolkata/pediatrics"
+  ],
+  "unresolvedDynamicRoutes": [
+    "/community/qa/[id]"
+  ],
+  "devices": {
+    "desktop": {
+      "captured": [
+        {
+          "route": "/",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/account",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account",
+          "pageErrors": []
+        },
+        {
+          "route": "/account/favorites",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account/favorites",
+          "pageErrors": []
+        },
+        {
+          "route": "/account/history",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account/history",
+          "pageErrors": []
+        },
+        {
+          "route": "/account/profile",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account/profile",
+          "pageErrors": []
+        },
+        {
+          "route": "/account/qa",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account/qa",
+          "pageErrors": []
+        },
+        {
+          "route": "/account/reviews",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account/reviews",
+          "pageErrors": []
+        },
+        {
+          "route": "/auth/login",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login",
+          "pageErrors": []
+        },
+        {
+          "route": "/auth/verify",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/verify",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/articles",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/articles/child-vaccination-schedule-bn",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/articles/diabetes-management-bn",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/articles/heart-health-tips-bn",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/polls",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/qa",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/dr-anindita-roy-cardiology",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/dr-debojyoti-mitra-neuro",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/dr-mousumi-das-gynae",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/dr-rajat-sarkar-pediatrics",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/dr-sourav-basak-orthopedics",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/drtanmoysengupta",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/emergency",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/health/blood-services",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/health/lab-tests",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/hospitals",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/hospitals/coochbehar-city-hospital",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/hospitals/sadar-diagnostic-center",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/hospitals/tufanganj-nursing-home",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/more",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/notifications",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/offline",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/offline",
+          "pageErrors": []
+        },
+        {
+          "route": "/onboarding",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/page/about-us",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/page/privacy",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/page/terms",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/search",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/settings",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/chest-pain",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/fever",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/headache",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/joint-pain",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/pregnancy-checkup",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/skin-rash",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        }
+      ],
+      "failed": [
+        {
+          "route": "/assam",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup/cardiology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/cardiology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup/gynecologyobstetrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/gynecologyobstetrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup/neurology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/neurology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup/orthopedics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/orthopedics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup/pediatrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/pediatrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar/cardiology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/cardiology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar/gynecologyobstetrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/gynecologyobstetrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar/neurology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/neurology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar/orthopedics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/orthopedics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar/pediatrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/pediatrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata/cardiology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/cardiology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata/gynecologyobstetrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/gynecologyobstetrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata/neurology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/neurology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata/orthopedics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/orthopedics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata/pediatrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/pediatrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        }
+      ],
+      "skipped": []
+    },
+    "mobile": {
+      "captured": [
+        {
+          "route": "/",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/account",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account",
+          "pageErrors": []
+        },
+        {
+          "route": "/account/favorites",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account/favorites",
+          "pageErrors": []
+        },
+        {
+          "route": "/account/history",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account/history",
+          "pageErrors": []
+        },
+        {
+          "route": "/account/profile",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account/profile",
+          "pageErrors": []
+        },
+        {
+          "route": "/account/qa",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account/qa",
+          "pageErrors": []
+        },
+        {
+          "route": "/account/reviews",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login?returnUrl=/account/reviews",
+          "pageErrors": []
+        },
+        {
+          "route": "/auth/login",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/login",
+          "pageErrors": []
+        },
+        {
+          "route": "/auth/verify",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/auth/verify",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/articles",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/articles/child-vaccination-schedule-bn",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/articles/diabetes-management-bn",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/articles/heart-health-tips-bn",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/polls",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/community/qa",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/dr-anindita-roy-cardiology",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/dr-debojyoti-mitra-neuro",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/dr-mousumi-das-gynae",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/dr-rajat-sarkar-pediatrics",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/dr-sourav-basak-orthopedics",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/doctors/drtanmoysengupta",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/emergency",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/health/blood-services",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/health/lab-tests",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/hospitals",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/hospitals/coochbehar-city-hospital",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/hospitals/sadar-diagnostic-center",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/hospitals/tufanganj-nursing-home",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/more",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/notifications",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/offline",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/offline",
+          "pageErrors": []
+        },
+        {
+          "route": "/onboarding",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/page/about-us",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/page/privacy",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/page/terms",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/search",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/settings",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/chest-pain",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/fever",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/headache",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/joint-pain",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/pregnancy-checkup",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        },
+        {
+          "route": "/symptoms/skin-rash",
+          "status": 200,
+          "finalUrl": "https://vytanexa-web.vercel.app/onboarding",
+          "pageErrors": []
+        }
+      ],
+      "failed": [
+        {
+          "route": "/assam",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup/cardiology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/cardiology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup/gynecologyobstetrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/gynecologyobstetrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup/neurology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/neurology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup/orthopedics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/orthopedics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/assam/kamrup/pediatrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/pediatrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar/cardiology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/cardiology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar/gynecologyobstetrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/gynecologyobstetrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar/neurology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/neurology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar/orthopedics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/orthopedics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/coochbehar/pediatrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/pediatrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata/cardiology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/cardiology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata/gynecologyobstetrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/gynecologyobstetrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata/neurology",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/neurology",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata/orthopedics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/orthopedics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        },
+        {
+          "route": "/westbengal/kolkata/pediatrics",
+          "status": 500,
+          "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/pediatrics",
+          "pageErrors": [],
+          "reason": "HTTP error or browser page error."
+        }
+      ],
+      "skipped": []
+    }
+  },
+  "failures": [
+    {
+      "device": "desktop",
+      "route": "/assam",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/assam/kamrup",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/assam/kamrup/cardiology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/cardiology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/assam/kamrup/gynecologyobstetrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/gynecologyobstetrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/assam/kamrup/neurology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/neurology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/assam/kamrup/orthopedics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/orthopedics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/assam/kamrup/pediatrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/pediatrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/coochbehar",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/coochbehar/cardiology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/cardiology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/coochbehar/gynecologyobstetrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/gynecologyobstetrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/coochbehar/neurology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/neurology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/coochbehar/orthopedics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/orthopedics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/coochbehar/pediatrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/pediatrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/kolkata",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/kolkata/cardiology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/cardiology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/kolkata/gynecologyobstetrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/gynecologyobstetrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/kolkata/neurology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/neurology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/kolkata/orthopedics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/orthopedics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "desktop",
+      "route": "/westbengal/kolkata/pediatrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/pediatrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/assam",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/assam/kamrup",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/assam/kamrup/cardiology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/cardiology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/assam/kamrup/gynecologyobstetrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/gynecologyobstetrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/assam/kamrup/neurology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/neurology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/assam/kamrup/orthopedics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/orthopedics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/assam/kamrup/pediatrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/assam/kamrup/pediatrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/coochbehar",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/coochbehar/cardiology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/cardiology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/coochbehar/gynecologyobstetrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/gynecologyobstetrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/coochbehar/neurology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/neurology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/coochbehar/orthopedics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/orthopedics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/coochbehar/pediatrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/coochbehar/pediatrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/kolkata",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/kolkata/cardiology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/cardiology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/kolkata/gynecologyobstetrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/gynecologyobstetrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/kolkata/neurology",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/neurology",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/kolkata/orthopedics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/orthopedics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    },
+    {
+      "device": "mobile",
+      "route": "/westbengal/kolkata/pediatrics",
+      "status": 500,
+      "finalUrl": "https://vytanexa-web.vercel.app/westbengal/kolkata/pediatrics",
+      "pageErrors": [],
+      "reason": "HTTP error or browser page error."
+    }
+  ],
+  "skippedProtectedRoutes": []
+}
