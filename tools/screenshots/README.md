@@ -17,6 +17,8 @@ Capture exactly what is requested — nothing more. Manual only (`workflow_dispa
 
 Nothing is ever "all" by default: an empty or invalid selection fails in the `validate` job, before any install or build. Page ids come from route discovery (`apps/web/src/app`), so new pages appear automatically; dynamic routes are resolved from `routes.json` and the site's sitemap, and unresolved templates are reported.
 
+Full-page images are taken with fixed chrome (bottom nav, FAB) hidden; the `.viewport.png` keeps it. Capture fails if the page is not at scrollY 0.
+
 Output: `artifacts/screenshots/{run}/{auth/}{viewport}/{theme}/{page-id}.png` (+ `.viewport.png`), `report.json`, `README.md`. Artifacts are kept 14 days and uploaded even when captures fail.
 
 A capture is `captured` only if nothing went wrong. `failed` = HTTP ≥400, page JS error, timeout, unexpected redirect (e.g. back to onboarding), failed auth, or a missing file; the workflow then fails. `redirected` = anonymous visit to a protected page, which captured the login page (reported, not a failure).
