@@ -42,15 +42,20 @@ async function insertAudit(
   // not in the generated Database types until they are regenerated.
   supabase: SupabaseClient,
   row: Record<string, unknown>
-): Promise<void> {
+): Promise<boolean> {
   // Fire-and-forget by design: failing to log must never break the
   // actual mutation the admin just performed. Swallowing the error here
   // (rather than leaking it to the UI) keeps audit best-effort.
   try {
     const { error } = await supabase.from('audit_logs').insert(row);
-    if (error) console.error('[audit] insert failed:', error.message);
+    if (error) {
+      console.error('[audit] insert failed:', error.message);
+      return false;
+    }
+    return true;
   } catch (e) {
     console.error('[audit] insert threw:', e);
+    return false;
   }
 }
 
@@ -95,8 +100,8 @@ export async function writeAgentAudit(
   entityType: string,
   entityId: string | null,
   opts?: AuditOpts
-): Promise<void> {
-  await insertAudit(supabase, {
+): Promise<boolean> {
+  return insertAudit(supabase, {
     admin_id: null,
     actor_type: 'agent',
     agent_token_id: tokenId,
