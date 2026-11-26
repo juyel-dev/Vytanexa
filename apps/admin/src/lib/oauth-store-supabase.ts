@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { randomToken, sha256Hex, type OAuthScope } from './oauth-core.ts';
 import type { AuthRequestRow, ClientRow, CodeRow, GrantRow, OAuthStore } from './oauth-service.ts';
+import { expiredConnectionTokenIds, type GrantTokenRow } from './oauth-retention.ts';
 
 const iso = (d: Date) => d.toISOString();
 const db = () => createServiceRoleClient() as unknown as SupabaseClient;
@@ -156,7 +157,7 @@ export function supabaseOAuthStore(): OAuthStore {
 }
 
 /** Housekeeping for the daily cron: drop dead protocol state so open registration can't grow the DB forever. */
-export async function purgeOAuth(client: SupabaseClient, now = new Date()): Promise<{ requests: number; codes: number; tokens: number; clients: number }> {
+export async function purgeOAuth(client: SupabaseClient, now = new Date()): Promise<{ requests: number; codes: number; tokens: number; clients: number; connections: number }> {
   const ago = (days: number) => iso(new Date(now.getTime() - days * 86_400_000));
   const del = async (table: string, col: string, before: string) => {
     const { data } = await client.from(table).delete().lt(col, before).select('*');
@@ -169,5 +170,20 @@ export async function purgeOAuth(client: SupabaseClient, now = new Date()): Prom
   const { data: stale } = await client.from('oauth_clients').select('client_id, oauth_grants(id)').lt('created_at', ago(7));
   const orphan = ((stale ?? []) as { client_id: string; oauth_grants: unknown[] }[]).filter((c) => c.oauth_grants.length === 0).map((c) => c.client_id);
   if (orphan.length) await client.from('oauth_clients').delete().in('client_id', orphan);
-  return { requests, codes, tokens, clients: orphan.length };
+  // Ended connections (revoked/expired > 90 days): delete the agent token (cascades grants/usage/suggestions).
+  // Tokens that have recorded actions are kept; audit_logs are never touched (FK is SET NULL).
+  let connections = 0;
+  const { data: grants } = await client.from('oauth_grants').select('agent_token_id, agent_tokens(revoked_at, expires_at)');
+  const rows = (grants ?? []) as GrantTokenRow[];
+  const candidates = expiredConnectionTokenIds(rows, new Set(), now);
+  if (candidates.length) {
+    const { data: acted } = await client.from('agent_actions').select('token_id').in('token_id', candidates);
+    const withActions = new Set(((acted ?? []) as { token_id: string }[]).map((a) => a.token_id));
+    const ids = candidates.filter((id) => !withActions.has(id));
+    if (ids.length) {
+      const { data: gone } = await client.from('agent_tokens').delete().in('id', ids).select('id');
+      connections = (gone as unknown[] | null)?.length ?? 0;
+    }
+  }
+  return { requests, codes, tokens, clients: orphan.length, connections };
 }
