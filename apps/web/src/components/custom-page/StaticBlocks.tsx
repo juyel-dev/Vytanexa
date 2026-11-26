@@ -37,7 +37,7 @@ export function RichTextBlockView({ block }: { block: RichTextBlock }) {
     <div className="px-4 py-4">
       {/* eslint-disable-next-line react/no-danger -- admin-authored, sanitized on write; same trust model as ArticleDetailClient's body_html */}
       <div
-        className="prose prose-neutral max-w-none text-[16px] leading-[1.6] text-neutral-800 [&_h2]:mt-6 [&_h2]:text-[18px] [&_h2]:font-bold [&_img]:rounded-lg [&_p]:mb-4"
+        className="prose prose-neutral max-w-none text-[16px] leading-[1.6] text-neutral-800 [&_h2]:mt-2 [&_h2]:mb-3 [&_h2]:text-[20px] [&_h2]:font-bold [&_h3]:mt-5 [&_h3]:mb-2 [&_h3]:text-[16px] [&_h3]:font-bold [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1.5 [&_a]:text-brand-600 [&_a]:underline [&_img]:rounded-lg [&_p]:mb-4"
         dangerouslySetInnerHTML={{ __html: block.content_html }}
       />
     </div>

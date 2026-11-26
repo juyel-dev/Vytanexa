@@ -27,7 +27,7 @@
     "title": "{specialty} specialists in {district} | Vytanexa",
     "description": "Find {doctor_count} experienced {specialty} specialists in {district} district. Verified profiles, reviews, and direct contact — Vytanexa.",
     "intro": "Find {doctor_count} experienced {specialty} specialists in {district} district. Verified profiles, reviews, and direct contact.",
-    "doctorCountLine": "{count} {specialty} specialists in {district} district",
+    "doctorCountLine": "{count, plural, one {# {specialty} specialist} other {# {specialty} specialists}} in {district} district",
     "noDoctorsYet": "No {specialty} specialist profiles are published in this area right now. The list below may show verified doctors from other areas — this will get more precise once district-level chamber filtering is active.",
     "seeMoreDoctors": "See more {specialty} doctors →"
   },
