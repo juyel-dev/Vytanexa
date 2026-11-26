@@ -146,7 +146,7 @@ export async function POST(request: Request) {
 
   const updatedIds = ((updatedRows ?? []) as { id: string }[]).map((r) => r.id);
 
-  await writeAgentAudit(db, agent.tokenId, 'update', src.auditEntity, null, {
+  const audited = await writeAgentAudit(db, agent.tokenId, 'update', src.auditEntity, null, {
     before: eligible.map((r) => ({ id: r.id, status: r.status })),
     after: {
       ids: updatedIds,
@@ -157,5 +157,5 @@ export async function POST(request: Request) {
     },
   });
 
-  return NextResponse.json({ ok: true, updated: updatedIds.length, skipped });
+  return NextResponse.json({ ok: true, updated: updatedIds.length, skipped, audit_logged: audited });
 }
