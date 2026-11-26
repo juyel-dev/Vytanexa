@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createPublicClient } from '@/lib/supabase/public';
 import { getLocalizedField } from '@/lib/i18n';
+import { CategoryIcon } from '@/lib/category-icons';
 import { getT } from '@vytanexa/i18n/server';
 
 /**
@@ -79,11 +80,8 @@ export async function CategoryGrid() {
               href={`/doctors?specialty=${cat.slug}`}
               className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white p-2 text-center shadow-sm transition-transform active:scale-95"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-xl">
-                {/* icon_key resolves to a curated icon set once the
-                    Admin Panel's icon picker (A04) exists; emoji
-                    fallback keeps this section functional today. */}
-                {cat.icon_key ?? '🩺'}
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-xl text-brand-600">
+                <CategoryIcon iconKey={cat.icon_key} />
               </span>
               <span className="line-clamp-2 font-bengali-body text-[13px] font-semibold text-neutral-800">
                 {getLocalizedField(cat.name_translations)}

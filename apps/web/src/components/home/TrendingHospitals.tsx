@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { MediaPlaceholder } from '@/components/shared/MediaPlaceholder';
 import { createPublicClient } from '@/lib/supabase/public';
 import { getLocalizedField } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
@@ -54,7 +55,8 @@ export async function TrendingHospitals() {
               href={`/hospitals/${h.slug}`}
               className="w-[200px] shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-card"
             >
-              <div className="relative h-[110px] w-full bg-neutral-100">
+              <div className="relative h-[110px] w-full overflow-hidden bg-neutral-100">
+                <MediaPlaceholder kind="hospital" />
                 {h.cover_image_url && (
                   <Image
                     src={h.cover_image_url}
