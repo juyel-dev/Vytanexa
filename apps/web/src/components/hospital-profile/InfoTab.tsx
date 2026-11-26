@@ -115,6 +115,15 @@ export function InfoTab({ hospital }: { hospital: HospitalDetail }) {
           >
             <MapPin className="h-4 w-4" /> {t('info.seeDirections')}
           </a>
+        ) : hospital.address_line ? (
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hospital.address_line)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-200 text-[13px] font-semibold text-brand-600"
+          >
+            <MapPin className="h-4 w-4" /> {t('info.seeDirections')}
+          </a>
         ) : null}
       </section>
     </div>

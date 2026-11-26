@@ -132,7 +132,7 @@ export function HospitalListClient({
   return (
     <div>
       <LocationChip />
-      <div className="flex gap-2 overflow-x-auto border-b border-neutral-100 px-4 py-2.5 [scrollbar-width:none]">
+      <div className="flex gap-2 overflow-x-auto border-b border-neutral-100 pl-4 pr-8 py-2.5 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]">
         <button
           aria-pressed={!activeType}
           onClick={() => updateParam('type', null)}
