@@ -12,7 +12,9 @@
     "blood_bank": "🩸 Blood Bank",
     "pharmacy": "💊 Pharmacy",
     "parking": "🅿️ Parking",
-    "lab": "🧪 Lab"
+    "lab": "🧪 Lab",
+    "wheelchair": "♿ Wheelchair access",
+    "report_online": "📄 Online reports"
   },
   "emergencyDeptBadge": "🚨 Emergency Dept.",
   "matchedTest": "✅ This test is available: {label}",

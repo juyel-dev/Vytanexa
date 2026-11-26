@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { MediaPlaceholder } from '@/components/shared/MediaPlaceholder';
 import { X } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 
@@ -25,7 +26,11 @@ export function GalleryCarousel({ images, alt }: { images: string[]; alt: string
   const tCommon = useT('common');
 
   if (images.length === 0) {
-    return <div className="h-[220px] w-full bg-neutral-100" />;
+    return (
+      <div className="relative h-[220px] w-full overflow-hidden bg-neutral-100">
+        <MediaPlaceholder kind="hospital" />
+      </div>
+    );
   }
 
   const handleScroll = () => {

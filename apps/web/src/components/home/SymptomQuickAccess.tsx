@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { MediaPlaceholder } from '@/components/shared/MediaPlaceholder';
 import { createPublicClient } from '@/lib/supabase/public';
 import { getLocalizedField } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
@@ -55,6 +56,7 @@ export async function SymptomQuickAccess() {
               }`}
             >
               <div className="absolute inset-0 bg-neutral-200">
+                <MediaPlaceholder kind="symptom" />
                 {s.cover_image_url && (
                   <Image
                     src={s.cover_image_url}

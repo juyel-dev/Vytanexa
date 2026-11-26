@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { MediaPlaceholder } from '@/components/shared/MediaPlaceholder';
+import { humanizeKey } from '@/lib/text-format';
 import { Phone, Navigation } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField } from '@/lib/i18n-client';
@@ -61,6 +63,7 @@ export function HospitalCard({
         className="relative block h-[140px] w-full bg-neutral-100"
         aria-label={name}
       >
+        <MediaPlaceholder kind="hospital" />
         {hospital.cover_image_url && (
           <Image
             src={hospital.cover_image_url}
@@ -112,7 +115,7 @@ export function HospitalCard({
                 key={tag}
                 className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] text-neutral-600"
               >
-                {facilityLabels[tag] ?? tag}
+                {facilityLabels[tag] ?? humanizeKey(tag)}
               </span>
             ))}
           </div>

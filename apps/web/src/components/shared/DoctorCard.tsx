@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { initialsOf } from '@/lib/text-format';
 import { Star, Phone, MessageCircle } from 'lucide-react';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
@@ -40,7 +41,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
   const specialty = doctor.categories
     ? localize(doctor.categories.name_translations)
     : '';
-  const initials = name.slice(0, 1) || 'D';
+  const initials = initialsOf(name);
   const feeText =
     doctor.consultation_fee_min != null
       ? doctor.consultation_fee_max != null &&
