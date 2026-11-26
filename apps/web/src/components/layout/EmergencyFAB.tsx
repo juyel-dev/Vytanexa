@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Siren, X, Ambulance, Building2, Droplet, Phone } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -61,6 +61,20 @@ export function EmergencyFAB() {
     { id: string; name_translations: Json; phone: string }[]
   >([]);
   const [loading, setLoading] = useState(false);
+  // While reading (scrolling down) the FAB tucks to the screen edge so it never sits on top of
+  // text, prices or buttons; scrolling up or tapping the visible edge brings it back.
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y > last + 8 && y > 120) setTucked(true);
+      else if (y < last - 8 || y <= 120) setTucked(false);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const [fetchFailed, setFetchFailed] = useState(false);
 
   const openSheet = async (kind: SheetKind) => {
@@ -151,9 +165,14 @@ export function EmergencyFAB() {
         )}
 
         <button
-          onClick={() => setExpanded((v) => !v)}
+          onClick={() => {
+            if (tucked && !expanded) { setTucked(false); return; }
+            setExpanded((v) => !v);
+          }}
           aria-label={t('fab.ariaLabel')}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-emergency-600 text-white shadow-xl transition-transform active:scale-90"
+          className={`flex h-14 w-14 items-center justify-center rounded-full bg-emergency-600 text-white shadow-xl transition-transform duration-200 active:scale-90 ${
+            tucked && !expanded ? 'translate-x-10 opacity-90' : ''
+          }`}
         >
           {expanded ? <X className="h-6 w-6" /> : <Siren className="h-6 w-6" />}
         </button>

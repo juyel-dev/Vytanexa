@@ -77,7 +77,9 @@ export function HospitalProfileClient({
     ? hospital.map_link
     : hospital.latitude && hospital.longitude
       ? `https://www.google.com/maps/search/?api=1&query=${hospital.latitude},${hospital.longitude}`
-      : null;
+      : hospital.address_line
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hospital.address_line)}`
+        : null;
 
   return (
     <div className="pb-24">

@@ -133,7 +133,7 @@ export function DoctorListClient({
   return (
     <div>
       {/* Specialty chips */}
-      <div className="sticky top-topbar z-sticky flex gap-2 overflow-x-auto border-b border-neutral-100 bg-white px-4 py-2.5 [scrollbar-width:none]">
+      <div className="sticky top-topbar z-sticky flex gap-2 overflow-x-auto border-b border-neutral-100 bg-white pl-4 pr-8 py-2.5 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]">
         <button
           onClick={() => setSpecialtyChip(null)}
           className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] ${
