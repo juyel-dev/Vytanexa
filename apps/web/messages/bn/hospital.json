@@ -12,7 +12,9 @@
     "blood_bank": "🩸 ব্লাড ব্যাংক",
     "pharmacy": "💊 ফার্মেসি",
     "parking": "🅿️ পার্কিং",
-    "lab": "🧪 ল্যাব"
+    "lab": "🧪 ল্যাব",
+    "wheelchair": "♿ হুইলচেয়ার সুবিধা",
+    "report_online": "📄 অনলাইনে রিপোর্ট"
   },
   "emergencyDeptBadge": "🚨 জরুরি বিভাগ",
   "matchedTest": "✅ এই টেস্ট পাওয়া যায়: {label}",

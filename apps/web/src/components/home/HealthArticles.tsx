@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { MediaPlaceholder } from '@/components/shared/MediaPlaceholder';
 import { createPublicClient } from '@/lib/supabase/public';
 import { getLocalizedField } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
@@ -47,6 +48,7 @@ export async function HealthArticles() {
       {featured && (
         <Link href={`/community/articles/${featured.slug}`} className="mx-4 mb-3 block">
           <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-neutral-100">
+            <MediaPlaceholder kind="article" />
             {featured.cover_image_url && (
               <Image
                 src={featured.cover_image_url}
@@ -76,7 +78,8 @@ export async function HealthArticles() {
               href={`/community/articles/${a.slug}`}
               className="w-[200px] shrink-0 overflow-hidden rounded-lg border border-neutral-200 bg-white"
             >
-              <div className="relative aspect-video w-full bg-neutral-100">
+              <div className="relative aspect-video w-full overflow-hidden bg-neutral-100">
+                <MediaPlaceholder kind="article" />
                 {a.cover_image_url && (
                   <Image
                     src={a.cover_image_url}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { humanizeKey } from '@/lib/text-format';
 import { MapPin } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField } from '@/lib/i18n-client';
@@ -64,7 +65,7 @@ export function InfoTab({ hospital }: { hospital: HospitalDetail }) {
                 key={key}
                 className="rounded-md bg-neutral-50 px-3 py-2 text-[13px] text-neutral-700"
               >
-                {facilityLabels[key] ?? key}
+                {facilityLabels[key] ?? humanizeKey(key)}
               </span>
             ))}
           </div>

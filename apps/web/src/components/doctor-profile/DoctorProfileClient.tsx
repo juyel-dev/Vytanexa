@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { initialsOf } from '@/lib/text-format';
 import Link from 'next/link';
 import { ChevronLeft, Share2, MoreVertical, Star, Calendar } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
@@ -73,7 +74,7 @@ export function DoctorProfileClient({
   const specialty = doctor.categories
     ? localize(doctor.categories.name_translations)
     : '';
-  const initials = name.slice(0, 1) || 'D';
+  const initials = initialsOf(name);
   const primaryChamber = doctor.chambers.find((c) => c.is_primary) ?? doctor.chambers[0];
   const feeText =
     doctor.consultation_fee_min != null

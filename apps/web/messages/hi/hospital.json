@@ -12,7 +12,9 @@
     "blood_bank": "🩸 ब्लड बैंक",
     "pharmacy": "💊 फार्मेसी",
     "parking": "🅿️ पार्किंग",
-    "lab": "🧪 लैब"
+    "lab": "🧪 लैब",
+    "wheelchair": "♿ व्हीलचेयर सुविधा",
+    "report_online": "📄 ऑनलाइन रिपोर्ट"
   },
   "emergencyDeptBadge": "🚨 आपातकालीन विभाग",
   "matchedTest": "✅ यह टेस्ट उपलब्ध है: {label}",
