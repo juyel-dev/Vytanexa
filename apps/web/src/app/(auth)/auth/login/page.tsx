@@ -31,8 +31,8 @@ function LoginPageContent() {
 
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const t = useT("auth");
+  const [error, setError] = useState<string | null>(searchParams.get("error") === "oauth" ? t("oauthFailed") : null);
   const tOnboarding = useT("onboarding");
   const tCommon = useT("common");
 
@@ -63,7 +63,7 @@ function LoginPageContent() {
     const supabase = createClient();
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}${returnUrl}` },
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(returnUrl)}` },
     });
   };
 
@@ -128,6 +128,10 @@ function LoginPageContent() {
               </span>
               <span className="h-px flex-1 bg-neutral-200" />
             </div>
+          )}
+
+          {methods.google && !methods.phone && error && (
+            <p role="alert" className="mt-6 text-center text-[12px] text-emergency-600">{error}</p>
           )}
 
           {methods.google && (
