@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Check } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
+import { BTN_PRIMARY, FIELD, Field, Notice } from '@/components/auth/ui';
 import { useLocalizedField } from '@/lib/i18n-client';
 import type { Json } from '@vytanexa/database';
 
@@ -75,60 +77,44 @@ export function ProfileEditClient({
   };
 
   return (
-    <div className="px-4 py-4">
-      <label className="mb-1 block text-[13px] font-medium text-neutral-700">{tc('yourName')}</label>
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        maxLength={100}
-        className="mb-4 h-11 w-full rounded-md border border-neutral-200 px-3 text-[14px]"
-      />
+    <form
+      className="flex flex-col gap-5 px-4 py-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void handleSave();
+      }}
+    >
+      <Field label={tc('yourName')} htmlFor="pf-name">
+        <input id="pf-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} autoComplete="name" className={FIELD} />
+      </Field>
 
-      <label className="mb-1 block text-[13px] font-medium text-neutral-700">{t('phoneLabel')}</label>
-      <input
-        value={phone ?? ''}
-        disabled
-        className="mb-1 h-11 w-full rounded-md border border-neutral-100 bg-neutral-50 px-3 text-[14px] text-neutral-500"
-      />
-      <p className="mb-4 text-[11px] text-neutral-400">
-        {t('phoneReadonlyNotice')}
-      </p>
+      <Field label={t('phoneLabel')} htmlFor="pf-phone" hint={t('phoneReadonlyNotice')}>
+        <input id="pf-phone" value={phone ?? ''} disabled className={FIELD} />
+      </Field>
 
-      <label className="mb-1 block text-[13px] font-medium text-neutral-700">{t('emailLabel')}</label>
-      <input
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        maxLength={255}
-        type="email"
-        className="mb-4 h-11 w-full rounded-md border border-neutral-200 px-3 text-[14px]"
-      />
+      <Field label={t('emailLabel')} htmlFor="pf-email">
+        <input id="pf-email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} type="email" autoComplete="email" className={FIELD} />
+      </Field>
 
-      <label className="mb-1 block text-[13px] font-medium text-neutral-700">
-        {t('locationLabel')}
-      </label>
-      <select
-        value={locationId}
-        onChange={(e) => setLocationId(e.target.value)}
-        className="mb-4 h-11 w-full rounded-md border border-neutral-200 px-3 text-[14px]"
-      >
-        <option value="">{tc('select')}</option>
-        {districts.map((d) => (
-          <option key={d.id} value={d.id}>
-            {localize(d.name_translations)}
-          </option>
-        ))}
-      </select>
+      <Field label={t('locationLabel')} htmlFor="pf-location">
+        <select id="pf-location" value={locationId} onChange={(e) => setLocationId(e.target.value)} className={`${FIELD} appearance-auto`}>
+          <option value="">{tc('select')}</option>
+          {districts.map((d) => (
+            <option key={d.id} value={d.id}>
+              {localize(d.name_translations)}
+            </option>
+          ))}
+        </select>
+      </Field>
 
-      {error && <p className="mb-2 text-[12px] text-emergency-600">{error}</p>}
-      {saved && <p className="mb-2 text-[13px] font-medium text-life-600">{t('saved')}</p>}
+      <div aria-live="polite" className="empty:hidden">
+        {error && <Notice>{error}</Notice>}
+        {saved && <p className="flex items-center gap-2 text-[14px] font-semibold text-life-700"><Check className="h-4 w-4" aria-hidden />{t('saved')}</p>}
+      </div>
 
-      <button
-        onClick={handleSave}
-        disabled={saving || name.trim().length < 2}
-        className="h-12 w-full rounded-md bg-brand-600 text-[15px] font-semibold text-white disabled:opacity-40"
-      >
+      <button type="submit" disabled={saving || name.trim().length < 2} className={BTN_PRIMARY}>
         {saving ? t('saving') : tc('save')}
       </button>
-    </div>
+    </form>
   );
 }

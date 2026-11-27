@@ -42,7 +42,7 @@
     "phonePlaceholder": "मोबाइल नंबर डालें",
     "otpSendFailed": "OTP भेजने में समस्या हुई। फिर से कोशिश करें।",
     "sending": "भेजा जा रहा है...",
-    "sendOtp": "OTP भेजें →",
+    "sendOtp": "OTP भेजें",
     "signInWithGoogle": "Google से साइन इन करें",
     "notNow": "अभी साइन इन नहीं करना",
     "laterHint": "बाद में: अकाउंट → साइन इन"

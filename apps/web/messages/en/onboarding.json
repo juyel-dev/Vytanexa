@@ -42,7 +42,7 @@
     "phonePlaceholder": "Enter mobile number",
     "otpSendFailed": "Failed to send OTP. Please try again.",
     "sending": "Sending...",
-    "sendOtp": "Send OTP →",
+    "sendOtp": "Send OTP",
     "signInWithGoogle": "Sign in with Google",
     "notNow": "I don't want to sign in right now",
     "laterHint": "Later: Account → Sign in"

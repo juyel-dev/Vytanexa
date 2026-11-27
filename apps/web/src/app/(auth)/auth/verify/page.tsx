@@ -2,9 +2,10 @@
 
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ChevronLeft } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useT } from '@vytanexa/i18n/client';
+import { AuthShell } from '@/components/auth/AuthShell';
+import { Notice } from '@/components/auth/ui';
 
 const RESEND_SECONDS = 30;
 
@@ -33,7 +34,6 @@ function VerifyPageContent() {
   const [resendIn, setResendIn] = useState(RESEND_SECONDS);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const t = useT('auth');
-  const tCommon = useT('common');
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -95,17 +95,8 @@ function VerifyPageContent() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col px-6 pt-6">
-      <button onClick={() => router.back()} aria-label={tCommon('goBack')}>
-        <ChevronLeft className="h-6 w-6 text-neutral-700" />
-      </button>
-
-      <h1 className="mt-6 text-[20px] font-bold text-neutral-900">{t('verifyTitle')}</h1>
-      <p className="mt-2 text-[14px] text-neutral-600">
-        {t('verifySubtitle', { phone })}
-      </p>
-
-      <div className="mt-6 flex justify-center gap-2" onPaste={handlePaste}>
+    <AuthShell title={t('verifyTitle')} subtitle={t('verifySubtitle', { phone })}>
+      <div className="flex justify-center gap-2" onPaste={handlePaste}>
         {digits.map((digit, i) => (
           <input
             key={i}
@@ -120,36 +111,35 @@ function VerifyPageContent() {
               }
             }}
             inputMode="numeric"
+            autoComplete={i === 0 ? 'one-time-code' : 'off'}
             maxLength={1}
             disabled={verifying}
-            className="h-[60px] w-[52px] rounded-md border border-neutral-200 text-center text-[24px] font-bold text-neutral-900 focus:border-brand-600 focus:outline-none"
+            aria-label={`${i + 1} / 6`}
+            className="h-14 w-11 rounded-lg border border-neutral-200 bg-white text-center text-[22px] font-bold text-neutral-900 transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25 disabled:bg-neutral-50 sm:w-12"
           />
         ))}
       </div>
 
-      {error && <p className="mt-3 text-center text-[13px] text-emergency-600">{error}</p>}
-      {verifying && (
-        <p className="mt-3 text-center text-[13px] text-neutral-400">{t('verifying')}</p>
-      )}
+      <div className="mt-5 min-h-[44px]" aria-live="polite">
+        {error && <Notice>{error}</Notice>}
+        {verifying && !error && <p className="text-center text-[13px] text-neutral-500">{t('verifying')}</p>}
+      </div>
 
-      <div className="mt-6 text-center">
+      <div className="mt-4 text-center">
         {resendIn > 0 ? (
-          <p className="text-[13px] text-neutral-400">
-            {t('resendCountdown', { seconds: resendIn })}
-          </p>
+          <p className="text-[13px] text-neutral-500">{t('resendCountdown', { seconds: resendIn })}</p>
         ) : (
-          <button onClick={handleResend} className="text-[13px] text-brand-600">
+          <button type="button" onClick={handleResend} className="min-h-11 px-3 text-[14px] font-semibold text-brand-600 hover:text-brand-700">
             {t('resend')}
           </button>
         )}
       </div>
 
-      <button
-        onClick={() => router.back()}
-        className="mt-2 text-center text-[13px] text-neutral-400"
-      >
-        {t('wrongNumber')}
-      </button>
-    </div>
+      <div className="mt-auto pt-8 text-center">
+        <button type="button" onClick={() => router.back()} className="min-h-11 px-3 text-[14px] font-medium text-neutral-600 underline underline-offset-2">
+          {t('wrongNumber')}
+        </button>
+      </div>
+    </AuthShell>
   );
 }
