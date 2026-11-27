@@ -1,13 +1,13 @@
 {
   "routes": {
-    "/community/articles/[slug]": [],
-    "/community/qa/[id]": [],
-    "/doctors/[slug]": [],
-    "/hospitals/[slug]": [],
-    "/page/[slug]": [],
-    "/symptoms/[slug]": [],
-    "/[state]": [],
-    "/[state]/[district]": [],
-    "/[state]/[district]/[specialty]": []
+    "/community/articles/[slug]": ["/community/articles/child-vaccination-schedule-bn"],
+    "/community/qa/[id]": ["/community/qa/4e5d9635-c6d0-4d70-9a22-9660d0bf6f3b"],
+    "/doctors/[slug]": ["/doctors/drtanmoysengupta"],
+    "/hospitals/[slug]": ["/hospitals/coochbehar-city-hospital"],
+    "/page/[slug]": ["/page/about-us"],
+    "/symptoms/[slug]": ["/symptoms/chest-pain"],
+    "/[state]": ["/westbengal"],
+    "/[state]/[district]": ["/westbengal/coochbehar"],
+    "/[state]/[district]/[specialty]": ["/westbengal/coochbehar/neurology"]
   }
 }
