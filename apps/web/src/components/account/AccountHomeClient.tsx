@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Heart, ClipboardList, HelpCircle, Star, ChevronRight, Pencil } from 'lucide-react';
+import { Heart, ClipboardList, HelpCircle, Star, ChevronRight, Pencil, LogOut, Trash2, UserRound } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
+import { BTN_OUTLINE, FIELD, Notice } from '@/components/auth/ui';
 
 /**
  * Account Home Client — VYTANEXA-BLUEPRINT.md § S17 "Account Home".
@@ -31,6 +32,35 @@ export function AccountHomeClient({
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const confirmWord = t('deleteConfirmWord');
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutFailed, setSignOutFailed] = useState(false);
+
+  const closeDelete = () => {
+    setDeleteOpen(false);
+    setConfirmText('');
+    setError(null);
+  };
+
+  useEffect(() => {
+    if (!deleteOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeDelete();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [deleteOpen]);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    setSignOutFailed(false);
+    try {
+      const res = await fetch('/api/auth/signout', { method: 'POST' });
+      if (!res.ok) throw new Error('signout');
+      router.replace('/');
+      router.refresh();
+    } catch {
+      setSignOutFailed(true);
+      setSigningOut(false);
+    }
+  };
 
   const handleDelete = async () => {
     if (confirmText !== confirmWord) return;
@@ -51,90 +81,89 @@ export function AccountHomeClient({
     router.refresh();
   };
 
+  const initial = name ? (Array.from(name.trim())[0]?.toUpperCase() ?? '') : '';
   return (
-    <div className="pb-8">
-      <div className="flex items-center gap-3 border-b border-neutral-100 px-4 py-5">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[22px] font-bold text-brand-700">
-          {name ? (Array.from(name)[0] ?? '👤') : '👤'}
+    <div className="pb-10">
+      <section className="flex items-center gap-4 px-4 pb-5 pt-6">
+        <div
+          aria-hidden
+          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[26px] font-bold text-white shadow-brand"
+        >
+          {initial || <UserRound className="h-7 w-7" />}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[17px] font-bold text-neutral-900">
+          <h2 className="truncate text-[20px] font-bold leading-tight tracking-tight text-neutral-900">
             {name ?? t('defaultUserName')}
-          </p>
-          {phone && <p className="text-[13px] text-neutral-500">{phone}</p>}
+          </h2>
+          {phone && <p className="mt-0.5 truncate text-[14px] text-neutral-500">{phone}</p>}
           <Link
             href="/account/profile"
-            className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-brand-600"
+            className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-neutral-200 px-3 text-[13px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
-            <Pencil className="h-3.5 w-3.5" /> {t('editProfile')}
+            <Pencil className="h-3.5 w-3.5" aria-hidden /> {t('editProfile')}
           </Link>
         </div>
-      </div>
+      </section>
 
-      <div className="px-4 py-2">
-        <AccountRow
-          href="/account/favorites"
-          icon={Heart}
-          label={t('rows.favorites')}
-          count={counts.favorites}
-        />
-        <AccountRow
-          href="/account/history"
-          icon={ClipboardList}
-          label={t('rows.appointmentHistory')}
-          count={counts.history}
-        />
-        <AccountRow
-          href="/account/qa"
-          icon={HelpCircle}
-          label={t('rows.myQa')}
-          count={counts.questions}
-        />
+      <nav aria-label={t('pageTitle')} className="mx-4 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card">
+        <AccountRow href="/account/favorites" icon={Heart} label={t('rows.favorites')} count={counts.favorites} />
+        <AccountRow href="/account/history" icon={ClipboardList} label={t('rows.appointmentHistory')} count={counts.history} />
+        <AccountRow href="/account/qa" icon={HelpCircle} label={t('rows.myQa')} count={counts.questions} />
         <AccountRow href="/account/reviews" icon={Star} label={t('rows.myReviews')} count={counts.reviews} />
-      </div>
+      </nav>
 
-      <div className="px-4 py-6 text-center">
+      <div className="mx-4 mt-6 flex flex-col gap-3">
+        <button type="button" onClick={handleSignOut} disabled={signingOut} className={BTN_OUTLINE}>
+          <LogOut className="h-[18px] w-[18px] text-neutral-500" aria-hidden />
+          {tc('signOut')}
+        </button>
+        {signOutFailed && <Notice>{tc('error')}</Notice>}
         <button
+          type="button"
           onClick={() => setDeleteOpen(true)}
-          className="text-[12px] text-neutral-400 underline"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 text-[13px] font-medium text-neutral-500 transition-colors hover:text-emergency-600"
         >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden />
           {t('deleteAccount')}
         </button>
       </div>
 
       {deleteOpen && (
-        <div className="fixed inset-0 z-modal flex items-center justify-center bg-black/40 px-6">
-          <div className="w-full max-w-sm rounded-xl bg-white p-5">
-            <p className="mb-2 text-[15px] font-bold text-emergency-700">{t('deleteConfirmTitle')}</p>
-            <p className="mb-3 text-[13px] text-neutral-600">
+        <div className="fixed inset-0 z-modal flex items-end justify-center bg-neutral-950/50 sm:items-center sm:px-6" onClick={closeDelete}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-t-3xl bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-6 sm:rounded-3xl"
+          >
+            <h3 id="delete-title" className="text-[17px] font-bold text-emergency-600">{t('deleteConfirmTitle')}</h3>
+            <p className="mt-2 text-[14px] leading-6 text-neutral-600">
               {t.rich('deleteConfirmBody', {
                 word: confirmWord,
-                b: (chunks) => <strong>{chunks}</strong>,
+                b: (chunks) => <strong className="text-neutral-900">{chunks}</strong>,
               })}
             </p>
             <input
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
               placeholder={confirmWord}
-              className="mb-3 h-11 w-full rounded-md border border-neutral-200 px-3 text-center text-[14px]"
+              aria-label={confirmWord}
+              autoFocus
+              className={`${FIELD} mt-4 text-center`}
             />
-            {error && <p className="mb-2 text-[12px] text-emergency-600">{error}</p>}
-            <div className="flex gap-2">
-              <button
-                onClick={() => {
-                  setDeleteOpen(false);
-                  setConfirmText('');
-                }}
-                className="h-11 flex-1 rounded-md border border-neutral-200 text-[14px] font-semibold text-neutral-700"
-              >
+            {error && <div className="mt-3"><Notice>{error}</Notice></div>}
+            <div className="mt-5 flex gap-3">
+              <button type="button" onClick={closeDelete} className={BTN_OUTLINE}>
                 {tc('cancel')}
               </button>
               <button
+                type="button"
                 onClick={handleDelete}
                 disabled={confirmText !== confirmWord || deleting}
-                className="h-11 flex-1 rounded-md bg-emergency-600 text-[14px] font-semibold text-white disabled:opacity-40"
+                className="flex h-12 w-full items-center justify-center rounded-lg bg-emergency-600 text-[15px] font-semibold text-white transition hover:bg-emergency-600/90 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emergency-600 focus-visible:ring-offset-2"
               >
-                {deleting ? '...' : t('deleteConfirmButton')}
+                {deleting ? '…' : t('deleteConfirmButton')}
               </button>
             </div>
           </div>
@@ -155,18 +184,22 @@ function AccountRow({
   label: string;
   count: number;
 }) {
-  // Locale-aware digits (Bengali digits on bn, Latin on en/hi) — this used
-  // to force Bengali digits on every language.
+  // Locale-aware digits (Bengali digits on bn, Latin on en/hi).
   const locale = useResolvedLocale();
   const nf = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   return (
-    <Link href={href} className="flex h-[52px] items-center gap-3 active:bg-neutral-50">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50">
-        <Icon className="h-[20px] w-[20px] text-brand-600" />
+    <Link
+      href={href}
+      className="flex min-h-[56px] items-center gap-3 border-b border-neutral-100 px-4 transition-colors last:border-b-0 hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+        <Icon className="h-[18px] w-[18px]" />
       </span>
       <span className="flex-1 text-[15px] font-medium text-neutral-800">{label}</span>
-      <span className="text-[13px] text-neutral-500">({nf.format(count)})</span>
-      <ChevronRight className="h-4 w-4 text-neutral-300" />
+      <span className="min-w-6 rounded-full bg-neutral-100 px-2 py-0.5 text-center text-[12px] font-semibold tabular-nums text-neutral-600">
+        {nf.format(count)}
+      </span>
+      <ChevronRight className="h-4 w-4 text-neutral-300" aria-hidden />
     </Link>
   );
 }
