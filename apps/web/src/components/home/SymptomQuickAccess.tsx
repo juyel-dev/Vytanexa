@@ -1,3 +1,5 @@
+import { Siren } from 'lucide-react';
+import { SectionHeader } from './SectionHeader';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MediaPlaceholder } from '@/components/shared/MediaPlaceholder';
@@ -35,14 +37,7 @@ export async function SymptomQuickAccess() {
 
   return (
     <section className="py-3">
-      <div className="mb-3 flex items-center justify-between px-4">
-        <h2 className="font-bengali-display text-[17px] font-bold text-neutral-900">
-          {t('heading')}
-        </h2>
-        <Link href="/symptoms" className="text-[13px] text-brand-600">
-          {tCommon('seeAll')} →
-        </Link>
-      </div>
+      <SectionHeader title={t('heading')} href="/symptoms" seeAll={tCommon('seeAll')} />
 
       <div className="grid auto-cols-[140px] grid-flow-col grid-rows-2 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {symptoms.map((s) => {
@@ -69,7 +64,9 @@ export async function SymptomQuickAccess() {
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
               {s.is_emergency && (
-                <span className="absolute left-1.5 top-1.5 text-sm">🚨</span>
+                <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-emergency-600 text-white">
+                  <Siren className="h-3.5 w-3.5" aria-hidden />
+                </span>
               )}
               <span className="absolute bottom-2 left-2 right-2 text-[12px] font-semibold text-white">
                 {title}

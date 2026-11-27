@@ -1,5 +1,5 @@
 import { TopBarHome } from '@/components/layout/TopBar';
-import { LocationChip } from '@/components/layout/LocationChip';
+import { HomeHero } from '@/components/home/HomeHero';
 import { Footer } from '@/components/layout/Footer';
 import { NativeAd } from '@/components/home/NativeAd';
 import { PwaInstallBanner } from '@/components/home/PwaInstallBanner';
@@ -29,7 +29,7 @@ export default async function Home() {
     <>
       <TopBarHome />
       <main>
-        <LocationChip />
+        <HomeHero />
 
         {sections.map((section) => {
           const SectionComponent = SECTION_COMPONENTS[section.id]!;
