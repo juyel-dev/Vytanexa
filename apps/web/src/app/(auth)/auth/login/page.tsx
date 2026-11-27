@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -35,6 +35,15 @@ function LoginPageContent() {
   const [error, setError] = useState<string | null>(searchParams.get("error") === "oauth" ? t("oauthFailed") : null);
   const tOnboarding = useT("onboarding");
   const tCommon = useT("common");
+
+  // Already signed in (e.g. the OAuth callback ran twice): nothing to do here, carry on.
+  useEffect(() => {
+    let cancelled = false;
+    void createClient().auth.getSession().then(({ data }) => {
+      if (!cancelled && data.session) router.replace(returnUrl.startsWith("/") && !returnUrl.startsWith("//") ? returnUrl : "/");
+    });
+    return () => { cancelled = true; };
+  }, [router, returnUrl]);
 
   const isValidPhone = /^[6-9]\d{9}$/.test(phone);
   const methods = useAuthMethods();
