@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SectionHeader } from './SectionHeader';
 import { createPublicClient } from '@/lib/supabase/public';
 import { getLocalizedField } from '@/lib/i18n';
 import { CategoryIcon } from '@/lib/category-icons';
@@ -61,14 +62,7 @@ export async function CategoryGrid() {
 
   return (
     <section className="px-4 py-3">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-bengali-display text-[17px] font-bold text-brand-600">
-          {t('heading')}
-        </h2>
-        <Link href="/doctors" className="text-[13px] text-brand-600">
-          {tCommon('seeAll')} →
-        </Link>
-      </div>
+      <SectionHeader title={t('heading')} href="/doctors" seeAll={tCommon('seeAll')} className="" />
 
       <div className="grid grid-cols-3 gap-3">
         {categories.map((cat) => {

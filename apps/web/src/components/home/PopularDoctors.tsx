@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { SectionHeader } from './SectionHeader';
 import { createPublicClient } from '@/lib/supabase/public';
 import { DoctorCard } from '@/components/shared/DoctorCard';
 import { getT } from '@vytanexa/i18n/server';
@@ -43,17 +43,7 @@ export async function PopularDoctors() {
 
   return (
     <section className="py-3">
-      <div className="mb-3 flex items-center justify-between px-4">
-        <div>
-          <h2 className="font-bengali-display text-[17px] font-bold text-neutral-900">
-            {t('heading')}
-          </h2>
-          <p className="text-[12px] text-neutral-500">{t('subtitle')}</p>
-        </div>
-        <Link href="/doctors" className="text-[13px] text-brand-600">
-          {tCommon('seeAll')} →
-        </Link>
-      </div>
+      <SectionHeader title={t('heading')} note={t('subtitle')} href="/doctors" seeAll={tCommon('seeAll')} />
 
       {doctors.map((doctor) => (
         <DoctorCard key={doctor.id} doctor={doctor} />

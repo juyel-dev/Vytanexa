@@ -20,7 +20,7 @@ const LocationPickerSheet = dynamic(
  * store (persisted client-side) so every page that renders this chip
  * stays in sync automatically once the user picks a location once.
  */
-export function LocationChip() {
+export function LocationChip({ tone = 'light' }: { tone?: 'light' | 'onDark' }) {
   const [open, setOpen] = useState(false);
   const { districtName, stateName, subDistrictName } = useLocationNames();
   const t = useT('location');
@@ -35,10 +35,10 @@ export function LocationChip() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className={`mx-4 my-2 flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] ${
-          stateName
-            ? 'bg-neutral-100 text-neutral-700'
-            : 'border border-dashed border-brand-300 text-brand-600'
+        className={`flex min-h-9 max-w-full items-center gap-1.5 rounded-full px-3 py-2 text-[13px] focus-visible:outline-none focus-visible:ring-2 ${
+          tone === 'onDark'
+            ? `text-white focus-visible:ring-white ${stateName ? 'bg-white/15 hover:bg-white/20' : 'border border-dashed border-white/60 hover:bg-white/10'}`
+            : `mx-4 my-2 focus-visible:ring-brand-600 ${stateName ? 'bg-neutral-100 text-neutral-700' : 'border border-dashed border-brand-300 text-brand-600'}`
         }`}
       >
         <MapPin className="h-3.5 w-3.5" />

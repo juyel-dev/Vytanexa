@@ -19,10 +19,10 @@
   "bloodCta": {
     "heading": "Need blood?",
     "subtitle": "Find blood banks near you",
-    "cta": "See blood services →"
+    "cta": "See blood services"
   },
   "communityQa": {
-    "heading": "🙋 Community Q&A",
+    "heading": "Community Q&A",
     "askYourQuestion": "+ Ask your question"
   },
   "popularDoctorsSection": {
@@ -50,5 +50,10 @@
   },
   "nativeAd": {
     "label": "Advertisement"
+  },
+  "hero": {
+    "title": "Find the right care, close to you",
+    "searchHint": "Search doctors, hospitals, symptoms",
+    "emergency": "Emergency? Call 108 for an ambulance"
   }
 }
