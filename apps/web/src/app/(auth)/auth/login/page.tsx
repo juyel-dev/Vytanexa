@@ -1,11 +1,14 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { HelpCircle, Heart, Star } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@vytanexa/i18n/client";
 import { useAuthMethods } from "@/lib/use-auth-methods";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { BTN_OUTLINE, BTN_PRIMARY, FIELD, Field, GoogleMark, Notice } from "@/components/auth/ui";
 
 export default function LoginPage() {
   return (
@@ -15,19 +18,17 @@ export default function LoginPage() {
   );
 }
 
+const safeReturn = (url: string) => (url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\") ? url : "/");
+
 /**
- * Standalone Login — VYTANEXA-BLUEPRINT.md § S02 route map
- * `/auth/login`. Distinct from onboarding's SigninStep: this is the
- * entry point for a returning guest who skipped sign-in earlier and
- * later taps "সাইন ইন" from S16 (More page) or a soft-gate prompt
- * (S17 favorites, S07 reviews). Same underlying Supabase Auth calls,
- * without the onboarding benefits framing since the user already
- * knows the app.
+ * Sign in. A deep-blue welcome panel carries the brand; the white sheet below holds the actions.
+ * Methods shown follow the admin feature flags (Google / phone), so an unavailable method never
+ * appears as a dead button.
  */
 function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = searchParams.get("returnUrl") ?? "/";
+  const returnUrl = safeReturn(searchParams.get("returnUrl") ?? "/");
 
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
@@ -40,7 +41,7 @@ function LoginPageContent() {
   useEffect(() => {
     let cancelled = false;
     void createClient().auth.getSession().then(({ data }) => {
-      if (!cancelled && data.session) router.replace(returnUrl.startsWith("/") && !returnUrl.startsWith("//") ? returnUrl : "/");
+      if (!cancelled && data.session) router.replace(returnUrl);
     });
     return () => { cancelled = true; };
   }, [router, returnUrl]);
@@ -53,106 +54,105 @@ function LoginPageContent() {
     if (!isValidPhone) return;
     setLoading(true);
     setError(null);
-    const supabase = createClient();
-    const fullPhone = `+91${phone}`;
-    const { error: otpError } = await supabase.auth.signInWithOtp({
-      phone: fullPhone,
-    });
+    const { error: otpError } = await createClient().auth.signInWithOtp({ phone: `+91${phone}` });
     setLoading(false);
     if (otpError) {
       setError(tOnboarding("signin.otpSendFailed"));
       return;
     }
-    router.push(
-      `/auth/verify?phone=${encodeURIComponent(fullPhone)}&returnUrl=${encodeURIComponent(returnUrl)}`,
-    );
+    router.push(`/auth/verify?phone=${encodeURIComponent(`+91${phone}`)}&returnUrl=${encodeURIComponent(returnUrl)}`);
   };
 
   const handleGoogleSignin = async () => {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
+    await createClient().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(returnUrl)}` },
     });
   };
 
+  const perks = [
+    { Icon: Heart, text: t("perkFavorites") },
+    { Icon: HelpCircle, text: t("perkQa") },
+    { Icon: Star, text: t("perkReviews") },
+  ];
+
   return (
-    <div className="flex min-h-dvh flex-col px-6 pt-6">
-      <button onClick={() => router.back()} aria-label={tCommon("goBack")}>
-        <ChevronLeft className="h-6 w-6 text-neutral-700" />
-      </button>
+    <AuthShell title={t("loginTitle")} subtitle={t("loginSubtitle")}>
+          {error && <div className="mb-5"><Notice>{error}</Notice></div>}
 
-      <h1 className="mt-6 text-[20px] font-bold text-neutral-900">
-        {tCommon("signIn")}
-      </h1>
-
-      {unavailable && (
-        <p className="mt-6 text-[14px] text-neutral-600">
-          {t("signInUnavailable")}
-        </p>
-      )}
-
-      {methods && !unavailable && (
-        <>
-          {methods.phone && (
-            <>
-              <p className="mt-6 text-[13px] font-medium text-neutral-700">
-                {t("phoneLabelShort")}
-              </p>
-              <div className="mt-2 flex h-12 items-center rounded-md border border-neutral-200 px-3">
-                <span className="mr-2 text-[14px] text-neutral-500">
-                  🇮🇳 +91
-                </span>
-                <input
-                  value={phone}
-                  onChange={(e) =>
-                    setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
-                  }
-                  placeholder={tOnboarding("signin.phonePlaceholder")}
-                  inputMode="numeric"
-                  className="flex-1 text-[14px] outline-none placeholder:text-neutral-400"
-                />
-              </div>
-              {error && (
-                <p className="mt-1 text-[12px] text-emergency-600">{error}</p>
-              )}
-
-              <button
-                onClick={handleSendOtp}
-                disabled={!isValidPhone || loading}
-                className="mt-3 h-12 rounded-md bg-brand-600 text-[15px] font-semibold text-white disabled:opacity-40"
-              >
-                {loading
-                  ? tOnboarding("signin.sending")
-                  : tOnboarding("signin.sendOtp")}
-              </button>
-            </>
-          )}
-
-          {methods.phone && methods.google && (
-            <div className="my-4 flex items-center gap-3">
-              <span className="h-px flex-1 bg-neutral-200" />
-              <span className="text-[12px] text-neutral-400">
-                {tCommon("or")}
-              </span>
-              <span className="h-px flex-1 bg-neutral-200" />
+          {methods === null && (
+            <div role="status" aria-label={t("loadingMethods")} className="animate-pulse space-y-3">
+              <div className="h-12 rounded-lg bg-neutral-100" />
+              <div className="h-12 rounded-lg bg-neutral-100" />
             </div>
           )}
 
-          {methods.google && !methods.phone && error && (
-            <p role="alert" className="mt-6 text-center text-[12px] text-emergency-600">{error}</p>
+          {unavailable && <Notice tone="info">{t("signInUnavailable")}</Notice>}
+
+          {methods && !unavailable && (
+            <div className="flex flex-col gap-4">
+              {methods.google && (
+                <button type="button" onClick={handleGoogleSignin} className={BTN_OUTLINE}>
+                  <GoogleMark />
+                  {t("continueGoogle")}
+                </button>
+              )}
+
+              {methods.phone && methods.google && (
+                <div className="flex items-center gap-3" aria-hidden>
+                  <span className="h-px flex-1 bg-neutral-200" />
+                  <span className="text-[12px] text-neutral-400">{tCommon("or")}</span>
+                  <span className="h-px flex-1 bg-neutral-200" />
+                </div>
+              )}
+
+              {methods.phone && (
+                <form onSubmit={(e) => { e.preventDefault(); void handleSendOtp(); }} className="flex flex-col gap-4">
+                  <Field label={t("phoneLabelShort")} htmlFor="login-phone">
+                    <div className="flex h-12 items-center rounded-lg border border-neutral-200 bg-white pl-3.5 transition-colors focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600/25">
+                      <span className="mr-2 border-r border-neutral-200 pr-3 text-[15px] font-medium text-neutral-600">+91</span>
+                      <input
+                        id="login-phone"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                        placeholder={tOnboarding("signin.phonePlaceholder")}
+                        inputMode="numeric"
+                        autoComplete="tel-national"
+                        className="h-full min-w-0 flex-1 rounded-r-lg bg-transparent pr-3 text-[15px] text-neutral-900 outline-none placeholder:text-neutral-400"
+                      />
+                    </div>
+                  </Field>
+                  <button type="submit" disabled={!isValidPhone || loading} className={BTN_PRIMARY}>
+                    {loading ? tOnboarding("signin.sending") : tOnboarding("signin.sendOtp")}
+                  </button>
+                </form>
+              )}
+            </div>
           )}
 
-          {methods.google && (
-            <button
-              onClick={handleGoogleSignin}
-              className={`h-12 rounded-md border border-neutral-200 text-[14px] font-medium text-neutral-700 ${methods.phone ? "" : "mt-6"}`}
-            >
-              {tOnboarding("signin.signInWithGoogle")}
-            </button>
-          )}
-        </>
-      )}
-    </div>
+          {/* What an account is for, taken from what the account actually contains. */}
+          <ul className="mt-8 flex flex-col gap-3 border-t border-neutral-100 pt-6">
+            {perks.map(({ Icon, text }) => (
+              <li key={text} className="flex items-center gap-3 text-[14px] text-neutral-700">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                  <Icon className="h-4 w-4" aria-hidden />
+                </span>
+                {text}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-auto pt-8 text-center">
+            <Link href="/" className="inline-flex min-h-11 items-center px-3 text-[14px] font-semibold text-brand-600 hover:text-brand-700">
+              {t("continueGuest")}
+            </Link>
+            <p className="mx-auto mt-2 max-w-[34ch] text-[12px] leading-5 text-neutral-500">
+              {t.rich("legalNote", {
+                terms: (c) => <Link href="/page/terms" className="underline underline-offset-2">{c}</Link>,
+                privacy: (c) => <Link href="/page/privacy" className="underline underline-offset-2">{c}</Link>,
+              })}
+            </p>
+          </div>
+    </AuthShell>
   );
 }
