@@ -7,6 +7,7 @@ import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { hashAgentToken } from '@/lib/agent-auth';
+import { renamedTokenName } from '@/lib/token-name';
 import { isSameOrigin } from '@/lib/same-origin';
 
 const createSchema = z.object({
@@ -81,9 +82,7 @@ export async function PUT(request: Request) {
   const db = createServiceRoleClient() as unknown as SupabaseClient;
   const { data: cur } = await db.from('agent_tokens').select('id, name').eq('id', parsed.data.id).maybeSingle();
   if (!cur) return NextResponse.json({ error: 'Token not found' }, { status: 404 });
-  const wasOAuth = /^OAuth:/i.test((cur as { name: string }).name.trim());
-  const bare = parsed.data.name.replace(/^OAuth:\s*/i, '').trim() || parsed.data.name;
-  const name = (wasOAuth ? `OAuth: ${bare}` : bare).slice(0, 120);
+  const name = renamedTokenName((cur as { name: string }).name, parsed.data.name);
   const { error } = await db.from('agent_tokens').update({ name }).eq('id', parsed.data.id);
   if (error) return NextResponse.json({ error: 'Could not rename' }, { status: 500 });
   await writeAudit(db as never, gate.session.id, 'update', 'agent_token', parsed.data.id, { before: { name: (cur as { name: string }).name }, after: { name } });
