@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Heart, ClipboardList, HelpCircle, Star, ChevronRight, Pencil, LogOut, Trash2, UserRound } from 'lucide-react';
+import { Heart, ClipboardList, HelpCircle, Star, ChevronRight, Pencil, LogOut, Trash2 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
+import { UserAvatar } from '@/components/shared/UserAvatar';
 import { BTN_OUTLINE, FIELD, Notice } from '@/components/auth/ui';
 
 /**
@@ -17,10 +18,14 @@ import { BTN_OUTLINE, FIELD, Notice } from '@/components/auth/ui';
  */
 export function AccountHomeClient({
   name,
+  avatarUrl,
+  email,
   phone,
   counts,
 }: {
   name: string | null;
+  avatarUrl: string | null;
+  email: string | null;
   phone: string | null;
   counts: { favorites: number; history: number; questions: number; reviews: number };
 }) {
@@ -81,21 +86,15 @@ export function AccountHomeClient({
     router.refresh();
   };
 
-  const initial = name ? (Array.from(name.trim())[0]?.toUpperCase() ?? '') : '';
   return (
     <div className="pb-10">
       <section className="flex items-center gap-4 px-4 pb-5 pt-6">
-        <div
-          aria-hidden
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[26px] font-bold text-white shadow-brand"
-        >
-          {initial || <UserRound className="h-7 w-7" />}
-        </div>
+        <UserAvatar src={avatarUrl} name={name} className="h-16 w-16 text-[26px] shadow-brand" />
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-[20px] font-bold leading-tight tracking-tight text-neutral-900">
             {name ?? t('defaultUserName')}
           </h2>
-          {phone && <p className="mt-0.5 truncate text-[14px] text-neutral-500">{phone}</p>}
+          {(phone ?? email) && <p className="mt-0.5 truncate text-[14px] text-neutral-500">{phone ?? email}</p>}
           <Link
             href="/account/profile"
             className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-neutral-200 px-3 text-[13px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"

@@ -4,6 +4,7 @@ import { TopBarSection } from '@/components/layout/TopBar';
 import { AccountHomeClient } from '@/components/account/AccountHomeClient';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
+import { providerProfile } from '@/lib/auth-profile';
 import { getFavorites, getLeadsHistory, getMyQuestions, getMyReviews } from '@/lib/queries/account';
 import { getT } from '@vytanexa/i18n/server';
 
@@ -28,6 +29,7 @@ export default async function AccountPage() {
     redirect('/auth/login?returnUrl=/account');
   }
 
+  const provider = providerProfile(currentUser.authUser);
   const t = await getT('account');
   const userId = currentUser.authUser.id;
   const [{ doctors, hospitals }, history, questions, reviews] = await Promise.all([
@@ -41,7 +43,9 @@ export default async function AccountPage() {
     <>
       <TopBarSection title={t('pageTitle')} backHref="/more" />
       <AccountHomeClient
-        name={currentUser.profile.name}
+        name={currentUser.profile.name ?? provider.name}
+        avatarUrl={provider.avatarUrl}
+        email={currentUser.profile.email ?? currentUser.authUser.email ?? null}
         phone={currentUser.profile.phone}
         counts={{
           favorites: doctors.length + hospitals.length,

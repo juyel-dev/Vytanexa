@@ -33,7 +33,11 @@ function LoginPageContent() {
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const t = useT("auth");
-  const [error, setError] = useState<string | null>(searchParams.get("error") === "oauth" ? t("oauthFailed") : null);
+  const [oauthError] = useState(searchParams.get("error") === "oauth");
+  const [formError, setError] = useState<string | null>(null);
+  // Until we know there is no session, show neither the error nor the form: a second callback can fail
+  // while the first one has already signed the user in, and that must not flash "did not complete".
+  const [sessionChecked, setSessionChecked] = useState(false);
   const tOnboarding = useT("onboarding");
   const tCommon = useT("common");
 
@@ -41,13 +45,16 @@ function LoginPageContent() {
   useEffect(() => {
     let cancelled = false;
     void createClient().auth.getSession().then(({ data }) => {
-      if (!cancelled && data.session) router.replace(returnUrl);
+      if (cancelled) return;
+      if (data.session) router.replace(returnUrl);
+      else setSessionChecked(true);
     });
     return () => { cancelled = true; };
   }, [router, returnUrl]);
 
   const isValidPhone = /^[6-9]\d{9}$/.test(phone);
   const methods = useAuthMethods();
+  const error = formError ?? (oauthError ? t("oauthFailed") : null);
   const unavailable = methods !== null && !methods.phone && !methods.google;
 
   const handleSendOtp = async () => {
@@ -78,18 +85,18 @@ function LoginPageContent() {
 
   return (
     <AuthShell title={t("loginTitle")} subtitle={t("loginSubtitle")}>
-          {error && <div className="mb-5"><Notice>{error}</Notice></div>}
+          {sessionChecked && error && <div className="mb-5"><Notice>{error}</Notice></div>}
 
-          {methods === null && (
+          {(methods === null || !sessionChecked) && (
             <div role="status" aria-label={t("loadingMethods")} className="animate-pulse space-y-3">
               <div className="h-12 rounded-lg bg-neutral-100" />
               <div className="h-12 rounded-lg bg-neutral-100" />
             </div>
           )}
 
-          {unavailable && <Notice tone="info">{t("signInUnavailable")}</Notice>}
+          {sessionChecked && unavailable && <Notice tone="info">{t("signInUnavailable")}</Notice>}
 
-          {methods && !unavailable && (
+          {sessionChecked && methods && !unavailable && (
             <div className="flex flex-col gap-4">
               {methods.google && (
                 <button type="button" onClick={handleGoogleSignin} className={BTN_OUTLINE}>
