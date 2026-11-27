@@ -6,13 +6,10 @@ import { useEffect, useRef, useState } from 'react';
 import { LogOut, UserRound } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
+import { providerProfile } from '@/lib/auth-profile';
+import { UserAvatar } from '@/components/shared/UserAvatar';
 
-type Auth = { state: 'loading' } | { state: 'guest' } | { state: 'user'; initial: string };
-
-function initialOf(u: { email?: string | null; user_metadata?: Record<string, unknown> }): string {
-  const name = (u.user_metadata?.full_name ?? u.user_metadata?.name ?? u.email ?? '') as string;
-  return Array.from(name.trim())[0]?.toUpperCase() ?? '';
-}
+type Auth = { state: 'loading' } | { state: 'guest' } | { state: 'user'; name: string | null; avatarUrl: string | null };
 
 /**
  * Top-bar account entry (top right). Guests get a "Sign in" pill; signed-in users get an avatar
@@ -58,9 +55,11 @@ export function AccountButton() {
   useEffect(() => {
     let cancelled = false;
     const supabase = createClient();
-    const apply = (user: Parameters<typeof initialOf>[0] | null | undefined) => {
+    const apply = (user: (Parameters<typeof providerProfile>[0] & { email?: string | null }) | undefined) => {
       if (cancelled) return;
-      setAuth(user ? { state: 'user', initial: initialOf(user) } : { state: 'guest' });
+      if (!user) return setAuth({ state: 'guest' });
+      const p = providerProfile(user);
+      setAuth({ state: 'user', name: p.name ?? user.email ?? null, avatarUrl: p.avatarUrl });
     };
     void supabase.auth.getSession().then(({ data }) => apply(data.session?.user));
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => apply(session?.user));
@@ -92,9 +91,9 @@ export function AccountButton() {
         aria-expanded={menu}
         aria-haspopup="menu"
         onClick={() => setMenu((v) => !v)}
-        className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-[13px] font-bold text-brand-700 ring-1 ring-brand-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+        className="flex h-8 w-8 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
       >
-        {auth.initial || <UserRound className="h-4 w-4" aria-hidden />}
+        <UserAvatar src={auth.avatarUrl} name={auth.name} className="h-8 w-8 text-[13px]" />
       </button>
       {menu && (
         <div role="menu" className="absolute right-0 top-10 z-dropdown w-44 overflow-hidden rounded-xl border border-neutral-200 bg-white py-1 shadow-lg">
