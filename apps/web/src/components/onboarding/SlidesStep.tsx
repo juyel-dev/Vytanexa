@@ -2,7 +2,9 @@
 
 import { Ambulance, Hospital, Stethoscope } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
+import { useRouter } from 'next/navigation';
 import { useOnboardingStore } from '@/stores/onboarding-store';
+import { markFirstRunDone } from '@/lib/first-run';
 
 const CARD_META = [
   {
@@ -28,6 +30,7 @@ const CARD_META = [
  */
 export function SlidesStep() {
   const setStep = useOnboardingStore((s) => s.setStep);
+  const router = useRouter();
   const t = useT('onboarding');
   const slideText = t.raw('slides' as Parameters<typeof t.raw>[0]) as {
     title: string;
@@ -76,7 +79,11 @@ export function SlidesStep() {
       </div>
 
       <button
-        onClick={() => setStep('location')}
+        onClick={() => {
+          markFirstRunDone();
+          setStep('done');
+          router.replace('/');
+        }}
         className="mt-8 h-12 w-full rounded-xl bg-brand-600 text-[16px] font-semibold text-white transition-colors hover:bg-brand-700"
       >
         {t('getStarted')}
