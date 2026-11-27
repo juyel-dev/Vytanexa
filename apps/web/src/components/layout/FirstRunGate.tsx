@@ -1,14 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 /**
- * First-Run Gate — VYTANEXA-BLUEPRINT.md § S03 "OVERVIEW — First-Run
- * Flow": checks `vytanexa_first_run` on app entry, sends first-time
- * visitors to /onboarding before they see anything else. Placed in
- * the (main) layout so it protects every entry point (a shared
- * /doctors/[slug] link, not just the home page).
+ * First-Run Gate: offers the short welcome (/onboarding) to first-time
+ * visitors who open the HOME page. Deep links (a shared doctor/hospital
+ * URL) and crawlers are never redirected, so the page they asked for loads.
  *
  * Renders nothing — this is a pure side-effect component, kept
  * separate from BottomNav/EmergencyFAB so it doesn't force those to
@@ -16,11 +14,13 @@ import { useRouter } from 'next/navigation';
  */
 export function FirstRunGate() {
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     const firstRun = localStorage.getItem('vytanexa_first_run');
     if (!firstRun) {
-      router.replace('/onboarding');
+      // Only the home page offers the welcome; a shared deep link opens exactly what was asked for.
+      if (pathname === '/') router.replace('/onboarding');
       return;
     }
     // Migrate legacy localStorage-only completions to the cookie the
@@ -30,7 +30,7 @@ export function FirstRunGate() {
     if (!document.cookie.includes('vytanexa_first_run=done')) {
       document.cookie = 'vytanexa_first_run=done; path=/; max-age=31536000';
     }
-  }, [router]);
+  }, [router, pathname]);
 
   return null;
 }
