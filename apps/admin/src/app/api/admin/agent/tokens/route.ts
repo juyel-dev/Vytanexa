@@ -15,6 +15,7 @@ const createSchema = z.object({
   daily_action_cap: z.number().int().min(1).max(5000).default(200),
   expires_in_days: z.number().int().min(1).max(365).default(90),
 });
+const renameSchema = z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(80) });
 const revokeSchema = z.object({ id: z.string().uuid() });
 
 /** POST — create a token (super_admin). The raw token is returned ONCE; only its sha256 is stored. */
@@ -67,4 +68,24 @@ export async function PATCH(request: Request) {
   await db.from('agent_actions').update({ status: 'cancelled' }).eq('token_id', parsed.data.id).eq('status', 'pending');
   await writeAudit(db as never, gate.session.id, 'update', 'agent_token', parsed.data.id, { after: { revoked: true } });
   return NextResponse.json({ ok: true });
+}
+
+/** PUT — relabel a connection (super_admin). OAuth connections keep their "OAuth:" prefix so the kind stays visible. */
+export async function PUT(request: Request) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
+  const gate = await requireRoleApi('super_admin');
+  if ('error' in gate) return gate.error;
+  const parsed = renameSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid request data' }, { status: 400 });
+
+  const db = createServiceRoleClient() as unknown as SupabaseClient;
+  const { data: cur } = await db.from('agent_tokens').select('id, name').eq('id', parsed.data.id).maybeSingle();
+  if (!cur) return NextResponse.json({ error: 'Token not found' }, { status: 404 });
+  const wasOAuth = /^OAuth:/i.test((cur as { name: string }).name.trim());
+  const bare = parsed.data.name.replace(/^OAuth:\s*/i, '').trim() || parsed.data.name;
+  const name = (wasOAuth ? `OAuth: ${bare}` : bare).slice(0, 120);
+  const { error } = await db.from('agent_tokens').update({ name }).eq('id', parsed.data.id);
+  if (error) return NextResponse.json({ error: 'Could not rename' }, { status: 500 });
+  await writeAudit(db as never, gate.session.id, 'update', 'agent_token', parsed.data.id, { before: { name: (cur as { name: string }).name }, after: { name } });
+  return NextResponse.json({ ok: true, name });
 }

@@ -18,3 +18,16 @@ Audit: agent mutations write an `audit_logs` row best-effort (a failed audit mus
 Pagination: `/api/agent/pending` cursors are `created_at|id` (stable with equal timestamps); a bare timestamp from older clients is still accepted.
 
 OAuth retention (revoked/expired tokens, grants, connection history) is **not yet decided**: it needs an owner policy, kept separate from audit-log retention.
+
+## Retention of ended connections
+
+The daily cron (`purgeOAuth`) deletes OAuth-linked agent tokens that were revoked or expired more than **90 days** ago
+(`CONNECTION_RETENTION_DAYS`). Their grants, usage rows and suggestions cascade. Tokens that still have `agent_actions`
+rows are kept (FK is RESTRICT; action history matters), and `audit_logs` are never deleted (FK is SET NULL).
+Agent moderation is intentionally NOT routed through the approval queue (owner decision).
+
+## Connection labels
+
+Agent Access shows connected-at, last-used, scopes, expiry/revocation and the OAuth client-id suffix. The client id is
+chosen by the connecting app and is **not** a verified identity. The label is editable (`PUT /api/admin/agent/tokens`,
+super_admin, audited); OAuth connections keep their `OAuth:` prefix.

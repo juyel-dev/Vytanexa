@@ -42,6 +42,8 @@ export type TokenView = {
   revoked_at: string | null;
   last_used_at: string | null;
   created_at: string;
+  /** OAuth client_id when connected via OAuth (self-declared by the client, not a verified identity). */
+  client_id: string | null;
   /** Computed on the server (expires_at has passed). */
   expired: boolean;
   grants: Record<string, 'allow' | 'deny'>;

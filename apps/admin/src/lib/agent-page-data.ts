@@ -54,10 +54,12 @@ export async function loadHistory(db: SupabaseClient, page: number): Promise<{ r
 type GrantRow = { token_id: string; operation: string; mode: 'allow' | 'deny'; daily_limit: number | null };
 
 export async function loadTokens(db: SupabaseClient, now = Date.now()): Promise<TokenView[]> {
-  const [{ data: t }, { data: g }] = await Promise.all([
+  const [{ data: t }, { data: g }, { data: og }] = await Promise.all([
     db.from('agent_tokens').select('id, name, scopes, daily_action_cap, is_active, expires_at, revoked_at, last_used_at, created_at').order('created_at', { ascending: false }),
     db.from('agent_grants').select('token_id, operation, mode, daily_limit'),
+    db.from('oauth_grants').select('agent_token_id, client_id'),
   ]);
+  const clientOf = new Map(((og ?? []) as { agent_token_id: string; client_id: string }[]).map((r) => [r.agent_token_id, r.client_id]));
 
   const grants = new Map<string, Record<string, 'allow' | 'deny'>>();
   const limits = new Map<string, Record<string, number>>();
@@ -66,9 +68,10 @@ export async function loadTokens(db: SupabaseClient, now = Date.now()): Promise<
     if (row.daily_limit != null) limits.set(row.token_id, { ...(limits.get(row.token_id) ?? {}), [row.operation]: row.daily_limit });
   }
 
-  type TokenRow = Omit<TokenView, 'grants' | 'limits' | 'expired'>;
+  type TokenRow = Omit<TokenView, 'grants' | 'limits' | 'expired' | 'client_id'>;
   return ((t ?? []) as TokenRow[]).map((x) => ({
     ...x,
+    client_id: clientOf.get(x.id) ?? null,
     expired: x.expires_at !== null && Date.parse(x.expires_at) <= now,
     grants: grants.get(x.id) ?? {},
     limits: limits.get(x.id) ?? {},

@@ -23,6 +23,8 @@ export function TokenCard({ token: t, operations }: { token: TokenView; operatio
   const [open, setOpen] = useState(false);
   const [confirmRevoke, setConfirmRevoke] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [label, setLabel] = useState('');
   const { kind, displayName } = connectionKind(t.name);
   const dead = !t.is_active || Boolean(t.revoked_at) || t.expired;
 
@@ -38,10 +40,31 @@ export function TokenCard({ token: t, operations }: { token: TokenView; operatio
     }
   }
 
+  async function saveLabel() {
+    const res = await agentFetch('/api/admin/agent/tokens', 'PUT', { id: t.id, name: label });
+    if (!res.ok) toast.push(`${c.renameFailed}: ${res.message}`, 'error');
+    else {
+      toast.push(c.renamed);
+      setEditing(false);
+      router.refresh();
+    }
+  }
+
   return (
     <article className={`${CARD} p-4 ${dead ? 'opacity-75' : ''}`}>
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h3 className="text-admin-h3 text-neutral-900">{displayName}</h3>
+        {editing ? (
+          <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); void saveLabel(); }}>
+            <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={80} aria-label={c.rename} className={`rounded-md border border-neutral-300 px-2 py-1 text-admin-small ${FOCUS_RING}`} />
+            <button type="submit" className={BTN_SECONDARY}>{c.renameSave}</button>
+            <button type="button" onClick={() => setEditing(false)} className={BTN_LINK}>{copy.common.cancel}</button>
+          </form>
+        ) : (
+          <>
+            <h3 className="text-admin-h3 text-neutral-900">{displayName}</h3>
+            <button type="button" onClick={() => { setLabel(displayName); setEditing(true); }} className={`${BTN_LINK} text-[12px] ${FOCUS_RING}`}>{c.rename}</button>
+          </>
+        )}
         <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[12px] text-neutral-600 ring-1 ring-neutral-200">{kind === 'oauth' ? c.oauth : c.apiToken}</span>
         <span className="font-mono text-[12px] text-neutral-400" title={t.id}>
           #{shortId(t.id)}
@@ -63,6 +86,12 @@ export function TokenCard({ token: t, operations }: { token: TokenView; operatio
           <dd>{t.expires_at ? <DateText iso={t.expires_at} /> : c.noExpiry}</dd>
         </div>
         <div>{c.dailyCap(t.daily_action_cap)}</div>
+        {t.client_id && (
+          <div className="flex gap-1" title={c.clientIdHint}>
+            <dt className="text-neutral-500">{c.clientIdLabel}</dt>
+            <dd className="font-mono">…{t.client_id.slice(-6)}</dd>
+          </div>
+        )}
       </dl>
 
       <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={c.createScopes}>
