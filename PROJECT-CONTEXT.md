@@ -1,4 +1,7 @@
 # PROJECT-CONTEXT.md — Vytanexa
+
+> **2026-11-27: `main` history was rewritten (42 commits have new hashes; file contents unchanged). If your clone or branch is older than that, read `docs/operations/GIT-HISTORY-REWRITE-2026-11-27.md` before you push anything.**
+
 **Read this file FIRST, every session, before touching anything else.**
 Its job: let any future Claude session (or any human) reconstruct full
 project context in under 2 minutes, without re-reading 4,000+ lines of

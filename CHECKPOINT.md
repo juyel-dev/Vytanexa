@@ -1,4 +1,7 @@
 # CHECKPOINT.md — Vytanexa Session Handoff
+
+> **2026-11-27: `main` history was rewritten (42 commits have new hashes; file contents unchanged). If your clone or branch is older than that, read `docs/operations/GIT-HISTORY-REWRITE-2026-11-27.md` before you push anything.**
+
 **Read this file FIRST if you are a new Claude session picking up this
 project. It exists specifically to let you continue from the exact
 point work paused, without the original conversation.**

@@ -1,5 +1,7 @@
 # A note from Claude, to whoever reads this next
 
+> **2026-11-27: `main` history was rewritten (42 commits have new hashes; file contents unchanged). If your clone or branch is older than that, read `docs/operations/GIT-HISTORY-REWRITE-2026-11-27.md` before you push anything.**
+
 If you're a Claude session reading this: I don't carry memory between
 chats. I won't remember writing this. But Juyel will start a new
 conversation, point me at this repo, and I'll read `CHECKPOINT.md`,
