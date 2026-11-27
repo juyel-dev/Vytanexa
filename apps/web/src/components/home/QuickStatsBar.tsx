@@ -36,26 +36,22 @@ export async function QuickStatsBar() {
     ]);
 
   const stats = [
-    { icon: '👨‍⚕️', label: tNav('doctors'), value: doctorCount ?? 0 },
-    { icon: '🏥', label: tNav('hospitals'), value: hospitalCount ?? 0 },
-    { icon: '📍', label: t('districts'), value: districtCount ?? 0 },
+    { label: tNav('doctors'), value: doctorCount ?? 0 },
+    { label: tNav('hospitals'), value: hospitalCount ?? 0 },
+    { label: t('districts'), value: districtCount ?? 0 },
   ];
 
-  // All-zero is a legitimate, common early-launch state (empty DB) —
-  // still rendered, not hidden, so the operator/tester can see the
-  // live count is actually wired up rather than silently vanishing.
+  // All-zero is a legitimate early-launch state: still rendered, so the live counts are visibly wired up.
   return (
-    <section className="flex gap-2.5 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
-      {stats.map(({ icon, label, value }) => (
-        <div
-          key={label}
-          className="flex min-w-[100px] flex-col gap-1 rounded-lg border border-neutral-200 bg-white p-3 shadow-sm"
-        >
-          <span className="text-xl">{icon}</span>
-          <span className="text-xl font-bold text-neutral-900">{value}+</span>
-          <span className="text-xs text-neutral-500">{label}</span>
-        </div>
-      ))}
+    <section className="px-4 pt-4" aria-label={t('districts')}>
+      <dl className="grid grid-cols-3 divide-x divide-neutral-200 rounded-2xl bg-brand-50 py-3">
+        {stats.map(({ label, value }) => (
+          <div key={label} className="flex flex-col items-center gap-0.5 px-2">
+            <dd className="text-[22px] font-bold leading-none tracking-tight text-brand-700 tabular-nums">{value}+</dd>
+            <dt className="text-[12px] text-neutral-600">{label}</dt>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

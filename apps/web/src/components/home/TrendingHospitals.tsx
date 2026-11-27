@@ -1,3 +1,4 @@
+import { SectionHeader } from './SectionHeader';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MediaPlaceholder } from '@/components/shared/MediaPlaceholder';
@@ -37,14 +38,7 @@ export async function TrendingHospitals() {
 
   return (
     <section className="py-3">
-      <div className="mb-3 flex items-center justify-between px-4">
-        <h2 className="font-bengali-display text-[17px] font-bold text-neutral-900">
-          {t('heading')}
-        </h2>
-        <Link href="/hospitals" className="text-[13px] text-brand-600">
-          {tCommon('seeAll')} →
-        </Link>
-      </div>
+      <SectionHeader title={t('heading')} href="/hospitals" seeAll={tCommon('seeAll')} />
 
       <div className="flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {hospitals.map((h) => {
