@@ -19,14 +19,20 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get('code');
   const next = safeNext(searchParams.get('next'));
 
-  if (searchParams.get('error') || !code) {
-    return NextResponse.redirect(`${origin}/auth/login?error=oauth&returnUrl=${encodeURIComponent(next)}`);
-  }
-
   const supabase = createClient();
+  const failed = `${origin}/auth/login?error=oauth&returnUrl=${encodeURIComponent(next)}`;
+
+  // A one-time code can be delivered twice (retry, double navigation). The first call signs the
+  // user in; the second then fails even though they ARE signed in. Never show "did not complete"
+  // to someone who already has a session.
+  const alreadySignedIn = async () => !!(await supabase.auth.getUser()).data.user;
+
+  if (searchParams.get('error') || !code) {
+    return NextResponse.redirect((await alreadySignedIn()) ? `${origin}${next}` : failed);
+  }
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
-    return NextResponse.redirect(`${origin}/auth/login?error=oauth&returnUrl=${encodeURIComponent(next)}`);
+    return NextResponse.redirect((await alreadySignedIn()) ? `${origin}${next}` : failed);
   }
   return NextResponse.redirect(`${origin}${next}`);
 }

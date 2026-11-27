@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { UserRound } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { LogOut, UserRound } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
 
@@ -19,7 +20,40 @@ function initialOf(u: { email?: string | null; user_metadata?: Record<string, un
  */
 export function AccountButton() {
   const t = useT('common');
+  const router = useRouter();
   const [auth, setAuth] = useState<Auth>({ state: 'loading' });
+  const [menu, setMenu] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) setMenu(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [menu]);
+
+  async function signOut() {
+    setBusy(true);
+    try {
+      const res = await fetch('/api/auth/signout', { method: 'POST' });
+      if (!res.ok) throw new Error('signout');
+      await createClient().auth.signOut({ scope: 'local' }).catch(() => {});
+      setMenu(false);
+      setAuth({ state: 'guest' });
+      router.refresh();
+    } catch {
+      /* stay signed in; the menu remains so the user can retry */
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -51,12 +85,29 @@ export function AccountButton() {
   }
 
   return (
-    <Link
-      href="/account"
-      aria-label={t('account')}
-      className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-[13px] font-bold text-brand-700 ring-1 ring-brand-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-    >
-      {auth.initial || <UserRound className="h-4 w-4" aria-hidden />}
-    </Link>
+    <div ref={box} className="relative ml-1">
+      <button
+        type="button"
+        aria-label={t('account')}
+        aria-expanded={menu}
+        aria-haspopup="menu"
+        onClick={() => setMenu((v) => !v)}
+        className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-[13px] font-bold text-brand-700 ring-1 ring-brand-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+      >
+        {auth.initial || <UserRound className="h-4 w-4" aria-hidden />}
+      </button>
+      {menu && (
+        <div role="menu" className="absolute right-0 top-10 z-dropdown w-44 overflow-hidden rounded-xl border border-neutral-200 bg-white py-1 shadow-lg">
+          <Link role="menuitem" href="/account" onClick={() => setMenu(false)} className="flex items-center gap-2 px-3 py-2.5 text-[14px] text-neutral-800 hover:bg-neutral-50">
+            <UserRound className="h-4 w-4 text-neutral-500" aria-hidden />
+            {t('account')}
+          </Link>
+          <button type="button" role="menuitem" disabled={busy} onClick={() => void signOut()} className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-[14px] text-emergency-700 hover:bg-neutral-50 disabled:opacity-50">
+            <LogOut className="h-4 w-4" aria-hidden />
+            {t('signOut')}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
