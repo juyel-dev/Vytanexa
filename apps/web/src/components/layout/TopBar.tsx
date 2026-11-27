@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Search, Bell, ChevronLeft } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useLogoUrl } from './LogoContext';
+import { AccountButton } from './AccountButton';
 
 /**
  * Top App Bar — VYTANEXA-BLUEPRINT.md § S02 § 2.2
@@ -51,6 +52,7 @@ export function TopBarHome() {
               real read-state tracking (S20) — intentionally omitted
               for now rather than faked. */}
         </Link>
+        <AccountButton />
       </div>
     </header>
   );
