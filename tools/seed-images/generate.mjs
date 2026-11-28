@@ -96,6 +96,9 @@ const BANNERS = {
   'blood-donation': [['#9B1C1C', '#E04848'], drop(940, 150, 1.9, '#fff', .95) + drop(1090, 90, .8, '#fff', .3) + drop(790, 230, .6, '#fff', .25) + pulse(262, '#FFC9C9')],
   'free-health-camp': [['#065F46', '#10B981'], cross(920, 150, 2.2, '#fff', .95) + circles('#fff') + pulse(250, '#B6F3D8')],
   'women-health': [['#9D174D', '#EC4899'], heart(930, 150, 1.9, '#fff', .95) + heart(1090, 70, .7, '#fff', .3) + pulse(258, '#FFD0E6')],
+  'ambulance-24x7': [['#7F1D1D', '#DC2626'], cross(930, 150, 2.4, '#fff', .95) + pulse(256, '#FFC9C9') + heart(1090, 80, .6, '#fff', .25)],
+  'lab-tests': [['#0F766E', '#14B8A6'], drop(940, 150, 1.7, '#fff', .95) + cross(1090, 90, .7, '#fff', .3) + pulse(258, '#B5F0E8')],
+  'ask-a-doctor': [['#3730A3', '#6366F1'], heart(930, 150, 1.8, '#fff', .95) + cross(1090, 90, .7, '#fff', .3) + pulse(256, '#C7CBFF')],
   'child-vaccination': [['#B45309', '#F59E0B'], cross(930, 150, 2, '#fff', .95) + heart(1080, 80, .7, '#fff', .3) + pulse(256, '#FFE5A8')],
 };
 function banner(name, [[a, b], art], w = 1200, h = 400) {
