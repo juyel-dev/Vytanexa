@@ -26,9 +26,9 @@
   "installApp": "অ্যাপ ইনস্টল করুন",
   "connect": "আমাদের সাথে থাকুন",
   "social": "{name}-এ Vytanexa",
-  "disclaimerTitle": "দ্রষ্টব্য:",
-  "disclaimer": "Vytanexa একটি তথ্য-নির্দেশিকা, চিকিৎসা পরামর্শ নয়। জরুরি অবস্থায় 108-এ কল করুন বা নিকটতম হাসপাতালে যান।",
-  "madeIn": "পশ্চিমবঙ্গে তৈরি",
+  "disclaimerTitle": "গুরুত্বপূর্ণ",
+  "disclaimer": "Vytanexa একটি তথ্য-নির্দেশিকা, <warn>চিকিৎসা পরামর্শ নয়</warn>। জরুরি অবস্থায় <sos>108</sos>-এ কল করুন বা নিকটতম হাসপাতালে যান।",
+  "madeIn": "ভারতে তৈরি",
   "mailReportSubject": "Vytanexa-য় ভুল তথ্য জানাচ্ছি",
   "mailFeedbackSubject": "Vytanexa সম্পর্কে মতামত",
   "mailPartnerSubject": "Vytanexa-য় আমার ক্লিনিক বা হাসপাতাল যোগ করতে চাই"

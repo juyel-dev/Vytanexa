@@ -26,9 +26,9 @@
   "installApp": "Install app",
   "connect": "Connect with us",
   "social": "Vytanexa on {name}",
-  "disclaimerTitle": "Note:",
-  "disclaimer": "Vytanexa is an information directory, not medical advice. In an emergency, call 108 or go to the nearest hospital.",
-  "madeIn": "Made in West Bengal",
+  "disclaimerTitle": "Important",
+  "disclaimer": "Vytanexa is an information directory, <warn>not medical advice</warn>. In an emergency, call <sos>108</sos> or go to the nearest hospital.",
+  "madeIn": "Made in India",
   "mailReportSubject": "Report wrong info on Vytanexa",
   "mailFeedbackSubject": "Feedback for Vytanexa",
   "mailPartnerSubject": "List my clinic or hospital on Vytanexa"
