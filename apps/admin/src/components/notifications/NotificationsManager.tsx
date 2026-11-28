@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
+import { BroadcastRow, type Broadcast } from './BroadcastRow';
 
-type Broadcast = { id: string; type: string; title: string; body: string; target_url: string | null; show_as_banner: boolean; is_active: boolean; expires_at: string | null; created_at: string };
 type Personal = { id: string; type: string; title: string; body: string; target_user_id: string | null; created_at: string };
 
 export function NotificationsManager({ broadcasts, personals, tab }: { broadcasts: Broadcast[]; personals: Personal[]; tab: 'broadcasts' | 'personal' }) {
@@ -14,10 +14,23 @@ export function NotificationsManager({ broadcasts, personals, tab }: { broadcast
   const [targetUrl, setTargetUrl] = useState('');
   const [showBanner, setShowBanner] = useState(false);
   const [expiresAt, setExpiresAt] = useState('');
+  const [mode, setMode] = useState<'now' | 'draft' | 'schedule'>('now');
+  const [publishAt, setPublishAt] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const handleDispatch = async () => {
+    setBusy(true);
+    const res = await fetch('/api/admin/notifications/dispatch', { method: 'POST' }).catch(() => null);
+    setBusy(false);
+    const d = res ? await res.json().catch(() => null) as { due?: number; sent?: number; failed?: number; error?: string } | null : null;
+    if (!res || !res.ok) { toast.push(d?.error ?? 'ডিসপ্যাচ ব্যর্থ', 'error'); return; }
+    toast.push(d?.due ? `${d.sent ?? 0}টি ঘোষণার push গেছে, ${d.failed ?? 0}টি ব্যর্থ` : 'এখন ডিসপ্যাচের মতো কিছু নেই', 'success');
+    setTimeout(() => location.reload(), 1500);
+  };
 
   const handleSend = async () => {
     if (!title.trim() || !body.trim()) { toast.push('শিরোনাম ও বিবরণ দিন', 'error'); return; }
+    if (mode === 'schedule' && !publishAt) { toast.push('প্রকাশের সময় দিন', 'error'); return; }
     setBusy(true);
     const res = await fetch('/api/admin/notifications', {
       method: 'POST',
@@ -29,6 +42,8 @@ export function NotificationsManager({ broadcasts, personals, tab }: { broadcast
         target_url: targetUrl.trim() || undefined,
         show_as_banner: showBanner,
         expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
+        mode,
+        publish_at: publishAt ? new Date(publishAt).toISOString() : null,
       }),
     }).catch(() => null);
     setBusy(false);
@@ -48,8 +63,10 @@ export function NotificationsManager({ broadcasts, personals, tab }: { broadcast
       if (push.optedOut) pushMsg += `, ${push.optedOut} জন বন্ধ রেখেছেন (বাদ)`;
       if (push.skipped) pushMsg += `, ${push.skipped} বাকি (সময় শেষ)`;
     }
-    toast.push(`✅ নোটিফিকেশন পাঠানো হয়েছে${pushMsg}`, push?.error ? 'error' : 'success');
-    setTitle(''); setBody(''); setTargetUrl(''); setShowBanner(false); setExpiresAt('');
+    if (mode === 'draft') toast.push('✅ ড্রাফট সংরক্ষিত হয়েছে', 'success');
+    else if (mode === 'schedule') toast.push('✅ নির্ধারিত সময়ে প্রকাশ হবে (push পরবর্তী ডিসপ্যাচ রানে যাবে)', 'success');
+    else toast.push(`✅ নোটিফিকেশন পাঠানো হয়েছে${pushMsg}`, push?.error ? 'error' : 'success');
+    setTitle(''); setBody(''); setTargetUrl(''); setShowBanner(false); setExpiresAt(''); setMode('now'); setPublishAt('');
     // Reload after a beat so the push summary above stays readable.
     setTimeout(() => location.reload(), 2500);
   };
@@ -78,20 +95,32 @@ export function NotificationsManager({ broadcasts, personals, tab }: { broadcast
               <label className="flex flex-col gap-1"><span className="text-admin-small font-medium text-neutral-700">লক্ষ্য URL (ঐচ্ছিক)</span><input value={targetUrl} onChange={(e) => setTargetUrl(e.target.value)} placeholder="/emergency বা https://..." className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" /></label>
               <label className="flex items-center gap-2 text-admin-body text-neutral-700"><input type="checkbox" checked={showBanner} onChange={(e) => setShowBanner(e.target.checked)} className="h-4 w-4" /> ব্যানার হিসেবে দেখাবে (S04 SEC-01)</label>
               <label className="flex flex-col gap-1"><span className="text-admin-small font-medium text-neutral-700">মেয়াদ শেষ (ঐচ্ছিক)</span><input type="datetime-local" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} className="h-9 rounded-md border border-admin-border px-3 text-admin-body" /></label>
-              <button onClick={handleSend} disabled={busy} className="h-10 self-start rounded-lg bg-brand-600 px-5 text-admin-body font-semibold text-white hover:bg-brand-700 disabled:opacity-50">{busy ? 'পাঠানো হচ্ছে...' : 'পাঠান'}</button>
+              <fieldset className="flex flex-col gap-1.5">
+                <legend className="text-admin-small font-medium text-neutral-700">কখন যাবে</legend>
+                <div className="flex flex-wrap gap-4 text-admin-body text-neutral-700">
+                  <label className="flex items-center gap-1.5"><input type="radio" name="mode" checked={mode === 'now'} onChange={() => setMode('now')} /> এখনই</label>
+                  <label className="flex items-center gap-1.5"><input type="radio" name="mode" checked={mode === 'schedule'} onChange={() => setMode('schedule')} /> নির্ধারিত সময়ে</label>
+                  <label className="flex items-center gap-1.5"><input type="radio" name="mode" checked={mode === 'draft'} onChange={() => setMode('draft')} /> ড্রাফট</label>
+                </div>
+                {mode !== 'now' && (
+                  <label className="mt-1 flex flex-col gap-1">
+                    <span className="text-admin-small text-neutral-600">{mode === 'schedule' ? 'প্রকাশের সময় *' : 'প্রকাশের সময় (ঐচ্ছিক)'}</span>
+                    <input type="datetime-local" value={publishAt} onChange={(e) => setPublishAt(e.target.value)} className="h-9 rounded-md border border-admin-border px-3 text-admin-body" />
+                  </label>
+                )}
+                {mode === 'schedule' && <p className="text-admin-small text-neutral-500">অ্যাপে ঠিক সময়ে দেখাবে। push পাঠায় ডিসপ্যাচ রান (প্রতিদিন সকালে, বা নিচের “এখনই ডিসপ্যাচ” বাটনে)।</p>}
+              </fieldset>
+              <button onClick={handleSend} disabled={busy} className="h-10 self-start rounded-lg bg-brand-600 px-5 text-admin-body font-semibold text-white hover:bg-brand-700 disabled:opacity-50">{busy ? 'হচ্ছে...' : mode === 'draft' ? 'ড্রাফট সংরক্ষণ' : mode === 'schedule' ? 'নির্ধারণ করুন' : 'পাঠান'}</button>
             </div>
           </div>
 
           <div className="rounded-xl border border-admin-border bg-white">
-            <div className="px-4 py-2 text-admin-small font-medium text-neutral-500">পাঠানো ঘোষণা ({broadcasts.length})</div>
+            <div className="flex items-center justify-between px-4 py-2">
+              <span className="text-admin-small font-medium text-neutral-500">ঘোষণা ({broadcasts.length})</span>
+              <button onClick={handleDispatch} disabled={busy} className="h-7 rounded-md border border-admin-border bg-white px-2.5 text-admin-small text-neutral-700 hover:bg-neutral-50 disabled:opacity-50">এখনই ডিসপ্যাচ (নির্ধারিতের push)</button>
+            </div>
             <div className="divide-y divide-admin-border">
-              {broadcasts.length === 0 ? <div className="px-4 py-8 text-center text-admin-body text-neutral-500">কোনো ঘোষণা নেই।</div> : broadcasts.map((b) => (
-                <div key={b.id} className="px-4 py-3">
-                  <p className="text-admin-body font-medium text-neutral-900">{b.type === 'emergency' ? '🚨' : 'ℹ️'} {b.title} {b.show_as_banner && <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-700">ব্যানার</span>} {!b.is_active && <span className="ml-1 text-admin-small text-neutral-400">(নিষ্ক্রিয়)</span>}</p>
-                  <p className="mt-1 text-admin-small text-neutral-600">{b.body}</p>
-                  <p className="mt-1 text-admin-small text-neutral-400">{new Date(b.created_at).toLocaleString('bn-IN')} {b.target_url ? `· ${b.target_url}` : ''} {b.expires_at ? `· মেয়াদ ${new Date(b.expires_at).toLocaleDateString('bn-IN')}` : ''}</p>
-                </div>
-              ))}
+              {broadcasts.length === 0 ? <div className="px-4 py-8 text-center text-admin-body text-neutral-500">কোনো ঘোষণা নেই।</div> : broadcasts.map((b) => <BroadcastRow key={b.id} b={b} />)}
             </div>
           </div>
         </>

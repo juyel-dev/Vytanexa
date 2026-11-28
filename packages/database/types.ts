@@ -1484,6 +1484,11 @@ export type Database = {
           expires_at: string | null
           id: string
           is_active: boolean
+          is_draft: boolean
+          publish_at: string | null
+          push_dispatched_at: string | null
+          push_result: Json | null
+          updated_at: string
           show_as_banner: boolean
           target_url: string | null
           target_user_id: string | null
@@ -1497,6 +1502,11 @@ export type Database = {
           expires_at?: string | null
           id?: string
           is_active?: boolean
+          is_draft?: boolean
+          publish_at?: string | null
+          push_dispatched_at?: string | null
+          push_result?: Json | null
+          updated_at?: string
           show_as_banner?: boolean
           target_url?: string | null
           target_user_id?: string | null
@@ -1510,6 +1520,11 @@ export type Database = {
           expires_at?: string | null
           id?: string
           is_active?: boolean
+          is_draft?: boolean
+          publish_at?: string | null
+          push_dispatched_at?: string | null
+          push_result?: Json | null
+          updated_at?: string
           show_as_banner?: boolean
           target_url?: string | null
           target_user_id?: string | null
