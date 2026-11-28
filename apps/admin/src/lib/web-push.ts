@@ -2,6 +2,7 @@ import 'server-only';
 import webpush from 'web-push';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
+import { dropOptedOut, preferenceKeyFor } from './push-recipients';
 
 /**
  * Web Push delivery for admin notifications (PWA).
@@ -19,7 +20,7 @@ import type { Database } from '@vytanexa/database';
 
 export type PushResult =
   | { configured: false }
-  | { configured: true; sent: number; failed: number; removed: number; skipped: number };
+  | { configured: true; sent: number; failed: number; removed: number; skipped: number; optedOut: number };
 
 type NotificationForPush = {
   id: string;
@@ -33,6 +34,26 @@ type NotificationForPush = {
 const PAGE = 500;
 const CONCURRENCY = 25;
 const TIME_BUDGET_MS = 45_000;
+const USER_LOOKUP_CHUNK = 100;
+
+/** Ids (among `userIds`) whose saved preferences switch `key` off. */
+async function optedOutUsers(
+  supabase: SupabaseClient<Database>,
+  userIds: string[],
+  key: string
+): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (let k = 0; k < userIds.length; k += USER_LOOKUP_CHUNK) {
+    const { data, error } = await supabase
+      .from('users')
+      .select('id')
+      .in('id', userIds.slice(k, k + USER_LOOKUP_CHUNK))
+      .eq(`notification_prefs->>${key}`, 'false');
+    if (error) throw new Error(`notification_prefs read failed: ${error.message}`);
+    for (const u of data ?? []) out.add(u.id);
+  }
+  return out;
+}
 
 let configured: boolean | null = null;
 function configure(): boolean {
@@ -67,13 +88,15 @@ export async function sendPushForNotification(
   let sent = 0;
   let failed = 0;
   let skipped = 0;
+  let optedOut = 0;
+  const prefKey = preferenceKeyFor(n.type);
   const gone: string[] = [];
   let after = '00000000-0000-0000-0000-000000000000';
 
   for (;;) {
     let q = supabase
       .from('push_subscriptions')
-      .select('id, endpoint, p256dh, auth')
+      .select('id, endpoint, p256dh, auth, user_id')
       .gt('id', after)
       .order('id')
       .limit(PAGE);
@@ -81,10 +104,19 @@ export async function sendPushForNotification(
       if (!n.target_user_id) break;
       q = q.eq('user_id', n.target_user_id);
     }
-    const { data, error } = await q;
+    const { data: page, error } = await q;
     if (error) throw new Error(`push_subscriptions read failed: ${error.message}`);
-    if (!data || data.length === 0) break;
-    after = data[data.length - 1]!.id;
+    if (!page || page.length === 0) break;
+    after = page[page.length - 1]!.id;
+
+    // Honour the saved preference for this notification type (e.g. general opt-out).
+    let data = page;
+    if (prefKey) {
+      const userIds = [...new Set(page.map((s) => s.user_id).filter((id): id is string => id !== null))];
+      const optedOutIds = userIds.length ? await optedOutUsers(supabase, userIds, prefKey) : new Set<string>();
+      data = dropOptedOut(page, optedOutIds);
+      optedOut += page.length - data.length;
+    }
 
     // Bounded-concurrency worker pool over this page.
     let i = 0;
@@ -111,7 +143,7 @@ export async function sendPushForNotification(
     };
     await Promise.all(Array.from({ length: Math.min(CONCURRENCY, data.length) }, worker));
 
-    if (data.length < PAGE) break;
+    if (page.length < PAGE) break;
   }
 
   if (gone.length > 0) {
@@ -119,5 +151,5 @@ export async function sendPushForNotification(
       await supabase.from('push_subscriptions').delete().in('id', gone.slice(k, k + 200));
     }
   }
-  return { configured: true, sent, failed, removed: gone.length, skipped };
+  return { configured: true, sent, failed, removed: gone.length, skipped, optedOut };
 }

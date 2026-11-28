@@ -1,5 +1,10 @@
 {
   "markAllRead": "Mark all read",
   "emptyState": "No notifications",
-  "noMoreNotifications": "No more notifications"
+  "noMoreNotifications": "No more notifications",
+  "loadMore": "Load older notifications",
+  "loadingMore": "Loading…",
+  "loadMoreFailed": "Couldn't load more. Check your connection and try again.",
+  "readSaveFailed": "Couldn't save the read status. Check your connection and try again.",
+  "retry": "Try again"
 }

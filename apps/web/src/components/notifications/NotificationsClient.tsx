@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { AlertTriangle, Info, MessageCircle } from 'lucide-react';
 import { formatRelativeTimeBn, useResolvedLocale } from '@/lib/i18n-client';
 import { safeHref } from '@/lib/safe-url';
+import { appendUnique, batches, cursorAfter } from '@/lib/notification-paging';
 import { useT } from '@vytanexa/i18n/client';
 
 const STORAGE_KEY = 'vytanexa_read_notification_ids';
@@ -31,19 +32,41 @@ const TYPE_ICON = { general: Info, emergency: AlertTriangle, personal: MessageCi
  * `target_url` if present; a notification with no target just marks
  * read in place (spec: "informational only").
  */
+/** POSTs JSON; true only for a 2xx response (network and server errors both count as failure). */
+async function postOk(url: string, body: unknown): Promise<boolean> {
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export function NotificationsClient({
-  notifications,
+  notifications: initialNotifications,
+  initialHasMore,
   initialReadIds,
   isSignedIn,
 }: {
   notifications: Notification[];
+  initialHasMore: boolean;
   initialReadIds: string[];
   isSignedIn: boolean;
 }) {
   const router = useRouter();
   const t = useT('notifications');
   const locale = useResolvedLocale();
+  const [notifications, setNotifications] = useState(initialNotifications);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
   const [readIds, setReadIds] = useState<Set<string>>(new Set(initialReadIds));
+  // Ids whose read-state could not be saved; shown with a retry, and un-read again meanwhile.
+  const [unsavedIds, setUnsavedIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (isSignedIn) return; // signed-in read-state already came from the server
@@ -56,24 +79,63 @@ export function NotificationsClient({
     }
   }, [isSignedIn]);
 
-  const markRead = async (id: string) => {
-    if (readIds.has(id)) return;
-    setReadIds((prev) => new Set(prev).add(id));
+  const rememberLocally = (ids: string[]) => {
+    try {
+      // Merge, don't overwrite: ids read earlier must stay remembered.
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as string[];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set([...stored, ...ids])].slice(-500)));
+    } catch {
+      // localStorage unavailable (private browsing etc.): read-state just won't persist, not a crash
+    }
+  };
 
-    if (isSignedIn) {
-      fetch('/api/notifications/mark-read', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notificationId: id }),
-      }).catch(() => {});
-    } else {
-      try {
-        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as string[];
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set([...stored, id])]));
-      } catch {
-        // localStorage unavailable (private browsing etc.) — read-state
-        // just won't persist across visits, not a crash
-      }
+  /** Marks ids read optimistically, then persists; ids that fail to save are restored to unread. */
+  const markIdsRead = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    setReadIds((prev) => new Set([...prev, ...ids]));
+    setUnsavedIds((prev) => prev.filter((id) => !ids.includes(id)));
+
+    if (!isSignedIn) {
+      rememberLocally(ids);
+      return;
+    }
+    const failed: string[] = [];
+    for (const batch of batches(ids)) {
+      if (!(await postOk('/api/notifications/mark-all-read', { notificationIds: batch }))) failed.push(...batch);
+    }
+    if (failed.length > 0) {
+      setReadIds((prev) => {
+        const next = new Set(prev);
+        failed.forEach((id) => next.delete(id));
+        return next;
+      });
+      setUnsavedIds((prev) => [...new Set([...prev, ...failed])]);
+    }
+  };
+
+  const markRead = (id: string) => {
+    if (readIds.has(id)) return;
+    void markIdsRead([id]);
+  };
+
+  const markAllRead = () => void markIdsRead(notifications.filter((n) => !readIds.has(n.id)).map((n) => n.id));
+
+  const loadMore = async () => {
+    const cursor = cursorAfter(notifications);
+    if (!cursor || loadingMore) return;
+    setLoadingMore(true);
+    setLoadMoreFailed(false);
+    try {
+      const qs = new URLSearchParams({ before: cursor.created_at, beforeId: cursor.id });
+      const res = await fetch(`/api/notifications?${qs.toString()}`);
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      const json = (await res.json()) as { items: Notification[]; hasMore: boolean };
+      setNotifications((prev) => appendUnique(prev, json.items));
+      setHasMore(json.hasMore);
+    } catch {
+      setLoadMoreFailed(true);
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -86,33 +148,19 @@ export function NotificationsClient({
     else window.location.assign(href);
   };
 
-  const markAllRead = async () => {
-    const allIds = notifications.map((n) => n.id);
-    setReadIds(new Set(allIds));
-
-    if (isSignedIn) {
-      fetch('/api/notifications/mark-all-read', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notificationIds: allIds }),
-      }).catch(() => {});
-    } else {
-      try {
-        // Merge, don't overwrite: ids read earlier that have since scrolled
-        // past the 50-item window must stay remembered.
-        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as string[];
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set([...stored, ...allIds])].slice(-500)));
-      } catch {
-        // best-effort
-      }
-    }
-  };
-
   const hasUnread = notifications.some((n) => !readIds.has(n.id));
 
   return (
     <div className="pb-8">
       <PushToggle />
+      {unsavedIds.length > 0 && (
+        <div role="alert" className="flex items-center justify-between gap-3 bg-emergency-50 px-4 py-2.5 text-[13px] text-emergency-600">
+          <span>{t('readSaveFailed')}</span>
+          <button type="button" onClick={() => void markIdsRead(unsavedIds)} className="shrink-0 font-semibold underline">
+            {t('retry')}
+          </button>
+        </div>
+      )}
       {notifications.length > 0 && (
         <div className="flex justify-end border-b border-neutral-100 px-4 py-2">
           <button
@@ -162,7 +210,25 @@ export function NotificationsClient({
               </button>
             );
           })}
-          <p className="py-6 text-center text-[13px] text-neutral-400">{t('noMoreNotifications')}</p>
+          {hasMore ? (
+            <div className="flex flex-col items-center gap-2 py-5">
+              {loadMoreFailed && (
+                <p role="alert" className="text-[13px] text-emergency-600">
+                  {t('loadMoreFailed')}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={loadMore}
+                disabled={loadingMore}
+                className="h-10 rounded-full border border-neutral-200 px-6 text-[13px] font-semibold text-brand-600 disabled:text-neutral-300"
+              >
+                {loadingMore ? t('loadingMore') : loadMoreFailed ? t('retry') : t('loadMore')}
+              </button>
+            </div>
+          ) : (
+            <p className="py-6 text-center text-[13px] text-neutral-400">{t('noMoreNotifications')}</p>
+          )}
         </div>
       )}
     </div>
