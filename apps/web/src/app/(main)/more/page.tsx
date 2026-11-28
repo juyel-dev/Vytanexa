@@ -3,6 +3,7 @@ import { TopBarSection } from '@/components/layout/TopBar';
 import { MorePageClient } from '@/components/more/MorePageClient';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
+import { providerProfile } from '@/lib/auth-profile';
 import { getMenuCustomPages, hasUnreadNotifications } from '@/lib/queries/more-page';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { getT } from '@vytanexa/i18n/server';
@@ -29,6 +30,7 @@ export default async function MorePage() {
     isFeatureEnabled(supabase, 'polls'),
   ]);
 
+  const provider = currentUser ? providerProfile(currentUser.authUser) : null;
   const unread = await hasUnreadNotifications(supabase, currentUser?.authUser.id ?? null);
 
   return (
@@ -37,7 +39,13 @@ export default async function MorePage() {
       <MorePageClient
         currentUser={
           currentUser
-            ? { name: currentUser.profile.name, phone: currentUser.profile.phone }
+            ? {
+                // Same sources as the Account page: profile name first, then the
+                // sign-in provider's name; the provider photo is the avatar.
+                name: currentUser.profile.name ?? provider?.name ?? null,
+                phone: currentUser.profile.phone,
+                avatarUrl: provider?.avatarUrl ?? null,
+              }
             : null
         }
         customPages={customPages}

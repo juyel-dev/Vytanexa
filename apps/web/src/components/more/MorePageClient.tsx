@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useLocationNames } from '@/lib/use-location-names';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import { LanguagePills } from './LanguagePills';
+import { UserAvatar } from '@/components/shared/UserAvatar';
 import { useT } from '@vytanexa/i18n/client';
 import { useAuthMethods } from '@/lib/use-auth-methods';
 import {
@@ -37,6 +38,7 @@ const CUSTOM_PAGE_ICONS = { ScrollText, ShieldCheck, MessageCircle, Globe } as c
 type CurrentUserView = {
   name: string | null;
   phone: string | null;
+  avatarUrl: string | null;
 } | null;
 
 type CustomPageLink = { slug: string; title: string; menu_icon: string | null };
@@ -141,9 +143,7 @@ export function MorePageClient({
           href="/account"
           className="flex items-center gap-3.5 rounded-2xl border border-neutral-200/80 bg-white px-4 py-3.5 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[18px] font-bold text-brand-700">
-            {currentUser.name ? (Array.from(currentUser.name)[0] ?? '👤') : '👤'}
-          </div>
+          <UserAvatar src={currentUser.avatarUrl} name={currentUser.name} className="h-11 w-11 text-[18px]" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-semibold text-neutral-900">
               {t('welcome', { name: currentUser.name ?? tAccount('defaultUserName') })}
