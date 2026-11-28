@@ -12,6 +12,12 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      colors: {
+        // Warm off-white canvas behind grouped card lists (More screen,
+        // issue #82). Cards sit on it in plain white; kept out of the shared
+        // brand preset because only app-surface layouts use it.
+        paper: '#F7F5F0',
+      },
       // User-app-specific layout constants, S01 § 9
       spacing: {
         'topbar': '56px',

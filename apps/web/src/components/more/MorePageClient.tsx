@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocationNames } from '@/lib/use-location-names';
-import { LANGUAGE_NAMES, useResolvedLocale } from '@/lib/i18n-client';
+import { useResolvedLocale } from '@/lib/i18n-client';
+import { LanguagePills } from './LanguagePills';
 import { useT } from '@vytanexa/i18n/client';
 import { useAuthMethods } from '@/lib/use-auth-methods';
 import {
@@ -19,6 +20,8 @@ import {
   HelpCircle,
   BarChart3,
   Globe,
+  Languages,
+  LogOut,
   MapPin,
   Bell,
   Lock,
@@ -128,14 +131,17 @@ export function MorePageClient({
   };
 
   return (
-    <div className="pb-8">
+    // pb-24 keeps the last row + version line clear of the floating
+    // emergency button; min-h fills the viewport so the paper tone doesn't
+    // stop mid-screen on short lists.
+    <div className="min-h-[calc(100dvh-theme(spacing.topbar)-theme(spacing.navbar))] bg-paper px-4 pb-24 pt-4">
       {/* Account header */}
       {currentUser ? (
         <Link
           href="/account"
-          className="flex items-center gap-3 border-b border-neutral-100 px-4 py-4"
+          className="flex items-center gap-3.5 rounded-2xl border border-neutral-200/80 bg-white px-4 py-3.5 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
         >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[18px] font-bold text-brand-700">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[18px] font-bold text-brand-700">
             {currentUser.name ? (Array.from(currentUser.name)[0] ?? '👤') : '👤'}
           </div>
           <div className="min-w-0 flex-1">
@@ -146,15 +152,15 @@ export function MorePageClient({
               <p className="text-[13px] text-neutral-500">{maskPhone(currentUser.phone)}</p>
             )}
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-neutral-300" />
+          <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
         </Link>
       ) : (
-        <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-4">
-          <p className="text-[15px] font-semibold text-neutral-700">{t('guestMode')}</p>
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200/80 bg-white px-4 py-3.5">
+          <p className="text-[15px] font-semibold text-neutral-800">{t('guestMode')}</p>
           {signInAvailable && (
             <Link
               href="/auth/login"
-              className="rounded-full bg-brand-50 px-4 py-2 text-[13px] font-semibold text-brand-700"
+              className="shrink-0 rounded-full bg-brand-600 px-4 py-2 text-[13px] font-semibold text-white active:bg-brand-700"
             >
               {t('signIn')}
             </Link>
@@ -201,8 +207,30 @@ export function MorePageClient({
       )}
 
       <MenuSection title={tSettings('title')}>
-        <MenuRow href="/settings" icon={Globe} label={tSettings('language')} value={LANGUAGE_NAMES[language] ?? language} />
-        <MenuRow href="/settings" icon={MapPin} label={tSettings('location')} value={districtName ?? tc('select')} />
+        {/* Language is changed in place (no sheet): one tap, same behaviour
+            as Settings → Language. Three pills don't fit beside the label on
+            phones, so they sit on their own line, aligned with the label text. */}
+        <div className="flex flex-col gap-2.5 px-4 py-3">
+          <span className="flex items-center gap-3.5">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
+              <Languages className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <span className="text-[15px] font-medium text-neutral-900">{tSettings('language')}</span>
+          </span>
+          <div className="pl-[38px]">
+            <LanguagePills
+              current={language}
+              isSignedIn={!!currentUser}
+              label={tSettings('language')}
+            />
+          </div>
+        </div>
+        <MenuRow
+          href="/settings"
+          icon={MapPin}
+          label={tSettings('location')}
+          subtitle={districtName ?? tc('select')}
+        />
         <MenuRow
           href="/notifications"
           icon={Bell}
@@ -219,26 +247,35 @@ export function MorePageClient({
       </MenuSection>
 
       {currentUser && (
-        <div className="px-4 py-4">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
           <button
+            type="button"
             onClick={() => setConfirmSignOut(true)}
-            className="h-11 w-full rounded-md border border-emergency-200 text-[14px] font-semibold text-emergency-600"
+            className="flex min-h-[56px] w-full items-center gap-3.5 px-4 text-left text-[15px] font-medium text-emergency-600 transition-colors hover:bg-emergency-50 active:bg-emergency-50 focus-visible:outline-offset-[-2px]"
           >
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+              <LogOut className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
+            </span>
             {t('signOut')}
           </button>
         </div>
       )}
 
-      <p className="py-4 text-center text-[12px] text-neutral-400">{t('appVersion', { version: APP_VERSION })}</p>
+      <p className="pt-6 text-center text-[12px] text-neutral-500">{t('appVersion', { version: APP_VERSION })}</p>
 
       {confirmSignOut && (
         <div className="fixed inset-0 z-modal flex items-center justify-center bg-black/40 px-6">
-          <div className="w-full max-w-sm rounded-xl bg-white p-5">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('signOutConfirm')}
+            className="w-full max-w-sm rounded-2xl bg-white p-5"
+          >
             <p className="mb-4 text-center text-[15px] font-semibold text-neutral-900">
               {t('signOutConfirm')}
             </p>
             {signOutError && (
-              <p className="mb-3 text-center text-[12px] text-emergency-600">{tc('error')}</p>
+              <p role="alert" className="mb-3 text-center text-[12px] text-emergency-600">{tc('error')}</p>
             )}
             <div className="flex gap-2">
               <button
@@ -265,14 +302,18 @@ export function MorePageClient({
   );
 }
 
+/** A titled group: small heading above, rows inside one white rounded card
+ *  separated by hairline dividers (issue #82 reference layout). */
 function MenuSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="border-b border-neutral-100 px-4 py-3">
-      <h2 className="mb-1.5 text-[12px] font-semibold uppercase tracking-wide text-neutral-400">
+    <section className="mt-6">
+      <h2 className="px-2 pb-2 text-[12px] font-semibold uppercase tracking-wider text-neutral-600">
         {title}
       </h2>
-      {children}
-    </div>
+      <div className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
+        {children}
+      </div>
+    </section>
   );
 }
 
@@ -281,33 +322,41 @@ function MenuRow({
   icon: Icon,
   emoji,
   label,
-  value,
+  subtitle,
   showDot,
 }: {
   href: string;
-  icon?: React.ComponentType<{ className?: string }>;
+  icon?: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
   emoji?: string;
   label: string;
-  value?: string;
+  /** Second, muted line (e.g. the current value of a setting). */
+  subtitle?: string;
   showDot?: boolean;
 }) {
   return (
-    <Link href={href} className="flex h-[52px] items-center gap-3 active:bg-neutral-50">
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50">
+    <Link
+      href={href}
+      className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
+    >
+      <span className="relative flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
         {Icon ? (
-          <Icon className="h-[22px] w-[22px] text-brand-600" />
+          <Icon className="h-[22px] w-[22px]" strokeWidth={1.75} />
         ) : (
           <span className="text-[20px] leading-none" aria-hidden="true">
             {emoji}
           </span>
         )}
         {showDot && (
-          <span className="absolute right-0 top-0 h-2 w-2 rounded-full bg-emergency-600" />
+          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emergency-600 ring-2 ring-white" />
         )}
       </span>
-      <span className="flex-1 text-[15px] font-medium text-neutral-800">{label}</span>
-      {value && <span className="text-[13px] text-neutral-500">{value}</span>}
-      <ChevronRight className="h-4 w-4 text-neutral-300" />
+      <span className="min-w-0 flex-1">
+        <span className="block break-words text-[15px] font-medium text-neutral-900">{label}</span>
+        {subtitle && (
+          <span className="mt-0.5 block truncate text-[13px] text-neutral-500">{subtitle}</span>
+        )}
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
     </Link>
   );
 }
