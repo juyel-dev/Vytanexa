@@ -298,11 +298,11 @@ export function DoctorForm({ mode, initial, categories, locations }: Props) {
             <input value={wa} onChange={(e) => setWa(e.target.value)} placeholder="98xxxxxxxx" className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-admin-small font-medium text-neutral-700">ফি সর্বনিম্ন</span>
+            <span className="text-admin-small font-medium text-neutral-700">ফি সর্বনিম্ন (চেম্বারে ফি থাকলে স্বয়ংক্রিয়)</span>
             <input value={feeMin} onChange={(e) => setFeeMin(e.target.value)} inputMode="decimal" placeholder="300" className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-admin-small font-medium text-neutral-700">ফি সর্বোচ্চ</span>
+            <span className="text-admin-small font-medium text-neutral-700">ফি সর্বোচ্চ (চেম্বারে ফি থাকলে স্বয়ংক্রিয়)</span>
             <input value={feeMax} onChange={(e) => setFeeMax(e.target.value)} inputMode="decimal" placeholder="800" className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
           </label>
         </div>
