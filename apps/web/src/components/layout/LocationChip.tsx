@@ -5,6 +5,7 @@ import { MapPin, ChevronDown } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocationNames } from '@/lib/use-location-names';
+import { BottomSheet } from '@/components/ui/BottomSheet';
 
 // Same code-splitting rationale as EmergencyFAB (see (main)/layout.tsx)
 // -- the picker's Supabase browser-client queries only matter once the
@@ -50,7 +51,10 @@ export function LocationChip({ tone = 'light' }: { tone?: 'light' | 'onDark' | '
         <ChevronDown className="h-3 w-3 shrink-0" />
       </button>
 
-      {open && <LocationPickerSheet open={open} onClose={() => setOpen(false)} />}
+      {/* Modal (portaled) so it never gets squeezed into the narrow top bar. */}
+      <BottomSheet open={open} onClose={() => setOpen(false)} title={t('sheetTitle')}>
+        {open && <LocationPickerSheet open={open} onClose={() => setOpen(false)} bare />}
+      </BottomSheet>
     </>
   );
 }

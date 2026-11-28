@@ -143,7 +143,7 @@ export function EmergencyFAB() {
           shell's right edge instead: on mobile 100vw ≤ 480px so it's
           identical to right-4 (16px); on desktop it sits 16px inside the
           visible column, matching BottomNav's bounded width. */}
-      <div className="fixed bottom-[calc(theme(spacing.navbar)+16px+env(safe-area-inset-bottom))] right-[calc((100vw-min(100vw,480px))/2+1rem)] z-fab flex flex-col items-end gap-2">
+      <div className="fixed bottom-[calc(theme(spacing.navbar)+16px+env(safe-area-inset-bottom))] right-[max(1rem,calc(50%-224px))] z-fab flex flex-col items-end gap-2">
         {expanded && (
           <>
             <FabOption

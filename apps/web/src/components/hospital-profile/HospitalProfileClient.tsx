@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { ChevronLeft, Share2, MoreVertical, Phone, Navigation, Star } from 'lucide-react';
+import { ProfileTopBar } from '@/components/layout/ProfileTopBar';
+import { Phone, Navigation, Star } from 'lucide-react';
 import { useLocalizedField } from '@/lib/i18n-client';
 import { useT } from '@vytanexa/i18n/client';
 import type { HospitalDetail } from '@/lib/queries/hospital-detail';
@@ -83,30 +83,12 @@ export function HospitalProfileClient({
 
   return (
     <div className="pb-24">
-      {/* Top bar — overlays gallery, no scroll-reactivity in this
-          first pass, same pragmatic call as S07 */}
-      <div className="sticky top-0 z-topbar flex h-topbar items-center justify-between bg-gradient-to-b from-black/40 to-transparent px-2">
-        <Link
-          href="/hospitals"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </Link>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setShareOpen(true)}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white"
-          >
-            <Share2 className="h-4 w-4" />
-          </button>
-          <button
-            onClick={() => setMoreOpen(true)}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white"
-          >
-            <MoreVertical className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
+      <ProfileTopBar
+        backHref="/hospitals"
+        title={name}
+        onShare={() => setShareOpen(true)}
+        onMore={() => setMoreOpen(true)}
+      />
 
       {/* Image gallery */}
       <div className="-mt-topbar">

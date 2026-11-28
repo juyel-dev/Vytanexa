@@ -21,6 +21,9 @@ const config: Config = {
       zIndex: {
         dropdown: '100',
         sticky: '200',
+        // Top app bar: above page content/sticky sub-bars, below the bottom nav.
+        // (`topbar` was only defined as a spacing value, so `z-topbar` did nothing.)
+        topbar: '250',
         navbar: '300',
         fab: '400',
         sheet: '500',

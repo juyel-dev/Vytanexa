@@ -5,9 +5,10 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 /**
- * Responsive modal surface shared by location and emergency flows.
- * It remains a bottom sheet on phones and becomes a centered dialog
- * on larger screens without changing the content or adding a dependency.
+ * Bottom sheet shared by location, language and emergency flows.
+ * Phone-first everywhere: on laptops it is the same sheet, anchored to the
+ * bottom and constrained to the centered 480px app column (never a wide
+ * dialog), so desktop looks exactly like the phone app.
  */
 export function BottomSheet({
   open,
@@ -33,6 +34,7 @@ export function BottomSheet({
     const previousPosition = body.style.position;
     const previousTop = body.style.top;
     const previousOverflow = body.style.overflow;
+    const previousWidth = body.style.width;
     const previouslyFocused = document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
@@ -40,6 +42,9 @@ export function BottomSheet({
     body.style.position = 'fixed';
     body.style.top = `-${scrollY}px`;
     body.style.overflow = 'hidden';
+    // A fixed body shrinks to its content and loses the shell's mx-auto centering
+    // on wide screens (page jumps left, reflows). Pin it to the full width.
+    body.style.width = '100%';
     panelRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -56,6 +61,7 @@ export function BottomSheet({
       body.style.position = previousPosition;
       body.style.top = previousTop;
       body.style.overflow = previousOverflow;
+      body.style.width = previousWidth;
       window.scrollTo(0, scrollY);
       previouslyFocused?.focus();
     };
@@ -64,7 +70,7 @@ export function BottomSheet({
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-sheet flex items-end justify-center md:items-center md:p-6">
+    <div className="fixed inset-0 z-sheet flex items-end justify-center">
       <button
         type="button"
         tabIndex={-1}
@@ -79,10 +85,10 @@ export function BottomSheet({
         aria-labelledby={title ? titleId : undefined}
         aria-label={title ? undefined : 'Dialog'}
         tabIndex={-1}
-        className="relative z-10 flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl animate-slide-up md:max-h-[min(80dvh,44rem)] md:w-full md:max-w-[32rem] md:rounded-2xl"
+        className="relative z-10 flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl animate-slide-up sm:max-w-[480px]"
       >
-        <div className="relative flex shrink-0 items-center justify-center border-b border-neutral-100 px-12 py-4 md:py-5">
-          <span className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-neutral-300 md:hidden" />
+        <div className="relative flex shrink-0 items-center justify-center border-b border-neutral-100 px-12 py-4">
+          <span className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-neutral-300" />
           {title && (
             <h2 id={titleId} className="text-center text-[16px] font-semibold text-neutral-900">
               {title}

@@ -33,7 +33,7 @@ export function TopBarHome() {
         <span className="hidden font-sans text-lg font-bold text-brand-600 min-[390px]:inline">Vytanexa</span>
       </div>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
-        <div className="min-w-0 max-w-[150px]">
+        <div className="min-w-0 max-w-[185px]">
           <LocationChip tone="bar" />
         </div>
         <LanguageToggle />
