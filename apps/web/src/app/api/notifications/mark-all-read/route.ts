@@ -21,9 +21,8 @@ export async function POST(request: NextRequest) {
   if (!Array.isArray(notificationIds) || notificationIds.length === 0) {
     return NextResponse.json({ success: true });
   }
-  // TODO.md Phase 9.3b: the client only ever sends the ids it just
-  // rendered (getNotifications caps at 50), so a real client can never
-  // hit this — this is just a floor against a crafted request sending
+  // TODO.md Phase 9.3b: the client sends the loaded ids in batches of
+  // MARK_READ_BATCH (50), so a real client can never hit this — this is just a floor against a crafted request sending
   // an unbounded array. The notification_id FK (ON DELETE CASCADE)
   // already rejects anything that isn't a real notification, so junk
   // ids were never actually insertable; this only caps request size.

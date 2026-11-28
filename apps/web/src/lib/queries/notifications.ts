@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
+import { NOTIFICATIONS_PAGE_SIZE, olderThanFilter, type NotificationCursor } from '@/lib/notification-paging';
 
 /**
  * Notifications Center — VYTANEXA-BLUEPRINT.md § S20. RLS
@@ -9,19 +10,26 @@ import type { Database } from '@vytanexa/database';
  * — a single query naturally returns the right set for both guests
  * and signed-in users, no branching needed here.
  */
-export async function getNotifications(supabase: SupabaseClient<Database>) {
-  const { data, error } = await supabase
+export async function getNotifications(
+  supabase: SupabaseClient<Database>,
+  cursor: NotificationCursor | null = null,
+  pageSize: number = NOTIFICATIONS_PAGE_SIZE
+) {
+  let q = supabase
     .from('notifications')
     .select('id, type, title, body, target_url, created_at')
     .eq('is_active', true)
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
-    .limit(50);
+    .limit(pageSize + 1); // one extra row tells us whether another page exists
+  if (cursor) q = q.or(olderThanFilter(cursor));
+  const { data, error } = await q;
 
   // Throw (don't return []): a failed query used to render the
   // "no notifications" empty state, hiding an outage as "all clear".
   if (error) throw new Error(`getNotifications failed: ${error.message}`);
-  return data ?? [];
+  const rows = data ?? [];
+  return { items: rows.slice(0, pageSize), hasMore: rows.length > pageSize };
 }
 
 /**

@@ -17,7 +17,7 @@ export default async function NotificationsPage() {
   const currentUser = await getCurrentUser(supabase);
   const t = await getT('common');
 
-  const [notifications, readIds] = await Promise.all([
+  const [{ items: notifications, hasMore }, readIds] = await Promise.all([
     getNotifications(supabase),
     currentUser ? getReadNotificationIds(supabase, currentUser.authUser.id) : Promise.resolve([]),
   ]);
@@ -27,6 +27,7 @@ export default async function NotificationsPage() {
       <TopBarSection title={t('notifications')} backHref="/more" />
       <NotificationsClient
         notifications={notifications}
+        initialHasMore={hasMore}
         initialReadIds={readIds}
         isSignedIn={!!currentUser}
       />
