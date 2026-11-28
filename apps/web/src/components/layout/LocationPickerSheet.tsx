@@ -19,9 +19,12 @@ type Step = 'state' | 'district' | 'sub_district';
 export function LocationPickerSheet({
   open,
   onClose,
+  bare = false,
 }: {
   open: boolean;
   onClose: () => void;
+  /** Drop the card chrome (border/margin/shadow) when rendered inside a modal. */
+  bare?: boolean;
 }) {
   const localize = useLocalizedField();
   const t = useT('location');
@@ -138,7 +141,7 @@ export function LocationPickerSheet({
   if (!open) return null;
 
   return (
-    <section aria-label={t('sheetTitle')} className="mt-3 w-full overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+    <section aria-label={t('sheetTitle')} className={bare ? 'w-full bg-white' : 'mt-3 w-full overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm'}>
       <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-3">
         <h2 className="text-[14px] font-semibold text-neutral-900">{t('sheetTitle')}</h2>
         <button type="button" onClick={onClose} aria-label={tc('close')} className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
