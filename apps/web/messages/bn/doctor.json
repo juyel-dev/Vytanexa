@@ -36,7 +36,9 @@
     },
     "visitFee": "💰 ভিজিট ফি: {fee}",
     "callShort": "কল",
-    "directions": "দিকনির্দেশনা"
+    "directions": "দিকনির্দেশনা",
+    "timeNotAvailable": "চেম্বারের সময় জানা নেই",
+    "updatedOn": "আপডেট: {date}"
   },
   "hospitalsTab": {
     "noHospitalLink": "এই ডাক্তার কোনো হাসপাতালের সাথে যুক্ত নেই। ব্যক্তিগত চেম্বারে চিকিৎসা দেন।",
@@ -89,5 +91,6 @@
   "reset": "রিসেট",
   "seeResults": "ফলাফল দেখুন",
   "notFoundTitle": "ডাক্তার পাওয়া যায়নি | Vytanexa",
-  "metaDescriptionTemplate": "{name}, একজন {specialty} বিশেষজ্ঞ। {degree}। Vytanexa-এ বিস্তারিত দেখুন ও যোগাযোগ করুন।"
+  "metaDescriptionTemplate": "{name}, একজন {specialty} বিশেষজ্ঞ। {degree}। Vytanexa-এ বিস্তারিত দেখুন ও যোগাযোগ করুন।",
+  "cardFeeLabel": "ভিজিট ফি"
 }

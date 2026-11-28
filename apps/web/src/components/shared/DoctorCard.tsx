@@ -61,7 +61,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
         <FavoriteToggle entityType="doctor" entityId={doctor.id} />
       </div>
       <div className="flex gap-3">
-        <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full bg-brand-50 text-xl font-bold text-brand-600 ring-1 ring-brand-100">
+        <div className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full bg-brand-50 text-xl font-bold text-brand-600 ring-2 ring-brand-100">
           {doctor.photo_url ? (
             // eslint-disable-next-line @next/next/no-img-element -- avatar-sized, next/image overhead not worth it here
             <img
@@ -72,8 +72,14 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
           ) : (
             initials
           )}
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-life-600 text-[10px] text-white"
+          >
+            ✓
+          </span>
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 pr-8">
           <h3 className="truncate text-[17px] font-bold text-neutral-900">{name}</h3>
           {specialty && (
             <p className="text-[14px] font-medium text-brand-600">{specialty}</p>
@@ -93,44 +99,39 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
         </div>
       </div>
 
-      {feeText && (
-        <span className="mt-3 inline-block rounded-full bg-neutral-100 px-2.5 py-1 text-[12px] font-semibold text-neutral-700">
-          💰 {t('fee', { fee: feeText })}
-        </span>
-      )}
-
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        {doctor.whatsapp_number ? (
-          <a
-            href={`https://wa.me/${doctor.whatsapp_number}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex h-10 items-center justify-center gap-1 rounded-md bg-life-600 text-[13px] font-semibold text-white"
-          >
-            <MessageCircle className="h-4 w-4" /> WhatsApp
-          </a>
-        ) : (
-          <span className="col-span-1" />
-        )}
-        {doctor.whatsapp_number ? (
-          // Card-level data only has whatsapp_number (no separate
-          // doctor-level phone column — real voice numbers live
-          // per-chamber, not loaded here). Reusing it for tel: is a
-          // deliberate approximation, not a real phone field — so the
-          // button only renders when there's actually a number to
-          // dial, instead of producing a dead `tel:` link.
-          <a
-            href={`tel:${doctor.whatsapp_number}`}
-            className="flex h-10 items-center justify-center gap-1 rounded-md bg-brand-600 text-[13px] font-semibold text-white"
-          >
-            <Phone className="h-4 w-4" /> {tc('call')}
-          </a>
-        ) : (
-          <span className="col-span-1" />
+      <div className="mt-3.5 flex items-center gap-2 border-t border-neutral-100 pt-3">
+        <div className="min-w-0 flex-1">
+          {feeText ? (
+            <>
+              <p className="text-[11px] text-neutral-500">{t('cardFeeLabel')}</p>
+              <p className="truncate text-[15px] font-bold text-neutral-900">{feeText}</p>
+            </>
+          ) : null}
+        </div>
+        {doctor.whatsapp_number && (
+          <>
+            <a
+              href={`https://wa.me/${doctor.whatsapp_number}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-life-50 text-life-600"
+            >
+              <MessageCircle className="h-[18px] w-[18px]" />
+            </a>
+            {/* Card-level data only has whatsapp_number; real voice numbers live per chamber. Reused for tel: only when present. */}
+            <a
+              href={`tel:${doctor.whatsapp_number}`}
+              aria-label={tc('call')}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-600"
+            >
+              <Phone className="h-[18px] w-[18px]" />
+            </a>
+          </>
         )}
         <Link
           href={`/doctors/${doctor.slug}`}
-          className="flex h-10 items-center justify-center rounded-md border border-neutral-200 text-[13px] font-semibold text-neutral-700"
+          className="flex h-10 items-center justify-center rounded-full bg-brand-600 px-5 text-[13px] font-semibold text-white shadow-brand"
         >
           {tc('details')}
         </Link>

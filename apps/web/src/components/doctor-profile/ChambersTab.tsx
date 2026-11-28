@@ -56,9 +56,10 @@ export function ChambersTab({ chambers, doctorId }: { chambers: Chamber[]; docto
     <div className="px-4 py-3">
       {sorted.map((chamber) => {
         const schedule = (chamber.schedule as unknown as ScheduleEntry[]) ?? [];
-        const grouped = groupSchedule(schedule, dayLabels);
-        const closedLabel = getClosedDaysLabel(schedule, dayLabels, closedSuffix);
-        const status = getChamberStatus(schedule, undefined, dayLabels);
+        const validSchedule = schedule.filter((s) => s && s.day && s.open && s.close);
+        const grouped = groupSchedule(validSchedule, dayLabels);
+        const closedLabel = getClosedDaysLabel(validSchedule, dayLabels, closedSuffix);
+        const status = getChamberStatus(validSchedule, undefined, dayLabels);
 
         return (
           <div
@@ -81,6 +82,9 @@ export function ChambersTab({ chambers, doctorId }: { chambers: Chamber[]; docto
               {chamber.address_line}
             </p>
 
+            {grouped.length === 0 && (
+              <p className="mt-3 text-[13px] text-neutral-500">{t('timeNotAvailable')}</p>
+            )}
             {grouped.length > 0 && (
               <div className="mt-3">
                 <p className="text-[13px] font-semibold text-neutral-800">{t('scheduleLabel')}</p>
@@ -108,6 +112,12 @@ export function ChambersTab({ chambers, doctorId }: { chambers: Chamber[]; docto
                       : t('status.closed'))}
                 </span>
               </div>
+            )}
+
+            {chamber.updated_at && (
+              <p className="mt-2 text-[11px] text-neutral-400">
+                {t('updatedOn', { date: format.dateTime(new Date(chamber.updated_at)) })}
+              </p>
             )}
 
             <div className="mt-3 flex items-center justify-between text-[13px]">
@@ -140,11 +150,15 @@ export function ChambersTab({ chambers, doctorId }: { chambers: Chamber[]; docto
               ) : (
                 <span />
               )}
-              {chamber.map_link || (chamber.latitude && chamber.longitude) ? (
+              {chamber.map_link || (chamber.latitude && chamber.longitude) || chamber.address_line ? (
                 <a
                   href={
                     chamber.map_link ??
-                    `https://www.google.com/maps/search/?api=1&query=${chamber.latitude},${chamber.longitude}`
+                    `https://www.google.com/maps/search/?api=1&query=${
+                      chamber.latitude && chamber.longitude
+                        ? `${chamber.latitude},${chamber.longitude}`
+                        : encodeURIComponent(chamber.address_line)
+                    }`
                   }
                   target="_blank"
                   rel="noopener noreferrer"

@@ -93,7 +93,15 @@ export function ReviewsTab({
           reviews.map((r) => (
             <div key={r.id} className="mb-2.5 rounded-lg bg-neutral-50 p-3.5">
               <div className="flex items-center justify-between">
-                <p className="text-[14px] font-semibold text-neutral-900">{r.reviewer_name}</p>
+                <div className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-50 text-[12px] font-bold text-brand-700"
+                  >
+                    {(r.reviewer_name.trim()[0] ?? '?').toUpperCase()}
+                  </span>
+                  <p className="text-[14px] font-semibold text-neutral-900">{r.reviewer_name}</p>
+                </div>
                 <p className="text-[12px] text-neutral-400">
                   {format.dateTime(new Date(r.created_at))}
                 </p>

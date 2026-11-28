@@ -36,7 +36,9 @@
     },
     "visitFee": "💰 Visit fee: {fee}",
     "callShort": "Call",
-    "directions": "Directions"
+    "directions": "Directions",
+    "timeNotAvailable": "Visiting time not available",
+    "updatedOn": "Updated {date}"
   },
   "hospitalsTab": {
     "noHospitalLink": "This doctor is not affiliated with any hospital. Sees patients at a private chamber.",
@@ -89,5 +91,6 @@
   "reset": "Reset",
   "seeResults": "See results",
   "notFoundTitle": "Doctor not found | Vytanexa",
-  "metaDescriptionTemplate": "{name}, a {specialty} specialist. {degree}. See details and contact on Vytanexa."
+  "metaDescriptionTemplate": "{name}, a {specialty} specialist. {degree}. See details and contact on Vytanexa.",
+  "cardFeeLabel": "Visit fee"
 }

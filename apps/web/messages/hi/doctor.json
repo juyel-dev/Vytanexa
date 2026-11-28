@@ -36,7 +36,9 @@
     },
     "visitFee": "💰 विज़िट फीस: {fee}",
     "callShort": "कॉल",
-    "directions": "दिशा-निर्देश"
+    "directions": "दिशा-निर्देश",
+    "timeNotAvailable": "चेंबर का समय उपलब्ध नहीं",
+    "updatedOn": "अपडेट: {date}"
   },
   "hospitalsTab": {
     "noHospitalLink": "यह डॉक्टर किसी अस्पताल से जुड़े नहीं हैं। निजी चेंबर में मरीज़ देखते हैं।",
@@ -89,5 +91,6 @@
   "reset": "रीसेट",
   "seeResults": "परिणाम देखें",
   "notFoundTitle": "डॉक्टर नहीं मिला | Vytanexa",
-  "metaDescriptionTemplate": "{name}, एक {specialty} विशेषज्ञ। {degree}। Vytanexa पर विवरण देखें और संपर्क करें।"
+  "metaDescriptionTemplate": "{name}, एक {specialty} विशेषज्ञ। {degree}। Vytanexa पर विवरण देखें और संपर्क करें।",
+  "cardFeeLabel": "विज़िट फीस"
 }
