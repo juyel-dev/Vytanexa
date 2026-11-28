@@ -4,7 +4,7 @@ import { MorePageClient } from '@/components/more/MorePageClient';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { providerProfile } from '@/lib/auth-profile';
-import { getMenuCustomPages, hasUnreadNotifications } from '@/lib/queries/more-page';
+import { getMenuCustomPages } from '@/lib/queries/more-page';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { getT } from '@vytanexa/i18n/server';
 
@@ -31,7 +31,6 @@ export default async function MorePage() {
   ]);
 
   const provider = currentUser ? providerProfile(currentUser.authUser) : null;
-  const unread = await hasUnreadNotifications(supabase, currentUser?.authUser.id ?? null);
 
   return (
     <>
@@ -51,7 +50,6 @@ export default async function MorePage() {
         customPages={customPages}
         showQA={showQA}
         showPolls={showPolls}
-        hasUnreadNotifications={unread}
       />
     </>
   );

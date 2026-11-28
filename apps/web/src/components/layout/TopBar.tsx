@@ -8,6 +8,7 @@ import { useLogoUrl } from './LogoContext';
 import { AccountButton } from './AccountButton';
 import { LocationChip } from './LocationChip';
 import { LanguageToggle } from './LanguageToggle';
+import { NotificationBadge } from '@/components/notifications/NotificationBadge';
 
 /**
  * Top App Bar — VYTANEXA-BLUEPRINT.md § S02 § 2.2
@@ -45,8 +46,7 @@ export function TopBarHome() {
           className="relative flex h-11 w-11 items-center justify-center text-neutral-600"
         >
           <Bell className="h-6 w-6" />
-          {/* Unread badge wires up once notifications have real read-state
-              tracking (S20) — intentionally omitted rather than faked. */}
+          <NotificationBadge className="absolute right-1 top-1.5" />
         </Link>
         <AccountButton />
       </div>
