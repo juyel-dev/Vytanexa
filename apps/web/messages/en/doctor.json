@@ -91,5 +91,6 @@
   "reset": "Reset",
   "seeResults": "See results",
   "notFoundTitle": "Doctor not found | Vytanexa",
-  "metaDescriptionTemplate": "{name}, a {specialty} specialist. {degree}. See details and contact on Vytanexa."
+  "metaDescriptionTemplate": "{name}, a {specialty} specialist. {degree}. See details and contact on Vytanexa.",
+  "cardFeeLabel": "Visit fee"
 }

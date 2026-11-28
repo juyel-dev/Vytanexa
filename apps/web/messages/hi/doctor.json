@@ -91,5 +91,6 @@
   "reset": "रीसेट",
   "seeResults": "परिणाम देखें",
   "notFoundTitle": "डॉक्टर नहीं मिला | Vytanexa",
-  "metaDescriptionTemplate": "{name}, एक {specialty} विशेषज्ञ। {degree}। Vytanexa पर विवरण देखें और संपर्क करें।"
+  "metaDescriptionTemplate": "{name}, एक {specialty} विशेषज्ञ। {degree}। Vytanexa पर विवरण देखें और संपर्क करें।",
+  "cardFeeLabel": "विज़िट फीस"
 }
