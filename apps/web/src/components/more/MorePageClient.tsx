@@ -9,6 +9,7 @@ import { LanguagePills } from './LanguagePills';
 import { UserAvatar } from '@/components/shared/UserAvatar';
 import { useT } from '@vytanexa/i18n/client';
 import { useAuthMethods } from '@/lib/use-auth-methods';
+import { NotificationBadge } from '@/components/notifications/NotificationBadge';
 import {
   Heart,
   User,
@@ -80,13 +81,11 @@ export function MorePageClient({
   customPages,
   showQA,
   showPolls,
-  hasUnreadNotifications,
 }: {
   currentUser: CurrentUserView;
   customPages: CustomPageLink[];
   showQA: boolean;
   showPolls: boolean;
-  hasUnreadNotifications: boolean;
 }) {
   const router = useRouter();
   const t = useT('more');
@@ -235,7 +234,7 @@ export function MorePageClient({
           href="/notifications"
           icon={Bell}
           label={tc('notifications')}
-          showDot={hasUnreadNotifications}
+          trailing={<NotificationBadge />}
         />
         <MenuRow href="/settings" icon={Lock} label={tSettings('privacy')} />
       </MenuSection>
@@ -323,7 +322,7 @@ function MenuRow({
   emoji,
   label,
   subtitle,
-  showDot,
+  trailing,
 }: {
   href: string;
   icon?: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
@@ -331,7 +330,8 @@ function MenuRow({
   label: string;
   /** Second, muted line (e.g. the current value of a setting). */
   subtitle?: string;
-  showDot?: boolean;
+  /** Optional element at the end of the row (e.g. an unread badge). */
+  trailing?: React.ReactNode;
 }) {
   return (
     <Link
@@ -346,9 +346,6 @@ function MenuRow({
             {emoji}
           </span>
         )}
-        {showDot && (
-          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emergency-600 ring-2 ring-white" />
-        )}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block break-words text-[15px] font-medium text-neutral-900">{label}</span>
@@ -356,6 +353,7 @@ function MenuRow({
           <span className="mt-0.5 block truncate text-[13px] text-neutral-500">{subtitle}</span>
         )}
       </span>
+      {trailing}
       <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
     </Link>
   );

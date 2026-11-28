@@ -57,3 +57,31 @@ export async function getReadNotificationIds(
   }
   return (data ?? []).map((r) => r.notification_id);
 }
+
+/** How many recent notifications the unread badge looks at (it is capped at "9+" anyway). */
+export const UNREAD_WINDOW = 50;
+
+/**
+ * Ids of the latest notifications this caller can still have unread. RLS already scopes
+ * personal items. For signed-in users server-known reads are removed; for guests the
+ * browser removes its own localStorage reads.
+ */
+export async function getRecentUnreadCandidateIds(
+  supabase: SupabaseClient<Database>,
+  userId: string | null
+): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('notifications')
+    .select('id')
+    .eq('is_active', true)
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(UNREAD_WINDOW);
+  if (error) throw new Error(`getRecentUnreadCandidateIds failed: ${error.message}`);
+  const ids = (data ?? []).map((n) => n.id);
+  if (!userId || ids.length === 0) return ids;
+
+  const reads = await getReadNotificationIds(supabase, userId);
+  const readSet = new Set(reads);
+  return ids.filter((id) => !readSet.has(id));
+}
