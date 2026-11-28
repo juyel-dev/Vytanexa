@@ -20,12 +20,14 @@ const LocationPickerSheet = dynamic(
  * store (persisted client-side) so every page that renders this chip
  * stays in sync automatically once the user picks a location once.
  */
-export function LocationChip({ tone = 'light' }: { tone?: 'light' | 'onDark' }) {
+export function LocationChip({ tone = 'light' }: { tone?: 'light' | 'onDark' | 'bar' }) {
   const [open, setOpen] = useState(false);
   const { districtName, stateName, subDistrictName } = useLocationNames();
   const t = useT('location');
 
-  const label = stateName
+  const label = tone === 'bar'
+    ? districtName || t('chipPlaceholder')
+    : stateName
     ? subDistrictName
       ? `${stateName} · ${districtName} · ${subDistrictName}`
       : `${stateName} · ${districtName}`
@@ -35,10 +37,12 @@ export function LocationChip({ tone = 'light' }: { tone?: 'light' | 'onDark' }) 
     <>
       <button
         onClick={() => setOpen(true)}
-        className={`flex min-h-9 max-w-full items-center gap-1.5 rounded-full px-3 py-2 text-[13px] focus-visible:outline-none focus-visible:ring-2 ${
-          tone === 'onDark'
-            ? `text-white focus-visible:ring-white ${stateName ? 'bg-white/15 hover:bg-white/20' : 'border border-dashed border-white/60 hover:bg-white/10'}`
-            : `mx-4 my-2 focus-visible:ring-brand-600 ${stateName ? 'bg-neutral-100 text-neutral-700' : 'border border-dashed border-brand-300 text-brand-600'}`
+        className={`flex min-h-9 max-w-full items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 ${
+          tone === 'bar'
+            ? `min-w-0 focus-visible:ring-brand-600 ${stateName ? 'border border-brand-200 bg-brand-50 text-brand-700' : 'bg-brand-600 text-white hover:bg-brand-700'}`
+            : tone === 'onDark'
+            ? `text-white focus-visible:ring-white ${stateName ? 'bg-white/15 hover:bg-white/20' : 'border border-white/70 hover:bg-white/10'}`
+            : `mx-4 my-2 focus-visible:ring-brand-600 ${stateName ? 'bg-neutral-100 text-neutral-700' : 'border border-brand-300 text-brand-600'}`
         }`}
       >
         <MapPin className="h-3.5 w-3.5" />
