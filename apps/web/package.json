@@ -8,7 +8,8 @@
     "start": "next start -p 3000",
     "lint": "next lint",
     "typecheck": "tsc --noEmit && npm run i18n:check && node ../../scripts/check-z-index.mjs",
-    "i18n:check": "node ../../scripts/i18n-check.mjs messages bn"
+    "i18n:check": "node ../../scripts/i18n-check.mjs messages bn",
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@serwist/next": "^9.5.13",

@@ -5,23 +5,22 @@ import { useT } from '@vytanexa/i18n/client';
 import { useUiStore } from '@/stores/ui-store';
 import { useLocationStore } from '@/stores/location-store';
 import { isStandalone, warmEmergencyCache } from '@/lib/pwa';
+import { createUpdateLifecycle, type SerwistLike, type UpdateLifecycle } from '@/lib/pwa-update';
 
 const WARM_KEY = 'vytanexa_emergency_warmed';
 const WARM_EVERY_MS = 6 * 60 * 60 * 1000;
-
-type SerwistWindow = import('@serwist/window').Serwist;
 
 /**
  * PWA runtime (S22). Mounted once in the root layout.
  *  - registers /sw.js (production only)
  *  - surfaces "new version available" and applies it only on user consent
+ *    (lifecycle rules + tests: lib/pwa-update.ts)
  *  - tracks connectivity for the offline banner
  *  - captures the install prompt globally (any screen can offer install)
  *  - keeps the emergency page/data warm in the offline cache
  */
 export function PwaProvider() {
-  const serwistRef = useRef<SerwistWindow | null>(null);
-  const reloadOnControl = useRef(false);
+  const updateRef = useRef<UpdateLifecycle | null>(null);
   const { setUpdateAvailable, setOffline, setDeferredPrompt, setInstalled } = useUiStore.getState();
   const districtId = useLocationStore((s) => s.districtId);
 
@@ -58,39 +57,19 @@ export function PwaProvider() {
     if (process.env.NODE_ENV !== 'production') return;
     if (!('serviceWorker' in navigator)) return;
 
-    let cancelled = false;
-    let interval: ReturnType<typeof setInterval> | undefined;
-
-    (async () => {
-      const { Serwist } = await import('@serwist/window');
-      if (cancelled) return;
-      const sw = new Serwist('/sw.js', { scope: '/', type: 'classic' });
-      serwistRef.current = sw;
-
-      // A new worker finished installing and is waiting for us to say go.
-      sw.addEventListener('waiting', () => setUpdateAvailable(true));
-      // After the user accepted, the new worker took control -> reload once.
-      sw.addEventListener('controlling', () => {
-        if (reloadOnControl.current) window.location.reload();
-      });
-
-      try {
-        const reg = await sw.register();
-        const check = () => void reg?.update().catch(() => {});
-        // Look for a new deploy when the app returns to the foreground
-        // and hourly while open (installed apps can stay open for days).
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') check();
-        });
-        interval = setInterval(check, 60 * 60 * 1000);
-      } catch {
-        /* registration failed (private mode, blocked): app still works online */
-      }
-    })();
+    const lifecycle = createUpdateLifecycle({
+      createSerwist: async () => {
+        const { Serwist } = await import('@serwist/window');
+        return new Serwist('/sw.js', { scope: '/', type: 'classic' }) as unknown as SerwistLike;
+      },
+      setUpdateAvailable,
+    });
+    updateRef.current = lifecycle;
+    void lifecycle.start();
 
     return () => {
-      cancelled = true;
-      if (interval) clearInterval(interval);
+      lifecycle.stop();
+      updateRef.current = null;
     };
   }, [setUpdateAvailable]);
 
@@ -129,18 +108,24 @@ export function PwaProvider() {
       .catch(() => {});
   }, [districtId]);
 
-  return <PwaStatusUi onApplyUpdate={() => {
-    reloadOnControl.current = true;
-    serwistRef.current?.messageSkipWaiting();
-  }} />;
+  return (
+    <PwaStatusUi
+      onApplyUpdate={() => updateRef.current?.applyUpdate()}
+      onDismissUpdate={() => updateRef.current?.dismiss()}
+    />
+  );
 }
 
-function PwaStatusUi({ onApplyUpdate }: { onApplyUpdate: () => void }) {
+function PwaStatusUi({
+  onApplyUpdate,
+  onDismissUpdate,
+}: {
+  onApplyUpdate: () => void;
+  onDismissUpdate: () => void;
+}) {
   const t = useT('pwa');
   const updateAvailable = useUiStore((s) => s.updateAvailable);
   const isOffline = useUiStore((s) => s.isOffline);
-  const setUpdateAvailable = useUiStore((s) => s.setUpdateAvailable);
-
   return (
     <>
       {isOffline && (
@@ -160,7 +145,7 @@ function PwaStatusUi({ onApplyUpdate }: { onApplyUpdate: () => void }) {
           <p className="min-w-0 flex-1 text-[13px] font-medium">{t('updateTitle')}</p>
           <button
             type="button"
-            onClick={() => setUpdateAvailable(false)}
+            onClick={onDismissUpdate}
             className="shrink-0 text-[13px] text-neutral-300"
           >
             {t('updateLater')}
