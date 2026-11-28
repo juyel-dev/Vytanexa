@@ -23,6 +23,7 @@ html {
   /* Opening a sheet locks body scroll; keep the scrollbar gutter so the
      centered shell doesn't shift sideways on desktop. */
   scrollbar-gutter: stable;
+  scroll-padding-top: calc(theme(spacing.topbar) + 0.5rem);
 }
 
 /* Desktop: soft brand-tinted backdrop around the centered 480px app shell. */

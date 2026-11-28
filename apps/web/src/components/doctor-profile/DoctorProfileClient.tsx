@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ProfileTopBar } from '@/components/layout/ProfileTopBar';
 import { initialsOf } from '@/lib/text-format';
-import Link from 'next/link';
-import { ChevronLeft, Share2, MoreVertical, Star, Calendar } from 'lucide-react';
+import { Star, Calendar } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField, useFormatter, SPOKEN_LANGUAGE_LABELS } from '@/lib/i18n-client';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
@@ -88,34 +88,15 @@ export function DoctorProfileClient({
 
   return (
     <div className="pb-24">
-      {/* Top bar — overlays hero, no scroll-reactivity in this first
-          pass (S07's Variant C transparent->solid transition is a
-          nice-to-have polish item, not required for correctness) */}
-      <div className="sticky top-0 z-topbar flex h-topbar items-center justify-between bg-gradient-to-b from-black/40 to-transparent px-2">
-        <Link
-          href="/doctors"
-          aria-label={tc('goBack')}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </Link>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setShareOpen(true)}
-            aria-label={t('shareAriaLabel')}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white"
-          >
-            <Share2 className="h-4 w-4" />
-          </button>
-          <button
-            onClick={() => setMoreOpen(true)}
-            aria-label={tShared('moreOptions.title')}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white"
-          >
-            <MoreVertical className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
+      <ProfileTopBar
+        backHref="/doctors"
+        backLabel={tc('goBack')}
+        title={name}
+        onShare={() => setShareOpen(true)}
+        shareLabel={t('shareAriaLabel')}
+        onMore={() => setMoreOpen(true)}
+        moreLabel={tShared('moreOptions.title')}
+      />
 
       {/* Hero */}
       <div className="-mt-topbar bg-gradient-to-br from-brand-600 to-brand-700 px-6 pb-6 pt-16 text-center">

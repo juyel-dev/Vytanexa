@@ -128,13 +128,13 @@ export function AccountHomeClient({
       </div>
 
       {deleteOpen && (
-        <div className="fixed inset-0 z-modal flex items-end justify-center bg-neutral-950/50 sm:items-center sm:px-6" onClick={closeDelete}>
+        <div className="fixed inset-0 z-modal flex items-end justify-center bg-neutral-950/50" onClick={closeDelete}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-t-3xl bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-6 sm:rounded-3xl"
+            className="w-full max-w-[480px] rounded-t-3xl bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-6"
           >
             <h3 id="delete-title" className="text-[17px] font-bold text-emergency-600">{t('deleteConfirmTitle')}</h3>
             <p className="mt-2 text-[14px] leading-6 text-neutral-600">
