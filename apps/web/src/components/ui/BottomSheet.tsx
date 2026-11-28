@@ -33,6 +33,7 @@ export function BottomSheet({
     const previousPosition = body.style.position;
     const previousTop = body.style.top;
     const previousOverflow = body.style.overflow;
+    const previousWidth = body.style.width;
     const previouslyFocused = document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
@@ -40,6 +41,9 @@ export function BottomSheet({
     body.style.position = 'fixed';
     body.style.top = `-${scrollY}px`;
     body.style.overflow = 'hidden';
+    // A fixed body shrinks to its content and loses the shell's mx-auto centering
+    // on wide screens (page jumps left, reflows). Pin it to the full width.
+    body.style.width = '100%';
     panelRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -56,6 +60,7 @@ export function BottomSheet({
       body.style.position = previousPosition;
       body.style.top = previousTop;
       body.style.overflow = previousOverflow;
+      body.style.width = previousWidth;
       window.scrollTo(0, scrollY);
       previouslyFocused?.focus();
     };

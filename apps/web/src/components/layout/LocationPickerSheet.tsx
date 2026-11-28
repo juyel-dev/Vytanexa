@@ -142,12 +142,14 @@ export function LocationPickerSheet({
 
   return (
     <section aria-label={t('sheetTitle')} className={bare ? 'w-full bg-white' : 'mt-3 w-full overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm'}>
+      {!bare && (
       <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-3">
         <h2 className="text-[14px] font-semibold text-neutral-900">{t('sheetTitle')}</h2>
         <button type="button" onClick={onClose} aria-label={tc('close')} className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
           <span aria-hidden="true">×</span>
         </button>
       </div>
+      )}
       <div className="max-h-[min(19rem,38dvh)] overflow-y-auto overscroll-contain px-3 py-3">
       {step !== 'state' && (
         <button

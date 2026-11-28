@@ -52,7 +52,7 @@ export function LocationChip({ tone = 'light' }: { tone?: 'light' | 'onDark' | '
       </button>
 
       {/* Modal (portaled) so it never gets squeezed into the narrow top bar. */}
-      <BottomSheet open={open} onClose={() => setOpen(false)}>
+      <BottomSheet open={open} onClose={() => setOpen(false)} title={t('sheetTitle')}>
         {open && <LocationPickerSheet open={open} onClose={() => setOpen(false)} bare />}
       </BottomSheet>
     </>
