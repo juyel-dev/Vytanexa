@@ -20,6 +20,9 @@
 
 html {
   scroll-behavior: smooth;
+  /* Opening a sheet locks body scroll; keep the scrollbar gutter so the
+     centered shell doesn't shift sideways on desktop. */
+  scrollbar-gutter: stable;
 }
 
 /* Desktop: soft brand-tinted backdrop around the centered 480px app shell. */
