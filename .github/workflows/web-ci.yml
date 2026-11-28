@@ -55,6 +55,9 @@ jobs:
       - name: Typecheck and verify translation keys
         run: npm run typecheck --workspace=apps/web
 
+      - name: Run web unit tests
+        run: npm test --workspace=apps/web
+
       - name: Verify PWA and brand icon assets
         run: npm run check:brand-assets
 
