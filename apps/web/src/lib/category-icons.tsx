@@ -1,4 +1,4 @@
-import { Baby, Bone, Brain, Eye, Flower2, Heart, ScanFace, Stethoscope, type LucideIcon } from 'lucide-react';
+import { Activity, Baby, Bone, Brain, Ear, Eye, Flower2, Heart, ScanFace, Stethoscope, type LucideIcon } from 'lucide-react';
 
 const MAP: Record<string, LucideIcon> = {
   heart: Heart,
@@ -9,6 +9,8 @@ const MAP: Record<string, LucideIcon> = {
   baby: Baby,
   women: Flower2,
   stethoscope: Stethoscope,
+  ear: Ear,
+  activity: Activity,
 };
 
 /** Curated icon for a category icon_key; unknown keys fall back to a stethoscope, never the raw key. */
