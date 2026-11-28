@@ -40,10 +40,10 @@ export function LocationChip({ tone = 'light' }: { tone?: 'light' | 'onDark' | '
         onClick={() => setOpen(true)}
         className={`flex min-h-9 max-w-full items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 ${
           tone === 'bar'
-            ? `min-w-0 focus-visible:ring-brand-600 ${stateName ? 'border border-brand-200 bg-brand-50 text-brand-700' : 'bg-brand-600 text-white hover:bg-brand-700'}`
+            ? `min-w-0 focus-visible:ring-brand-600 ${stateName ? 'border border-brand-600/25 bg-brand-50 text-brand-700' : 'bg-brand-600 text-white hover:bg-brand-700'}`
             : tone === 'onDark'
             ? `text-white focus-visible:ring-white ${stateName ? 'bg-white/15 hover:bg-white/20' : 'border border-white/70 hover:bg-white/10'}`
-            : `mx-4 my-2 focus-visible:ring-brand-600 ${stateName ? 'bg-neutral-100 text-neutral-700' : 'border border-brand-300 text-brand-600'}`
+            : `mx-4 my-2 focus-visible:ring-brand-600 ${stateName ? 'bg-neutral-100 text-neutral-700' : 'border border-brand-600/40 text-brand-600'}`
         }`}
       >
         <MapPin className="h-3.5 w-3.5" />
