@@ -1,6 +1,6 @@
 'use client';
 
-import { clearPageCaches } from '@/lib/pwa';
+import { persistLanguage } from '@/lib/change-language';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useT } from '@vytanexa/i18n/client';
@@ -52,16 +52,7 @@ export function LanguageSheet({
   const handleSelect = async (code: string) => {
     setSelected(code);
     setSaving(true);
-    document.cookie = `locale=${code}; path=/; max-age=31536000; SameSite=Lax`;
-    // Cached pages/manifest are in the old language: drop them (service worker).
-    clearPageCaches();
-
-    if (isSignedIn) {
-      await fetch('/api/account/profile', {
-        method: 'PATCH',
-        body: JSON.stringify({ preferred_language: code }),
-      }).catch(() => {});
-    }
+    await persistLanguage(code, isSignedIn);
     setSaving(false);
     onClose();
     router.refresh();
