@@ -76,15 +76,18 @@ export function DoctorProfileClient({
     : '';
   const initials = initialsOf(name);
   const primaryChamber = doctor.chambers.find((c) => c.is_primary) ?? doctor.chambers[0];
+  // One source of truth: derive from the chambers so the sticky bar never contradicts a chamber card.
+  const chamberFees = doctor.chambers
+    .map((c) => c.consultation_fee)
+    .filter((f): f is number => f != null && f > 0);
+  const feeMin = chamberFees.length ? Math.min(...chamberFees) : doctor.consultation_fee_min;
+  const feeMax = chamberFees.length ? Math.max(...chamberFees) : doctor.consultation_fee_max;
   const feeText =
-    doctor.consultation_fee_min != null
-      ? doctor.consultation_fee_max &&
-        doctor.consultation_fee_max !== doctor.consultation_fee_min
-        ? format.currencyRange(doctor.consultation_fee_min, doctor.consultation_fee_max)
-        : format.currency(doctor.consultation_fee_min)
-      : primaryChamber?.consultation_fee
-        ? format.currency(primaryChamber.consultation_fee)
-        : null;
+    feeMin != null && feeMin > 0
+      ? feeMax && feeMax !== feeMin
+        ? format.currencyRange(feeMin, feeMax)
+        : format.currency(feeMin)
+      : null;
 
   return (
     <div className="pb-24">

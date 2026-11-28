@@ -36,7 +36,9 @@
     },
     "visitFee": "💰 Visit fee: {fee}",
     "callShort": "Call",
-    "directions": "Directions"
+    "directions": "Directions",
+    "timeNotAvailable": "Visiting time not available",
+    "updatedOn": "Updated {date}"
   },
   "hospitalsTab": {
     "noHospitalLink": "This doctor is not affiliated with any hospital. Sees patients at a private chamber.",
