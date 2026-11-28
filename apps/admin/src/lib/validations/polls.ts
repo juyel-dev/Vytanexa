@@ -22,5 +22,20 @@ export const notificationCreateSchema = z.object({
   show_as_banner: z.boolean().optional().default(false),
   expires_at: z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.date().nullable().optional()),
   is_active: z.boolean().optional().default(true),
+  mode: z.enum(['now', 'draft', 'schedule']).optional().default('now'),
+  publish_at: z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.date().nullable().optional()),
 });
 export type NotificationCreateInput = z.infer<typeof notificationCreateSchema>;
+
+/** Editing or acting on an existing broadcast. Only the fields sent are changed. */
+export const notificationUpdateSchema = z.object({
+  title: z.string().trim().min(1, 'শিরোনাম বাধ্যতামূলক').optional(),
+  body: z.string().trim().min(1, 'বিবরণ বাধ্যতামূলক').optional(),
+  target_url: z.string().trim().optional(),
+  show_as_banner: z.boolean().optional(),
+  is_active: z.boolean().optional(),
+  expires_at: z.preprocess((v) => (v === '' ? null : v), z.coerce.date().nullable().optional()),
+  publish_at: z.preprocess((v) => (v === '' ? null : v), z.coerce.date().nullable().optional()),
+  action: z.enum(['publish_now', 'expire_now']).optional(),
+});
+export type NotificationUpdateInput = z.infer<typeof notificationUpdateSchema>;
