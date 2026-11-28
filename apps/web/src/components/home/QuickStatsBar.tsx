@@ -43,12 +43,13 @@ export async function QuickStatsBar() {
 
   // All-zero is a legitimate early-launch state: still rendered, so the live counts are visibly wired up.
   return (
-    <section className="px-4 pt-4" aria-label={t('districts')}>
-      <dl className="grid grid-cols-3 divide-x divide-neutral-200 rounded-2xl bg-brand-50 py-3">
-        {stats.map(({ label, value }) => (
-          <div key={label} className="flex flex-col items-center gap-0.5 px-2">
-            <dd className="text-[22px] font-bold leading-none tracking-tight text-brand-700 tabular-nums">{value}+</dd>
-            <dt className="text-[12px] text-neutral-600">{label}</dt>
+    <section className="px-4 pt-3" aria-label={t('districts')}>
+      <dl className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12px] text-neutral-500">
+        {stats.map(({ label, value }, i) => (
+          <div key={label} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden className="text-neutral-300">·</span>}
+            <dd className="font-bold tabular-nums text-brand-700">{value}+</dd>
+            <dt>{label}</dt>
           </div>
         ))}
       </dl>

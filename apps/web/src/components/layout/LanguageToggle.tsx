@@ -25,7 +25,7 @@ export function LanguageToggle() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={t('language')}
+        aria-label={t('selectLanguage')}
         className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-neutral-200 px-2.5 text-[12px] font-semibold text-neutral-700 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
       >
         <Languages className="h-3.5 w-3.5" aria-hidden />

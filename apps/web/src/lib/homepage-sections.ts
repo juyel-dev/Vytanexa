@@ -57,9 +57,9 @@ export type HomepageSectionConfig = {
 
 export const DEFAULT_SECTIONS: HomepageSectionConfig[] = [
   { id: 'announcement', visible: true, order: 1 },
-  { id: 'hero_slider', visible: true, order: 2 },
-  { id: 'quick_stats', visible: true, order: 3 },
-  { id: 'quick_actions', visible: true, order: 4 },
+  { id: 'quick_actions', visible: true, order: 2 },
+  { id: 'hero_slider', visible: true, order: 3 },
+  { id: 'quick_stats', visible: true, order: 4 },
   { id: 'categories', visible: true, order: 5 },
   { id: 'popular_docs', visible: true, order: 6 },
   { id: 'hospitals', visible: true, order: 7 },

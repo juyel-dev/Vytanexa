@@ -50,7 +50,7 @@ export function BottomNav() {
 
   return (
     <nav className={navClassName} aria-label={t('nav.mainNavAriaLabel')}>
-      {NAV_ITEMS.map(({ href, labelKey, icon: Icon, isCenter }) => {
+      {NAV_ITEMS.map(({ href, labelKey, icon: Icon }) => {
         const label = t(labelKey);
         const isActive = href === '/' ? pathname === '/' : pathname.startsWith(href);
 
@@ -61,23 +61,17 @@ export function BottomNav() {
             className="flex flex-1 flex-col items-center justify-center gap-0.5 transition-transform duration-100 active:scale-90"
             aria-current={isActive ? 'page' : undefined}
           >
-            {isCenter ? (
-              <span
-                className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${
-                  isActive ? 'bg-brand-50' : ''
-                }`}
-              >
-                <Icon
-                  className={isActive ? 'text-brand-600' : 'text-neutral-400'}
-                  strokeWidth={isActive ? 2.5 : 2}
-                />
-              </span>
-            ) : (
+            <span
+              className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
+                isActive ? 'bg-brand-50' : ''
+              }`}
+            >
               <Icon
                 className={`h-6 w-6 ${isActive ? 'text-brand-600' : 'text-neutral-400'}`}
                 strokeWidth={isActive ? 2.5 : 2}
+                aria-hidden
               />
-            )}
+            </span>
             <span
               className={`text-[11px] ${
                 isActive ? 'font-semibold text-brand-600' : 'font-normal text-neutral-400'

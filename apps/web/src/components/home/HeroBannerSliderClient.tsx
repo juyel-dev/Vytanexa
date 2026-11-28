@@ -71,7 +71,7 @@ export function HeroBannerSliderClient({ ads }: { ads: Ad[] }) {
   };
 
   return (
-    <div className="relative mx-4 mt-3 overflow-hidden rounded-xl shadow-card">
+    <div className="mx-4 mt-3">
       <div
         ref={scrollRef}
         onScroll={handleScroll}
@@ -81,7 +81,7 @@ export function HeroBannerSliderClient({ ads }: { ads: Ad[] }) {
         onPointerUp={() => (isInteracting.current = false)}
         onMouseEnter={() => (isInteracting.current = true)}
         onMouseLeave={() => (isInteracting.current = false)}
-        className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto pr-[12%] [scrollbar-width:none]"
+        className="relative flex snap-x snap-mandatory gap-2 overflow-x-auto pr-[12%] [scrollbar-width:none]"
       >
         {ads.map((ad) => (
           <a
@@ -90,7 +90,7 @@ export function HeroBannerSliderClient({ ads }: { ads: Ad[] }) {
             target="_blank"
             rel="noopener noreferrer sponsored"
             onClick={() => handleAdClick(ad.id)}
-            className="relative aspect-[3/1] w-[88%] shrink-0 snap-start"
+            className="relative aspect-[3/1] w-[88%] shrink-0 snap-start overflow-hidden rounded-xl shadow-card"
           >
             <Image
               src={ad.image_url}
@@ -105,12 +105,12 @@ export function HeroBannerSliderClient({ ads }: { ads: Ad[] }) {
       </div>
 
       {ads.length > 1 && (
-        <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-1.5">
+        <div className="mt-2 flex justify-center gap-1.5" aria-hidden>
           {ads.map((ad, i) => (
             <span
               key={ad.id}
               className={`h-1.5 rounded-full transition-all ${
-                i === activeIndex ? 'w-5 bg-brand-600' : 'w-1.5 bg-white/70'
+                i === activeIndex ? 'w-5 bg-brand-600' : 'w-1.5 bg-neutral-300'
               }`}
             />
           ))}
