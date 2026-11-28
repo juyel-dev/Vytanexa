@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useUiStore } from '@/stores/ui-store';
 import { useLocationStore } from '@/stores/location-store';
@@ -126,6 +127,16 @@ function PwaStatusUi({
   const t = useT('pwa');
   const updateAvailable = useUiStore((s) => s.updateAvailable);
   const isOffline = useUiStore((s) => s.isOffline);
+  // After "Update now" the page reloads by itself once the new version takes
+  // over; until then show progress instead of a dead-looking button.
+  const [applying, setApplying] = useState(false);
+  useEffect(() => {
+    if (!applying) return;
+    // Safety net: if the reload never comes, give the button back so the user can retry.
+    const id = setTimeout(() => setApplying(false), 10_000);
+    return () => clearTimeout(id);
+  }, [applying]);
+
   return (
     <>
       {isOffline && (
@@ -146,16 +157,27 @@ function PwaStatusUi({
           <button
             type="button"
             onClick={onDismissUpdate}
-            className="shrink-0 text-[13px] text-neutral-300"
+            disabled={applying}
+            className="shrink-0 text-[13px] text-neutral-300 disabled:opacity-40"
           >
             {t('updateLater')}
           </button>
           <button
             type="button"
-            onClick={onApplyUpdate}
-            className="shrink-0 rounded-md bg-white px-3 py-1.5 text-[13px] font-semibold text-neutral-900"
+            onClick={() => {
+              if (applying) return;
+              setApplying(true);
+              onApplyUpdate();
+            }}
+            aria-busy={applying}
+            aria-label={t('updateAction')}
+            className="flex h-8 min-w-[4.5rem] shrink-0 items-center justify-center rounded-md bg-white px-3 text-[13px] font-semibold text-neutral-900"
           >
-            {t('updateAction')}
+            {applying ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              t('updateAction')
+            )}
           </button>
         </div>
       )}
