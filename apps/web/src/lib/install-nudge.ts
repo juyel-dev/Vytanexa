@@ -1,103 +1,200 @@
 /**
- * Install-prompt schedule ("Torn-Edge Black Ribbon", issue: install prompt UX).
- * Pure functions only — storage, timers and rendering live in
- * components/pwa/InstallPromptHost.tsx.
+ * Vytanexa Smart Install Engine V2.
  *
- * Rules (owner-specified, refined):
- *  - visit 1: offer after 3 min of active use; visit 2: after 2 min.
- *  - "Later" (or ignoring the ribbon) counts as a decline. After a decline
- *    the ribbon is never shown again in the same visit.
- *  - the first decline only needs a *new visit* (so visit 2 offers again);
- *    from the second decline on, back off by 1, 2, 3 days and then 7 days
- *    forever — it never stops, but never gets more frequent than weekly.
+ * This module contains only deterministic state-machine logic. Browser storage,
+ * cross-tab coordination and rendering live in the PWA components.
+ *
+ * Only coarse engagement counters are kept. No search terms, viewed health
+ * topics, symptoms, or other health-related content belongs in this state.
  */
-
-export const FIRST_VISIT_ENGAGED_S = 180;
-export const RETURN_ENGAGED_S = 120;
-/** A tab left in the background longer than this counts as a new visit. */
-export const VISIT_GAP_MS = 30 * 60 * 1000;
-/** An un-answered ribbon hides itself and counts as a decline. */
-export const RIBBON_AUTO_HIDE_MS = 15_000;
-/** The button-less "install from Footer & More" ribbon, fades included. */
-export const CONFIRM_TOTAL_MS = 1_500;
-
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const BACKOFF_DAYS = [1, 2, 3, 7] as const;
+
+export const VISIT_GAP_MS = 30 * 60 * 1000;
+export const ACTIVE_SECONDS_REQUIRED = 90;
+export const MEANINGFUL_ROUTE_SECONDS = 5;
+export const RIBBON_AUTO_HIDE_MS = 15_000;
+export const CONFIRM_TOTAL_MS = 1_500;
+export const IGNORE_COOLDOWN_MS = 7 * DAY_MS;
+export const EXPLICIT_COOLDOWN_DAYS = [7, 14, 30] as const;
 
 export interface NudgeState {
-  /** Visits counted so far (including the current one once begun). */
-  visits: number;
-  /** Declines so far ("Later", ignored, or a dismissed browser dialog). */
-  laters: number;
-  lastLaterAt: number | null;
-  /** Visit number in which the last decline happened. */
-  lastLaterVisit: number;
+  version: 3;
+  currentVisitId: string | null;
+  lastActivityAt: number | null;
+  activeSeconds: number;
+  meaningfulVisits: number;
+  lastMeaningfulVisitId: string | null;
+  explicitDeclines: number;
+  lastExplicitDeclineAt: number | null;
+  ignoredImpressions: number;
+  lastIgnoredAt: number | null;
+  installInterests: number;
+  lastInstallInterestAt: number | null;
+  lastInstallInterestVisitId: string | null;
+  lastPromptAt: number | null;
+  lastPromptVisitId: string | null;
+  installed: boolean;
 }
 
 export const initialNudgeState = (): NudgeState => ({
-  visits: 0,
-  laters: 0,
-  lastLaterAt: null,
-  lastLaterVisit: 0,
+  version: 3,
+  currentVisitId: null,
+  lastActivityAt: null,
+  activeSeconds: 0,
+  meaningfulVisits: 0,
+  lastMeaningfulVisitId: null,
+  explicitDeclines: 0,
+  lastExplicitDeclineAt: null,
+  ignoredImpressions: 0,
+  lastIgnoredAt: null,
+  installInterests: 0,
+  lastInstallInterestAt: null,
+  lastInstallInterestVisitId: null,
+  lastPromptAt: null,
+  lastPromptVisitId: null,
+  installed: false,
 });
 
-export const beginVisit = (s: NudgeState): NudgeState => ({ ...s, visits: s.visits + 1 });
-
-export const recordLater = (s: NudgeState, now: number): NudgeState => ({
-  ...s,
-  laters: s.laters + 1,
-  lastLaterAt: now,
-  lastLaterVisit: s.visits,
-});
-
-/** Wait after the Nth decline (N >= 2): 1d, 2d, 3d, then 7d forever. */
-export function backoffMs(laters: number): number {
-  const idx = Math.min(Math.max(laters - 2, 0), BACKOFF_DAYS.length - 1);
-  return BACKOFF_DAYS[idx]! * DAY_MS;
+export function beginVisit(s: NudgeState, visitId: string, now: number): NudgeState {
+  return {
+    ...s,
+    currentVisitId: visitId,
+    lastActivityAt: now,
+    activeSeconds: 0,
+  };
 }
 
-export function engagedSecondsNeeded(s: NudgeState): number {
-  return s.visits <= 1 && s.laters === 0 ? FIRST_VISIT_ENGAGED_S : RETURN_ENGAGED_S;
+export function addActiveSecond(s: NudgeState, now: number): NudgeState {
+  return { ...s, activeSeconds: s.activeSeconds + 1, lastActivityAt: now };
 }
 
-/** Should the install ribbon be offered right now? */
-export function isDue(s: NudgeState, now: number, engagedSeconds: number): boolean {
-  if (s.visits < 1) return false;
-  // Declined during this very visit: leave the user alone until the next one.
-  if (s.laters >= 1 && s.visits <= s.lastLaterVisit) return false;
-  if (s.laters >= 2 && s.lastLaterAt !== null && now - s.lastLaterAt < backoffMs(s.laters)) {
-    return false;
-  }
-  return engagedSeconds >= engagedSecondsNeeded(s);
+/** Record one coarse meaningful visit, at most once per visit ID. */
+export function recordMeaningfulVisit(s: NudgeState, visitId: string): NudgeState {
+  if (!visitId || s.lastMeaningfulVisitId === visitId) return s;
+  return {
+    ...s,
+    meaningfulVisits: s.meaningfulVisits + 1,
+    lastMeaningfulVisitId: visitId,
+  };
 }
 
-/** A new visit starts with a fresh browser session or after a long absence. */
-export function isNewVisit(hasSessionMarker: boolean, hiddenForMs: number): boolean {
-  return !hasSessionMarker || hiddenForMs > VISIT_GAP_MS;
+export function recordPromptShown(s: NudgeState, visitId: string, now: number): NudgeState {
+  return { ...s, lastPromptAt: now, lastPromptVisitId: visitId };
 }
 
+export function recordExplicitDecline(s: NudgeState, now: number): NudgeState {
+  return {
+    ...s,
+    explicitDeclines: s.explicitDeclines + 1,
+    lastExplicitDeclineAt: now,
+  };
+}
+
+/** Ignoring a prompt is intentionally not an explicit decline. */
+export function recordIgnoredImpression(s: NudgeState, now: number): NudgeState {
+  return {
+    ...s,
+    ignoredImpressions: s.ignoredImpressions + 1,
+    lastIgnoredAt: now,
+  };
+}
+
+/** Opening iOS Add-to-Home-Screen guidance records interest, not a decline. */
+export function recordInstallInterest(s: NudgeState, now: number): NudgeState {
+  return {
+    ...s,
+    installInterests: s.installInterests + 1,
+    lastInstallInterestAt: now,
+    lastInstallInterestVisitId: s.currentVisitId,
+  };
+}
+
+export function markInstalled(s: NudgeState): NudgeState {
+  return { ...s, installed: true };
+}
+
+export function backoffMs(explicitDeclines: number): number {
+  if (explicitDeclines <= 0) return 0;
+  const index = Math.min(explicitDeclines - 1, EXPLICIT_COOLDOWN_DAYS.length - 1);
+  return EXPLICIT_COOLDOWN_DAYS[index]! * DAY_MS;
+}
+
+export function nextAllowedAt(s: NudgeState): number {
+  const explicit = s.lastExplicitDeclineAt === null
+    ? 0
+    : s.lastExplicitDeclineAt + backoffMs(s.explicitDeclines);
+  const ignored = s.lastIgnoredAt === null
+    ? 0
+    : s.lastIgnoredAt + IGNORE_COOLDOWN_MS;
+  return Math.max(explicit, ignored);
+}
+
+export function isDue(s: NudgeState, now: number, visitId: string): boolean {
+  if (s.installed || !visitId || s.currentVisitId !== visitId) return false;
+  if (s.meaningfulVisits < 2 || s.activeSeconds < ACTIVE_SECONDS_REQUIRED) return false;
+  if (s.lastPromptVisitId === visitId) return false;
+  if (s.lastInstallInterestVisitId === visitId) return false;
+  return now >= nextAllowedAt(s);
+}
+
+/**
+ * Parse current state and migrate the previous v2 schedule without carrying
+ * forward the old "ignored == decline" mistake.
+ */
 export function parseNudgeState(raw: string | null): NudgeState | null {
   if (!raw) return null;
   try {
-    const o = JSON.parse(raw) as Partial<NudgeState>;
-    const int = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
-    if (!int(o.visits) || !int(o.laters) || !int(o.lastLaterVisit)) return null;
-    if (o.lastLaterAt !== null && !int(o.lastLaterAt)) return null;
+    const value = JSON.parse(raw) as Record<string, unknown>;
+    const isCount = (v: unknown) => Number.isSafeInteger(v) && Number(v) >= 0;
+    const isTime = (v: unknown) => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0);
+
+    if (value.version !== 3) {
+      // v2 data is migrated conservatively: retain explicit Later count only.
+      const declines = isCount(value.laters) ? Number(value.laters) : 0;
+      const legacyTime = isTime(value.lastLaterAt) ? value.lastLaterAt as number | null : null;
+      return {
+        ...initialNudgeState(),
+        explicitDeclines: declines,
+        lastExplicitDeclineAt: declines > 0 ? (legacyTime ?? Date.now()) : null,
+      };
+    }
+
+    if (
+      !isCount(value.activeSeconds) ||
+      !isCount(value.meaningfulVisits) ||
+      !isCount(value.explicitDeclines) ||
+      !isCount(value.ignoredImpressions) ||
+      !isCount(value.installInterests) ||
+      !isTime(value.lastActivityAt) ||
+      !isTime(value.lastExplicitDeclineAt) ||
+      !isTime(value.lastIgnoredAt) ||
+      !isTime(value.lastInstallInterestAt) ||
+      !isTime(value.lastPromptAt) ||
+      !(value.currentVisitId === null || typeof value.currentVisitId === 'string') ||
+      !(value.lastMeaningfulVisitId === null || typeof value.lastMeaningfulVisitId === 'string') ||
+      !(value.lastInstallInterestVisitId === null || typeof value.lastInstallInterestVisitId === 'string') ||
+      !(value.lastPromptVisitId === null || typeof value.lastPromptVisitId === 'string')
+    ) return null;
+
     return {
-      visits: o.visits as number,
-      laters: o.laters as number,
-      lastLaterAt: (o.lastLaterAt as number | null) ?? null,
-      lastLaterVisit: o.lastLaterVisit as number,
+      version: 3,
+      currentVisitId: value.currentVisitId as string | null,
+      lastActivityAt: value.lastActivityAt as number | null,
+      activeSeconds: Number(value.activeSeconds),
+      meaningfulVisits: Number(value.meaningfulVisits),
+      lastMeaningfulVisitId: value.lastMeaningfulVisitId as string | null,
+      explicitDeclines: Number(value.explicitDeclines),
+      lastExplicitDeclineAt: value.lastExplicitDeclineAt as number | null,
+      ignoredImpressions: Number(value.ignoredImpressions),
+      lastIgnoredAt: value.lastIgnoredAt as number | null,
+      installInterests: Number(value.installInterests),
+      lastInstallInterestAt: value.lastInstallInterestAt as number | null,
+      lastInstallInterestVisitId: value.lastInstallInterestVisitId as string | null,
+      lastPromptAt: value.lastPromptAt as number | null,
+      lastPromptVisitId: value.lastPromptVisitId as string | null,
+      installed: value.installed === true,
     };
   } catch {
     return null;
   }
-}
-
-/**
- * People who dismissed the old Home banner (it never came back) re-enter the
- * schedule as if they had declined twice just now: first ribbon in a day.
- */
-export function stateFromLegacyDismissal(now: number): NudgeState {
-  return { visits: 0, laters: 2, lastLaterAt: now, lastLaterVisit: 0 };
 }
