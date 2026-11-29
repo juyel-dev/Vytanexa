@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, Search as SearchIcon, X, Mic } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search as SearchIcon, X, Mic, Building2, Stethoscope, Activity, type LucideIcon } from 'lucide-react';
+import { UserAvatar } from '@/components/shared/UserAvatar';
 import { useLocalizedField } from '@/lib/i18n-client';
 import { useT } from '@vytanexa/i18n/client';
 import {
@@ -255,7 +256,7 @@ export default function SearchPage() {
                   <button
                     key={t.query}
                     onClick={() => submitSearch(t.query)}
-                    className="rounded-full bg-neutral-100 px-3 py-1.5 text-[12px] text-neutral-700"
+                    className="rounded-full bg-neutral-100 px-3.5 py-2 text-[13px] text-neutral-700 active:bg-neutral-200"
                   >
                     {t.query}
                   </button>
@@ -272,7 +273,7 @@ export default function SearchPage() {
                   <Link
                     key={c.id}
                     href={`/doctors?specialty=${c.slug}`}
-                    className="flex h-16 items-center justify-center rounded-lg border border-neutral-200 px-2 text-center text-[12px] text-neutral-700"
+                    className="flex h-16 items-center justify-center rounded-xl border border-neutral-200 bg-white px-2 text-center text-[13px] font-medium text-neutral-700 shadow-card active:bg-neutral-50"
                   >
                     {localize(c.name_translations)}
                   </Link>
@@ -427,61 +428,62 @@ export default function SearchPage() {
           )}
 
           {!loading && results && (
-            <div className="px-4 py-3">
-              {activeTab === 'all' &&
-                results.categories.map((c) => (
-                  <Link
-                    key={c.id}
-                    href={`/doctors?specialty=${c.slug}`}
-                    className="mb-2 block rounded-lg border border-neutral-200 p-3"
-                  >
-                    <p className="text-[14px] font-semibold text-neutral-900">
-                      {localize(c.name_translations)}
-                    </p>
-                    <p className="text-[12px] text-brand-600">{t('seeAllInCategory')}</p>
-                  </Link>
-                ))}
-              {(activeTab === 'all' || activeTab === 'doctors') &&
-                results.doctors.map((d) => (
-                  <Link
-                    key={d.id}
-                    href={`/doctors/${d.slug}`}
-                    className="mb-2 block rounded-lg border border-neutral-200 p-3"
-                  >
-                    <p className="text-[14px] font-semibold text-neutral-900">
-                      {localize(d.name_translations)}
-                    </p>
-                    {d.categories && (
-                      <p className="text-[12px] text-brand-600">
-                        {localize(d.categories.name_translations)}
-                      </p>
-                    )}
-                  </Link>
-                ))}
-              {(activeTab === 'all' || activeTab === 'hospitals') &&
-                results.hospitals.map((h) => (
-                  <Link
-                    key={h.id}
-                    href={`/hospitals/${h.slug}`}
-                    className="mb-2 block rounded-lg border border-neutral-200 p-3"
-                  >
-                    <p className="text-[14px] font-semibold text-neutral-900">
-                      {localize(h.name_translations)}
-                    </p>
-                  </Link>
-                ))}
-              {(activeTab === 'all' || activeTab === 'symptoms') &&
-                results.symptoms.map((s) => (
-                  <Link
-                    key={s.id}
-                    href={`/symptoms/${s.slug}`}
-                    className="mb-2 block rounded-lg border border-neutral-200 p-3"
-                  >
-                    <p className="text-[14px] font-semibold text-neutral-900">
-                      {localize(s.title_translations)}
-                    </p>
-                  </Link>
-                ))}
+            <div className="px-4 pb-6 pt-1">
+              {(activeTab === 'all' || activeTab === 'doctors') && results.doctors.length > 0 && (
+                <ResultGroup label={t('sectionDoctors')} showLabel={activeTab === 'all'}>
+                  {results.doctors.map((d) => {
+                    const name = localize(d.name_translations);
+                    return (
+                      <ResultRow
+                        key={d.id}
+                        href={`/doctors/${d.slug}`}
+                        title={name}
+                        sub={d.categories ? localize(d.categories.name_translations) : ''}
+                        lead={<UserAvatar src={d.photo_url} name={name} className="h-11 w-11 text-[15px]" />}
+                      />
+                    );
+                  })}
+                </ResultGroup>
+              )}
+              {(activeTab === 'all' || activeTab === 'hospitals') && results.hospitals.length > 0 && (
+                <ResultGroup label={t('sectionHospitals')} showLabel={activeTab === 'all'}>
+                  {results.hospitals.map((h) => (
+                    <ResultRow
+                      key={h.id}
+                      href={`/hospitals/${h.slug}`}
+                      title={localize(h.name_translations)}
+                      sub={h.type}
+                      lead={<IconBadge icon={Building2} />}
+                    />
+                  ))}
+                </ResultGroup>
+              )}
+              {activeTab === 'all' && results.categories.length > 0 && (
+                <ResultGroup label={t('sectionCategories')} showLabel>
+                  {results.categories.map((c) => (
+                    <ResultRow
+                      key={c.id}
+                      href={`/doctors?specialty=${c.slug}`}
+                      title={localize(c.name_translations)}
+                      sub={t('seeAllInCategory')}
+                      lead={<IconBadge icon={Stethoscope} />}
+                    />
+                  ))}
+                </ResultGroup>
+              )}
+              {(activeTab === 'all' || activeTab === 'symptoms') && results.symptoms.length > 0 && (
+                <ResultGroup label={t('sectionSymptoms')} showLabel={activeTab === 'all'}>
+                  {results.symptoms.map((s) => (
+                    <ResultRow
+                      key={s.id}
+                      href={`/symptoms/${s.slug}`}
+                      title={localize(s.title_translations)}
+                      sub=""
+                      lead={<IconBadge icon={Activity} />}
+                    />
+                  ))}
+                </ResultGroup>
+              )}
             </div>
           )}
         </div>
@@ -510,7 +512,7 @@ function DropdownSection({
   if (items.length === 0) return null;
   return (
     <div>
-      <p className="bg-neutral-50 px-4 py-1.5 text-[11px] font-medium uppercase tracking-wide text-neutral-500">
+      <p className="bg-neutral-50 px-4 py-1.5 text-[12px] font-semibold text-neutral-500">
         {label}
       </p>
       {items.map((item) => (
@@ -527,5 +529,36 @@ function DropdownSection({
         </Link>
       ))}
     </div>
+  );
+}
+
+function ResultGroup({ label, showLabel, children }: { label: string; showLabel: boolean; children: React.ReactNode }) {
+  return (
+    <section className="pt-3">
+      {showLabel && <h2 className="mb-1.5 text-[13px] font-semibold text-neutral-500">{label}</h2>}
+      <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-card">{children}</div>
+    </section>
+  );
+}
+
+function IconBadge({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+      <Icon className="h-5 w-5" />
+    </span>
+  );
+}
+
+/** One tappable result: lead visual, title, optional subtitle, chevron. Rows share a divider. */
+function ResultRow({ href, title, sub, lead }: { href: string; title: string; sub: string; lead: React.ReactNode }) {
+  return (
+    <Link href={href} className="flex min-h-[64px] items-center gap-3 border-b border-neutral-100 px-3 py-2.5 last:border-b-0 active:bg-neutral-50">
+      {lead}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-semibold text-neutral-900">{title}</span>
+        {sub && <span className="block truncate text-[13px] text-neutral-500">{sub}</span>}
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-300" />
+    </Link>
   );
 }
