@@ -1,108 +1,99 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ACTIVE_SECONDS_REQUIRED,
+  IGNORE_COOLDOWN_MS,
   backoffMs,
   beginVisit,
   initialNudgeState,
   isDue,
-  isNewVisit,
+  markInstalled,
+  nextAllowedAt,
   parseNudgeState,
-  recordLater,
-  stateFromLegacyDismissal,
-  VISIT_GAP_MS,
+  recordExplicitDecline,
+  recordIgnoredImpression,
+  recordInstallInterest,
+  recordMeaningfulVisit,
+  recordPromptShown,
 } from './install-nudge.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
-const visit = (s = initialNudgeState()) => beginVisit(s);
+const readyState = () => {
+  let state = beginVisit(initialNudgeState(), 'visit-1', 1_000);
+  state = recordMeaningfulVisit(state, 'visit-1');
+  state = beginVisit(state, 'visit-2', 2_000);
+  state = recordMeaningfulVisit(state, 'visit-2');
+  return { ...state, activeSeconds: ACTIVE_SECONDS_REQUIRED };
+};
 
-test('visit 1: due only after 3 minutes of active use', () => {
-  const s = visit();
-  assert.equal(isDue(s, 0, 179), false);
-  assert.equal(isDue(s, 0, 180), true);
+test('first visit alone is never eligible, even with long active time', () => {
+  let state = beginVisit(initialNudgeState(), 'visit-1', 0);
+  state = recordMeaningfulVisit(state, 'visit-1');
+  state = { ...state, activeSeconds: 10_000 };
+  assert.equal(isDue(state, DAY * 10, 'visit-1'), false);
 });
 
-test('no visit begun yet: never due', () => {
-  assert.equal(isDue(initialNudgeState(), 0, 9999), false);
+test('requires two distinct meaningful visits and 90 active seconds', () => {
+  let state = beginVisit(initialNudgeState(), 'visit-1', 0);
+  state = recordMeaningfulVisit(state, 'visit-1');
+  state = recordMeaningfulVisit(state, 'visit-1');
+  assert.equal(state.meaningfulVisits, 1);
+  state = beginVisit(state, 'visit-2', DAY);
+  assert.equal(isDue({ ...state, activeSeconds: 90 }, DAY, 'visit-2'), false);
+  state = recordMeaningfulVisit(state, 'visit-2');
+  assert.equal(isDue({ ...state, activeSeconds: 89 }, DAY, 'visit-2'), false);
+  assert.equal(isDue({ ...state, activeSeconds: 90 }, DAY, 'visit-2'), true);
 });
 
-test('visit 2 is due after 2 minutes, even right after a decline in visit 1', () => {
-  let s = visit();
-  s = recordLater(s, 1000); // Later in visit 1
-  assert.equal(isDue(s, 2000, 9999), false); // same visit: quiet
-  s = visit(s); // visit 2
-  assert.equal(isDue(s, 3000, 119), false);
-  assert.equal(isDue(s, 3000, 120), true);
+test('explicit decline cooldown is 7, 14, then 30 days forever', () => {
+  assert.deepEqual([1, 2, 3, 4, 10].map((n) => backoffMs(n) / DAY), [7, 14, 30, 30, 30]);
+  const now = 50_000;
+  let state = recordExplicitDecline(readyState(), now);
+  assert.equal(nextAllowedAt(state), now + 7 * DAY);
+  state = recordExplicitDecline(state, now + DAY);
+  assert.equal(nextAllowedAt(state), now + DAY + 14 * DAY);
+  state = recordExplicitDecline(state, now + 2 * DAY);
+  assert.equal(nextAllowedAt(state), now + 2 * DAY + 30 * DAY);
 });
 
-test('a visit-2 prompt that was never answered still offers on visit 2 if visit 1 was never declined', () => {
-  const s = visit(visit());
-  assert.equal(isDue(s, 0, 120), true);
+test('ignored impression does not increment explicit declines and has its own 7-day policy', () => {
+  const now = 10_000;
+  const state = recordIgnoredImpression(readyState(), now);
+  assert.equal(state.explicitDeclines, 0);
+  assert.equal(state.ignoredImpressions, 1);
+  assert.equal(nextAllowedAt(state), now + IGNORE_COOLDOWN_MS);
 });
 
-test('backoff after the 2nd decline: 1, 2, 3 days then 7 days forever', () => {
-  assert.deepEqual([2, 3, 4, 5, 6, 7, 20].map((n) => backoffMs(n) / DAY), [1, 2, 3, 7, 7, 7, 7]);
+test('iOS guide interest is not a decline and suppresses another prompt in the same visit', () => {
+  const state = recordInstallInterest(readyState(), 10_000);
+  assert.equal(state.explicitDeclines, 0);
+  assert.equal(isDue(state, 10_000 + DAY, state.currentVisitId!), false);
 });
 
-test('from the 2nd decline on a new visit is not enough: the backoff must also pass', () => {
-  let s = visit();
-  s = recordLater(s, 0); // visit 1
-  s = visit(s);
-  const t0 = 10_000;
-  s = recordLater(s, t0); // visit 2 -> 2 declines, wait 1 day
-  s = visit(s); // visit 3 shortly after
-  assert.equal(isDue(s, t0 + DAY - 1, 9999), false);
-  assert.equal(isDue(s, t0 + DAY, 120), true);
-  assert.equal(isDue(s, t0 + DAY, 119), false);
+test('a shown prompt is offered at most once per visit', () => {
+  const state = readyState();
+  const shown = recordPromptShown(state, state.currentVisitId!, 10_000);
+  assert.equal(isDue(shown, 10_001, state.currentVisitId!), false);
 });
 
-test('walks the whole schedule 1d, 2d, 3d, 7d, 7d', () => {
-  let s = visit();
-  let now = 0;
-  s = recordLater(s, now);
-  s = visit(s);
-  s = recordLater(s, now);
-  const waits: number[] = [];
-  for (let i = 0; i < 5; i++) {
-    s = visit(s);
-    const wait = backoffMs(s.laters);
-    assert.equal(isDue(s, now + wait - 1, 500), false);
-    assert.equal(isDue(s, now + wait, 500), true);
-    waits.push(wait / DAY);
-    now += wait;
-    s = recordLater(s, now);
-  }
-  assert.deepEqual(waits, [1, 2, 3, 7, 7]);
+test('installed state permanently suppresses automatic prompts', () => {
+  const state = markInstalled(readyState());
+  assert.equal(isDue(state, 100_000, state.currentVisitId!), false);
 });
 
-test('never gives up: still due after 100 declines, at most weekly', () => {
-  let s = visit();
-  for (let i = 0; i < 100; i++) s = recordLater(visit(s), 0);
-  s = visit(s);
-  assert.equal(backoffMs(s.laters), 7 * DAY);
-  assert.equal(isDue(s, 7 * DAY, 120), true);
-  assert.equal(isDue(s, 7 * DAY - 1, 120), false);
+test('state parser migrates v2 explicit Later count without treating ignored count as decline', () => {
+  const migrated = parseNudgeState(JSON.stringify({
+    visits: 5,
+    laters: 2,
+    lastLaterAt: 1234,
+    lastLaterVisit: 4,
+  }));
+  assert.equal(migrated?.explicitDeclines, 2);
+  assert.equal(migrated?.lastExplicitDeclineAt, 1234);
+  assert.equal(migrated?.meaningfulVisits, 0);
 });
 
-test('visit detection: new browser session or a long absence', () => {
-  assert.equal(isNewVisit(false, 0), true);
-  assert.equal(isNewVisit(true, 1000), false);
-  assert.equal(isNewVisit(true, VISIT_GAP_MS), false);
-  assert.equal(isNewVisit(true, VISIT_GAP_MS + 1), true);
-});
-
-test('state parsing rejects garbage and round-trips valid state', () => {
-  const s = recordLater(visit(), 5);
-  assert.deepEqual(parseNudgeState(JSON.stringify(s)), s);
-  assert.equal(parseNudgeState(null), null);
-  assert.equal(parseNudgeState('nope'), null);
-  assert.equal(parseNudgeState(JSON.stringify({ visits: -1, laters: 0, lastLaterAt: null, lastLaterVisit: 0 })), null);
-  assert.equal(parseNudgeState(JSON.stringify({ visits: 1 })), null);
-});
-
-test('legacy "dismissed forever" users get their first ribbon a day later', () => {
-  const now = 1_000_000;
-  let s = stateFromLegacyDismissal(now);
-  s = visit(s);
-  assert.equal(isDue(s, now + DAY - 1, 999), false);
-  assert.equal(isDue(s, now + DAY, 120), true);
+test('state parser rejects malformed v3 data', () => {
+  assert.equal(parseNudgeState('not-json'), null);
+  assert.equal(parseNudgeState(JSON.stringify({ version: 3, explicitDeclines: -1 })), null);
 });
