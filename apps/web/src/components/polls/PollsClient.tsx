@@ -174,19 +174,19 @@ function PollCard({ poll }: { poll: PollWithOptions }) {
               key={opt.id}
               onClick={() => handleVote(opt.id)}
               disabled={showResults || submitting}
-              className="relative block w-full overflow-hidden rounded-md border border-neutral-200 text-left disabled:cursor-default"
+              className={`relative block w-full overflow-hidden rounded-lg border text-left disabled:cursor-default ${showResults && selectedOption === opt.id ? 'border-brand-600' : 'border-neutral-200'}`}
             >
               {showResults && (
                 <div
-                  className="absolute inset-y-0 left-0 bg-brand-50 transition-all duration-500 ease-spring"
+                  className="absolute inset-y-0 left-0 bg-brand-100 transition-all duration-500 ease-spring motion-reduce:transition-none"
                   style={{ width: `${pct}%` }}
                 />
               )}
-              <div className="relative flex items-center justify-between px-3 py-2.5 text-[13px]">
+              <div className="relative flex min-h-[48px] items-center justify-between px-3 py-2.5 text-[14px]">
                 <span className="flex items-center gap-2 text-neutral-800">
                   {!showResults && (
                     <span
-                      className={`h-4 w-4 shrink-0 rounded-full border-2 ${
+                      className={`h-5 w-5 shrink-0 rounded-full border-2 ${
                         selectedOption === opt.id ? 'border-brand-600' : 'border-neutral-300'
                       }`}
                     />
