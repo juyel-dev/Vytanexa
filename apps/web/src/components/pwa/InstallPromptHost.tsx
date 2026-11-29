@@ -1,222 +1,490 @@
 'use client';
 
+import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useT } from '@vytanexa/i18n/client';
 import { useUiStore } from '@/stores/ui-store';
 import { isStandalone } from '@/lib/pwa';
 import {
-  beginVisit,
-  CONFIRM_TOTAL_MS,
-  initialNudgeState,
-  isDue,
-  isNewVisit,
-  parseNudgeState,
-  recordLater,
+  ACTIVE_SECONDS_REQUIRED,
+  MEANINGFUL_ROUTE_SECONDS,
   RIBBON_AUTO_HIDE_MS,
-  stateFromLegacyDismissal,
-  type NudgeState,
+  VISIT_GAP_MS,
+  addActiveSecond,
+  beginVisit,
+  isDue,
+  markInstalled,
+  parseNudgeState,
+  recordExplicitDecline,
+  recordIgnoredImpression,
+  recordMeaningfulVisit,
+  recordPromptShown,
 } from '@/lib/install-nudge';
+import {
+  INSTALL_NUDGE_STORAGE_KEY,
+  readInstallNudgeState,
+  recordInstallSuccess,
+  writeInstallNudgeState,
+} from '@/lib/install-nudge-storage';
 import { InstallStepsSheet } from './InstallStepsSheet';
 import { InstallConfirmRibbon, InstallRibbon } from './InstallRibbon';
 import { useInstall } from './useInstall';
 
-const STATE_KEY = 'vytanexa_install_nudge_v2';
-const LEGACY_DISMISS_KEY = 'vytanexa_pwa_banner_dismissed'; // old Home banner
-const SESSION_KEY = 'vytanexa_install_session'; // sessionStorage: this visit already counted
-const ENGAGED_KEY = 'vytanexa_install_engaged'; // sessionStorage: active seconds this visit
-const SHOWN_KEY = 'vytanexa_install_shown'; // sessionStorage: ribbon already offered this visit
+const PROMPT_LEASE_KEY = 'vytanexa_install_prompt_lease_v3';
+const CHANNEL_NAME = 'vytanexa-install-prompt-v3';
+const LEASE_MS = 25_000;
+const LEASE_RENEW_MS = 5_000;
+const QUIET_MS = 8_000;
+type Phase = 'hidden' | 'entering' | 'visible' | 'confirm' | 'leaving';
 
-type Phase = 'idle' | 'full' | 'confirm';
+type PromptLease = { token: string; expiresAt: number };
 
-function saveState(s: NudgeState) {
+function makeId(): string {
   try {
-    localStorage.setItem(STATE_KEY, JSON.stringify(s));
+    return crypto.randomUUID();
   } catch {
-    /* storage blocked: the schedule just won't persist */
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
   }
 }
 
-/**
- * Install prompt, drawn as a black torn-edge ribbon at the top of the screen.
- *
- *  - "full": ribbon with Install / Later (3 min into visit 1, 2 min into
- *    visit 2, then on the back-off schedule — see lib/install-nudge.ts).
- *  - "confirm": after Later, a 1.5 s button-less ribbon that says where the
- *    install option lives (Footer and More).
- *
- * Never shown when already installed, when the browser can't install, on the
- * emergency screens, while an app-update prompt or a dialog is open.
- */
+function readLease(): PromptLease | null {
+  try {
+    const raw = localStorage.getItem(PROMPT_LEASE_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<PromptLease>;
+    if (typeof value.token !== 'string' || typeof value.expiresAt !== 'number') return null;
+    return { token: value.token, expiresAt: value.expiresAt };
+  } catch {
+    return null;
+  }
+}
+
+function isMeaningfulRoute(pathname: string): boolean {
+  return pathname === '/search' ||
+    pathname === '/doctors' ||
+    pathname.startsWith('/doctors/') ||
+    pathname === '/hospitals' ||
+    pathname.startsWith('/hospitals/');
+}
+
+function hasBlockingDialog(): boolean {
+  return !!document.querySelector('[role="dialog"][aria-modal="true"], [role="dialog"]');
+}
+
+function isFormFocused(): boolean {
+  const active = document.activeElement;
+  return active instanceof HTMLElement &&
+    (active.matches('input, textarea, select, [contenteditable="true"]'));
+}
+
 export function InstallPromptHost() {
   const t = useT('pwa.ribbon');
   const pathname = usePathname();
   const updateAvailable = useUiStore((s) => s.updateAvailable);
+  const isInstalled = useUiStore((s) => s.isInstalled);
   const { canInstall, install, stepsOpen, closeSteps } = useInstall();
-  const [phase, setPhase] = useState<Phase>('idle');
 
-  const stateRef = useRef<NudgeState | null>(null);
-  const engagedRef = useRef(0);
-  const shownRef = useRef(false);
-  const hiddenAtRef = useRef<number | null>(null);
+  const [phase, setPhase] = useState<Phase>('hidden');
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const [announcementLayout, setAnnouncementLayout] = useState<{
+    top: number;
+    height: number;
+  } | null>(null);
 
-  const onEmergency = pathname?.startsWith('/emergency') ?? false;
-  const blocked = updateAvailable || onEmergency || stepsOpen;
-  const liveRef = useRef({ canInstall, blocked });
-  liveRef.current = { canInstall, blocked };
+  const stateRef = useRef(readInstallNudgeState());
+  const phaseRef = useRef<Phase>('hidden');
+  const tabIdRef = useRef(makeId());
+  const channelRef = useRef<BroadcastChannel | null>(null);
+  const requestPendingRef = useRef(false);
+  const activeRouteSecondsRef = useRef(0);
+  const currentRouteRef = useRef(pathname);
+  const lastPersistAtRef = useRef(0);
+  const userActiveUntilRef = useRef(0);
+  const liveRef = useRef({ pathname, updateAvailable, isInstalled, canInstall, stepsOpen });
+  liveRef.current = { pathname, updateAvailable, isInstalled, canInstall, stepsOpen };
 
-  // Count visits and active time, and decide when the ribbon is due.
-  useEffect(() => {
-    if (isStandalone()) return;
+  const setPhaseSafe = useCallback((next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  }, []);
 
-    const startVisit = (s: NudgeState): NudgeState => {
-      const next = beginVisit(s);
-      saveState(next);
-      sessionStorage.setItem(SESSION_KEY, '1');
-      sessionStorage.removeItem(ENGAGED_KEY);
-      sessionStorage.removeItem(SHOWN_KEY);
-      engagedRef.current = 0;
-      shownRef.current = false;
-      return next;
-    };
-
+  const releaseLease = useCallback(() => {
     try {
-      let s = parseNudgeState(localStorage.getItem(STATE_KEY));
-      if (!s) {
-        s = localStorage.getItem(LEGACY_DISMISS_KEY)
-          ? stateFromLegacyDismissal(Date.now())
-          : initialNudgeState();
-      }
-      if (isNewVisit(sessionStorage.getItem(SESSION_KEY) === '1', 0) || s.visits < 1) {
-        s = startVisit(s);
-      } else {
-        engagedRef.current = Number(sessionStorage.getItem(ENGAGED_KEY) ?? '0') || 0;
-        shownRef.current = sessionStorage.getItem(SHOWN_KEY) === '1';
-      }
-      stateRef.current = s;
+      const current = readLease();
+      if (current?.token === tabIdRef.current) localStorage.removeItem(PROMPT_LEASE_KEY);
+      channelRef.current?.postMessage({ type: 'released', token: tabIdRef.current });
     } catch {
-      return; // storage blocked: we can't count visits, so don't nag
+      // Ignore unavailable storage/channel.
+    }
+  }, []);
+
+  const writeState = useCallback((next: typeof stateRef.current) => {
+    stateRef.current = next;
+    writeInstallNudgeState(next);
+    channelRef.current?.postMessage({ type: 'state-updated', token: tabIdRef.current });
+  }, []);
+
+  const suspendWithoutOutcome = useCallback(() => {
+    const phaseNow = phaseRef.current;
+    if (phaseNow === 'hidden' || phaseNow === 'leaving' || phaseNow === 'confirm') return;
+    const current = stateRef.current;
+    if (current.currentVisitId && current.lastPromptVisitId === current.currentVisitId) {
+      writeState({ ...current, lastPromptVisitId: null });
+    }
+    setPhaseSafe('leaving');
+  }, [setPhaseSafe, writeState]);
+
+  const recordIgnoredAndClose = useCallback(() => {
+    if (phaseRef.current !== 'visible' && phaseRef.current !== 'entering') return;
+    writeState(recordIgnoredImpression(stateRef.current, Date.now()));
+    setPhaseSafe('leaving');
+  }, [setPhaseSafe, writeState]);
+
+  const recordLaterAndConfirm = useCallback(() => {
+    if (phaseRef.current !== 'visible') return;
+    writeState(recordExplicitDecline(stateRef.current, Date.now()));
+    setPhaseSafe('confirm');
+  }, [setPhaseSafe, writeState]);
+
+  // Keep the engine active across the app so meaningful visits and active time
+  // are counted on discovery screens; the actual automatic ribbon is shown on Home.
+  useEffect(() => {
+    if (isStandalone()) {
+      writeState(markInstalled(readInstallNudgeState()));
+      return;
     }
 
+    const tabId = tabIdRef.current;
+    let state = readInstallNudgeState();
+    const now = Date.now();
+    if (!state.currentVisitId || state.lastActivityAt === null || now - state.lastActivityAt > VISIT_GAP_MS) {
+      state = beginVisit(state, makeId(), now);
+    }
+
+    const oldLease = readLease();
+    if (
+      oldLease &&
+      oldLease.expiresAt <= now &&
+      state.lastPromptAt !== null &&
+      now - state.lastPromptAt < 2 * 60 * 1000
+    ) {
+      state = recordIgnoredImpression(state, now);
+    }
+    stateRef.current = state;
+    writeInstallNudgeState(state);
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      const channel = new BroadcastChannel(CHANNEL_NAME);
+      channelRef.current = channel;
+      channel.onmessage = (event: MessageEvent<{ type?: string; token?: string }>) => {
+        if (event.data?.token === tabId) return;
+        if (event.data?.type === 'prompt-shown') {
+          const latest = readInstallNudgeState();
+          stateRef.current = latest;
+          if (phaseRef.current !== 'hidden') setPhaseSafe('hidden');
+        } else if (event.data?.type === 'state-updated') {
+          stateRef.current = readInstallNudgeState();
+        }
+      };
+    }
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === INSTALL_NUDGE_STORAGE_KEY && event.newValue) {
+        const next = parseNudgeState(event.newValue);
+        if (next) {
+          stateRef.current = next;
+          if (next.lastPromptVisitId === next.currentVisitId && phaseRef.current !== 'hidden') {
+            const lease = readLease();
+            if (lease?.token !== tabId) setPhaseSafe('hidden');
+          }
+        }
+      }
+      if (event.key === PROMPT_LEASE_KEY) {
+        const lease = readLease();
+        if (lease && lease.token !== tabId && lease.expiresAt > Date.now() && phaseRef.current !== 'hidden') {
+          setPhaseSafe('hidden');
+        }
+      }
+    };
+
+    const markUserInteraction = (event: Event) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest('[data-install-ribbon]')) return;
+      userActiveUntilRef.current = Date.now() + QUIET_MS;
+    };
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        hiddenAtRef.current = Date.now();
+        if (phaseRef.current === 'visible' || phaseRef.current === 'entering') recordIgnoredAndClose();
         return;
       }
-      const hiddenFor = hiddenAtRef.current === null ? 0 : Date.now() - hiddenAtRef.current;
-      hiddenAtRef.current = null;
-      if (stateRef.current && isNewVisit(true, hiddenFor)) {
-        stateRef.current = startVisit(stateRef.current);
+      const latest = readInstallNudgeState();
+      const resumedAt = Date.now();
+      if (latest.lastActivityAt === null || resumedAt - latest.lastActivityAt > VISIT_GAP_MS) {
+        const next = beginVisit(latest, makeId(), resumedAt);
+        writeState(next);
+        activeRouteSecondsRef.current = 0;
       }
     };
 
-    const tick = () => {
-      if (document.visibilityState !== 'visible') return;
-      const s = stateRef.current;
-      if (!s) return;
-      engagedRef.current += 1;
-      try {
-        sessionStorage.setItem(ENGAGED_KEY, String(engagedRef.current));
-      } catch {
-        /* ignore */
-      }
-      const live = liveRef.current;
-      if (shownRef.current || live.blocked || !live.canInstall) return;
-      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
-      if (!isDue(s, Date.now(), engagedRef.current)) return;
-
-      shownRef.current = true;
-      try {
-        sessionStorage.setItem(SHOWN_KEY, '1');
-      } catch {
-        /* ignore */
-      }
-      setPhase('full');
-    };
-
+    window.addEventListener('storage', onStorage);
     document.addEventListener('visibilitychange', onVisibility);
-    const id = setInterval(tick, 1000);
+    document.addEventListener('pointerdown', markUserInteraction, true);
+    document.addEventListener('keydown', markUserInteraction, true);
+    document.addEventListener('input', markUserInteraction, true);
     return () => {
+      window.removeEventListener('storage', onStorage);
       document.removeEventListener('visibilitychange', onVisibility);
-      clearInterval(id);
+      document.removeEventListener('pointerdown', markUserInteraction, true);
+      document.removeEventListener('keydown', markUserInteraction, true);
+      document.removeEventListener('input', markUserInteraction, true);
+      channelRef.current?.close();
+      channelRef.current = null;
+      releaseLease();
     };
-  }, []);
+  }, [pathname, recordIgnoredAndClose, releaseLease, setPhaseSafe, writeState]);
 
-  const decline = useCallback(() => {
-    const s = stateRef.current;
-    if (!s) return;
-    const next = recordLater(s, Date.now());
-    stateRef.current = next;
-    saveState(next);
-  }, []);
-
-  // Something more important took over while the ribbon was up: step aside
-  // without counting it as a decline, and allow it to come back this visit.
+  // Discover the Home portal slot and the notification strip. The slot is
+  // overlaid at the announcement's exact position when that strip exists.
   useEffect(() => {
-    if (blocked && phase === 'full') {
-      setPhase('idle');
-      shownRef.current = false;
-      try {
-        sessionStorage.removeItem(SHOWN_KEY);
-      } catch {
-        /* ignore */
-      }
+    if (pathname !== '/') {
+      setPortalTarget(null);
+      setAnnouncementLayout(null);
+      return;
     }
-  }, [blocked, phase]);
 
-  // An unanswered ribbon hides itself and counts as "Later" (silently).
+    const sync = () => {
+      const slot = document.querySelector<HTMLElement>('[data-home-install-slot]');
+      const root = slot?.parentElement;
+      const banner = root?.querySelector<HTMLElement>('[data-home-announcement-banner]');
+      setPortalTarget((previous) => previous === slot ? previous : slot);
+      if (banner) {
+        const next = { top: banner.offsetTop, height: banner.offsetHeight };
+        setAnnouncementLayout((previous) =>
+          previous && previous.top === next.top && previous.height === next.height ? previous : next
+        );
+      } else {
+        setAnnouncementLayout(null);
+      }
+    };
+
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', sync);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', sync);
+    };
+  }, [pathname]);
+
+  // Track coarse active time and one meaningful visit per discovery session.
   useEffect(() => {
-    if (phase !== 'full') return;
-    const id = setTimeout(() => {
-      decline();
-      setPhase('idle');
-    }, RIBBON_AUTO_HIDE_MS);
-    return () => clearTimeout(id);
-  }, [phase, decline]);
+    if (currentRouteRef.current !== pathname) {
+      currentRouteRef.current = pathname;
+      activeRouteSecondsRef.current = 0;
+    }
+
+    const tick = async () => {
+      if (document.visibilityState !== 'visible') return;
+
+      const now = Date.now();
+      let state = stateRef.current;
+      if (!state.currentVisitId || state.lastActivityAt === null || now - state.lastActivityAt > VISIT_GAP_MS) {
+        state = beginVisit(state, makeId(), now);
+        activeRouteSecondsRef.current = 0;
+      }
+      state = addActiveSecond(state, now);
+      activeRouteSecondsRef.current += 1;
+
+      if (isMeaningfulRoute(pathname) && activeRouteSecondsRef.current >= MEANINGFUL_ROUTE_SECONDS) {
+        state = recordMeaningfulVisit(state, state.currentVisitId!);
+      }
+
+      stateRef.current = state;
+      if (now - lastPersistAtRef.current >= 5_000) {
+        writeInstallNudgeState(state);
+        lastPersistAtRef.current = now;
+      }
+
+      if (pathname !== '/' || !liveRef.current.canInstall || liveRef.current.isInstalled) return;
+      if (phaseRef.current !== 'hidden' || requestPendingRef.current) return;
+      if (liveRef.current.updateAvailable || liveRef.current.stepsOpen) return;
+      if (hasBlockingDialog() || isFormFocused() || now < userActiveUntilRef.current) return;
+      if (!isDue(state, now, state.currentVisitId!)) return;
+
+      requestPendingRef.current = true;
+      try {
+        const existing = readLease();
+        if (existing && existing.expiresAt > Date.now() && existing.token !== tabId) return;
+
+        // A short stagger plus read-after-write avoids two visible tabs claiming
+        // the same localStorage lease at the same moment.
+        await new Promise((resolve) => setTimeout(resolve, 40 + Math.random() * 60));
+        const recheck = readLease();
+        if (recheck && recheck.expiresAt > Date.now() && recheck.token !== tabId) return;
+
+        localStorage.setItem(PROMPT_LEASE_KEY, JSON.stringify({
+          token: tabId,
+          expiresAt: Date.now() + LEASE_MS,
+        }));
+        await new Promise((resolve) => setTimeout(resolve, 80));
+        if (readLease()?.token !== tabId) return;
+
+        const latest = readInstallNudgeState();
+        if (
+          !liveRef.current.canInstall ||
+          liveRef.current.isInstalled ||
+          liveRef.current.updateAvailable ||
+          liveRef.current.stepsOpen ||
+          hasBlockingDialog() ||
+          isFormFocused() ||
+          !isDue(latest, Date.now(), latest.currentVisitId!)
+        ) {
+          releaseLease();
+          return;
+        }
+
+        writeState(recordPromptShown(latest, latest.currentVisitId!, Date.now()));
+        channelRef.current?.postMessage({ type: 'prompt-shown', token: tabId });
+        setPhaseSafe('entering');
+      } catch {
+        releaseLease();
+      } finally {
+        requestPendingRef.current = false;
+      }
+    };
+
+    const timer = window.setInterval(() => void tick(), 1_000);
+    return () => window.clearInterval(timer);
+  }, [pathname, releaseLease, setPhaseSafe, writeState]);
+
+  // Observe modal/dialog changes after the ribbon is already visible.
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      const blocked = pathname !== '/' ||
+        liveRef.current.updateAvailable ||
+        liveRef.current.stepsOpen ||
+        hasBlockingDialog() ||
+        isFormFocused();
+      if (blocked) suspendWithoutOutcome();
+    });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-hidden', 'aria-modal', 'class', 'open'] });
+    return () => observer.disconnect();
+  }, [pathname, suspendWithoutOutcome]);
+
+  // Animate the entrance before starting the full 15-second visible window.
+  useEffect(() => {
+    if (phase !== 'entering') return;
+    const timer = window.setTimeout(() => setPhaseSafe('visible'), 430);
+    return () => window.clearTimeout(timer);
+  }, [phase, setPhaseSafe]);
+
+  useEffect(() => {
+    if (phase !== 'visible') return;
+    const timer = window.setTimeout(recordIgnoredAndClose, RIBBON_AUTO_HIDE_MS);
+    return () => window.clearTimeout(timer);
+  }, [phase, recordIgnoredAndClose]);
 
   useEffect(() => {
     if (phase !== 'confirm') return;
-    const id = setTimeout(() => setPhase('idle'), CONFIRM_TOTAL_MS);
-    return () => clearTimeout(id);
-  }, [phase]);
+    const timer = window.setTimeout(() => setPhaseSafe('leaving'), 1_500);
+    return () => window.clearTimeout(timer);
+  }, [phase, setPhaseSafe]);
 
-  const onLater = () => {
-    decline();
-    setPhase('confirm');
+  useEffect(() => {
+    if (phase !== 'leaving') return;
+    const timer = window.setTimeout(() => {
+      setPhaseSafe('hidden');
+      releaseLease();
+    }, 340);
+    return () => window.clearTimeout(timer);
+  }, [phase, releaseLease, setPhaseSafe]);
+
+  // Renew the tab lease while the ribbon or its short confirmation is visible.
+  useEffect(() => {
+    if (phase === 'hidden' || phase === 'leaving') return;
+    const timer = window.setInterval(() => {
+      const lease = readLease();
+      if (lease?.token !== tabIdRef.current) {
+        setPhaseSafe('hidden');
+        return;
+      }
+      try {
+        localStorage.setItem(PROMPT_LEASE_KEY, JSON.stringify({
+          token: tabIdRef.current,
+          expiresAt: Date.now() + LEASE_MS,
+        }));
+      } catch {
+        setPhaseSafe('hidden');
+      }
+    }, LEASE_RENEW_MS);
+    return () => window.clearInterval(timer);
+  }, [phase, setPhaseSafe]);
+
+  useEffect(() => {
+    if (updateAvailable || isInstalled || stepsOpen || pathname !== '/') suspendWithoutOutcome();
+  }, [updateAvailable, isInstalled, stepsOpen, pathname, suspendWithoutOutcome]);
+
+  const handleLater = () => recordLaterAndConfirm();
+
+  const handleInstall = async () => {
+    setPhaseSafe('leaving');
+    await install();
   };
 
-  const onInstall = async () => {
-    setPhase('idle');
-    const result = await install();
-    // Accepted: the browser fires `appinstalled`. Anything else = not now.
-    if (result !== 'accepted') decline();
-  };
+  const isOpen = phase !== 'hidden';
+  const ribbon = phase === 'confirm'
+    ? <InstallConfirmRibbon text={t('reminder')} />
+    : (
+      <InstallRibbon
+        title={t('title')}
+        installLabel={t('install')}
+        laterLabel={t('later')}
+        onInstall={() => void handleInstall()}
+        onLater={handleLater}
+      />
+    );
+
+  const animatedRibbon = isOpen ? (
+    <div
+      className={
+        'mx-auto w-full max-w-[480px] ' +
+        (phase === 'leaving'
+          ? 'motion-safe:animate-ribbon-retract'
+          : phase === 'entering'
+            ? 'motion-safe:animate-ribbon-drop'
+            : '')
+      }
+    >
+      {ribbon}
+    </div>
+  ) : null;
+
+  let portalContent: React.ReactNode = null;
+  if (pathname === '/' && portalTarget) {
+    portalContent = announcementLayout ? (
+      <div
+        className="pointer-events-none absolute inset-x-0 z-toast flex items-center justify-center"
+        style={{ top: announcementLayout.top, height: announcementLayout.height }}
+      >
+        <div className="pointer-events-auto w-full">{animatedRibbon}</div>
+      </div>
+    ) : (
+      <div
+        className={'grid overflow-hidden ' + (isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}
+        style={{ transition: 'grid-template-rows 360ms cubic-bezier(0.2, 0.75, 0.2, 1)' }}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="py-1">{animatedRibbon}</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
-      {phase !== 'idle' && (
-        <div className="pointer-events-none fixed inset-x-0 top-[calc(theme(spacing.topbar)+env(safe-area-inset-top)+6px)] z-toast flex justify-center">
-          {phase === 'full' ? (
-            <div
-              role="region"
-              aria-label={t('title')}
-              className="pointer-events-auto w-full max-w-[480px] motion-safe:animate-ribbon-in"
-            >
-              <InstallRibbon
-                title={t('title')}
-                installLabel={t('install')}
-                laterLabel={t('later')}
-                onInstall={onInstall}
-                onLater={onLater}
-              />
-            </div>
-          ) : (
-            <div role="status" className="w-full max-w-[480px] motion-safe:animate-ribbon-flash">
-              <InstallConfirmRibbon text={t('reminder')} />
-            </div>
-          )}
-        </div>
-      )}
+      {portalTarget && portalContent ? createPortal(portalContent, portalTarget) : null}
       <InstallStepsSheet open={stepsOpen} onClose={closeSteps} />
     </>
   );
