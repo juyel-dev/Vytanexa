@@ -471,8 +471,13 @@ export function InstallPromptHost() {
           ? 'motion-safe:animate-ribbon-retract'
           : phase === 'entering'
             ? 'motion-safe:animate-ribbon-drop'
-            : '')
+            : phase === 'confirm'
+              ? 'motion-safe:animate-ribbon-flash'
+              : '')
       }
+      role={phase === 'confirm' ? 'status' : 'region'}
+      aria-label={phase === 'confirm' ? undefined : t('title')}
+      aria-live={phase === 'confirm' ? 'polite' : undefined}
     >
       {ribbon}
     </div>
