@@ -3,23 +3,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useUiStore } from '@/stores/ui-store';
 import { isIos, isStandalone } from '@/lib/pwa';
+import { recordInstallExplicitDecline, recordInstallInterest } from '@/lib/install-nudge-storage';
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 };
 
-/**
- * - accepted: browser installed it
- * - dismissed: user closed the browser's install dialog (the event is now used up)
- * - ios: no install API on iPhone/iPad; the caller shows the "Add to Home Screen" steps
- * - unavailable: nothing to do (no captured prompt, not iOS)
- */
-export type InstallResult = 'accepted' | 'dismissed' | 'ios' | 'unavailable';
+export type InstallResult = 'accepted' | 'dismissed' | 'ios' | 'unavailable' | 'error';
 
 /**
- * One place that knows whether Vytanexa can be installed right now and how to
- * do it. Used by the install ribbon, the Footer button and the More row.
+ * Shared install capability and action for the automatic ribbon, Footer and
+ * More page. A native-dialog dismissal is an explicit decline; opening iOS
+ * guidance is an install-interest signal, never a decline.
  */
 export function useInstall() {
   const deferredPrompt = useUiStore((s) => s.deferredPrompt);
@@ -29,30 +25,44 @@ export function useInstall() {
   const [stepsOpen, setStepsOpen] = useState(false);
 
   useEffect(() => {
-    setIos(isIos() && !isStandalone());
+    const syncPlatform = () => setIos(isIos() && !isStandalone());
+    syncPlatform();
+    window.addEventListener('pageshow', syncPlatform);
+    document.addEventListener('visibilitychange', syncPlatform);
+    return () => {
+      window.removeEventListener('pageshow', syncPlatform);
+      document.removeEventListener('visibilitychange', syncPlatform);
+    };
   }, []);
 
   const canInstall = !isInstalled && (!!deferredPrompt || ios);
 
   const install = useCallback(async (): Promise<InstallResult> => {
+    if (isInstalled) return 'unavailable';
+
     if (deferredPrompt) {
       const evt = deferredPrompt as BeforeInstallPromptEvent;
       try {
         await evt.prompt();
         const choice = await evt.userChoice;
+        if (choice.outcome === 'dismissed') recordInstallExplicitDecline();
         return choice.outcome;
       } catch {
-        return 'dismissed';
+        // A failed/expired prompt is not the same as a user's explicit decline.
+        return 'error';
       } finally {
-        setDeferredPrompt(null); // the event can only be used once
+        setDeferredPrompt(null);
       }
     }
+
     if (ios) {
+      recordInstallInterest();
       setStepsOpen(true);
       return 'ios';
     }
+
     return 'unavailable';
-  }, [deferredPrompt, ios, setDeferredPrompt]);
+  }, [deferredPrompt, ios, isInstalled, setDeferredPrompt]);
 
   const closeSteps = useCallback(() => setStepsOpen(false), []);
 
