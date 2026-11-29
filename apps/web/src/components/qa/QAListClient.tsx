@@ -132,7 +132,7 @@ export function QAListClient({
         <h1 className="text-[17px] font-bold text-neutral-900">{t('heading')}</h1>
         <button
           onClick={() => setAskOpen(true)}
-          className="rounded-full bg-brand-600 px-3.5 py-2 text-[13px] font-semibold text-white"
+          className="h-10 rounded-full bg-brand-600 px-4 text-[14px] font-semibold text-white shadow-card active:bg-brand-700"
         >
           + {t('askQuestion')}
         </button>
@@ -144,7 +144,7 @@ export function QAListClient({
             key={value}
             aria-pressed={activeFilter === value}
             onClick={() => updateParam('filter', value)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] ${
+            className={`h-9 shrink-0 rounded-full px-3.5 text-[13px] font-medium ${
               activeFilter === value
                 ? 'bg-brand-600 text-white'
                 : 'border border-neutral-200 text-neutral-700'
@@ -177,23 +177,23 @@ export function QAListClient({
             <Link
               key={q.id}
               href={`/community/qa/${q.id}`}
-              className="mx-4 mb-2.5 block rounded-lg border border-neutral-200 p-3.5"
+              className="mx-4 mb-2.5 flex gap-3 rounded-xl border border-neutral-200 bg-white p-3.5 shadow-card active:bg-neutral-50"
             >
-              <p className="text-[14px] font-semibold text-neutral-900">{q.title}</p>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-neutral-500">
-                <span className="flex items-center gap-0.5">
-                  <ChevronUp className="h-3.5 w-3.5" /> {q.upvote_count}
+              <span className="flex w-9 shrink-0 flex-col items-center justify-center rounded-lg bg-neutral-50 py-1 text-[13px] font-semibold text-neutral-600">
+                <ChevronUp className="h-4 w-4" aria-hidden /> {q.upvote_count}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 block text-[15px] font-semibold leading-snug text-neutral-900">{q.title}</span>
+                <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-neutral-500">
+                  <span>{t('answersCount', { count: q.answer_count })}</span>
+                  {q.categories && <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[12px]">{localize(q.categories.name_translations)}</span>}
                 </span>
-                <span>💬 {t('answersCount', { count: q.answer_count })}</span>
-                {q.categories && (
-                  <span>🏷️ {localize(q.categories.name_translations)}</span>
+                {doctorAnsweredIds.has(q.id) && (
+                  <span className="mt-1.5 inline-block rounded-full bg-life-50 px-2 py-0.5 text-[12px] font-semibold text-life-700">
+                    {t('verifiedDoctorAnswered')}
+                  </span>
                 )}
-              </p>
-              {doctorAnsweredIds.has(q.id) && (
-                <p className="mt-1 text-[12px] font-semibold text-life-600">
-                  {t('verifiedDoctorAnswered')}
-                </p>
-              )}
+              </span>
             </Link>
           ))}
           {hasMore && (
