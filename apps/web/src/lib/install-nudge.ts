@@ -17,6 +17,17 @@ export const CONFIRM_TOTAL_MS = 1_500;
 export const IGNORE_COOLDOWN_MS = 7 * DAY_MS;
 export const EXPLICIT_COOLDOWN_DAYS = [7, 14, 30] as const;
 
+/** Discovery screens whose dwell time counts as a meaningful visit. */
+export function isMeaningfulRoute(pathname: string): boolean {
+  return (
+    pathname === '/search' ||
+    pathname === '/doctors' ||
+    pathname.startsWith('/doctors/') ||
+    pathname === '/hospitals' ||
+    pathname.startsWith('/hospitals/')
+  );
+}
+
 export interface NudgeState {
   version: 3;
   currentVisitId: string | null;

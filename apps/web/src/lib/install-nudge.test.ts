@@ -7,6 +7,7 @@ import {
   beginVisit,
   initialNudgeState,
   isDue,
+  isMeaningfulRoute,
   markInstalled,
   nextAllowedAt,
   parseNudgeState,
@@ -98,4 +99,13 @@ test('v2 Later count migrates conservatively because it included auto-hidden pro
 test('state parser rejects malformed v3 data', () => {
   assert.equal(parseNudgeState('not-json'), null);
   assert.equal(parseNudgeState(JSON.stringify({ version: 3, explicitDeclines: -1 })), null);
+});
+
+test('isMeaningfulRoute counts discovery screens only', () => {
+  for (const ok of ['/search', '/doctors', '/doctors/abc', '/hospitals', '/hospitals/xyz']) {
+    assert.equal(isMeaningfulRoute(ok), true, ok);
+  }
+  for (const no of ['/', '/more', '/notifications', '/doctorsX', '/community/qa', '/page/privacy']) {
+    assert.equal(isMeaningfulRoute(no), false, no);
+  }
 });

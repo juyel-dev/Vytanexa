@@ -14,6 +14,7 @@ import {
   addActiveSecond,
   beginVisit,
   isDue,
+  isMeaningfulRoute,
   markInstalled,
   parseNudgeState,
   recordExplicitDecline,
@@ -27,18 +28,25 @@ import {
   recordInstallSuccess,
   writeInstallNudgeState,
 } from '@/lib/install-nudge-storage';
+import {
+  LEASE_RENEW_MS,
+  PROMPT_LEASE_KEY,
+  isHeldByOther,
+  readLease,
+  releaseLeaseIfOwned,
+  writeLease,
+} from '@/lib/install-prompt-lease';
+import { HomeRibbonSlot } from './HomeRibbonSlot';
+import { useHomeInstallSlot } from './useHomeInstallSlot';
 import { InstallStepsSheet } from './InstallStepsSheet';
 import { InstallConfirmRibbon, InstallRibbon } from './InstallRibbon';
 import { useInstall } from './useInstall';
 
-const PROMPT_LEASE_KEY = 'vytanexa_install_prompt_lease_v3';
 const CHANNEL_NAME = 'vytanexa-install-prompt-v3';
-const LEASE_MS = 25_000;
-const LEASE_RENEW_MS = 5_000;
 const QUIET_MS = 8_000;
+/** The ribbon never auto-hides in under this once the user pauses on it. */
+const MIN_RESUME_MS = 3_000;
 type Phase = 'hidden' | 'entering' | 'visible' | 'confirm' | 'leaving';
-
-type PromptLease = { token: string; expiresAt: number };
 
 function makeId(): string {
   try {
@@ -46,26 +54,6 @@ function makeId(): string {
   } catch {
     return Math.random().toString(36).slice(2) + Date.now().toString(36);
   }
-}
-
-function readLease(): PromptLease | null {
-  try {
-    const raw = localStorage.getItem(PROMPT_LEASE_KEY);
-    if (!raw) return null;
-    const value = JSON.parse(raw) as Partial<PromptLease>;
-    if (typeof value.token !== 'string' || typeof value.expiresAt !== 'number') return null;
-    return { token: value.token, expiresAt: value.expiresAt };
-  } catch {
-    return null;
-  }
-}
-
-function isMeaningfulRoute(pathname: string): boolean {
-  return pathname === '/search' ||
-    pathname === '/doctors' ||
-    pathname.startsWith('/doctors/') ||
-    pathname === '/hospitals' ||
-    pathname.startsWith('/hospitals/');
 }
 
 function hasBlockingDialog(): boolean {
@@ -86,11 +74,8 @@ export function InstallPromptHost() {
   const { canInstall, install, stepsOpen, closeSteps } = useInstall();
 
   const [phase, setPhase] = useState<Phase>('hidden');
-  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
-  const [announcementLayout, setAnnouncementLayout] = useState<{
-    top: number;
-    height: number;
-  } | null>(null);
+  const [paused, setPaused] = useState(false);
+  const { portalTarget, layout: announcementLayout } = useHomeInstallSlot(pathname);
 
   const stateRef = useRef(readInstallNudgeState());
   const phaseRef = useRef<Phase>('hidden');
@@ -100,6 +85,7 @@ export function InstallPromptHost() {
   const activeRouteSecondsRef = useRef(0);
   const currentRouteRef = useRef(pathname);
   const lastPersistAtRef = useRef(0);
+  const remainingMsRef = useRef(RIBBON_AUTO_HIDE_MS);
   const userActiveUntilRef = useRef(0);
   const liveRef = useRef({ pathname, updateAvailable, isInstalled, canInstall, stepsOpen });
   liveRef.current = { pathname, updateAvailable, isInstalled, canInstall, stepsOpen };
@@ -110,12 +96,11 @@ export function InstallPromptHost() {
   }, []);
 
   const releaseLease = useCallback(() => {
+    releaseLeaseIfOwned(tabIdRef.current);
     try {
-      const current = readLease();
-      if (current?.token === tabIdRef.current) localStorage.removeItem(PROMPT_LEASE_KEY);
       channelRef.current?.postMessage({ type: 'released', token: tabIdRef.current });
     } catch {
-      // Ignore unavailable storage/channel.
+      // Channel unavailable: other tabs fall back to the lease expiry.
     }
   }, []);
 
@@ -205,7 +190,7 @@ export function InstallPromptHost() {
       }
       if (event.key === PROMPT_LEASE_KEY) {
         const lease = readLease();
-        if (lease && lease.token !== tabId && lease.expiresAt > Date.now() && phaseRef.current !== 'hidden') {
+        if (isHeldByOther(lease, tabId, Date.now()) && phaseRef.current !== 'hidden') {
           setPhaseSafe('hidden');
         }
       }
@@ -254,40 +239,6 @@ export function InstallPromptHost() {
     };
   }, [recordIgnoredAndClose, releaseLease, setPhaseSafe, suspendWithoutOutcome, writeState]);
 
-  // Discover the Home portal slot and the notification strip. The slot is
-  // overlaid at the announcement's exact position when that strip exists.
-  useEffect(() => {
-    if (pathname !== '/') {
-      setPortalTarget(null);
-      setAnnouncementLayout(null);
-      return;
-    }
-
-    const sync = () => {
-      const slot = document.querySelector<HTMLElement>('[data-home-install-slot]');
-      const root = slot?.parentElement;
-      const banner = root?.querySelector<HTMLElement>('[data-home-announcement-banner]');
-      setPortalTarget((previous) => previous === slot ? previous : slot);
-      if (banner) {
-        const next = { top: banner.offsetTop, height: banner.offsetHeight };
-        setAnnouncementLayout((previous) =>
-          previous && previous.top === next.top && previous.height === next.height ? previous : next
-        );
-      } else {
-        setAnnouncementLayout(null);
-      }
-    };
-
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener('resize', sync);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', sync);
-    };
-  }, [pathname]);
-
   // Track coarse active time and one meaningful visit per discovery session.
   useEffect(() => {
     if (currentRouteRef.current !== pathname) {
@@ -326,18 +277,15 @@ export function InstallPromptHost() {
       requestPendingRef.current = true;
       try {
         const existing = readLease();
-        if (existing && existing.expiresAt > Date.now() && existing.token !== tabIdRef.current) return;
+        if (isHeldByOther(existing, tabIdRef.current, Date.now())) return;
 
         // A short stagger plus read-after-write avoids two visible tabs claiming
         // the same localStorage lease at the same moment.
         await new Promise((resolve) => setTimeout(resolve, 40 + Math.random() * 60));
         const recheck = readLease();
-        if (recheck && recheck.expiresAt > Date.now() && recheck.token !== tabIdRef.current) return;
+        if (isHeldByOther(recheck, tabIdRef.current, Date.now())) return;
 
-        localStorage.setItem(PROMPT_LEASE_KEY, JSON.stringify({
-          token: tabIdRef.current,
-          expiresAt: Date.now() + LEASE_MS,
-        }));
+        if (!writeLease(tabIdRef.current, Date.now())) return; // storage unavailable: stay quiet
         await new Promise((resolve) => setTimeout(resolve, 80));
         if (readLease()?.token !== tabIdRef.current) return;
 
@@ -369,19 +317,25 @@ export function InstallPromptHost() {
     return () => window.clearInterval(timer);
   }, [pathname, releaseLease, setPhaseSafe, writeState]);
 
-  // Observe modal/dialog changes after the ribbon is already visible.
+  // While the ribbon is on screen (at most ~15 s) step aside if a dialog opens, an
+  // update toast appears, a form field gets focus or we leave Home. A light
+  // 250 ms check replaces a body-wide MutationObserver, which fired on every
+  // DOM change of the whole app for the lifetime of the page.
   useEffect(() => {
-    const observer = new MutationObserver(() => {
-      const blocked = pathname !== '/' ||
-        liveRef.current.updateAvailable ||
-        liveRef.current.stepsOpen ||
-        hasBlockingDialog() ||
-        isFormFocused();
-      if (blocked) suspendWithoutOutcome();
-    });
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-hidden', 'aria-modal', 'class', 'open'] });
-    return () => observer.disconnect();
-  }, [pathname, suspendWithoutOutcome]);
+    if (phase !== 'entering' && phase !== 'visible') return;
+    const check = () => {
+      const live = liveRef.current;
+      if (live.pathname !== '/' || live.updateAvailable || live.stepsOpen || hasBlockingDialog() || isFormFocused()) {
+        suspendWithoutOutcome();
+      }
+    };
+    const timer = window.setInterval(check, 250);
+    document.addEventListener('focusin', check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('focusin', check);
+    };
+  }, [phase, suspendWithoutOutcome]);
 
   // Animate the entrance before starting the full 15-second visible window.
   useEffect(() => {
@@ -390,11 +344,22 @@ export function InstallPromptHost() {
     return () => window.clearTimeout(timer);
   }, [phase, setPhaseSafe]);
 
+  // Auto-hide after 15 s of visibility. Hovering or focusing the ribbon pauses the
+  // countdown (WCAG 2.2.1 timing); on resume it continues with the time left.
   useEffect(() => {
-    if (phase !== 'visible') return;
-    const timer = window.setTimeout(recordIgnoredAndClose, RIBBON_AUTO_HIDE_MS);
-    return () => window.clearTimeout(timer);
-  }, [phase, recordIgnoredAndClose]);
+    if (phase === 'entering') remainingMsRef.current = RIBBON_AUTO_HIDE_MS;
+    if (phase === 'hidden' || phase === 'leaving') setPaused(false);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== 'visible' || paused) return;
+    const startedAt = Date.now();
+    const timer = window.setTimeout(recordIgnoredAndClose, remainingMsRef.current);
+    return () => {
+      window.clearTimeout(timer);
+      remainingMsRef.current = Math.max(MIN_RESUME_MS, remainingMsRef.current - (Date.now() - startedAt));
+    };
+  }, [phase, paused, recordIgnoredAndClose]);
 
   useEffect(() => {
     if (phase !== 'confirm') return;
@@ -420,14 +385,7 @@ export function InstallPromptHost() {
         setPhaseSafe('hidden');
         return;
       }
-      try {
-        localStorage.setItem(PROMPT_LEASE_KEY, JSON.stringify({
-          token: tabIdRef.current,
-          expiresAt: Date.now() + LEASE_MS,
-        }));
-      } catch {
-        setPhaseSafe('hidden');
-      }
+      if (!writeLease(tabIdRef.current, Date.now())) setPhaseSafe('hidden');
     }, LEASE_RENEW_MS);
     return () => window.clearInterval(timer);
   }, [phase, setPhaseSafe]);
@@ -475,6 +433,12 @@ export function InstallPromptHost() {
               ? 'motion-safe:animate-ribbon-flash'
               : '')
       }
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
+      }}
       role={phase === 'confirm' ? 'status' : 'region'}
       aria-label={phase === 'confirm' ? undefined : t('title')}
       aria-live={phase === 'confirm' ? 'polite' : undefined}
@@ -483,26 +447,12 @@ export function InstallPromptHost() {
     </div>
   ) : null;
 
-  let portalContent: React.ReactNode = null;
-  if (pathname === '/' && portalTarget) {
-    portalContent = announcementLayout ? (
-      <div
-        className="pointer-events-none absolute inset-x-0 z-toast flex items-center justify-center"
-        style={{ top: announcementLayout.top, height: announcementLayout.height }}
-      >
-        <div className="pointer-events-auto w-full">{animatedRibbon}</div>
-      </div>
-    ) : (
-      <div
-        className={'grid overflow-hidden ' + (isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}
-        style={{ transition: 'grid-template-rows 360ms cubic-bezier(0.2, 0.75, 0.2, 1)' }}
-      >
-        <div className="min-h-0 overflow-hidden">
-          <div className="py-1">{animatedRibbon}</div>
-        </div>
-      </div>
-    );
-  }
+  const portalContent =
+    pathname === '/' && portalTarget ? (
+      <HomeRibbonSlot layout={announcementLayout} isOpen={isOpen}>
+        {animatedRibbon}
+      </HomeRibbonSlot>
+    ) : null;
 
   return (
     <>
