@@ -98,7 +98,6 @@ export function MorePageClient({
   const tEmergency = useT('emergency');
   const tHome = useT('home');
   const tQa = useT('qa');
-  const tFooter = useT('footer');
   const tRibbon = useT('pwa.ribbon');
   const { canInstall, install, stepsOpen, closeSteps } = useInstall();
   // TODO.md Phase 9.2: the "ভাষা"/"অবস্থান" rows below used to show a
@@ -183,7 +182,7 @@ export function MorePageClient({
             <Download className="h-5 w-5" aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[14px] font-bold text-neutral-900">{tFooter('installApp')}</span>
+            <span className="block text-[14px] font-bold text-neutral-900">{tRibbon('title')}</span>
             <span className="mt-0.5 block text-[12px] text-neutral-500">{tRibbon('subtitle')}</span>
           </span>
           <span className="shrink-0 rounded-lg bg-brand-600 px-3 py-2 text-[12px] font-bold text-white shadow-sm">
