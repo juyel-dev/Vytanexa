@@ -333,7 +333,7 @@ export function MorePageClient({
 function MenuSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-6">
-      <h2 className="px-2 pb-2 text-[12px] font-semibold uppercase tracking-wider text-neutral-600">
+      <h2 className="px-2 pb-2 text-[13px] font-semibold text-neutral-600">
         {title}
       </h2>
       <div className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
