@@ -149,13 +149,15 @@ export function parseNudgeState(raw: string | null): NudgeState | null {
     const isTime = (v: unknown) => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0);
 
     if (value.version !== 3) {
-      // v2 data is migrated conservatively: retain explicit Later count only.
-      const declines = isCount(value.laters) ? Number(value.laters) : 0;
+      // V2 counted auto-hidden impressions as "Later", so its counter cannot
+      // safely be migrated as explicit declines. Preserve the count as ignored
+      // impressions and apply the separate, gentler ignore cooldown.
+      const ignored = isCount(value.laters) ? Number(value.laters) : 0;
       const legacyTime = isTime(value.lastLaterAt) ? value.lastLaterAt as number | null : null;
       return {
         ...initialNudgeState(),
-        explicitDeclines: declines,
-        lastExplicitDeclineAt: declines > 0 ? (legacyTime ?? Date.now()) : null,
+        ignoredImpressions: ignored,
+        lastIgnoredAt: ignored > 0 ? (legacyTime ?? Date.now()) : null,
       };
     }
 
