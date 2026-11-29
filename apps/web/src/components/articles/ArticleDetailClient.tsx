@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, Share2 } from 'lucide-react';
-import { useLocalizedField, formatRelativeTimeBn } from '@/lib/i18n-client';
+import { useLocalizedField, formatRelativeTimeBn, useResolvedLocale } from '@/lib/i18n-client';
 import { useT } from '@vytanexa/i18n/client';
 import { ShareSheet } from '@/components/shared/ShareSheet';
 import type { ArticleDetail } from '@/lib/queries/article-detail';
@@ -37,6 +37,7 @@ export function ArticleDetailClient({
 }) {
   const [shareOpen, setShareOpen] = useState(false);
   const localize = useLocalizedField();
+  const locale = useResolvedLocale();
   const t = useT('articles');
   const tCommon = useT('common');
   const title = localize(article.title_translations);
@@ -150,7 +151,7 @@ export function ArticleDetailClient({
           {article.published_at && (
             <>
               {'  ·  '}
-              {formatRelativeTimeBn(article.published_at)}
+              {formatRelativeTimeBn(article.published_at, locale)}
             </>
           )}
         </p>

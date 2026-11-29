@@ -7,7 +7,7 @@ import { TopBarSection } from '@/components/layout/TopBar';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getLeadsHistory } from '@/lib/queries/account';
-import { getLocalizedField, formatRelativeTimeBn } from '@/lib/i18n';
+import { getLocalizedField, formatRelativeTimeBn, getResolvedLocale } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -75,7 +75,7 @@ export default async function HistoryPage() {
                   </Link>
                 )}
                 <p className="mt-1 text-[12px] text-neutral-500">
-                  📅 {t('history.requestedAgo', { time: formatRelativeTimeBn(lead.created_at) })}
+                  📅 {t('history.requestedAgo', { time: formatRelativeTimeBn(lead.created_at, getResolvedLocale()) })}
                 </p>
                 <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-1 text-[13px] font-medium text-neutral-800">
                   {dot} {label}
