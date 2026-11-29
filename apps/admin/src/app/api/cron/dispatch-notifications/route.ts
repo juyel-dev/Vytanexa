@@ -24,7 +24,17 @@ export async function GET(request: Request) {
   if (!process.env.CRON_SECRET) return NextResponse.json({ error: 'cron_not_configured' }, { status: 503 });
   if (!authorised(request)) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   try {
-    return NextResponse.json(await dispatchDueNotifications(createServiceRoleClient()));
+    const supabase = createServiceRoleClient();
+    const summary = await dispatchDueNotifications(supabase);
+    // Housekeeping: devices unused for 180 days and delivery records older than 60 days.
+    const [subs, deliveries] = await Promise.all([
+      supabase.rpc('prune_push_subscriptions'),
+      supabase.rpc('prune_push_deliveries'),
+    ]);
+    return NextResponse.json({
+      ...summary,
+      pruned: { devices: subs.data ?? 0, deliveries: deliveries.data ?? 0 },
+    });
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : 'dispatch failed' }, { status: 500 });
   }

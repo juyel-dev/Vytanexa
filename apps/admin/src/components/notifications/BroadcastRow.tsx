@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { deliveryState, type DeliveryState } from '@/lib/notification-schedule';
+import { canRetry, type DeliveryReport } from '@/lib/push-report';
 
 export type Broadcast = {
   id: string; type: string; title: string; body: string; target_url: string | null;
@@ -32,7 +33,7 @@ const inputCls = 'h-9 rounded-md border border-admin-border px-3 text-admin-body
 const btnCls = 'h-8 rounded-md border border-admin-border bg-white px-3 text-admin-small font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50';
 
 /** One announcement with its lifecycle state and the management actions that apply to that state. */
-export function BroadcastRow({ b }: { b: Broadcast }) {
+export function BroadcastRow({ b, report, retryAt = null }: { b: Broadcast; report?: DeliveryReport; retryAt?: string | null }) {
   const toast = useToast();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -67,6 +68,22 @@ export function BroadcastRow({ b }: { b: Broadcast }) {
     return true;
   };
 
+  const retry = async () => {
+    setBusy(true);
+    const res = await fetch(`/api/admin/notifications/${b.id}/retry`, { method: 'POST' }).catch(() => null);
+    setBusy(false);
+    const data = res ? await res.json().catch(() => null) : null;
+    if (!res || !res.ok) {
+      const msg: Record<string, string> = { cooldown: 'কিছুক্ষণ আগেই চেষ্টা হয়েছে, ৫ মিনিট পরে আবার দিন', not_sent: 'এখনো push পাঠানো হয়নি', not_live: 'ঘোষণাটি এখন চালু নয়' };
+      toast.push(msg[data?.error as string] ?? data?.error ?? 'আবার পাঠানো যায়নি', 'error');
+      return;
+    }
+    toast.push(`আবার পাঠানো: সফল ${data.sent ?? 0}, ব্যর্থ ${data.failed ?? 0}`, 'success');
+    router.refresh();
+  };
+
+  const retryable = report && state !== 'expired' && state !== 'inactive' && canRetry(report, b.push_dispatched_at, retryAt).ok;
+
   const save = async () => {
     const payload: Record<string, unknown> = {
       title, body, target_url: url, show_as_banner: banner,
@@ -91,6 +108,13 @@ export function BroadcastRow({ b }: { b: Broadcast }) {
         {b.target_url ? ` · ${b.target_url}` : ''}
         {b.expires_at ? ` · মেয়াদ ${new Date(b.expires_at).toLocaleString('bn-IN')}` : ''}
       </p>
+
+      {pushSent && report && report.targeted > 0 && (
+        <p className="mt-1 text-admin-small text-neutral-600">
+          push: সফল {report.sent} · ব্যর্থ {report.failed} · বাকি {report.skipped} · মেয়াদোত্তীর্ণ ডিভাইস বাদ {report.removed}
+          {retryable ? <> · <button onClick={retry} disabled={busy} className="font-medium text-brand-700 underline disabled:opacity-50">ব্যর্থগুলো আবার পাঠান ({report.retryable})</button></> : null}
+        </p>
+      )}
 
       {editing ? (
         <div className="mt-3 flex flex-col gap-2 rounded-lg border border-admin-border bg-neutral-50 p-3">
