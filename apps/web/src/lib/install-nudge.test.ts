@@ -81,15 +81,17 @@ test('installed state permanently suppresses automatic prompts', () => {
   assert.equal(isDue(state, 100_000, state.currentVisitId!), false);
 });
 
-test('state parser migrates v2 explicit Later count without treating ignored count as decline', () => {
+test('v2 Later count migrates conservatively because it included auto-hidden prompts', () => {
   const migrated = parseNudgeState(JSON.stringify({
     visits: 5,
     laters: 2,
     lastLaterAt: 1234,
     lastLaterVisit: 4,
   }));
-  assert.equal(migrated?.explicitDeclines, 2);
-  assert.equal(migrated?.lastExplicitDeclineAt, 1234);
+  assert.equal(migrated?.explicitDeclines, 0);
+  assert.equal(migrated?.lastExplicitDeclineAt, null);
+  assert.equal(migrated?.ignoredImpressions, 2);
+  assert.equal(migrated?.lastIgnoredAt, 1234);
   assert.equal(migrated?.meaningfulVisits, 0);
 });
 
