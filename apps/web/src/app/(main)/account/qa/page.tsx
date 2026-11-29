@@ -5,7 +5,7 @@ import { TopBarSection } from '@/components/layout/TopBar';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getMyQuestions } from '@/lib/queries/account';
-import { formatRelativeTimeBn } from '@/lib/i18n';
+import { formatRelativeTimeBn, getResolvedLocale } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -67,7 +67,7 @@ export default async function MyQuestionsPage() {
                       <span>⬆ {q.upvote_count}</span>
                     </>
                   )}
-                  <span>{formatRelativeTimeBn(q.created_at)}</span>
+                  <span>{formatRelativeTimeBn(q.created_at, getResolvedLocale())}</span>
                 </p>
               </div>
             );

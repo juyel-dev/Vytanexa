@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useT } from '@vytanexa/i18n/client';
-import { useLocalizedField, formatRelativeTimeBn } from '@/lib/i18n-client';
+import { useLocalizedField, formatRelativeTimeBn, useResolvedLocale } from '@/lib/i18n-client';
 import type { Json } from '@vytanexa/database';
 
 export type ArticleCardData = {
@@ -65,10 +65,11 @@ export function ArticleMeta({
   compact?: boolean;
 }) {
   const t = useT('articles');
+  const locale = useResolvedLocale();
   const bits = [
     article.author_name,
     article.read_time_minutes ? t('readTime', { minutes: article.read_time_minutes }) : null,
-    article.published_at ? formatRelativeTimeBn(article.published_at) : null,
+    article.published_at ? formatRelativeTimeBn(article.published_at, locale) : null,
   ].filter(Boolean);
 
   if (bits.length === 0) return null;

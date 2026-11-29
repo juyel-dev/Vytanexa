@@ -6,7 +6,7 @@ import { TopBarSection } from '@/components/layout/TopBar';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getMyReviews, resolveReviewEntityNames } from '@/lib/queries/account';
-import { getLocalizedField, formatRelativeTimeBn } from '@/lib/i18n';
+import { getLocalizedField, formatRelativeTimeBn, getResolvedLocale } from '@/lib/i18n';
 import { Star } from 'lucide-react';
 import { getT } from '@vytanexa/i18n/server';
 
@@ -72,7 +72,7 @@ export default async function MyReviewsPage() {
                   {t.has(`status.moderation.${r.status}` as Parameters<typeof t>[0])
                     ? t(`status.moderation.${r.status}` as Parameters<typeof t>[0])
                     : r.status}{' '}
-                  · {formatRelativeTimeBn(r.created_at)}
+                  · {formatRelativeTimeBn(r.created_at, getResolvedLocale())}
                 </p>
               </div>
             );

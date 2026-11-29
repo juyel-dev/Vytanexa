@@ -82,6 +82,8 @@ function PollCard({ poll }: { poll: PollWithOptions }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Percentages are shares of the option sum, so they can never exceed 100% even if total_votes lags.
+  const shownTotal = Math.max(totalVotes, options.reduce((a, o) => a + o.vote_count, 0));
   const isExpired = poll.expires_at ? new Date(poll.expires_at) < new Date() : false;
   const showResults = hasVoted || isExpired;
 
@@ -168,7 +170,7 @@ function PollCard({ poll }: { poll: PollWithOptions }) {
 
       <div className="space-y-2">
         {options.map((opt) => {
-          const pct = totalVotes > 0 ? Math.round((opt.vote_count / totalVotes) * 100) : 0;
+          const pct = shownTotal > 0 ? Math.min(100, Math.round((opt.vote_count / shownTotal) * 100)) : 0;
           return (
             <button
               key={opt.id}
@@ -207,7 +209,7 @@ function PollCard({ poll }: { poll: PollWithOptions }) {
       {error && <p className="mt-2 text-[12px] text-emergency-600">{error}</p>}
 
       <p className="mt-3 text-[12px] text-neutral-500">
-        {t('totalVotesLabel', { n: nf.format(totalVotes) })}
+        {t('totalVotesLabel', { n: nf.format(shownTotal) })}
         {isExpired
           ? `  ·  ${t('pollEndedSuffix')}`
           : daysLeft !== null && daysLeft >= 0

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, ChevronUp } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
-import { useLocalizedField, formatRelativeTimeBn } from '@/lib/i18n-client';
+import { useLocalizedField, formatRelativeTimeBn, useResolvedLocale } from '@/lib/i18n-client';
 import { getDeviceId } from '@/lib/device-id';
 import type { QuestionDetail } from '@/lib/queries/qa-detail';
 import type { Json } from '@vytanexa/database';
@@ -71,6 +71,7 @@ export function QuestionDetailClient({
   const t = useT('qa');
   const tc = useT('common');
   const localize = useLocalizedField();
+  const locale = useResolvedLocale();
   const [upvoted, setUpvoted] = useState(false);
   const [voting, setVoting] = useState(false);
   const [upvoteCount, setUpvoteCount] = useState(question.upvote_count);
@@ -203,7 +204,7 @@ export function QuestionDetailClient({
           <p className="mt-2 text-[14px] leading-relaxed text-neutral-700">{question.body}</p>
         )}
         <p className="mt-2 text-[12px] text-neutral-500">
-          {displayName} · {formatRelativeTimeBn(question.created_at)}
+          {displayName} · {formatRelativeTimeBn(question.created_at, locale)}
           {question.categories && ` · 🏷️ ${localize(question.categories.name_translations)}`}
         </p>
 
@@ -258,7 +259,7 @@ export function QuestionDetailClient({
                 </div>
                 <p className="mt-2 text-[14px] leading-relaxed text-neutral-800">{a.body}</p>
                 <p className="mt-1 text-[11px] text-neutral-400">
-                  {formatRelativeTimeBn(a.created_at)}
+                  {formatRelativeTimeBn(a.created_at, locale)}
                 </p>
               </div>
             ))}
@@ -269,7 +270,7 @@ export function QuestionDetailClient({
                 </p>
                 <p className="mt-1 text-[14px] leading-relaxed text-neutral-700">{a.body}</p>
                 <p className="mt-1 text-[11px] text-neutral-400">
-                  {formatRelativeTimeBn(a.created_at)}
+                  {formatRelativeTimeBn(a.created_at, locale)}
                 </p>
               </div>
             ))}
