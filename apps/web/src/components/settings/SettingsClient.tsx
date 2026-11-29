@@ -126,9 +126,9 @@ export function SettingsClient({
   };
 
   return (
-    <div className="pb-8">
+    <div className="bg-paper px-4 pb-10 pt-3">
       <PushToggle compact />
-      <div className="border-b border-neutral-100 px-4 py-2">
+      <Card>
         <SettingsRow
           icon="🌐"
           label={t('language')}
@@ -141,10 +141,9 @@ export function SettingsClient({
           value={districtName ?? tCommon('select')}
           onClick={() => setLocationOpen(true)}
         />
-      </div>
+      </Card>
 
-      <div className="border-b border-neutral-100 px-4 py-3">
-        <h2 className="mb-2 text-[13px] font-semibold text-neutral-600">🔔 {t('notifications')}</h2>
+      <Card title={t('notifications')}>
         {isSignedIn ? (
           <>
             <ToggleRow
@@ -159,57 +158,55 @@ export function SettingsClient({
               onChange={() => handleToggle('articles')}
             />
             {toggleError && (
-              <p className="mt-1 text-[12px] text-emergency-600">{tCommon('error')}</p>
+              <p className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>
             )}
           </>
         ) : signInAvailable ? (
           <Link
             href="/auth/login"
-            className="block rounded-md bg-brand-50 px-3 py-2.5 text-[13px] font-semibold text-brand-700"
+            className="mb-2 block rounded-lg bg-brand-50 px-3 py-3 text-[14px] font-semibold text-brand-700"
           >
             {t('signInForNotifications')}
           </Link>
         ) : null}
-      </div>
+      </Card>
 
-      <div className="border-b border-neutral-100 px-4 py-3">
-        <h2 className="mb-1 text-[13px] font-semibold text-neutral-600">🔒 {t('privacy')}</h2>
+      <Card title={t('privacy')}>
         <SettingsRow icon="📜" label={t('viewTerms')} href="/page/terms" />
         <SettingsRow icon="🔐" label={t('viewPrivacyPolicy')} href="/page/privacy" />
         {isSignedIn && (
           <button
             onClick={handleDataExport}
             disabled={exportSent || exporting}
-            className="flex h-[46px] w-full items-center justify-between text-left"
+            className="flex min-h-[52px] w-full items-center justify-between text-left"
           >
-            <span className="text-[14px] text-neutral-800">
+            <span className="text-[15px] text-neutral-900">
               {exportSent ? t('exportRequestSent') : t('downloadMyData')}
             </span>
             {!exportSent && <ChevronRight className="h-4 w-4 text-neutral-300" />}
           </button>
         )}
-        {exportFailed && <p className="text-[12px] text-emergency-600">{tCommon('error')}</p>}
-      </div>
+        {exportFailed && <p className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>}
+      </Card>
 
-      <div className="px-4 py-3">
-        <h2 className="mb-1 text-[13px] font-semibold text-neutral-600">ℹ️ {t('about')}</h2>
-        <div className="flex h-[46px] items-center justify-between">
-          <span className="text-[14px] text-neutral-800">{t('version')}</span>
+      <Card title={t('about')}>
+        <div className="flex min-h-[52px] items-center justify-between">
+          <span className="text-[15px] text-neutral-900">{t('version')}</span>
           <span className="text-[13px] text-neutral-500">1.0.0</span>
         </div>
         <button
           onClick={handleClearCache}
           disabled={clearingCache}
-          className="flex h-[46px] w-full items-center justify-between text-left"
+          className="flex min-h-[52px] w-full items-center justify-between text-left"
         >
-          <span className="flex items-center gap-1.5 text-[14px] text-neutral-800">
+          <span className="flex items-center gap-1.5 text-[15px] text-neutral-900">
             <Trash2 className="h-4 w-4 text-neutral-400" />
             {cacheCleared ? t('cacheCleared') : t('clearCache')}
           </span>
           {!cacheCleared && <ChevronRight className="h-4 w-4 text-neutral-300" />}
         </button>
-        <p className="mt-1 text-[11px] text-neutral-400">{t('clearCacheHint')}</p>
-      </div>
+        <p className="pb-3 text-[12px] text-neutral-500">{t('clearCacheHint')}</p>
+      </Card>
 
       <LanguageSheet
         open={languageOpen}
@@ -237,7 +234,7 @@ function SettingsRow({
 }) {
   const content = (
     <>
-      <span className="text-[14px] text-neutral-800">
+      <span className="text-[15px] text-neutral-900">
         {icon} {label}
       </span>
       <span className="flex items-center gap-1 text-[13px] text-neutral-500">
@@ -249,13 +246,13 @@ function SettingsRow({
 
   if (href) {
     return (
-      <Link href={href} className="flex h-[46px] items-center justify-between">
+      <Link href={href} className="flex min-h-[52px] items-center justify-between">
         {content}
       </Link>
     );
   }
   return (
-    <button onClick={onClick} className="flex h-[46px] w-full items-center justify-between">
+    <button onClick={onClick} className="flex min-h-[52px] w-full items-center justify-between">
       {content}
     </button>
   );
@@ -274,24 +271,36 @@ function ToggleRow({
 }) {
   const t = useT('settings');
   return (
-    <div className="flex h-[42px] items-center justify-between">
-      <span className="text-[14px] text-neutral-800">
-        {label} {locked && <span className="text-[11px] text-neutral-400">{t('locked')}</span>}
+    <div className="flex min-h-[52px] items-center justify-between">
+      <span className="text-[15px] text-neutral-900">
+        {label} {locked && <span className="text-[12px] text-neutral-500">{t('locked')}</span>}
       </span>
       <button
         onClick={locked ? undefined : onChange}
         disabled={locked}
+        role="switch"
+        aria-checked={checked}
         aria-label={label}
-        className={`relative h-6 w-11 rounded-full transition-colors ${
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
           checked ? 'bg-brand-600' : 'bg-neutral-200'
         } ${locked ? 'opacity-60' : ''}`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+          className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform motion-reduce:transition-none ${
             checked ? 'translate-x-[22px]' : 'translate-x-0.5'
           }`}
         />
       </button>
     </div>
+  );
+}
+
+/** A titled group in one white rounded card, matching the More page. */
+function Card({ title, children }: { title?: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-5 first:mt-3">
+      {title && <h2 className="px-2 pb-2 text-[13px] font-semibold text-neutral-600">{title}</h2>}
+      <div className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white px-4">{children}</div>
+    </section>
   );
 }
