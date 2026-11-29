@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CalendarClock } from 'lucide-react';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { TopBarSection } from '@/components/layout/TopBar';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
@@ -40,9 +42,7 @@ export default async function HistoryPage() {
       <TopBarSection title={t('rows.appointmentHistory')} backHref="/account" />
       <div className="px-4 py-4">
         {history.length === 0 ? (
-          <p className="py-10 text-center text-[13px] text-neutral-400">
-            {t('history.noHistoryYet')}
-          </p>
+          <EmptyState icon={CalendarClock} title={t('history.noHistoryYet')} />
         ) : (
           history.map((lead) => {
             const statusKey = lead.status as keyof typeof STATUS_DOTS;
@@ -77,7 +77,7 @@ export default async function HistoryPage() {
                 <p className="mt-1 text-[12px] text-neutral-500">
                   📅 {t('history.requestedAgo', { time: formatRelativeTimeBn(lead.created_at) })}
                 </p>
-                <p className="mt-1.5 text-[13px] font-medium">
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-1 text-[13px] font-medium text-neutral-800">
                   {dot} {label}
                 </p>
               </div>
