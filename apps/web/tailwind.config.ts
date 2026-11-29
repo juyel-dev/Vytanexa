@@ -47,7 +47,7 @@ const config: Config = {
       animation: {
         'ribbon-drop': 'ribbon-drop 430ms cubic-bezier(.2,.75,.2,1) both',
         'ribbon-retract': 'ribbon-retract 340ms ease-in both',
-        'ribbon-sheen': 'ribbon-sheen 850ms ease-out 380ms both',
+        'ribbon-sheen': 'ribbon-sheen 850ms ease-out 460ms both',
         'ribbon-flash': 'ribbon-flash 1500ms ease-in-out both',
       },
       zIndex: {
