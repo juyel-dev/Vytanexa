@@ -65,7 +65,7 @@ export function AnnouncementBannerClient({ banners }: { banners: BannerItem[] })
   };
 
   return (
-    <section className="px-4 pt-3" aria-label={tc('notifications')}>
+    <section data-home-announcement-banner className="px-4 pt-3" aria-label={tc('notifications')}>
       <div
         ref={scroller}
         onScroll={onScroll}
