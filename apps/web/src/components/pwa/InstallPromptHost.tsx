@@ -326,20 +326,20 @@ export function InstallPromptHost() {
       requestPendingRef.current = true;
       try {
         const existing = readLease();
-        if (existing && existing.expiresAt > Date.now() && existing.token !== tabId) return;
+        if (existing && existing.expiresAt > Date.now() && existing.token !== tabIdRef.current) return;
 
         // A short stagger plus read-after-write avoids two visible tabs claiming
         // the same localStorage lease at the same moment.
         await new Promise((resolve) => setTimeout(resolve, 40 + Math.random() * 60));
         const recheck = readLease();
-        if (recheck && recheck.expiresAt > Date.now() && recheck.token !== tabId) return;
+        if (recheck && recheck.expiresAt > Date.now() && recheck.token !== tabIdRef.current) return;
 
         localStorage.setItem(PROMPT_LEASE_KEY, JSON.stringify({
-          token: tabId,
+          token: tabIdRef.current,
           expiresAt: Date.now() + LEASE_MS,
         }));
         await new Promise((resolve) => setTimeout(resolve, 80));
-        if (readLease()?.token !== tabId) return;
+        if (readLease()?.token !== tabIdRef.current) return;
 
         const latest = readInstallNudgeState();
         if (
@@ -356,7 +356,7 @@ export function InstallPromptHost() {
         }
 
         writeState(recordPromptShown(latest, latest.currentVisitId!, Date.now()));
-        channelRef.current?.postMessage({ type: 'prompt-shown', token: tabId });
+        channelRef.current?.postMessage({ type: 'prompt-shown', token: tabIdRef.current });
         setPhaseSafe('entering');
       } catch {
         releaseLease();
