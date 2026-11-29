@@ -6,6 +6,7 @@ import { useT } from '@vytanexa/i18n/client';
 import { useUiStore } from '@/stores/ui-store';
 import { useLocationStore } from '@/stores/location-store';
 import { isStandalone, warmEmergencyCache } from '@/lib/pwa';
+import { InstallPromptHost } from './InstallPromptHost';
 import { createUpdateLifecycle, type SerwistLike, type UpdateLifecycle } from '@/lib/pwa-update';
 
 const WARM_KEY = 'vytanexa_emergency_warmed';
@@ -110,10 +111,13 @@ export function PwaProvider() {
   }, [districtId]);
 
   return (
-    <PwaStatusUi
-      onApplyUpdate={() => updateRef.current?.applyUpdate()}
-      onDismissUpdate={() => updateRef.current?.dismiss()}
-    />
+    <>
+      <PwaStatusUi
+        onApplyUpdate={() => updateRef.current?.applyUpdate()}
+        onDismissUpdate={() => updateRef.current?.dismiss()}
+      />
+      <InstallPromptHost />
+    </>
   );
 }
 

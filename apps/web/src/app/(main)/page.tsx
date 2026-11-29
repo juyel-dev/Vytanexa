@@ -2,7 +2,6 @@ import { TopBarHome } from '@/components/layout/TopBar';
 import { HomeHero } from '@/components/home/HomeHero';
 import { Footer } from '@/components/layout/Footer';
 import { NativeAd } from '@/components/home/NativeAd';
-import { PwaInstallBanner } from '@/components/home/PwaInstallBanner';
 import { Fragment, Suspense } from 'react';
 import { getPublicAppSettings } from '@/lib/app-settings';
 import {
@@ -51,7 +50,6 @@ export default async function Home() {
           );
         })}
 
-        <PwaInstallBanner />
       </main>
       <Footer />
     </>

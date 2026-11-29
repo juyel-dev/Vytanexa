@@ -7,6 +7,8 @@ import { useLocationNames } from '@/lib/use-location-names';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import { LanguagePills } from './LanguagePills';
 import { UserAvatar } from '@/components/shared/UserAvatar';
+import { InstallStepsSheet } from '@/components/pwa/InstallStepsSheet';
+import { useInstall } from '@/components/pwa/useInstall';
 import { useT } from '@vytanexa/i18n/client';
 import { useAuthMethods } from '@/lib/use-auth-methods';
 import { NotificationBadge } from '@/components/notifications/NotificationBadge';
@@ -16,6 +18,7 @@ import {
   ClipboardList,
   Stethoscope,
   FlaskConical,
+  Download,
   Droplet,
   Siren,
   Newspaper,
@@ -95,6 +98,9 @@ export function MorePageClient({
   const tEmergency = useT('emergency');
   const tHome = useT('home');
   const tQa = useT('qa');
+  const tFooter = useT('footer');
+  const tRibbon = useT('pwa.ribbon');
+  const { canInstall, install, stepsOpen, closeSteps } = useInstall();
   // TODO.md Phase 9.2: the "ভাষা"/"অবস্থান" rows below used to show a
   // hardcoded "বাংলা" and no value at all, respectively — regardless
   // of what the user had actually set. `language` comes from the
@@ -237,6 +243,14 @@ export function MorePageClient({
           trailing={<NotificationBadge />}
         />
         <MenuRow href="/settings" icon={Lock} label={tSettings('privacy')} />
+        {canInstall && (
+          <MenuActionRow
+            icon={Download}
+            label={tFooter('installApp')}
+            subtitle={tRibbon('subtitle')}
+            onClick={() => void install()}
+          />
+        )}
       </MenuSection>
 
       <MenuSection title={t('sections.support')}>
@@ -261,6 +275,8 @@ export function MorePageClient({
       )}
 
       <p className="pt-6 text-center text-[12px] text-neutral-500">{t('appVersion', { version: APP_VERSION })}</p>
+
+      <InstallStepsSheet open={stepsOpen} onClose={closeSteps} />
 
       {confirmSignOut && (
         <div className="fixed inset-0 z-modal flex items-center justify-center bg-black/40 px-6">
@@ -316,28 +332,30 @@ function MenuSection({ title, children }: { title: string; children: React.React
   );
 }
 
-function MenuRow({
-  href,
+type RowIcon = React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
+
+const ROW_CLASS =
+  'flex min-h-[56px] w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]';
+
+function RowContent({
   icon: Icon,
   emoji,
   label,
   subtitle,
   trailing,
+  chevron = true,
 }: {
-  href: string;
-  icon?: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
+  icon?: RowIcon;
   emoji?: string;
   label: string;
   /** Second, muted line (e.g. the current value of a setting). */
   subtitle?: string;
   /** Optional element at the end of the row (e.g. an unread badge). */
   trailing?: React.ReactNode;
+  chevron?: boolean;
 }) {
   return (
-    <Link
-      href={href}
-      className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
-    >
+    <>
       <span className="relative flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
         {Icon ? (
           <Icon className="h-[22px] w-[22px]" strokeWidth={1.75} />
@@ -354,7 +372,42 @@ function MenuRow({
         )}
       </span>
       {trailing}
-      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
+      {chevron && <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />}
+    </>
+  );
+}
+
+function MenuRow({
+  href,
+  ...content
+}: {
+  href: string;
+  icon?: RowIcon;
+  emoji?: string;
+  label: string;
+  subtitle?: string;
+  trailing?: React.ReactNode;
+}) {
+  return (
+    <Link href={href} className={ROW_CLASS}>
+      <RowContent {...content} />
     </Link>
+  );
+}
+
+/** A row that runs an action instead of navigating (e.g. Install app). */
+function MenuActionRow({
+  onClick,
+  ...content
+}: {
+  onClick: () => void;
+  icon?: RowIcon;
+  label: string;
+  subtitle?: string;
+}) {
+  return (
+    <button type="button" onClick={onClick} className={ROW_CLASS}>
+      <RowContent {...content} chevron={false} />
+    </button>
   );
 }
