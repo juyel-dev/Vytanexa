@@ -3,7 +3,7 @@ import {
   markInstalled,
   parseNudgeState,
   recordExplicitDecline,
-  recordInstallInterest,
+  recordInstallInterest as applyInstallInterest,
   type NudgeState,
 } from './install-nudge';
 
@@ -55,7 +55,7 @@ export function recordInstallExplicitDecline(now = Date.now()): NudgeState {
 }
 
 export function recordInstallInterest(now = Date.now()): NudgeState {
-  return updateState((state) => recordInstallInterest(state, now));
+  return updateState((state) => applyInstallInterest(state, now));
 }
 
 export function recordInstallSuccess(): NudgeState {
