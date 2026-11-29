@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { BroadcastRow, type Broadcast } from './BroadcastRow';
+import type { DeliveryReport } from '@/lib/push-report';
 
 type Personal = { id: string; type: string; title: string; body: string; target_user_id: string | null; created_at: string };
 
-export function NotificationsManager({ broadcasts, personals, tab }: { broadcasts: Broadcast[]; personals: Personal[]; tab: 'broadcasts' | 'personal' }) {
+export function NotificationsManager({ broadcasts, personals, tab, reports = {}, retryAt = {} }: { broadcasts: Broadcast[]; personals: Personal[]; tab: 'broadcasts' | 'personal'; reports?: Record<string, DeliveryReport>; retryAt?: Record<string, string | null> }) {
   const toast = useToast();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -120,7 +121,7 @@ export function NotificationsManager({ broadcasts, personals, tab }: { broadcast
               <button onClick={handleDispatch} disabled={busy} className="h-7 rounded-md border border-admin-border bg-white px-2.5 text-admin-small text-neutral-700 hover:bg-neutral-50 disabled:opacity-50">এখনই ডিসপ্যাচ (নির্ধারিতের push)</button>
             </div>
             <div className="divide-y divide-admin-border">
-              {broadcasts.length === 0 ? <div className="px-4 py-8 text-center text-admin-body text-neutral-500">কোনো ঘোষণা নেই।</div> : broadcasts.map((b) => <BroadcastRow key={b.id} b={b} />)}
+              {broadcasts.length === 0 ? <div className="px-4 py-8 text-center text-admin-body text-neutral-500">কোনো ঘোষণা নেই।</div> : broadcasts.map((b) => <BroadcastRow key={b.id} b={b} report={reports[b.id]} retryAt={retryAt[b.id] ?? null} />)}
             </div>
           </div>
         </>

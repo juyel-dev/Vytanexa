@@ -1488,6 +1488,7 @@ export type Database = {
           publish_at: string | null
           push_dispatched_at: string | null
           push_result: Json | null
+          push_retry_at: string | null
           updated_at: string
           show_as_banner: boolean
           target_url: string | null
@@ -1506,6 +1507,7 @@ export type Database = {
           publish_at?: string | null
           push_dispatched_at?: string | null
           push_result?: Json | null
+          push_retry_at?: string | null
           updated_at?: string
           show_as_banner?: boolean
           target_url?: string | null
@@ -1524,6 +1526,7 @@ export type Database = {
           publish_at?: string | null
           push_dispatched_at?: string | null
           push_result?: Json | null
+          push_retry_at?: string | null
           updated_at?: string
           show_as_banner?: boolean
           target_url?: string | null
@@ -1905,6 +1908,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      push_deliveries: {
+        Row: {
+          attempts: number
+          error: string | null
+          notification_id: string
+          status: string
+          subscription_id: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          error?: string | null
+          notification_id: string
+          status: string
+          subscription_id: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          error?: string | null
+          notification_id?: string
+          status?: string
+          subscription_id?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       push_subscriptions: {
         Row: {
@@ -2557,7 +2587,12 @@ export type Database = {
           name: string
         }[]
       }
+      prune_push_deliveries: { Args: never; Returns: number }
       prune_push_subscriptions: { Args: never; Returns: number }
+      push_delivery_summary: {
+        Args: { p_ids: string[]; p_max_attempts?: number }
+        Returns: { notification_id: string; status: string; n: number; retryable: number }[]
+      }
       refresh_entity_rating: {
         Args: {
           p_id: string

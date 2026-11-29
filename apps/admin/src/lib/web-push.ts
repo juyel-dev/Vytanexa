@@ -3,6 +3,7 @@ import webpush from 'web-push';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
 import { dropOptedOut, preferenceKeyFor } from './push-recipients';
+import { MAX_ATTEMPTS, describeSendError } from './push-report';
 
 /**
  * Web Push delivery for admin notifications (PWA).
@@ -36,6 +37,10 @@ const CONCURRENCY = 25;
 const TIME_BUDGET_MS = 45_000;
 const USER_LOOKUP_CHUNK = 100;
 
+type Sub = { id: string; endpoint: string; p256dh: string; auth: string; user_id: string | null };
+type DeliveryStatus = 'sent' | 'failed' | 'skipped' | 'removed';
+type DeliveryRecord = { notification_id: string; subscription_id: string; status: DeliveryStatus; attempts: number; error: string | null; updated_at: string };
+
 /** Ids (among `userIds`) whose saved preferences switch `key` off. */
 async function optedOutUsers(
   supabase: SupabaseClient<Database>,
@@ -67,9 +72,31 @@ function configure(): boolean {
 
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
+export type PushMode = 'all' | 'retry';
+
+/** Devices still worth retrying for this notification (failed/skipped, attempts left), with their attempt counts. */
+async function retryTargets(supabase: SupabaseClient<Database>, notificationId: string): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  const { data, error } = await supabase
+    .from('push_deliveries')
+    .select('subscription_id, attempts')
+    .eq('notification_id', notificationId)
+    .in('status', ['failed', 'skipped'])
+    .lt('attempts', MAX_ATTEMPTS);
+  if (error) throw new Error(`push_deliveries read failed: ${error.message}`);
+  for (const r of data ?? []) out.set(r.subscription_id, r.attempts);
+  return out;
+}
+
+/**
+ * Sends Web Push for one notification. `mode: 'all'` covers every device; `mode: 'retry'` covers only
+ * devices that failed or were skipped earlier (never a device that already received it). Each device's
+ * outcome is stored in push_deliveries so the result can be reported and retried safely.
+ */
 export async function sendPushForNotification(
   supabase: SupabaseClient<Database>,
-  n: NotificationForPush
+  n: NotificationForPush,
+  mode: PushMode = 'all'
 ): Promise<PushResult> {
   if (!configure()) return { configured: false };
 
@@ -89,25 +116,53 @@ export async function sendPushForNotification(
   let failed = 0;
   let skipped = 0;
   let optedOut = 0;
+  let removed = 0;
   const prefKey = preferenceKeyFor(n.type);
-  const gone: string[] = [];
+  const prior = mode === 'retry' ? await retryTargets(supabase, n.id) : new Map<string, number>();
+  const retryIds = [...prior.keys()];
+  let retryCursor = 0;
   let after = '00000000-0000-0000-0000-000000000000';
 
   for (;;) {
-    let q = supabase
-      .from('push_subscriptions')
-      .select('id, endpoint, p256dh, auth, user_id')
-      .gt('id', after)
-      .order('id')
-      .limit(PAGE);
-    if (n.type === 'personal') {
-      if (!n.target_user_id) break;
-      q = q.eq('user_id', n.target_user_id);
+    let page: Sub[];
+    if (mode === 'retry') {
+      if (retryCursor >= retryIds.length) break;
+      const chunk = retryIds.slice(retryCursor, retryCursor + 200);
+      retryCursor += chunk.length;
+      const { data, error } = await supabase
+        .from('push_subscriptions')
+        .select('id, endpoint, p256dh, auth, user_id')
+        .in('id', chunk);
+      if (error) throw new Error(`push_subscriptions read failed: ${error.message}`);
+      page = data ?? [];
+      // A device that disappeared since (deleted/expired) can no longer be retried; record it as removed.
+      const found = new Set(page.map((s) => s.id));
+      const missing = chunk.filter((id) => !found.has(id));
+      if (missing.length) {
+        removed += missing.length;
+        await saveDeliveries(
+          supabase,
+          missing.map((id) => record(n.id, id, 'removed', (prior.get(id) ?? 0) + 1, 'device no longer registered'))
+        );
+      }
+      if (page.length === 0) continue;
+    } else {
+      let q = supabase
+        .from('push_subscriptions')
+        .select('id, endpoint, p256dh, auth, user_id')
+        .gt('id', after)
+        .order('id')
+        .limit(PAGE);
+      if (n.type === 'personal') {
+        if (!n.target_user_id) break;
+        q = q.eq('user_id', n.target_user_id);
+      }
+      const { data, error } = await q;
+      if (error) throw new Error(`push_subscriptions read failed: ${error.message}`);
+      if (!data || data.length === 0) break;
+      page = data;
+      after = page[page.length - 1]!.id;
     }
-    const { data: page, error } = await q;
-    if (error) throw new Error(`push_subscriptions read failed: ${error.message}`);
-    if (!page || page.length === 0) break;
-    after = page[page.length - 1]!.id;
 
     // Honour the saved preference for this notification type (e.g. general opt-out).
     let data = page;
@@ -118,13 +173,16 @@ export async function sendPushForNotification(
       optedOut += page.length - data.length;
     }
 
+    const records: DeliveryRecord[] = [];
     // Bounded-concurrency worker pool over this page.
     let i = 0;
     const worker = async () => {
       while (i < data.length) {
         const sub = data[i++]!;
+        const attempts = (prior.get(sub.id) ?? 0) + 1;
         if (Date.now() > deadline) {
           skipped++;
+          records.push(record(n.id, sub.id, 'skipped', Math.max(1, prior.get(sub.id) ?? 0), 'time budget reached'));
           continue;
         }
         try {
@@ -134,22 +192,39 @@ export async function sendPushForNotification(
             options
           );
           sent++;
+          records.push(record(n.id, sub.id, 'sent', attempts, null));
         } catch (err) {
           const status = (err as { statusCode?: number }).statusCode;
-          if (status === 404 || status === 410) gone.push(sub.id);
-          else failed++;
+          if (status === 404 || status === 410) {
+            removed++;
+            records.push(record(n.id, sub.id, 'removed', attempts, `HTTP ${status}`));
+            await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+          } else {
+            failed++;
+            records.push(record(n.id, sub.id, 'failed', attempts, describeSendError(err)));
+          }
         }
       }
     };
     await Promise.all(Array.from({ length: Math.min(CONCURRENCY, data.length) }, worker));
+    await saveDeliveries(supabase, records);
 
-    if (page.length < PAGE) break;
+    if (mode === 'all' && page.length < PAGE) break;
   }
 
-  if (gone.length > 0) {
-    for (let k = 0; k < gone.length; k += 200) {
-      await supabase.from('push_subscriptions').delete().in('id', gone.slice(k, k + 200));
-    }
+  return { configured: true, sent, failed, removed, skipped, optedOut };
+}
+
+function record(notificationId: string, subscriptionId: string, status: DeliveryStatus, attempts: number, error: string | null): DeliveryRecord {
+  return { notification_id: notificationId, subscription_id: subscriptionId, status, attempts, error, updated_at: new Date().toISOString() };
+}
+
+async function saveDeliveries(supabase: SupabaseClient<Database>, rows: DeliveryRecord[]): Promise<void> {
+  for (let k = 0; k < rows.length; k += 500) {
+    const { error } = await supabase
+      .from('push_deliveries')
+      .upsert(rows.slice(k, k + 500), { onConflict: 'notification_id,subscription_id' });
+    // The push itself already went out; a failed record only weakens the report, so log and go on.
+    if (error) console.error('push_deliveries write failed:', error.message);
   }
-  return { configured: true, sent, failed, removed: gone.length, skipped, optedOut };
 }
