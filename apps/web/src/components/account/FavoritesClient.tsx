@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { Heart } from 'lucide-react';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { useT } from '@vytanexa/i18n/client';
 import { DoctorCard, type DoctorCardData } from '@/components/shared/DoctorCard';
 import { HospitalCard, type HospitalCardData } from '@/components/shared/HospitalCard';
@@ -29,14 +31,11 @@ export function FavoritesClient({
 
   if (doctors.length === 0 && hospitals.length === 0) {
     return (
-      <div className="px-6 py-16 text-center">
-        <p className="mb-3 text-[15px] font-semibold text-neutral-700">
-          {t('emptyTitle')}
-        </p>
-        <Link href="/doctors" className="text-[14px] font-semibold text-brand-600">
-          {t('findDoctors')}
-        </Link>
-      </div>
+      <EmptyState
+        icon={Heart}
+        title={t('emptyTitle')}
+        action={<Link href="/doctors" className="inline-flex h-11 items-center rounded-full bg-brand-600 px-5 text-[14px] font-semibold text-white">{t('findDoctors')}</Link>}
+      />
     );
   }
 
@@ -44,16 +43,18 @@ export function FavoritesClient({
     <div className="pb-6">
       <div className="flex gap-2 px-4 py-3">
         <button
+          aria-pressed={tab === 'doctors'}
           onClick={() => setTab('doctors')}
-          className={`rounded-full px-4 py-2 text-[13px] font-semibold ${
+          className={`h-10 rounded-full px-4 text-[14px] font-semibold ${
             tab === 'doctors' ? 'bg-brand-600 text-white' : 'border border-neutral-200 text-neutral-700'
           }`}
         >
           {tNav('doctors')} ({doctors.length})
         </button>
         <button
+          aria-pressed={tab === 'hospitals'}
           onClick={() => setTab('hospitals')}
-          className={`rounded-full px-4 py-2 text-[13px] font-semibold ${
+          className={`h-10 rounded-full px-4 text-[14px] font-semibold ${
             tab === 'hospitals'
               ? 'bg-brand-600 text-white'
               : 'border border-neutral-200 text-neutral-700'

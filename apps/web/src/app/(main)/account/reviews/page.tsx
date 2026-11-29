@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { TopBarSection } from '@/components/layout/TopBar';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
@@ -30,9 +31,7 @@ export default async function MyReviewsPage() {
       <TopBarSection title={t('rows.myReviews')} backHref="/account" />
       <div className="px-4 py-4">
         {reviews.length === 0 ? (
-          <p className="py-10 text-center text-[13px] text-neutral-400">
-            {t('myReviews.noReviewsYet')}
-          </p>
+          <EmptyState icon={Star} title={t('myReviews.noReviewsYet')} />
         ) : (
           reviews.map((r) => {
             const entity = entityNames.get(r.entity_id);
@@ -42,7 +41,7 @@ export default async function MyReviewsPage() {
                 : `/hospitals/${entity?.slug}`;
 
             return (
-              <div key={r.id} className="mb-3 rounded-lg border border-neutral-200 p-3.5">
+              <div key={r.id} className="mb-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-card">
                 {entity ? (
                   <Link href={entityHref} className="text-[14px] font-semibold text-brand-700">
                     {getLocalizedField(entity.name_translations)}
