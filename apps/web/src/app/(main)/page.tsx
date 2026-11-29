@@ -2,6 +2,7 @@ import { TopBarHome } from '@/components/layout/TopBar';
 import { HomeHero } from '@/components/home/HomeHero';
 import { Footer } from '@/components/layout/Footer';
 import { NativeAd } from '@/components/home/NativeAd';
+import { HomeInstallPromptArea } from '@/components/pwa/HomeInstallPromptArea';
 import { Fragment, Suspense } from 'react';
 import { getPublicAppSettings } from '@/lib/app-settings';
 import {
@@ -30,6 +31,7 @@ export default async function Home() {
       <main>
         <HomeHero />
 
+        <HomeInstallPromptArea>
         {sections.map((section) => {
           const SectionComponent = SECTION_COMPONENTS[section.id]!;
           return (
@@ -49,6 +51,7 @@ export default async function Home() {
             </Fragment>
           );
         })}
+        </HomeInstallPromptArea>
 
       </main>
       <Footer />
