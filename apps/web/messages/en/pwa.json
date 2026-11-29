@@ -24,5 +24,12 @@
     "unsupported": "This browser doesn't support notifications.",
     "notConfigured": "Notifications aren't available right now.",
     "error": "Something went wrong. Please try again."
+  },
+  "ribbon": {
+    "title": "Install Vytanexa",
+    "subtitle": "Quick access from your Home Screen",
+    "install": "Install",
+    "later": "Later",
+    "reminder": "Install anytime from Footer & More"
   }
 }

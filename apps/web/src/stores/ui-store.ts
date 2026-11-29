@@ -6,8 +6,8 @@ import { create } from 'zustand';
  * (per the architecture summary: URL params are for shareable list/
  * filter state, Zustand for cross-page client state). This store holds
  * ephemeral chrome state — toast queue and the deferred PWA install
- * prompt captured at the top level (mirrors Home SEC-13's PwaInstallBanner
- * logic but lifted here so any surface can trigger the install flow).
+ * prompt captured at the top level (used by components/pwa/useInstall:
+ * install ribbon, Footer button and More row).
  */
 type Toast = { id: string; message: string; type?: 'success' | 'error' | 'info' };
 

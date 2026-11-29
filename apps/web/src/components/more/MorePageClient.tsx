@@ -7,6 +7,8 @@ import { useLocationNames } from '@/lib/use-location-names';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import { LanguagePills } from './LanguagePills';
 import { UserAvatar } from '@/components/shared/UserAvatar';
+import { InstallStepsSheet } from '@/components/pwa/InstallStepsSheet';
+import { useInstall } from '@/components/pwa/useInstall';
 import { useT } from '@vytanexa/i18n/client';
 import { useAuthMethods } from '@/lib/use-auth-methods';
 import { NotificationBadge } from '@/components/notifications/NotificationBadge';
@@ -16,6 +18,7 @@ import {
   ClipboardList,
   Stethoscope,
   FlaskConical,
+  Download,
   Droplet,
   Siren,
   Newspaper,
@@ -95,6 +98,8 @@ export function MorePageClient({
   const tEmergency = useT('emergency');
   const tHome = useT('home');
   const tQa = useT('qa');
+  const tRibbon = useT('pwa.ribbon');
+  const { canInstall, install, stepsOpen, closeSteps } = useInstall();
   // TODO.md Phase 9.2: the "ভাষা"/"অবস্থান" rows below used to show a
   // hardcoded "বাংলা" and no value at all, respectively — regardless
   // of what the user had actually set. `language` comes from the
@@ -167,6 +172,25 @@ export function MorePageClient({
         </div>
       )}
 
+      {canInstall && (
+        <button
+          type="button"
+          onClick={() => void install()}
+          className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-brand-600/15 bg-gradient-to-r from-brand-50 via-white to-white px-3.5 py-3 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+            <Download className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-bold text-neutral-900">{tRibbon('title')}</span>
+            <span className="mt-0.5 block text-[12px] text-neutral-500">{tRibbon('subtitle')}</span>
+          </span>
+          <span className="shrink-0 rounded-lg bg-brand-600 px-3 py-2 text-[12px] font-bold text-white shadow-sm">
+            {tRibbon('install')}
+          </span>
+        </button>
+      )}
+
       {currentUser && (
         <MenuSection title={tAccount('pageTitle')}>
           <MenuRow href="/account/favorites" icon={Heart} label={tAccount('rows.favorites')} />
@@ -237,6 +261,7 @@ export function MorePageClient({
           trailing={<NotificationBadge />}
         />
         <MenuRow href="/settings" icon={Lock} label={tSettings('privacy')} />
+
       </MenuSection>
 
       <MenuSection title={t('sections.support')}>
@@ -261,6 +286,8 @@ export function MorePageClient({
       )}
 
       <p className="pt-6 text-center text-[12px] text-neutral-500">{t('appVersion', { version: APP_VERSION })}</p>
+
+      <InstallStepsSheet open={stepsOpen} onClose={closeSteps} />
 
       {confirmSignOut && (
         <div className="fixed inset-0 z-modal flex items-center justify-center bg-black/40 px-6">
@@ -316,28 +343,30 @@ function MenuSection({ title, children }: { title: string; children: React.React
   );
 }
 
-function MenuRow({
-  href,
+type RowIcon = React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
+
+const ROW_CLASS =
+  'flex min-h-[56px] w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]';
+
+function RowContent({
   icon: Icon,
   emoji,
   label,
   subtitle,
   trailing,
+  chevron = true,
 }: {
-  href: string;
-  icon?: React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
+  icon?: RowIcon;
   emoji?: string;
   label: string;
   /** Second, muted line (e.g. the current value of a setting). */
   subtitle?: string;
   /** Optional element at the end of the row (e.g. an unread badge). */
   trailing?: React.ReactNode;
+  chevron?: boolean;
 }) {
   return (
-    <Link
-      href={href}
-      className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
-    >
+    <>
       <span className="relative flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
         {Icon ? (
           <Icon className="h-[22px] w-[22px]" strokeWidth={1.75} />
@@ -354,7 +383,25 @@ function MenuRow({
         )}
       </span>
       {trailing}
-      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
+      {chevron && <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />}
+    </>
+  );
+}
+
+function MenuRow({
+  href,
+  ...content
+}: {
+  href: string;
+  icon?: RowIcon;
+  emoji?: string;
+  label: string;
+  subtitle?: string;
+  trailing?: React.ReactNode;
+}) {
+  return (
+    <Link href={href} className={ROW_CLASS}>
+      <RowContent {...content} />
     </Link>
   );
 }

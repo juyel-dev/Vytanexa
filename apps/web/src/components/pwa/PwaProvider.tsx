@@ -6,6 +6,8 @@ import { useT } from '@vytanexa/i18n/client';
 import { useUiStore } from '@/stores/ui-store';
 import { useLocationStore } from '@/stores/location-store';
 import { isStandalone, warmEmergencyCache } from '@/lib/pwa';
+import { InstallPromptHost } from './InstallPromptHost';
+import { recordInstallSuccess } from '@/lib/install-nudge-storage';
 import { createUpdateLifecycle, type SerwistLike, type UpdateLifecycle } from '@/lib/pwa-update';
 
 const WARM_KEY = 'vytanexa_emergency_warmed';
@@ -28,6 +30,7 @@ export function PwaProvider() {
   // --- install state + connectivity ---------------------------------------
   useEffect(() => {
     setInstalled(isStandalone());
+    if (isStandalone()) recordInstallSuccess();
     setOffline(!navigator.onLine);
 
     const onOnline = () => setOffline(false);
@@ -39,17 +42,29 @@ export function PwaProvider() {
     const onInstalled = () => {
       setInstalled(true);
       setDeferredPrompt(null);
+      recordInstallSuccess();
+    };
+    const syncInstalled = () => {
+      if (isStandalone()) {
+        setInstalled(true);
+        setDeferredPrompt(null);
+        recordInstallSuccess();
+      }
     };
 
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onInstalled);
+    window.addEventListener('pageshow', syncInstalled);
+    document.addEventListener('visibilitychange', syncInstalled);
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onInstalled);
+      window.removeEventListener('pageshow', syncInstalled);
+      document.removeEventListener('visibilitychange', syncInstalled);
     };
   }, [setDeferredPrompt, setInstalled, setOffline]);
 
@@ -110,10 +125,13 @@ export function PwaProvider() {
   }, [districtId]);
 
   return (
-    <PwaStatusUi
-      onApplyUpdate={() => updateRef.current?.applyUpdate()}
-      onDismissUpdate={() => updateRef.current?.dismiss()}
-    />
+    <>
+      <PwaStatusUi
+        onApplyUpdate={() => updateRef.current?.applyUpdate()}
+        onDismissUpdate={() => updateRef.current?.dismiss()}
+      />
+      <InstallPromptHost />
+    </>
   );
 }
 
