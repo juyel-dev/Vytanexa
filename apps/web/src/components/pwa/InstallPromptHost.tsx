@@ -189,6 +189,9 @@ export function InstallPromptHost() {
       };
     }
 
+    const syncNudgeState = () => {
+      stateRef.current = readInstallNudgeState();
+    };
     const onStorage = (event: StorageEvent) => {
       if (event.key === INSTALL_NUDGE_STORAGE_KEY && event.newValue) {
         const next = parseNudgeState(event.newValue);
@@ -212,6 +215,11 @@ export function InstallPromptHost() {
       const target = event.target;
       if (target instanceof HTMLElement && target.closest('[data-install-ribbon]')) return;
       userActiveUntilRef.current = Date.now() + QUIET_MS;
+      // A prompt already on screen should step aside as soon as the user
+      // resumes interacting with the page; this is not a decline.
+      if (phaseRef.current === 'visible' || phaseRef.current === 'entering') {
+        suspendWithoutOutcome();
+      }
     };
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
@@ -228,12 +236,14 @@ export function InstallPromptHost() {
     };
 
     window.addEventListener('storage', onStorage);
+    window.addEventListener('vytanexa:install-nudge-state', syncNudgeState);
     document.addEventListener('visibilitychange', onVisibility);
     document.addEventListener('pointerdown', markUserInteraction, true);
     document.addEventListener('keydown', markUserInteraction, true);
     document.addEventListener('input', markUserInteraction, true);
     return () => {
       window.removeEventListener('storage', onStorage);
+      window.removeEventListener('vytanexa:install-nudge-state', syncNudgeState);
       document.removeEventListener('visibilitychange', onVisibility);
       document.removeEventListener('pointerdown', markUserInteraction, true);
       document.removeEventListener('keydown', markUserInteraction, true);
@@ -242,7 +252,7 @@ export function InstallPromptHost() {
       channelRef.current = null;
       releaseLease();
     };
-  }, [pathname, recordIgnoredAndClose, releaseLease, setPhaseSafe, writeState]);
+  }, [recordIgnoredAndClose, releaseLease, setPhaseSafe, suspendWithoutOutcome, writeState]);
 
   // Discover the Home portal slot and the notification strip. The slot is
   // overlaid at the announcement's exact position when that strip exists.
@@ -423,8 +433,15 @@ export function InstallPromptHost() {
   }, [phase, setPhaseSafe]);
 
   useEffect(() => {
-    if (updateAvailable || isInstalled || stepsOpen || pathname !== '/') suspendWithoutOutcome();
-  }, [updateAvailable, isInstalled, stepsOpen, pathname, suspendWithoutOutcome]);
+    if (pathname !== '/') {
+      // Leaving Home while the ribbon is visible is an ignored impression,
+      // not a decline. A real modal/update blocker is handled separately and
+      // may allow the ribbon to return later in the same visit.
+      recordIgnoredAndClose();
+      return;
+    }
+    if (updateAvailable || isInstalled || stepsOpen) suspendWithoutOutcome();
+  }, [updateAvailable, isInstalled, stepsOpen, pathname, recordIgnoredAndClose, suspendWithoutOutcome]);
 
   const handleLater = () => recordLaterAndConfirm();
 
