@@ -20,10 +20,13 @@ export function readInstallNudgeState(): NudgeState {
     if (legacy) return parseNudgeState(legacy) ?? initialNudgeState();
 
     if (localStorage.getItem(LEGACY_DISMISS_KEY)) {
+      // The previous banner used one permanent-dismiss flag for several
+      // outcomes. Treat it as an ignored impression rather than inventing
+      // three explicit declines for users whose intent is unknown.
       return {
         ...initialNudgeState(),
-        explicitDeclines: 3,
-        lastExplicitDeclineAt: Date.now(),
+        ignoredImpressions: 1,
+        lastIgnoredAt: Date.now(),
       };
     }
   } catch {
