@@ -66,13 +66,44 @@ function trackCall(numberType: string, label: string) {
  * foundational work); flagged in TODO.md as worth revisiting for
  * those pages too.
  */
+function CallRow({ title, sub, href, phone, onCall }: { title: string; sub?: string; href?: string; phone: string; onCall: () => void }) {
+  return (
+    <div className="mb-2 flex items-center gap-3 rounded-xl border border-neutral-200 bg-white p-3 shadow-card">
+      <div className="min-w-0 flex-1">
+        {href ? (
+          <Link href={href} className="block truncate text-[15px] font-semibold text-neutral-900">{title}</Link>
+        ) : (
+          <span className="block truncate text-[15px] font-semibold text-neutral-900">{title}</span>
+        )}
+        {sub && <p className="truncate text-[13px] text-neutral-500">{sub}</p>}
+        <p className="text-[13px] text-neutral-500">{phone}</p>
+      </div>
+      <a
+        href={`tel:${phone}`}
+        onClick={onCall}
+        aria-label={`${title} ${phone}`}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emergency-600 text-white active:bg-emergency-700"
+      >
+        <Phone className="h-5 w-5" aria-hidden />
+      </a>
+    </div>
+  );
+}
+
+function ListSkeleton() {
+  return (
+    <div aria-hidden className="space-y-2">
+      {[0, 1].map((i) => <div key={i} className="h-[76px] animate-pulse rounded-xl bg-neutral-100" />)}
+    </div>
+  );
+}
+
 export function EmergencyDataSections() {
   const { districtId } = useLocationStore();
   const { districtName } = useLocationNames();
   const localize = useLocalizedField();
   const t = useT('emergency');
-  const tc = useT('common');
-  const [hospitals, setHospitals] = useState<EmergencyHospital[]>([]);
+    const [hospitals, setHospitals] = useState<EmergencyHospital[]>([]);
   const [bloodBanks, setBloodBanks] = useState<BloodBankRow[]>([]);
   const [ambulances, setAmbulances] = useState<AmbulanceProvider[]>([]);
   const [loading, setLoading] = useState(true);
@@ -124,7 +155,7 @@ export function EmergencyDataSections() {
           <Building2 className="h-4 w-4" /> {t('dataSections.hospitalsHeading')}
         </h2>
         {loading ? (
-          <p className="text-[13px] text-neutral-400">{tc('loading')}</p>
+          <ListSkeleton />
         ) : fetchFailed ? (
           <p className="text-[13px] text-neutral-400">📡 {t('dataSections.needsInternet')}</p>
         ) : hospitals.length === 0 ? (
@@ -135,27 +166,7 @@ export function EmergencyDataSections() {
           </p>
         ) : (
           hospitals.map((h) => (
-            <div
-              key={h.id}
-              className="mb-2 flex items-center justify-between rounded-lg border border-neutral-200 p-3"
-            >
-              <div className="min-w-0">
-                <Link
-                  href={`/hospitals/${h.slug}`}
-                  className="block truncate text-[14px] font-semibold text-neutral-900"
-                >
-                  {localize(h.name_translations)}
-                </Link>
-                <p className="truncate text-[12px] text-neutral-500">{h.address_line}</p>
-              </div>
-              <a
-                href={`tel:${h.phone}`}
-                onClick={() => trackCall('local_hospital', h.id)}
-                className="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emergency-600 text-white"
-              >
-                <Phone className="h-4 w-4" />
-              </a>
-            </div>
+            <CallRow key={h.id} title={localize(h.name_translations)} sub={h.address_line} href={`/hospitals/${h.slug}`} phone={h.phone} onCall={() => trackCall('local_hospital', h.id)} />
           ))
         )}
       </section>
@@ -165,33 +176,19 @@ export function EmergencyDataSections() {
           <Droplet className="h-4 w-4" /> {t('dataSections.bloodBanksHeading')}
         </h2>
         {loading ? (
-          <p className="text-[13px] text-neutral-400">{tc('loading')}</p>
+          <ListSkeleton />
         ) : fetchFailed ? (
           <p className="text-[13px] text-neutral-400">📡 {t('dataSections.needsInternet')}</p>
         ) : bloodBanks.length === 0 ? (
           <p className="text-[13px] text-neutral-400">{t('noBloodBanksYet')}</p>
         ) : (
           bloodBanks.slice(0, 3).map((b) => (
-            <div
-              key={b.id}
-              className="mb-2 flex items-center justify-between rounded-lg border border-neutral-200 p-3"
-            >
-              <span className="truncate text-[14px] font-semibold text-neutral-900">
-                {localize(b.name_translations)}
-              </span>
-              <a
-                href={`tel:${b.phone}`}
-                onClick={() => trackCall('blood_bank', b.id)}
-                className="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emergency-600 text-white"
-              >
-                <Phone className="h-4 w-4" />
-              </a>
-            </div>
+            <CallRow key={b.id} title={localize(b.name_translations)} phone={b.phone} onCall={() => trackCall('blood_bank', b.id)} />
           ))
         )}
         <Link
           href="/health/blood-services"
-          className="mt-1 block text-center text-[13px] font-semibold text-brand-600"
+          className="mt-1 flex min-h-[44px] items-center justify-center text-[14px] font-semibold text-brand-600"
         >
           {t('dataSections.seeAllBloodServices')}
         </Link>
@@ -202,7 +199,7 @@ export function EmergencyDataSections() {
           <Ambulance className="h-4 w-4" /> {t('dataSections.ambulanceHeading')}
         </h2>
         {loading ? (
-          <p className="text-[13px] text-neutral-400">{tc('loading')}</p>
+          <ListSkeleton />
         ) : fetchFailed ? (
           <p className="text-[13px] text-neutral-400">📡 {t('dataSections.needsInternet')}</p>
         ) : ambulances.length === 0 ? (
@@ -213,21 +210,7 @@ export function EmergencyDataSections() {
           </p>
         ) : (
           ambulances.map((a) => (
-            <div
-              key={a.id}
-              className="mb-2 flex items-center justify-between rounded-lg border border-neutral-200 p-3"
-            >
-              <span className="truncate text-[14px] font-semibold text-neutral-900">
-                {localize(a.name_translations)}
-              </span>
-              <a
-                href={`tel:${a.phone}`}
-                onClick={() => trackCall('ambulance', a.id)}
-                className="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emergency-600 text-white"
-              >
-                <Phone className="h-4 w-4" />
-              </a>
-            </div>
+            <CallRow key={a.id} title={localize(a.name_translations)} phone={a.phone} onCall={() => trackCall('ambulance', a.id)} />
           ))
         )}
       </section>

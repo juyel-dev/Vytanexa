@@ -216,7 +216,7 @@ export function BloodServicesClient({
               key={bg}
               aria-pressed={selectedGroup === bg}
               onClick={() => setSelectedGroup(selectedGroup === bg ? null : bg)}
-              className={`h-9 rounded-full border px-4 text-[13px] font-semibold ${
+              className={`h-10 min-w-[48px] rounded-full border px-4 text-[14px] font-semibold ${
                 selectedGroup === bg
                   ? 'border-emergency-600 bg-emergency-600 text-white'
                   : 'border-neutral-200 text-neutral-700'
@@ -228,7 +228,7 @@ export function BloodServicesClient({
           <button
             aria-pressed={selectedGroup === null}
             onClick={() => setSelectedGroup(null)}
-            className={`h-9 rounded-full border px-4 text-[13px] font-semibold ${
+            className={`h-10 min-w-[48px] rounded-full border px-4 text-[14px] font-semibold ${
               selectedGroup === null
                 ? 'border-emergency-600 bg-emergency-600 text-white'
                 : 'border-neutral-200 text-neutral-700'
@@ -242,7 +242,7 @@ export function BloodServicesClient({
       <div className="px-4 py-3">
         <button
           onClick={handleRegisterClick}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-md bg-life-600 text-[14px] font-semibold text-white"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-life-600 text-[15px] font-semibold text-white shadow-card active:bg-life-700"
         >
           🩸 {t('registerAsDonor')}
         </button>
@@ -322,7 +322,7 @@ export function BloodServicesClient({
                           keepalive: true,
                         }).catch(() => {})
                       }
-                      className="flex h-10 flex-1 items-center justify-center gap-2 rounded-md bg-emergency-600 text-[13px] font-semibold text-white"
+                      className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emergency-600 text-[14px] font-semibold text-white active:bg-emergency-700"
                     >
                       <Phone className="h-4 w-4" /> {t('callNow')}
                     </a>
@@ -331,7 +331,7 @@ export function BloodServicesClient({
                         href={`https://wa.me/${bank.whatsapp_number.replace(/[^\d]/g, '')}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex h-10 w-12 shrink-0 items-center justify-center rounded-md border border-life-600 text-life-600"
+                        className="flex h-11 w-12 shrink-0 items-center justify-center rounded-xl border border-life-600 text-life-600"
                         aria-label="WhatsApp"
                       >
                         <MessageCircle className="h-4 w-4" />
@@ -372,21 +372,24 @@ export function BloodServicesClient({
             return (
             <div
               key={donor.id}
-              className="mb-2 flex items-center justify-between rounded-lg border border-neutral-200 p-3"
+              className="mb-2 flex items-center gap-3 rounded-xl border border-neutral-200 bg-white p-3 shadow-card"
             >
-              <div className="min-w-0">
-                <p className="text-[14px] font-semibold text-neutral-900">{donor.name}</p>
-                <p className="text-[12px] text-neutral-500">
-                  {donor.blood_group}
-                  {districtNameById.get(donor.location_id) && ` · ${districtNameById.get(donor.location_id)}`}
+              <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emergency-50 text-[14px] font-extrabold text-emergency-700">
+                {donor.blood_group}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-semibold text-neutral-900">{donor.name}</p>
+                <p className="text-[13px] text-neutral-500">
+                  <span className="sr-only">{donor.blood_group}</span>
+                  {districtNameById.get(donor.location_id)}
                   {donor.last_donated_at &&
-                    ` · ${t('lastDonated', { date: format.dateTime(new Date(donor.last_donated_at), { day: 'numeric', month: 'short', year: 'numeric' }) })}`}
+                    `${districtNameById.get(donor.location_id) ? ' · ' : ''}${t('lastDonated', { date: format.dateTime(new Date(donor.last_donated_at), { day: 'numeric', month: 'short', year: 'numeric' }) })}`}
                 </p>
               </div>
               {revealedPhone ? (
                 <button
                   onClick={() => handleCopy(donor.id, revealedPhone)}
-                  className="flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-neutral-100 px-3 text-[12px] font-semibold text-neutral-800"
+                  className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-neutral-100 px-3 text-[13px] font-semibold text-neutral-800"
                 >
                   {copiedId === donor.id ? (
                     <>
@@ -402,7 +405,7 @@ export function BloodServicesClient({
                 <button
                   onClick={() => handleContact(donor.id)}
                   disabled={revealing === donor.id}
-                  className="flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-brand-600 px-3 text-[12px] font-semibold text-white disabled:opacity-60"
+                  className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand-600 px-3 text-[13px] font-semibold text-white disabled:opacity-60"
                 >
                   <Phone className="h-3.5 w-3.5" /> {revealing === donor.id ? '...' : t('contactButton')}
                 </button>
