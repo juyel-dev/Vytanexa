@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Search as SearchIcon, X, Mic, Building2, Stethoscope, Activity, type LucideIcon } from 'lucide-react';
 import { UserAvatar } from '@/components/shared/UserAvatar';
+import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useLocalizedField } from '@/lib/i18n-client';
 import { useT } from '@vytanexa/i18n/client';
 import {
@@ -419,8 +420,9 @@ export default function SearchPage() {
                   href={`https://wa.me/${supportWhatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-block rounded-md bg-life-600 px-4 py-2.5 text-[13px] font-semibold text-white"
+                  className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-md bg-life-600 px-4 text-[13px] font-semibold text-white"
                 >
+                  <WhatsAppIcon className="h-4 w-4" />
                   {t('whatsappCta')}
                 </a>
               )}

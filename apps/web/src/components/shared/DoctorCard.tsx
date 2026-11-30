@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { initialsOf } from '@/lib/text-format';
 import { Star, Phone } from 'lucide-react';
-import { siWhatsapp } from 'simple-icons';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField } from '@/lib/i18n-client';
@@ -118,9 +118,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
               aria-label="WhatsApp"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-life-50 text-life-600"
             >
-              <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" focusable="false">
-                <path d={siWhatsapp.path} fill="currentColor" />
-              </svg>
+              <WhatsAppIcon className="h-5 w-5" />
             </a>
             {/* Card-level data only has whatsapp_number; real voice numbers live per chamber. Reused for tel: only when present. */}
             <a

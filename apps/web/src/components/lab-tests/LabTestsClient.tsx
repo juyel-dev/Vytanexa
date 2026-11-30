@@ -6,6 +6,7 @@ import { useLocalizedField } from '@/lib/i18n-client';
 import { useT } from '@vytanexa/i18n/client';
 import { HospitalCard } from '@/components/shared/HospitalCard';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { LocationChip } from '@/components/layout/LocationChip';
 import { useLocationStore } from '@/stores/location-store';
 import type { Json } from '@vytanexa/database';
@@ -197,8 +198,9 @@ export function LabTestsClient({
                     href={`https://wa.me/${supportWhatsapp}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-life-600 px-4 text-[13px] font-semibold text-white"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-life-600 px-4 text-[13px] font-semibold text-white"
                   >
+                    <WhatsAppIcon className="h-4 w-4" />
                     {tSearch('whatsappCta')}
                   </a>
                 )}

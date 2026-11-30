@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useT } from '@vytanexa/i18n/client';
 import { BottomSheet } from '@/components/ui/BottomSheet';
+import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
 
 type Chamber = DoctorDetail['chambers'][number];
@@ -230,8 +231,9 @@ export function AppointmentSheet({
                     }),
                   }).catch(() => {})
                 }
-                className="h-11 flex-1 rounded-md border border-neutral-200 text-center text-[13px] font-semibold leading-[44px] text-neutral-700"
+                className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-md border border-neutral-200 text-[13px] font-semibold text-neutral-700"
               >
+                <WhatsAppIcon className="h-4 w-4 text-life-600" />
                 {t('whatsapp')}
               </a>
             )}
