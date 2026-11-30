@@ -84,7 +84,7 @@ export function SymptomDetailClient({
       {symptom.is_emergency && (
         <section
           aria-labelledby="symptom-emergency-heading"
-          className="mx-4 mt-4 rounded-xl border border-emergency-200 border-l-4 border-l-emergency-600 bg-emergency-50 p-4 shadow-card"
+          className="mx-4 mt-4 rounded-xl border border-emergency-600/20 border-l-4 border-l-emergency-600 bg-emergency-50 p-4 shadow-card"
         >
           <div className="mb-1.5 flex items-center gap-2">
             <AlertTriangle aria-hidden="true" className="h-5 w-5 shrink-0 text-emergency-600" />
@@ -116,7 +116,7 @@ export function SymptomDetailClient({
         </section>
       )}
 
-      <div className="mx-4 mt-4 flex items-start gap-2.5 rounded-xl border border-brand-100 bg-brand-50 p-3.5 text-brand-800">
+      <div className="mx-4 mt-4 flex items-start gap-2.5 rounded-xl border border-brand-600/20 bg-brand-50 p-3.5 text-brand-700">
         <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
         <p className="text-[12px] leading-relaxed">{t('informationOnlyDisclaimer')}</p>
       </div>
