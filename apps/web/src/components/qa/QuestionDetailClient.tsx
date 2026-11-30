@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronUp } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { ChevronLeft, ChevronUp, Lock } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
+import { useViewer } from '@/components/identity/useViewer';
 import { useLocalizedField, formatRelativeTimeBn, useResolvedLocale } from '@/lib/i18n-client';
 import { getDeviceId } from '@/lib/device-id';
 import type { QuestionDetail } from '@/lib/queries/qa-detail';
@@ -76,7 +78,9 @@ export function QuestionDetailClient({
   const [voting, setVoting] = useState(false);
   const [upvoteCount, setUpvoteCount] = useState(question.upvote_count);
   const [answerBody, setAnswerBody] = useState('');
-  const [authorName, setAuthorName] = useState('');
+  const [authLost, setAuthLost] = useState(false);
+  const viewer = useViewer();
+  const pathname = usePathname();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -155,7 +159,6 @@ export function QuestionDetailClient({
         body: JSON.stringify({
           question_id: question.id,
           body: answerBody,
-          author_name: authorName,
         }),
       });
     } catch {
@@ -164,6 +167,10 @@ export function QuestionDetailClient({
       return;
     }
     setSubmitting(false);
+    if (res.status === 401) {
+      setAuthLost(true);
+      return;
+    }
     if (!res.ok) {
       const json = await res.json().catch(() => null);
       setError(json?.error ?? t('answerSubmitFailed'));
@@ -179,7 +186,6 @@ export function QuestionDetailClient({
     }).catch(() => {});
     setSuccess(true);
     setAnswerBody('');
-    setAuthorName('');
   };
 
   const displayName = question.is_anonymous
@@ -283,6 +289,13 @@ export function QuestionDetailClient({
           <p className="text-center text-[13px] font-semibold text-life-600">
             {t('answerPublishedAfterApproval')}
           </p>
+        ) : viewer.state === 'guest' || authLost ? (
+          <Link
+            href={`/auth/login?returnUrl=${encodeURIComponent(pathname)}`}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand-600 text-[14px] font-semibold text-white active:bg-brand-700"
+          >
+            <Lock className="h-4 w-4" aria-hidden /> {t('signInToAnswer')}
+          </Link>
         ) : (
           <>
             <div className="flex gap-2">
@@ -301,14 +314,6 @@ export function QuestionDetailClient({
                 {submitting ? '...' : t('send')}
               </button>
             </div>
-            {answerBody.length > 0 && (
-              <input
-                value={authorName}
-                onChange={(e) => setAuthorName(e.target.value)}
-                placeholder={t('authorNameOptionalPlaceholder')}
-                className="mt-2 h-9 w-full rounded-md border border-neutral-200 px-3 text-[13px]"
-              />
-            )}
             {error && <p className="mt-1 text-[12px] text-emergency-600">{error}</p>}
           </>
         )}

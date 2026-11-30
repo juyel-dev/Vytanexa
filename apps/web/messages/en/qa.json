@@ -29,10 +29,14 @@
     "submitFailed": "Could not submit the question",
     "submitting": "Submitting...",
     "submit": "Submit question",
-    "publishNotice": "The question will be published after approval."
+    "publishNotice": "The question will be published after approval.",
+    "signInTitle": "Sign in to ask a question",
+    "signInHint": "Questions come from real accounts so the community stays trustworthy. You can still ask anonymously."
   },
   "metaDescription": "Ask health questions and get answers from doctors and the community.",
   "notFoundTitle": "Question not found | Vytanexa",
   "metaTitleSuffix": " | Vytanexa Q&A",
-  "seeAnswersCount": "See {count} answers →"
+  "seeAnswersCount": "See {count} answers →",
+  "signInToAnswer": "Sign in to answer",
+  "signInToAnswerHint": "Answers come from real accounts."
 }

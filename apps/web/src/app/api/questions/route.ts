@@ -10,6 +10,7 @@ import {
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { questionSchema } from '@/lib/validations/questions';
 import { getT } from '@vytanexa/i18n/server';
+import { getViewer } from '@/lib/viewer';
 
 type SubmitQuestionRpc = {
   rpc: (
@@ -76,6 +77,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: t('questions.featureDisabled') }, { status: 404 });
   }
 
+  const viewer = await getViewer(supabase);
+  if (!viewer) return NextResponse.json({ error: t('generic.notSignedIn'), code: 'auth_required' }, { status: 401 });
+
   const body = await request.json().catch(() => null);
   const parsed = questionSchema(t).safeParse(body);
   if (!parsed.success) {
@@ -108,8 +112,9 @@ export async function POST(request: NextRequest) {
     p_body: parsed.data.body?.trim() || null,
     p_category_id: parsed.data.category_id,
     p_is_anonymous: parsed.data.is_anonymous ?? false,
-    p_author_name: parsed.data.author_name?.trim() || null,
-    p_author_phone: parsed.data.author_phone?.trim() || null,
+    // Anonymous questions carry no name at all; otherwise the account's public name.
+    p_author_name: parsed.data.is_anonymous ? null : viewer.displayName,
+    p_author_phone: null, // never taken from the request body
   });
 
   if (error) {

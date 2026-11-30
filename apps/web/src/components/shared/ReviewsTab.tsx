@@ -5,6 +5,7 @@ import { Star } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useFormatter } from '@/lib/i18n-client';
 import { BottomSheet } from '@/components/ui/BottomSheet';
+import { PostingAs, SignInPrompt, WithViewer } from '@/components/identity/IdentityGate';
 
 export type Review = {
   id: string;
@@ -165,36 +166,45 @@ function ReviewSubmissionModal({
   entityName: string;
 }) {
   const [rating, setRating] = useState(0);
-  const [name, setName] = useState('');
+  const [authLost, setAuthLost] = useState(false);
   const [text, setText] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const t = useT('reviews');
-  const tc = useT('common');
 
-  const canSubmit = rating > 0 && name.trim().length >= 2 && text.trim().length >= 20;
+  const canSubmit = rating > 0 && text.trim().length >= 20;
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
     setSubmitting(true);
     setError(null);
-    const res = await fetch('/api/reviews', {
-      method: 'POST',
-      body: JSON.stringify({
-        entity_type: entityType,
-        entity_id: entityId,
-        reviewer_name: name,
-        rating,
-        review_text: text,
-        honeypot,
-      }),
-    });
+    let res: Response;
+    try {
+      res = await fetch('/api/reviews', {
+        method: 'POST',
+        body: JSON.stringify({
+          entity_type: entityType,
+          entity_id: entityId,
+          rating,
+          review_text: text,
+          honeypot,
+        }),
+      });
+    } catch {
+      setSubmitting(false);
+      setError(t('submitFailed'));
+      return;
+    }
     setSubmitting(false);
+    if (res.status === 401) {
+      setAuthLost(true);
+      return;
+    }
     if (!res.ok) {
-      const json = await res.json();
-      setError(json.error ?? t('submitFailed'));
+      const json = await res.json().catch(() => null);
+      setError(json?.error ?? t('submitFailed'));
       return;
     }
     setSuccess(true);
@@ -211,7 +221,6 @@ function ReviewSubmissionModal({
       onClose();
       setSuccess(false);
       setRating(0);
-      setName('');
       setText('');
     }, 1500);
   };
@@ -222,12 +231,17 @@ function ReviewSubmissionModal({
         <p className="py-8 text-center text-[15px] font-semibold text-life-600">
           {t('thanksAfterApproval')}
         </p>
+      ) : authLost ? (
+        <SignInPrompt title={t('signInTitle')} hint={t('signInHint')} />
       ) : (
+        <WithViewer signInTitle={t('signInTitle')} signInHint={t('signInHint')}>
+          {(viewer) => (
         <>
+          <PostingAs viewer={viewer} />
           <p className="mb-3 text-center text-[14px] text-neutral-700">{t('rateEntity', { name: entityName })}</p>
           <div className="mb-4 flex justify-center gap-2">
             {[1, 2, 3, 4, 5].map((i) => (
-              <button key={i} onClick={() => setRating(i)} aria-label={`${i} star`}>
+              <button key={i} type="button" onClick={() => setRating(i)} aria-label={`${i} star`} aria-pressed={i === rating} className="p-0.5">
                 <Star
                   className={`h-9 w-9 transition-transform active:scale-110 ${
                     i <= rating ? 'fill-accent-500 text-accent-500' : 'text-neutral-200'
@@ -238,24 +252,15 @@ function ReviewSubmissionModal({
           </div>
 
           <label className="mb-1 block text-[13px] font-medium text-neutral-700">
-            {tc('yourName')}
-          </label>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="mb-3 h-11 w-full rounded-md border border-neutral-200 px-3 text-[14px]"
-          />
-
-          <label className="mb-1 block text-[13px] font-medium text-neutral-700">
             {t('yourExperience')}
           </label>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value.slice(0, 500))}
             rows={4}
-            className="mb-1 w-full rounded-md border border-neutral-200 px-3 py-2 text-[14px]"
+            className="mb-1 w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-[15px] focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
           />
-          <p className="mb-3 text-right text-[11px] text-neutral-400">{t('charCount', { count: text.length })}</p>
+          <p className="mb-3 text-right text-[12px] text-neutral-500">{t('charCount', { count: text.length })}</p>
 
           {/* Honeypot -- visually hidden, never seen by real users */}
           <input
@@ -267,19 +272,21 @@ function ReviewSubmissionModal({
             aria-hidden="true"
           />
 
-          {error && <p className="mb-2 text-[12px] text-emergency-600">{error}</p>}
+          {error && <p role="alert" className="mb-2 text-[13px] text-emergency-600">{error}</p>}
 
           <button
             onClick={handleSubmit}
             disabled={!canSubmit || submitting}
-            className="h-12 w-full rounded-md bg-brand-600 text-[15px] font-semibold text-white disabled:opacity-40"
+            className="h-12 w-full rounded-xl bg-brand-600 text-[15px] font-semibold text-white active:bg-brand-700 disabled:opacity-40"
           >
             {submitting ? t('submitting') : t('submit')}
           </button>
-          <p className="mt-2 text-center text-[11px] text-neutral-400">
+          <p className="mt-2 text-center text-[12px] text-neutral-500">
             {t('publishedAfterApproval')}
           </p>
         </>
+          )}
+        </WithViewer>
       )}
     </BottomSheet>
   );

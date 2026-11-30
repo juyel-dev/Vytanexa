@@ -37,5 +37,8 @@
   "pageErrorBodyShort": "The page couldn't be loaded.",
   "notFoundHeading": "Not found",
   "notFoundBody": "The page you're looking for wasn't found or has been moved.",
-  "backToHome": "Go back home"
+  "backToHome": "Go back home",
+  "postingAs": "Posting as",
+  "anonymous": "Anonymous",
+  "publicNameNote": "Shown publicly as your first name and last initial."
 }

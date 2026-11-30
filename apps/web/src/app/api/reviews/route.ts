@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getClientIp } from '@/lib/get-client-ip';
 import { reviewSchema } from '@/lib/validations/reviews';
 import { getT } from '@vytanexa/i18n/server';
+import { getViewer } from '@/lib/viewer';
 
 type SubmitReviewRpc = {
   rpc: (
@@ -56,7 +57,6 @@ export async function POST(request: NextRequest) {
     doctor_id,
     entity_type,
     entity_id,
-    reviewer_name,
     rating,
     review_text,
   } = parsed.data;
@@ -78,6 +78,9 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = createClient();
+  // Reviews need a signed-in account; the public name comes from the account, never from the request.
+  const viewer = await getViewer(supabase);
+  if (!viewer) return NextResponse.json({ error: t('generic.notSignedIn'), code: 'auth_required' }, { status: 401 });
   const ip = getClientIp(request);
 
   // Apply the original browser request's IP limit here, not from the later
@@ -108,7 +111,7 @@ export async function POST(request: NextRequest) {
   const { data, error } = await reviewClient.rpc('submit_review', {
     p_entity_type: resolvedType,
     p_entity_id: resolvedId,
-    p_reviewer_name: reviewer_name,
+    p_reviewer_name: viewer.displayName,
     p_rating: rating,
     p_review_text: review_text,
   });
