@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 export function HomeInstallPromptArea({ children }: { children: ReactNode }) {
   return (
     <div data-home-install-root className="relative">
-      <div data-home-install-slot aria-hidden="true" />
+      <div data-home-install-slot />
       {children}
     </div>
   );
