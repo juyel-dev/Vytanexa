@@ -8,6 +8,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { NATIONAL_NUMBERS } from '@/components/emergency/NationalNumbersSection';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField } from '@/lib/i18n-client';
+import { useUiStore } from '@/stores/ui-store';
 import type { Json } from '@vytanexa/database';
 
 type SheetKind = 'ambulance' | 'hospital' | 'blood' | null;
@@ -49,6 +50,7 @@ export function EmergencyFAB() {
   const localize = useLocalizedField();
   const t = useT('emergency');
   const tc = useT('common');
+  const installRibbonActive = useUiStore((s) => s.installRibbonActive);
   const [expanded, setExpanded] = useState(false);
   const [activeSheet, setActiveSheet] = useState<SheetKind>(null);
   const [hospitals, setHospitals] = useState<
@@ -64,6 +66,9 @@ export function EmergencyFAB() {
   // While reading (scrolling down) the FAB tucks to the screen edge so it never sits on top of
   // text, prices or buttons; scrolling up or tapping the visible edge brings it back.
   const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    if (installRibbonActive) setExpanded(false);
+  }, [installRibbonActive]);
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
@@ -128,15 +133,17 @@ export function EmergencyFAB() {
 
   return (
     <>
-      {expanded && (
-        <div
-          className="fixed inset-0 z-fab bg-neutral-900/20"
-          onClick={() => setExpanded(false)}
-          aria-hidden="true"
-        />
-      )}
+      {!installRibbonActive && (
+        <>
+          {expanded && (
+            <div
+              className="fixed inset-0 z-fab bg-neutral-900/20"
+              onClick={() => setExpanded(false)}
+              aria-hidden="true"
+            />
+          )}
 
-      {/* BUGFIX (2026-09): right-4 anchored to the raw browser-window edge,
+          {/* BUGFIX (2026-09): right-4 anchored to the raw browser-window edge,
           so on desktop (after layout.tsx's centered 480px app-shell fix)
           the FAB floated in open space far right of the actual content
           column. This calc re-derives the same 16px inset from the app
@@ -176,7 +183,9 @@ export function EmergencyFAB() {
         >
           {expanded ? <X className="h-6 w-6" /> : <Siren className="h-6 w-6" />}
         </button>
-      </div>
+          </div>
+        </>
+      )}
 
       <BottomSheet
         open={activeSheet === 'ambulance'}

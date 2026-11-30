@@ -188,7 +188,7 @@ export function HospitalProfileClient({
       {/* Sticky bottom bar — call + directions, no fee display
           (S08: "hospitals don't have single appointment fee like
           doctors") */}
-      <div className="fixed bottom-0 left-1/2 z-navbar grid h-[72px] w-full max-w-[480px] -translate-x-1/2 grid-cols-2 gap-2 border-t border-neutral-200 bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+      <div data-install-bottom-surface className="fixed bottom-0 left-1/2 z-navbar grid h-[72px] w-full max-w-[480px] -translate-x-1/2 grid-cols-2 gap-2 border-t border-neutral-200 bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
         <a
           href={`tel:${callNumber}`}
           onMouseDown={() =>

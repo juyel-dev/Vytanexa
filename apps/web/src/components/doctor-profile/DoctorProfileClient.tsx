@@ -213,7 +213,7 @@ export function DoctorProfileClient({
       )}
 
       {/* Sticky bottom action bar */}
-      <div className="fixed bottom-0 left-1/2 z-navbar flex h-[72px] w-full max-w-[480px] -translate-x-1/2 items-center justify-between border-t border-neutral-200 bg-white px-4 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+      <div data-install-bottom-surface className="fixed bottom-0 left-1/2 z-navbar flex h-[72px] w-full max-w-[480px] -translate-x-1/2 items-center justify-between border-t border-neutral-200 bg-white px-4 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
         <div>
           <p className="text-[12px] text-neutral-500">{t('visitFeeLabel')}</p>
           <p className="text-[18px] font-bold text-neutral-900">{feeText ?? '—'}</p>

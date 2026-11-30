@@ -25,6 +25,8 @@ type UiState = {
   setOffline: (v: boolean) => void;
   isInstalled: boolean;
   setInstalled: (v: boolean) => void;
+  installRibbonActive: boolean;
+  setInstallRibbonActive: (v: boolean) => void;
 };
 
 export const useUiStore = create<UiState>((set) => ({
@@ -42,4 +44,6 @@ export const useUiStore = create<UiState>((set) => ({
   setOffline: (v) => set({ isOffline: v }),
   isInstalled: false,
   setInstalled: (v) => set({ isInstalled: v }),
+  installRibbonActive: false,
+  setInstallRibbonActive: (v) => set({ installRibbonActive: v }),
 }));

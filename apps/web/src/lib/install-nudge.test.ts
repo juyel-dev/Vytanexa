@@ -6,8 +6,10 @@ import {
   ignoreBackoffMs,
   backoffMs,
   beginVisit,
+  calculateInstallRibbonBottomOffset,
   initialNudgeState,
   isDue,
+  isInstallRibbonRoute,
   isMeaningfulRoute,
   markInstalled,
   nextAllowedAt,
@@ -100,6 +102,26 @@ test('v2 Later count migrates conservatively because it included auto-hidden pro
 test('state parser rejects malformed v3 data', () => {
   assert.equal(parseNudgeState('not-json'), null);
   assert.equal(parseNudgeState(JSON.stringify({ version: 3, explicitDeclines: -1 })), null);
+});
+
+test('install ribbon is limited to normal main-app routes', () => {
+  for (const path of [
+    '/', '/account', '/community/qa/question-1', '/doctors/doctor-1',
+    '/health/lab-tests/cbc', '/health/blood-services', '/hospitals/hospital-1',
+    '/more', '/notifications', '/search', '/settings', '/symptoms/fever',
+  ]) assert.equal(isInstallRibbonRoute(path), true, path);
+
+  for (const path of [
+    '/emergency', '/emergency/blood', '/auth/login', '/offline',
+    '/api/health', '/privacy', '/doctorsX',
+  ]) assert.equal(isInstallRibbonRoute(path), false, path);
+});
+
+test('install ribbon bottom offset follows the measured surface top edge', () => {
+  assert.equal(calculateInstallRibbonBottomOffset(600, 528), 80);
+  assert.equal(calculateInstallRibbonBottomOffset(600, 516), 92);
+  assert.equal(calculateInstallRibbonBottomOffset(600, null), null);
+  assert.equal(calculateInstallRibbonBottomOffset(600, 700), 8);
 });
 
 test('isMeaningfulRoute counts discovery screens only', () => {
