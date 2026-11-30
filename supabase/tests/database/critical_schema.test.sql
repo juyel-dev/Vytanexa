@@ -4,7 +4,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 BEGIN;
-SELECT plan(234);
+SELECT plan(246);
 
 SELECT ok(
   EXISTS (
@@ -1053,7 +1053,57 @@ VALUES (
   'verified'::public.verification_status
 );
 
+-- Submission RPCs require a signed-in account (issue #111) and derive the public
+-- name from public.users.name, ignoring any name the caller passes. Fixture accounts:
+--   160 'Review Test Tester' -> 'Review T.'  (reviews and answers)
+--   163 'Question Test Asker' -> 'Question A.' (questions)
+--   164 'QA Rate Tester'      (question rate limit)
+INSERT INTO auth.users (id, aud, role, email, created_at, updated_at, is_sso_user, is_anonymous)
+VALUES
+  ('00000000-0000-0000-0000-000000000160', 'authenticated', 'authenticated', 'pgtap-submit-160@example.test', pg_catalog.now(), pg_catalog.now(), false, false),
+  ('00000000-0000-0000-0000-000000000163', 'authenticated', 'authenticated', 'pgtap-submit-163@example.test', pg_catalog.now(), pg_catalog.now(), false, false),
+  ('00000000-0000-0000-0000-000000000164', 'authenticated', 'authenticated', 'pgtap-submit-164@example.test', pg_catalog.now(), pg_catalog.now(), false, false);
+UPDATE public.users AS u
+SET name = v.name
+FROM (VALUES
+  ('00000000-0000-0000-0000-000000000160'::uuid, '  Review   Test  Tester '),
+  ('00000000-0000-0000-0000-000000000163'::uuid, 'Question Test Asker'),
+  ('00000000-0000-0000-0000-000000000164'::uuid, 'QA Rate Tester')
+) AS v(id, name)
+WHERE u.id = v.id;
+
 SET LOCAL ROLE anon;
+SELECT is(
+  public.submit_review(
+    'doctor'::public.entity_type,
+    '00000000-0000-0000-0000-000000000103'::uuid,
+    'Review Test Guest',
+    5,
+    'This is a useful review of the service.'
+  ),
+  '{"error": "auth_required"}'::jsonb,
+  'guests cannot submit a review through the RPC (auth_required)'
+);
+SELECT is(
+  public.submit_review(
+    'doctor'::public.entity_type,
+    '00000000-0000-0000-0000-000000000103'::uuid,
+    'Review Test Guest',
+    0,
+    'short'
+  ),
+  '{"error": "auth_required"}'::jsonb,
+  'sign-in is checked before any review validation'
+);
+RESET ROLE;
+SELECT is(
+  (SELECT pg_catalog.count(*)::integer FROM public.reviews WHERE entity_id = '00000000-0000-0000-0000-000000000103'::uuid),
+  0,
+  'rejected guest reviews write nothing'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000160', true);
 SELECT is(
   public.submit_review(
     'doctor'::public.entity_type,
@@ -1063,14 +1113,14 @@ SELECT is(
     '  This is a useful review of the service.  '
   ),
   '{"success": true}'::jsonb,
-  'anonymous caller can submit a valid doctor review through the RPC'
+  'signed-in caller can submit a valid doctor review through the RPC'
 );
 RESET ROLE;
 
 SELECT ok(
   (
     SELECT reviewer_phone IS NULL
-       AND user_id IS NULL
+       AND user_id = '00000000-0000-0000-0000-000000000160'::uuid
        AND admin_reply IS NULL
        AND moderated_by IS NULL
        AND moderated_at IS NULL
@@ -1080,7 +1130,7 @@ SELECT ok(
       AND entity_id = '00000000-0000-0000-0000-000000000103'::uuid
     LIMIT 1
   ),
-  'guest review fields are database-controlled and start pending'
+  'signed-in review fields are database-controlled and start pending'
 );
 
 SELECT is(
@@ -1091,8 +1141,8 @@ SELECT is(
       AND entity_id = '00000000-0000-0000-0000-000000000103'::uuid
     LIMIT 1
   ),
-  'Review Test Guest',
-  'database trims reviewer display names'
+  'Review T.',
+  'database ignores the caller-supplied reviewer name and derives it from the account'
 );
 
 SELECT is(
@@ -1107,7 +1157,8 @@ SELECT is(
   'database trims review text before storing it'
 );
 
-SET LOCAL ROLE anon;
+SET LOCAL ROLE authenticated;
+SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000160', true);
 SELECT is(
   public.submit_review(
     'doctor'::public.entity_type,
@@ -1117,7 +1168,7 @@ SELECT is(
     'A second useful review of this service.'
   ),
   '{"success": true}'::jsonb,
-  'second review by the same guest name for one entity is allowed'
+  'second review by the same account for one entity is allowed'
 );
 SELECT is(
   public.submit_review(
@@ -1128,7 +1179,7 @@ SELECT is(
     'A third useful review of this service.'
   ),
   '{"success": true}'::jsonb,
-  'third review by the same guest name for one entity is allowed'
+  'third review by the same account for one entity is allowed'
 );
 SELECT is(
   public.submit_review(
@@ -1139,7 +1190,7 @@ SELECT is(
     'A fourth useful review of this service.'
   ),
   '{"error": "rate_limited"}'::jsonb,
-  'fourth review by the same guest name for one entity is rate limited'
+  'fourth review by the same account for one entity is rate limited'
 );
 SELECT is(
   public.submit_review(
@@ -1150,7 +1201,7 @@ SELECT is(
     'A helpful review of this hospital service.'
   ),
   '{"success": true}'::jsonb,
-  'anonymous caller can submit a valid hospital review through the RPC'
+  'signed-in caller can submit a valid hospital review through the RPC'
 );
 SELECT is(
   public.submit_review(
@@ -1187,14 +1238,14 @@ SELECT is(
 );
 SELECT is(
   public.submit_review(
-    'doctor'::public.entity_type,
-    '00000000-0000-0000-0000-000000000103'::uuid,
+    'hospital'::public.entity_type,
+    '00000000-0000-0000-0000-000000000109'::uuid,
     'A',
     5,
-    'This is a useful review of the service.'
+    'A one-character typed name is simply ignored.'
   ),
-  '{"error": "invalid_name"}'::jsonb,
-  'database rejects reviewer names shorter than two characters'
+  '{"success": true}'::jsonb,
+  'a caller-supplied one-character reviewer name is ignored, not rejected'
 );
 SELECT is(
   public.submit_review(
@@ -1208,7 +1259,10 @@ SELECT is(
   'database rejects review text shorter than twenty characters'
 );
 RESET ROLE;
-
+SELECT ok(
+  NOT EXISTS (SELECT 1 FROM public.reviews WHERE reviewer_name <> 'Review T.' AND user_id = '00000000-0000-0000-0000-000000000160'::uuid),
+  'every review by the account carries the derived public name, never a typed one'
+);
 -- Authenticated review submission derives its identity from auth.uid(),
 -- and own-review history never accepts a caller-chosen user id.
 INSERT INTO auth.users (
@@ -1285,8 +1339,12 @@ SELECT is(
   'own-review history never returns another account review'
 );
 RESET ROLE;
+SELECT is(
+  (SELECT reviewer_name FROM public.reviews WHERE user_id = '00000000-0000-0000-0000-000000000151'::uuid LIMIT 1),
+  'Vytanexa user',
+  'an account without a profile name is shown as the fallback name'
+);
 SELECT pg_catalog.set_config('request.jwt.claim.sub', '', true);
-
 -- Secure community questions: only the public RPC writes, and author
 -- phone/account/lifecycle metadata is not readable through PostgREST.
 SELECT ok(
@@ -1496,8 +1554,38 @@ SELECT is(
     'Anonymous Private Name',
     NULL
   ),
+  '{"error": "auth_required"}'::jsonb,
+  'guests cannot submit a question through the RPC (auth_required)'
+);
+SELECT is(
+  public.submit_question('Short', NULL, '00000000-0000-0000-0000-000000000101'::uuid, true, NULL, NULL),
+  '{"error": "auth_required"}'::jsonb,
+  'sign-in is checked before any question validation'
+);
+SELECT is(
+  public.submit_answer('00000000-0000-0000-0000-000000000091'::uuid, '  This is a useful community answer.  ', 'Guest Answerer'),
+  '{"error": "auth_required"}'::jsonb,
+  'guests cannot submit an answer through the RPC (auth_required)'
+);
+RESET ROLE;
+SELECT is(
+  (SELECT pg_catalog.count(*)::integer FROM public.questions WHERE title = 'A test question with valid length'),
+  0,
+  'rejected guest questions write nothing'
+);
+SET LOCAL ROLE authenticated;
+SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000163', true);
+SELECT is(
+  public.submit_question(
+    'A test question with valid length',
+    'Optional question details',
+    '00000000-0000-0000-0000-000000000101'::uuid,
+    true,
+    'Anonymous Private Name',
+    NULL
+  ),
   '{"success": true}'::jsonb,
-  'anonymous caller can submit a valid question through the guarded RPC'
+  'signed-in caller can submit a valid question through the guarded RPC'
 );
 RESET ROLE;
 
@@ -1513,12 +1601,12 @@ SELECT is(
 );
 SELECT ok(
   (
-    SELECT user_id IS NULL AND author_phone IS NULL AND is_anonymous = true
+    SELECT user_id = '00000000-0000-0000-0000-000000000163'::uuid AND author_phone IS NULL AND is_anonymous = true
     FROM public.questions
     WHERE title = 'A test question with valid length'
     LIMIT 1
   ),
-  'guest question identity and private phone fields are database-controlled'
+  'signed-in question identity and private phone fields are database-controlled'
 );
 SELECT is(
   (
@@ -1531,7 +1619,8 @@ SELECT is(
   'anonymous question submission stores no public author name'
 );
 
-SET LOCAL ROLE anon;
+SET LOCAL ROLE authenticated;
+SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000163', true);
 SELECT is(
   public.submit_question(
     'Short',
@@ -1558,15 +1647,15 @@ SELECT is(
 );
 SELECT is(
   public.submit_question(
-    'A valid title but no required author',
+    'A valid title with a derived name',
     NULL,
     '00000000-0000-0000-0000-000000000101'::uuid,
     false,
-    NULL,
+    'Typed Fake Name',
     NULL
   ),
-  '{"error": "author_name_required"}'::jsonb,
-  'non-anonymous guest questions require an author display name'
+  '{"success": true}'::jsonb,
+  'non-anonymous questions are accepted without relying on a typed author name'
 );
 SELECT is(
   public.submit_question(
@@ -1581,7 +1670,9 @@ SELECT is(
   'database validates optional private question author phone'
 );
 
--- Same guest display-name bucket: five/day allowed, sixth denied.
+-- One account: five questions/day allowed, sixth denied (separate account so the
+-- two questions above do not count against it).
+SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000164', true);
 SELECT is(
   public.submit_question(
     'Rate test question number two',
@@ -1592,7 +1683,7 @@ SELECT is(
     NULL
   ),
   '{"success": true}'::jsonb,
-  'first question for a guest actor is accepted'
+  'first question for an account is accepted'
 );
 SELECT is(
   public.submit_question(
@@ -1604,7 +1695,7 @@ SELECT is(
     NULL
   ),
   '{"success": true}'::jsonb,
-  'second question for a guest actor is accepted'
+  'second question for an account is accepted'
 );
 SELECT is(
   public.submit_question(
@@ -1616,7 +1707,7 @@ SELECT is(
     NULL
   ),
   '{"success": true}'::jsonb,
-  'third question for a guest actor is accepted'
+  'third question for an account is accepted'
 );
 SELECT is(
   public.submit_question(
@@ -1628,7 +1719,7 @@ SELECT is(
     NULL
   ),
   '{"success": true}'::jsonb,
-  'fourth question for a guest actor is accepted'
+  'fourth question for an account is accepted'
 );
 SELECT is(
   public.submit_question(
@@ -1640,7 +1731,7 @@ SELECT is(
     NULL
   ),
   '{"success": true}'::jsonb,
-  'fifth question for a guest actor is accepted'
+  'fifth question for an account is accepted'
 );
 SELECT is(
   public.submit_question(
@@ -1652,11 +1743,12 @@ SELECT is(
     NULL
   ),
   '{"error": "rate_limited"}'::jsonb,
-  'sixth question for one guest actor is rate limited'
+  'sixth question for one account is rate limited'
 );
 RESET ROLE;
 
-SET LOCAL ROLE anon;
+SET LOCAL ROLE authenticated;
+SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000160', true);
 SELECT is(
   public.submit_answer(
     '00000000-0000-0000-0000-000000000091'::uuid,
@@ -1664,20 +1756,21 @@ SELECT is(
     'Guest Answerer'
   ),
   '{"success": true}'::jsonb,
-  'anonymous caller can answer an approved question through the guarded RPC'
+  'signed-in caller can answer an approved question through the guarded RPC'
 );
 RESET ROLE;
 
 SELECT ok(
   (
     SELECT doctor_id IS NULL
-       AND user_id IS NULL
+       AND user_id = '00000000-0000-0000-0000-000000000160'::uuid
+       AND author_name = 'Review T.'
        AND status = 'pending'::public.moderation_status
     FROM public.answers
     WHERE question_id = '00000000-0000-0000-0000-000000000091'::uuid
     LIMIT 1
   ),
-  'guest answer is pending and cannot claim verified-doctor or account identity'
+  'answer is pending, uses the derived account name and cannot claim verified-doctor identity'
 );
 SELECT is(
   (
@@ -1690,7 +1783,8 @@ SELECT is(
   'database trims the answer body'
 );
 
-SET LOCAL ROLE anon;
+SET LOCAL ROLE authenticated;
+SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000160', true);
 SELECT is(
   public.submit_answer(
     '00000000-0000-0000-0000-000000000171'::uuid,
@@ -1761,13 +1855,28 @@ SELECT is(
   'own-question RPC never returns another account question'
 );
 RESET ROLE;
+SELECT is(
+  (SELECT author_name FROM public.questions WHERE title = 'Authenticated account question'),
+  'Vytanexa user',
+  'a typed question author name is ignored; the account fallback name is stored'
+);
+SELECT is(
+  (SELECT author_name FROM public.questions WHERE title = 'A valid title with a derived name'),
+  'Question A.',
+  'non-anonymous question author name is derived from the account profile'
+);
+SELECT is(
+  (SELECT author_name FROM public.answers WHERE user_id = '00000000-0000-0000-0000-000000000151'::uuid LIMIT 1),
+  'Vytanexa user',
+  'a typed answer author name is ignored; the account fallback name is stored'
+);
 SELECT pg_catalog.set_config('request.jwt.claim.sub', '', true);
-
 UPDATE public.app_settings
 SET features = pg_catalog.jsonb_set(features, '{community_qa}', 'false'::jsonb, true)
 WHERE id = 1;
 
-SET LOCAL ROLE anon;
+SET LOCAL ROLE authenticated;
+SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000163', true);
 SELECT is(
   public.submit_question(
     'Question when Q&A feature is disabled',
@@ -1790,6 +1899,7 @@ SELECT is(
   'database rejects answer submission when Q&A feature is disabled'
 );
 RESET ROLE;
+SELECT pg_catalog.set_config('request.jwt.claim.sub', '', true);
 
 -- Secure poll voting: no public table access, and all vote invariants are
 -- enforced by one atomic RPC. Fixtures are rolled back with this test.
