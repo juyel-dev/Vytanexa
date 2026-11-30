@@ -7,11 +7,11 @@ export default function SymptomsLoading() {
       <div className="px-4 py-3">
         <div className="h-11 rounded-full bg-neutral-100" />
       </div>
-      <section className="mx-4 mb-4 rounded-xl border border-emergency-100 bg-emergency-50 p-4">
-        <div className="mb-3 h-4 w-32 rounded bg-emergency-100" />
+      <section className="mx-4 mb-4 rounded-xl border border-emergency-600/20 bg-emergency-50 p-4">
+        <div className="mb-3 h-4 w-32 rounded bg-emergency-50" />
         <div className="grid grid-cols-2 gap-3">
-          <div className="h-[116px] rounded-xl bg-emergency-100" />
-          <div className="h-[116px] rounded-xl bg-emergency-100" />
+          <div className="h-[116px] rounded-xl bg-emergency-50" />
+          <div className="h-[116px] rounded-xl bg-emergency-50" />
         </div>
       </section>
       {[0, 1].map((group) => (
