@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Phone, MessageCircle, Copy, Check, Lock } from 'lucide-react';
+import { Phone, Copy, Check, Lock } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField, useFormatter } from '@/lib/i18n-client';
 import { DonorRegistrationSheet } from './DonorRegistrationSheet';
@@ -334,7 +335,7 @@ export function BloodServicesClient({
                         className="flex h-11 w-12 shrink-0 items-center justify-center rounded-xl border border-life-600 text-life-600"
                         aria-label="WhatsApp"
                       >
-                        <MessageCircle className="h-4 w-4" />
+                        <WhatsAppIcon className="h-5 w-5" />
                       </a>
                     )}
                   </div>

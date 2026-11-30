@@ -1,6 +1,7 @@
 'use client';
 
-import { Phone, MessageCircle, MapPin as MapPinIcon } from 'lucide-react';
+import { Phone, MapPin as MapPinIcon } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useT } from '@vytanexa/i18n/client';
 import { useFormatter } from '@/lib/i18n-client';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
@@ -145,7 +146,7 @@ export function ChambersTab({ chambers, doctorId }: { chambers: Chamber[]; docto
                   onMouseDown={() => trackClick('whatsapp_click', chamber.id)}
                   className="flex h-9 items-center justify-center gap-1 rounded-md bg-life-600 text-[12px] font-semibold text-white"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                  <WhatsAppIcon className="h-3.5 w-3.5" /> WhatsApp
                 </a>
               ) : (
                 <span />

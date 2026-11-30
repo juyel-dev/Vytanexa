@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { MessageCircle, Copy, Share2, Check } from 'lucide-react';
+import { Copy, Share2, Check } from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import { useT } from '@vytanexa/i18n/client';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 
@@ -75,7 +76,7 @@ export function ShareSheet({
           className="flex flex-col items-center gap-1.5 py-2"
         >
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-life-50 text-life-600">
-            <MessageCircle className="h-5 w-5" />
+            <WhatsAppIcon className="h-5 w-5" />
           </span>
           <span className="text-[11px] text-neutral-600">WhatsApp</span>
         </a>
