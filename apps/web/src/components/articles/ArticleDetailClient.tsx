@@ -114,10 +114,10 @@ export function ArticleDetailClient({
       </div>
 
       {article.cover_image_url && (
-        <div className="relative h-[220px] w-full bg-neutral-100">
+        <div className="relative aspect-[16/9] w-full bg-neutral-100">
           <Image
             src={article.cover_image_url}
-            alt={title}
+            alt=""
             fill
             priority
             sizes="100vw"
@@ -126,17 +126,17 @@ export function ArticleDetailClient({
         </div>
       )}
 
-      <div className="px-4 py-4">
+      <div className="mx-auto max-w-[65ch] px-4 py-4">
         {article.category && (
-          <span className="mb-2 inline-block rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
+          <span className="mb-2 inline-block max-w-full truncate rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
             {article.category}
           </span>
         )}
-        <h1 className="text-[22px] font-bold leading-snug text-neutral-900">{title}</h1>
+        <h1 className="break-words text-[22px] font-bold leading-snug text-neutral-900">{title}</h1>
 
-        <p className="mt-2 text-[13px] text-neutral-500">
+        <p className="mt-2 break-words text-[13px] leading-6 text-neutral-500">
           {authorName && article.author ? (
-            <Link href={`/doctors/${article.author.slug}`} className="font-medium text-brand-600">
+            <Link href={`/doctors/${article.author.slug}`} className="inline-flex min-h-[44px] items-center font-medium text-brand-600">
               ✍️ {authorName}
             </Link>
           ) : authorName ? (
@@ -158,9 +158,10 @@ export function ArticleDetailClient({
       </div>
 
       <div className="border-t border-neutral-100 px-4 py-5">
+        {/* Reading column: capped at 65ch (< 70ch) and centered on wide screens. */}
         {/* eslint-disable-next-line react/no-danger -- body_html is admin-authored and sanitized server-side on write (Admin Panel), see lib/queries/article-detail.ts */}
         <div
-          className="prose prose-neutral max-w-none text-[16px] leading-[1.6] text-neutral-800 [&_h2]:mt-6 [&_h2]:text-[18px] [&_h2]:font-bold [&_img]:rounded-lg [&_p]:mb-4"
+          className="prose prose-neutral mx-auto max-w-[65ch] break-words text-[16px] leading-[1.7] text-neutral-800 [&_h2]:mt-6 [&_h2]:text-[18px] [&_h2]:font-bold [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg [&_p]:mb-4 [&_p]:leading-[1.7] [&_li]:leading-[1.7] [&_table]:block [&_table]:overflow-x-auto"
           dangerouslySetInnerHTML={{ __html: article.body_html }}
         />
       </div>
