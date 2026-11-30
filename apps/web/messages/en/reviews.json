@@ -14,5 +14,7 @@
   "charCount": "{count}/500 characters",
   "submitting": "Submitting...",
   "submit": "Submit review",
-  "publishedAfterApproval": "Your review will be published after approval"
+  "publishedAfterApproval": "Your review will be published after approval",
+  "signInTitle": "Sign in to write a review",
+  "signInHint": "Reviews come from real accounts, so people can trust them. Your name appears as first name and last initial."
 }

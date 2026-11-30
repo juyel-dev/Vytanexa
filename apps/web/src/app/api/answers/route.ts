@@ -5,6 +5,7 @@ import { getClientIp } from '@/lib/get-client-ip';
 import { answerSchema } from '@/lib/validations/answers';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { getT } from '@vytanexa/i18n/server';
+import { getViewer } from '@/lib/viewer';
 
 type SubmitAnswerRpc = {
   rpc: (
@@ -35,6 +36,9 @@ export async function POST(request: NextRequest) {
   if (!(await isFeatureEnabled(supabase, 'community_qa'))) {
     return NextResponse.json({ error: t('questions.featureDisabled') }, { status: 404 });
   }
+
+  const viewer = await getViewer(supabase);
+  if (!viewer) return NextResponse.json({ error: t('generic.notSignedIn'), code: 'auth_required' }, { status: 401 });
 
   const body = await request.json().catch(() => null);
   const parsed = answerSchema(t).safeParse({
@@ -70,7 +74,7 @@ export async function POST(request: NextRequest) {
   const { data, error } = await answerClient.rpc('submit_answer', {
     p_question_id: parsed.data.question_id,
     p_body: parsed.data.body,
-    p_author_name: parsed.data.author_name?.trim() || null,
+    p_author_name: viewer.displayName,
   });
 
   if (error) {

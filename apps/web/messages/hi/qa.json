@@ -29,10 +29,14 @@
     "submitFailed": "प्रश्न जमा नहीं हो सका",
     "submitting": "जमा हो रहा है...",
     "submit": "प्रश्न जमा करें",
-    "publishNotice": "प्रश्न अनुमोदन के बाद प्रकाशित होगा।"
+    "publishNotice": "प्रश्न अनुमोदन के बाद प्रकाशित होगा।",
+    "signInTitle": "सवाल पूछने के लिए साइन इन करें",
+    "signInHint": "सवाल असली अकाउंट से आते हैं ताकि कम्युनिटी भरोसेमंद रहे। आप गुमनाम रूप से भी पूछ सकते हैं।"
   },
   "metaDescription": "स्वास्थ्य से जुड़े सवाल पूछें और डॉक्टरों व कम्युनिटी से जवाब पाएं।",
   "notFoundTitle": "प्रश्न नहीं मिला | Vytanexa",
   "metaTitleSuffix": " | Vytanexa प्रश्नोत्तर",
-  "seeAnswersCount": "{count} जवाब देखें →"
+  "seeAnswersCount": "{count} जवाब देखें →",
+  "signInToAnswer": "जवाब देने के लिए साइन इन करें",
+  "signInToAnswerHint": "जवाब असली अकाउंट से आते हैं।"
 }

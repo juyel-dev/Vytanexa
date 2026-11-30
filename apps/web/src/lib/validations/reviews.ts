@@ -9,11 +9,8 @@ export function reviewSchema(t: Translator) {
     doctor_id: z.string().uuid().optional(),
     entity_type: z.enum(['doctor', 'hospital']).optional(),
     entity_id: z.string().uuid().optional(),
-    reviewer_name: z
-      .string()
-      .trim()
-      .min(2, t('name.min'))
-      .max(80, t('name.max')),
+    // Ignored: the public name is derived from the signed-in account on the server.
+    reviewer_name: z.string().optional(),
     rating: z
       .number()
       .int(t('reviews.ratingInt'))
