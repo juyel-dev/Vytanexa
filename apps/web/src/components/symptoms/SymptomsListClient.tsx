@@ -63,7 +63,7 @@ export function SymptomsListClient({ symptoms }: { symptoms: SymptomListItem[] }
       </div>
 
       {emergency.length > 0 && (
-        <section className="mx-4 mb-3 rounded-xl border border-emergency-200 bg-emergency-50 p-4">
+        <section className="mx-4 mb-3 rounded-xl border border-emergency-600/20 bg-emergency-50 p-4">
           <h2 className="mb-3 text-[15px] font-bold text-emergency-700">
             {t('emergencySectionTitle')}
           </h2>
