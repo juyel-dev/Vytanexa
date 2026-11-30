@@ -132,6 +132,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true });
   }
 
+  if (result.error === 'auth_required') {
+    return NextResponse.json({ error: t('generic.notSignedIn'), code: 'auth_required' }, { status: 401 });
+  }
+
   if (result.error === 'rate_limited') {
     const alreadyMsg =
       resolvedType === 'hospital'
