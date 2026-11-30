@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { UserAvatar } from '@/components/shared/UserAvatar';
+import { AnonymousAvatar } from '@/components/shared/AnonymousAvatar';
 import { useViewer, type ViewerState } from './useViewer';
 
 /** Card shown instead of a form when the person isn't signed in. Returns them to this page after sign-in. */
@@ -35,7 +36,11 @@ export function PostingAs({ viewer, hidden = false }: { viewer: Extract<ViewerSt
   const t = useT('common');
   return (
     <div className="mb-4 flex items-center gap-3 rounded-xl bg-neutral-50 px-3 py-2.5">
-      <UserAvatar src={hidden ? null : viewer.avatarUrl} name={hidden ? null : viewer.publicName} className="h-9 w-9 text-[14px]" />
+      {hidden ? (
+        <AnonymousAvatar variant="frosted" className="h-9 w-9" />
+      ) : (
+        <UserAvatar src={viewer.avatarUrl} name={viewer.publicName} className="h-9 w-9 text-[14px]" />
+      )}
       <div className="min-w-0">
         <p className="text-[12px] text-neutral-500">{t('postingAs')}</p>
         <p className="truncate text-[14px] font-semibold text-neutral-900">{hidden ? t('anonymous') : viewer.publicName}</p>
