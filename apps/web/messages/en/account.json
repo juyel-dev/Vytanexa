@@ -22,7 +22,9 @@
     "locationLabel": "Default location",
     "updateFailed": "Could not update",
     "saved": "✅ Saved",
-    "saving": "Saving..."
+    "saving": "Saving...",
+    "publicNameLabel": "Shown publicly as",
+    "publicNameHint": "Reviews, questions and answers show only your first name and last initial."
   },
   "favorites": {
     "emptyTitle": "You haven't added any favorites yet",

@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { MessageCircleQuestion } from 'lucide-react';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { TopBarSection } from '@/components/layout/TopBar';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
@@ -34,12 +36,15 @@ export default async function MyQuestionsPage() {
       <TopBarSection title={t('rows.myQa')} backHref="/account" />
       <div className="px-4 py-4">
         {questions.length === 0 ? (
-          <div className="py-10 text-center">
-            <p className="mb-3 text-[13px] text-neutral-400">{t('myQa.noQuestionsYet')}</p>
-            <Link href="/community/qa" className="text-[14px] font-semibold text-brand-600">
-              {tQa('askQuestion')} →
-            </Link>
-          </div>
+          <EmptyState
+            icon={MessageCircleQuestion}
+            title={t('myQa.noQuestionsYet')}
+            action={
+              <Link href="/community/qa" className="inline-flex h-11 items-center rounded-full bg-brand-600 px-5 text-[14px] font-semibold text-white">
+                {tQa('askQuestion')}
+              </Link>
+            }
+          />
         ) : (
           questions.map((q) => {
             const statusPath = `status.moderation.${q.status}` as Parameters<typeof t>[0];
@@ -47,20 +52,26 @@ export default async function MyQuestionsPage() {
             return (
               <div
                 key={q.id}
-                className="mb-2.5 rounded-lg border border-neutral-200 p-3.5"
+                className="mb-2.5 rounded-xl border border-neutral-200 bg-white p-4 shadow-card"
               >
                 {q.status === 'approved' ? (
                   <Link
                     href={`/community/qa/${q.id}`}
-                    className="text-[14px] font-semibold text-neutral-900"
+                    className="text-[15px] font-semibold text-neutral-900"
                   >
                     {q.title}
                   </Link>
                 ) : (
-                  <p className="text-[14px] font-semibold text-neutral-900">{q.title}</p>
+                  <p className="text-[15px] font-semibold text-neutral-900">{q.title}</p>
                 )}
-                <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-neutral-500">
-                  <span>{statusLabel}</span>
+                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-neutral-500">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
+                      q.status === 'approved' ? 'bg-life-50 text-life-700' : q.status === 'rejected' ? 'bg-emergency-50 text-emergency-700' : 'bg-amber-50 text-amber-700'
+                    }`}
+                  >
+                    {statusLabel}
+                  </span>
                   {q.status === 'approved' && (
                     <>
                       <span>💬 {tQa('answersCount', { count: q.answer_count })}</span>
