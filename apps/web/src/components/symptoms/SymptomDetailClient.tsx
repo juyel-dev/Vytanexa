@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, Share2, AlertTriangle } from 'lucide-react';
+import { ChevronLeft, Share2, AlertTriangle, Info } from 'lucide-react';
 import { useLocalizedField, useLocalizedArray } from '@/lib/i18n-client';
 import { useT } from '@vytanexa/i18n/client';
 import type { SymptomDetail } from '@/lib/queries/symptom-detail';
@@ -20,13 +20,9 @@ function track(event_type: string, symptomId: string, metadata?: Record<string, 
 type SpecialtyLink = SymptomDetail['symptom_categories'][number];
 
 /**
- * Symptom Detail — VYTANEXA-BLUEPRINT.md § S09 "Symptom Detail Page".
- * Emergency banner (if `is_emergency`) is "the single most important
- * visual escalation in the whole app" per spec, positioned immediately
- * below the cover image. All three content sections (description,
- * common causes, when to see a doctor) are auto-hidden if empty per
- * spec — an admin who hasn't filled in causes/advice yet for a given
- * symptom just gets a shorter page, not empty headers.
+ * Symptom Detail — content comes only from the existing admin-managed fields.
+ * The information-only disclaimer is always visible; emergency guidance is
+ * shown for records explicitly marked as emergency symptoms.
  */
 export function SymptomDetailClient({
   symptom,
@@ -86,10 +82,15 @@ export function SymptomDetailClient({
       )}
 
       {symptom.is_emergency && (
-        <div className="mx-4 mt-4 rounded-lg border-l-4 border-emergency-600 bg-emergency-50 p-4">
+        <section
+          aria-labelledby="symptom-emergency-heading"
+          className="mx-4 mt-4 rounded-xl border border-emergency-600/20 border-l-4 border-l-emergency-600 bg-emergency-50 p-4 shadow-card"
+        >
           <div className="mb-1.5 flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-emergency-600" />
-            <h2 className="text-[14px] font-bold text-emergency-700">{t('emergencyWarningTitle')}</h2>
+            <AlertTriangle aria-hidden="true" className="h-5 w-5 shrink-0 text-emergency-600" />
+            <h2 id="symptom-emergency-heading" className="text-[14px] font-bold text-emergency-700">
+              {t('emergencyWarningTitle')}
+            </h2>
           </div>
           <p className="mb-3 text-[13px] leading-relaxed text-emergency-700">
             {t('emergencyWarningBody')}
@@ -100,7 +101,7 @@ export function SymptomDetailClient({
                 key={number}
                 href={`tel:${number}`}
                 onClick={() => track('emergency_call_click', symptom.id, { number })}
-                className="flex h-11 items-center justify-center rounded-md border-2 border-emergency-600 bg-white text-[14px] font-bold text-emergency-700"
+                className="flex min-h-11 items-center justify-center rounded-md border-2 border-emergency-600 bg-white px-2 text-[14px] font-bold text-emergency-700"
               >
                 {t('emergencyCallCta', { number })}
               </a>
@@ -108,27 +109,32 @@ export function SymptomDetailClient({
           </div>
           <Link
             href="/emergency"
-            className="flex h-11 items-center justify-center rounded-md bg-emergency-600 text-[14px] font-semibold text-white"
+            className="flex min-h-11 items-center justify-center rounded-md bg-emergency-600 px-3 text-[14px] font-semibold text-white"
           >
             {t('emergencyServicesCta')}
           </Link>
-        </div>
+        </section>
       )}
 
+      <div className="mx-4 mt-4 flex items-start gap-2.5 rounded-xl border border-brand-600/20 bg-brand-50 p-3.5 text-brand-700">
+        <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+        <p className="text-[12px] leading-relaxed">{t('informationOnlyDisclaimer')}</p>
+      </div>
+
       {description && (
-        <section className="px-4 py-4">
-          <h3 className="mb-2 text-[15px] font-bold text-neutral-800">{t('descriptionHeading')}</h3>
+        <section className="mx-4 mt-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-card">
+          <h2 className="mb-2 text-[15px] font-bold text-neutral-800">{t('descriptionHeading')}</h2>
           <p className="text-[14px] leading-relaxed text-neutral-700">{description}</p>
         </section>
       )}
 
       {commonCauses.length > 0 && (
-        <section className="px-4 py-4">
-          <h3 className="mb-2 text-[15px] font-bold text-neutral-800">{t('commonCausesHeading')}</h3>
-          <ul className="space-y-1.5">
+        <section className="mx-4 mt-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-card">
+          <h2 className="mb-2 text-[15px] font-bold text-neutral-800">{t('commonCausesHeading')}</h2>
+          <ul className="space-y-2">
             {commonCauses.map((cause, i) => (
-              <li key={i} className="flex items-start gap-2 text-[14px] text-neutral-700">
-                <span className="mt-0.5 text-neutral-400">•</span>
+              <li key={i} className="flex items-start gap-2 text-[14px] leading-relaxed text-neutral-700">
+                <span aria-hidden="true" className="mt-0.5 text-neutral-400">•</span>
                 <span>{cause}</span>
               </li>
             ))}
@@ -137,14 +143,14 @@ export function SymptomDetailClient({
       )}
 
       {whenToSeeDoctor.length > 0 && (
-        <section className="px-4 py-4">
-          <h3 className="mb-2 text-[15px] font-bold text-neutral-800">
+        <section className="mx-4 mt-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-card">
+          <h2 className="mb-2 text-[15px] font-bold text-neutral-800">
             {t('whenToSeeDoctorHeading')}
-          </h3>
-          <ul className="space-y-1.5">
+          </h2>
+          <ul className="space-y-2">
             {whenToSeeDoctor.map((item, i) => (
-              <li key={i} className="flex items-start gap-2 text-[14px] text-neutral-700">
-                <span className="mt-0.5 text-life-600">✓</span>
+              <li key={i} className="flex items-start gap-2 text-[14px] leading-relaxed text-neutral-700">
+                <span aria-hidden="true" className="mt-0.5 text-life-600">✓</span>
                 <span>{item}</span>
               </li>
             ))}
@@ -154,7 +160,7 @@ export function SymptomDetailClient({
 
       {specialties.length > 0 && (
         <section className="px-4 py-4">
-          <h3 className="mb-3 text-[15px] font-bold text-neutral-800">{t('relatedSpecialtiesHeading')}</h3>
+          <h2 className="mb-3 text-[15px] font-bold text-neutral-800">{t('relatedSpecialtiesHeading')}</h2>
           <div className="grid grid-cols-2 gap-2.5">
             {specialties.map((link) => {
               const name = localize(link.categories.name_translations);
@@ -166,13 +172,13 @@ export function SymptomDetailClient({
                   onClick={() =>
                     track('specialty_chip_click', symptom.id, { specialty: link.categories.slug })
                   }
-                  className="rounded-lg border border-neutral-200 p-3.5 text-center transition-transform active:scale-95"
+                  className="flex min-h-11 flex-col justify-center rounded-xl border border-neutral-200 bg-white p-3.5 text-center shadow-card transition-colors active:bg-neutral-50"
                 >
-                  <p className="text-[14px] font-semibold text-neutral-900">{name}</p>
+                  <span className="text-[14px] font-semibold text-neutral-900">{name}</span>
                   {count !== null && (
-                    <p className="mt-0.5 text-[12px] text-neutral-500">
+                    <span className="mt-0.5 text-[12px] text-neutral-500">
                       {t('doctorCountSuffix', { count })}
-                    </p>
+                    </span>
                   )}
                 </Link>
               );
@@ -189,7 +195,7 @@ export function SymptomDetailClient({
               : '/doctors'
           }
           onClick={() => track('cta_click', symptom.id, { cta: 'find_related_doctors' })}
-          className="flex h-12 items-center justify-center rounded-md bg-brand-600 text-[15px] font-semibold text-white"
+          className="flex h-12 items-center justify-center rounded-full bg-brand-600 text-[15px] font-semibold text-white shadow-brand"
         >
           {t('findRelatedDoctorsCta')}
         </Link>

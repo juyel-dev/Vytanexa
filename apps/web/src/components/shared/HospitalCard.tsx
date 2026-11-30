@@ -96,7 +96,11 @@ export function HospitalCard({
             e.stopPropagation();
           }}
         >
-          <FavoriteToggle entityType="hospital" entityId={hospital.id} />
+          <FavoriteToggle
+            entityType="hospital"
+            entityId={hospital.id}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-sm"
+          />
         </div>
       </Link>
       <div className="p-4">
@@ -124,13 +128,13 @@ export function HospitalCard({
         <div className="mt-3 grid grid-cols-2 gap-2">
           <a
             href={`tel:${hospital.phone}`}
-            className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-brand-600 text-[13px] font-semibold text-white shadow-brand"
+            className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-brand-600 text-[13px] font-semibold text-white shadow-brand"
           >
             <Phone className="h-3.5 w-3.5" /> {tc('call')}
           </a>
           <Link
             href={`/hospitals/${hospital.slug}`}
-            className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-neutral-200 text-[13px] font-semibold text-neutral-700"
+            className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-neutral-200 text-[13px] font-semibold text-neutral-700"
           >
             <Navigation className="h-3.5 w-3.5" /> {tc('details')}
           </Link>

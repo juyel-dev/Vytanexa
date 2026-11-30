@@ -38,7 +38,7 @@ export function LocationChip({ tone = 'light' }: { tone?: 'light' | 'onDark' | '
     <>
       <button
         onClick={() => setOpen(true)}
-        className={`flex min-h-9 max-w-full items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 ${
+        className={`flex min-h-11 max-w-full items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 ${
           tone === 'bar'
             ? `min-w-0 focus-visible:ring-brand-600 ${stateName ? 'border border-brand-600/25 bg-brand-50 text-brand-700' : 'bg-brand-600 text-white hover:bg-brand-700'}`
             : tone === 'onDark'
