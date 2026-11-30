@@ -124,8 +124,8 @@ function ContactRow({ href, Icon, children }: { href: string; Icon: LucideIcon; 
  * ~5 min) instead of a per-request DB hit. Admin-written `social_links`,
  * `contact_*` and `footer_links` are honoured; built-in defaults guarantee
  * About/Privacy/Terms are always present (they live at /page/<slug>).
- * Contact-style links are mailto: built from `contact_email` and are hidden
- * when it is empty; #97/#98 will replace them with real flows.
+ * Report / support / partner links open in-app forms (custom pages `report-wrong-info`,
+ * `support`, `list-your-practice`) so they work without an email client or a configured address.
  */
 export async function Footer() {
   const supabase = createPublicClient();
@@ -143,7 +143,6 @@ export async function Footer() {
   const phone = settings?.contact_phone?.trim() || '';
   const socialLinks = (settings?.social_links as SocialLinks | null) ?? {};
   const adminLinks = (settings?.footer_links as FooterLink[] | null) ?? [];
-  const mail = (subject: string) => `mailto:${email}?subject=${encodeURIComponent(subject)}`;
 
   const explore: Item[] = [
     { label: t('doctors'), href: '/doctors', Icon: Stethoscope },
@@ -159,14 +158,11 @@ export async function Footer() {
   ];
   const help: Item[] = [
     { label: t('about'), href: '/page/about-us' },
-    ...(email
-      ? [
-          { label: t('contact'), href: mail(appName), external: false },
-          { label: t('reportWrong'), href: mail(t('mailReportSubject')) },
-          { label: t('feedback'), href: mail(t('mailFeedbackSubject')) },
-        ]
-      : []),
-  ].map((i) => ({ ...i, external: i.href.startsWith('mailto:') ? true : undefined }));
+    // In-app forms (custom pages with a report_form block): no email client needed, work for everyone.
+    { label: t('reportWrong'), href: '/page/report-wrong-info' },
+    { label: t('contact'), href: '/page/support' },
+    { label: t('feedback'), href: '/page/support' },
+  ];
 
   const defaults: Item[] = [
     { label: t('privacy'), href: '/page/privacy' },
@@ -225,9 +221,9 @@ export async function Footer() {
       </div>
 
       {/* Partner CTA */}
-      {email && (
-        <a
-          href={mail(t('mailPartnerSubject'))}
+      {/* Partner CTA opens an in-app form (page_submissions) the team can follow up on. */}
+      <Link
+          href="/page/list-your-practice"
           className={`group relative mt-4 flex flex-col items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 to-brand-600 px-4 py-5 text-white shadow-sm ${FOCUS} focus-visible:ring-offset-2`}
         >
           <Image
@@ -246,8 +242,7 @@ export async function Footer() {
             {t('partnerCta')}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </span>
-        </a>
-      )}
+      </Link>
 
       {/* Secondary links */}
       <div className={`mt-4 text-left ${SPREAD} ${CARD}`}>
