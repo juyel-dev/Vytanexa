@@ -6,6 +6,8 @@ import { Check } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { BTN_PRIMARY, FIELD, Field, Notice } from '@/components/auth/ui';
 import { useLocalizedField } from '@/lib/i18n-client';
+import { publicDisplayName } from '@/lib/public-name';
+import { UserAvatar } from '@/components/shared/UserAvatar';
 import type { Json } from '@vytanexa/database';
 
 type District = { id: string; slug: string; name_translations: Json };
@@ -26,12 +28,14 @@ export function ProfileEditClient({
   initialEmail,
   initialLocationId,
   districts,
+  avatarUrl,
 }: {
   initialName: string | null;
   phone: string | null;
   initialEmail: string | null;
   initialLocationId: string | null;
   districts: District[];
+  avatarUrl: string | null;
 }) {
   const t = useT('account.profile');
   const tc = useT('common');
@@ -43,6 +47,8 @@ export function ProfileEditClient({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+
+  const publicName = publicDisplayName(name);
 
   const handleSave = async () => {
     setSaving(true);
@@ -84,7 +90,12 @@ export function ProfileEditClient({
         void handleSave();
       }}
     >
-      <Field label={tc('yourName')} htmlFor="pf-name">
+      <div className="flex items-center gap-3">
+        <UserAvatar src={avatarUrl} name={name} className="h-16 w-16 text-[24px]" />
+        <p className="min-w-0 truncate text-[17px] font-bold text-neutral-900">{name.trim() || phone || email}</p>
+      </div>
+
+      <Field label={tc('yourName')} htmlFor="pf-name" hint={publicName ? `${t('publicNameLabel')}: ${publicName}. ${t('publicNameHint')}` : t('publicNameHint')}>
         <input id="pf-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} autoComplete="name" className={FIELD} />
       </Field>
 
