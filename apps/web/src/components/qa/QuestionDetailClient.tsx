@@ -284,7 +284,7 @@ export function QuestionDetailClient({
         )}
       </div>
 
-      <div className="fixed bottom-0 left-1/2 z-navbar w-full max-w-[480px] -translate-x-1/2 border-t border-neutral-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div data-install-bottom-surface className="fixed bottom-0 left-1/2 z-navbar w-full max-w-[480px] -translate-x-1/2 border-t border-neutral-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         {success ? (
           <p className="text-center text-[13px] font-semibold text-life-600">
             {t('answerPublishedAfterApproval')}

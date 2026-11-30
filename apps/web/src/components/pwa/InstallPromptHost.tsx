@@ -13,7 +13,9 @@ import {
   VISIT_GAP_MS,
   addActiveSecond,
   beginVisit,
+  calculateInstallRibbonBottomOffset,
   isDue,
+  isInstallRibbonRoute,
   isMeaningfulRoute,
   markInstalled,
   parseNudgeState,
@@ -36,8 +38,6 @@ import {
   releaseLeaseIfOwned,
   writeLease,
 } from '@/lib/install-prompt-lease';
-import { HomeRibbonSlot } from './HomeRibbonSlot';
-import { useHomeInstallSlot } from './useHomeInstallSlot';
 import { InstallStepsSheet } from './InstallStepsSheet';
 import { InstallConfirmRibbon, InstallRibbon } from './InstallRibbon';
 import { useInstall } from './useInstall';
@@ -88,11 +88,13 @@ export function InstallPromptHost() {
   const pathname = usePathname();
   const updateAvailable = useUiStore((s) => s.updateAvailable);
   const isInstalled = useUiStore((s) => s.isInstalled);
+  const setInstallRibbonActive = useUiStore((s) => s.setInstallRibbonActive);
   const { canInstall, install, stepsOpen, closeSteps } = useInstall();
 
   const [phase, setPhase] = useState<Phase>('hidden');
   const [paused, setPaused] = useState(false);
-  const { portalTarget, layout: announcementLayout } = useHomeInstallSlot(pathname);
+  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
+  const [bottomOffset, setBottomOffset] = useState<number | null>(null);
 
   const stateRef = useRef(readInstallNudgeState());
   const phaseRef = useRef<Phase>('hidden');
@@ -106,6 +108,54 @@ export function InstallPromptHost() {
   const userActiveUntilRef = useRef(0);
   const liveRef = useRef({ pathname, updateAvailable, isInstalled, canInstall, stepsOpen });
   liveRef.current = { pathname, updateAvailable, isInstalled, canInstall, stepsOpen };
+
+  useEffect(() => {
+    setPortalRoot(document.body);
+  }, []);
+
+  useEffect(() => {
+    setInstallRibbonActive(phase !== 'hidden');
+  }, [phase, setInstallRibbonActive]);
+
+  useEffect(() => () => setInstallRibbonActive(false), [setInstallRibbonActive]);
+
+  // Measure the actual fixed bottom bar on this route. Routes without one
+  // fall back to the device safe-area inset in the fixed portal wrapper.
+  useEffect(() => {
+    if (phase === 'hidden') {
+      setBottomOffset(null);
+      return;
+    }
+
+    let observedSurface: HTMLElement | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    const measure = () => {
+      const surface = document.querySelector<HTMLElement>('[data-install-bottom-surface]');
+      if (surface !== observedSurface) {
+        resizeObserver?.disconnect();
+        observedSurface = surface;
+        if (observedSurface) resizeObserver?.observe(observedSurface);
+      }
+      const top = observedSurface?.getBoundingClientRect().top ?? null;
+      const next = calculateInstallRibbonBottomOffset(window.innerHeight, top);
+      setBottomOffset((previous) => previous === next ? previous : next);
+    };
+
+    if (typeof ResizeObserver !== 'undefined') resizeObserver = new ResizeObserver(measure);
+    measure();
+    const frame = window.requestAnimationFrame(measure);
+    const interval = window.setInterval(measure, 250);
+    window.addEventListener('resize', measure);
+    window.visualViewport?.addEventListener('resize', measure);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearInterval(interval);
+      window.removeEventListener('resize', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+      resizeObserver?.disconnect();
+    };
+  }, [phase, pathname]);
 
   const setPhaseSafe = useCallback((next: Phase) => {
     phaseRef.current = next;
@@ -285,7 +335,7 @@ export function InstallPromptHost() {
         lastPersistAtRef.current = now;
       }
 
-      if (pathname !== '/' || !liveRef.current.canInstall || liveRef.current.isInstalled) return;
+      if (!isInstallRibbonRoute(pathname) || !liveRef.current.canInstall || liveRef.current.isInstalled) return;
       if (phaseRef.current !== 'hidden' || requestPendingRef.current) return;
       if (liveRef.current.updateAvailable || liveRef.current.stepsOpen) return;
       if (hasBlockingDialog() || isFormFocused() || (!isInstallDebug() && now < userActiveUntilRef.current)) return;
@@ -336,14 +386,14 @@ export function InstallPromptHost() {
   }, [pathname, releaseLease, setPhaseSafe, writeState]);
 
   // While the ribbon is on screen (at most ~15 s) step aside if a dialog opens, an
-  // update toast appears, a form field gets focus or we leave Home. A light
+  // update toast appears, a form field gets focus or we leave an eligible main route. A light
   // 250 ms check replaces a body-wide MutationObserver, which fired on every
   // DOM change of the whole app for the lifetime of the page.
   useEffect(() => {
     if (phase !== 'entering' && phase !== 'visible') return;
     const check = () => {
       const live = liveRef.current;
-      if (live.pathname !== '/' || live.updateAvailable || live.stepsOpen || hasBlockingDialog() || isFormFocused()) {
+      if (!isInstallRibbonRoute(live.pathname) || live.updateAvailable || live.stepsOpen || hasBlockingDialog() || isFormFocused()) {
         suspendWithoutOutcome();
       }
     };
@@ -409,15 +459,15 @@ export function InstallPromptHost() {
   }, [phase, setPhaseSafe]);
 
   useEffect(() => {
-    if (pathname !== '/') {
-      // Leaving Home while the ribbon is visible is an ignored impression,
-      // not a decline. A real modal/update blocker is handled separately and
-      // may allow the ribbon to return later in the same visit.
-      recordIgnoredAndClose();
+    if (!isInstallRibbonRoute(pathname)) {
+      // Leaving the main app (or entering Emergency) closes the ribbon without
+      // treating navigation as an explicit decline.
+      if (phaseRef.current === 'confirm') setPhaseSafe('leaving');
+      else recordIgnoredAndClose();
       return;
     }
     if (updateAvailable || isInstalled || stepsOpen) suspendWithoutOutcome();
-  }, [updateAvailable, isInstalled, stepsOpen, pathname, recordIgnoredAndClose, suspendWithoutOutcome]);
+  }, [updateAvailable, isInstalled, stepsOpen, pathname, recordIgnoredAndClose, suspendWithoutOutcome, setPhaseSafe]);
 
   const handleLater = () => recordLaterAndConfirm();
 
@@ -441,6 +491,7 @@ export function InstallPromptHost() {
 
   const animatedRibbon = isOpen ? (
     <div
+      data-install-ribbon
       className={
         'mx-auto w-full max-w-[480px] ' +
         (phase === 'leaving'
@@ -466,15 +517,22 @@ export function InstallPromptHost() {
   ) : null;
 
   const portalContent =
-    pathname === '/' && portalTarget ? (
-      <HomeRibbonSlot layout={announcementLayout} isOpen={isOpen}>
-        {animatedRibbon}
-      </HomeRibbonSlot>
+    portalRoot && isOpen && isInstallRibbonRoute(pathname) ? (
+      <div
+        className="pointer-events-none fixed left-1/2 z-fab w-full max-w-[480px] -translate-x-1/2"
+        style={{
+          bottom: bottomOffset === null
+            ? 'calc(env(safe-area-inset-bottom, 0px) + 8px)'
+            : `${bottomOffset}px`,
+        }}
+      >
+        <div className="pointer-events-auto">{animatedRibbon}</div>
+      </div>
     ) : null;
 
   return (
     <>
-      {portalTarget && portalContent ? createPortal(portalContent, portalTarget) : null}
+      {portalRoot && portalContent ? createPortal(portalContent, portalRoot) : null}
       <InstallStepsSheet open={stepsOpen} onClose={closeSteps} />
     </>
   );

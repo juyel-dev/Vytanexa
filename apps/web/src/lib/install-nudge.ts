@@ -15,6 +15,31 @@ export const MEANINGFUL_ROUTE_SECONDS = 8;
 export const RIBBON_AUTO_HIDE_MS = 15_000;
 export const CONFIRM_TOTAL_MS = 1_500;
 export const IGNORE_COOLDOWN_MS = 7 * DAY_MS;
+
+/** Only normal (main) app routes may show the install ribbon. Emergency,
+ * authentication, SEO, API, and offline routes are intentionally excluded. */
+const MAIN_APP_INSTALL_ROUTE_PREFIXES = [
+  '/account', '/community', '/doctors', '/health', '/hospitals',
+  '/more', '/notifications', '/search', '/settings', '/symptoms',
+] as const;
+
+export function isInstallRibbonRoute(pathname: string): boolean {
+  if (pathname === '/') return true;
+  return MAIN_APP_INSTALL_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
+/** Distance from the viewport bottom to the ribbon's bottom edge. */
+export function calculateInstallRibbonBottomOffset(
+  viewportHeight: number,
+  surfaceTop: number | null,
+  gap = 8
+): number | null {
+  if (surfaceTop === null || !Number.isFinite(viewportHeight) ||
+      !Number.isFinite(surfaceTop) || !Number.isFinite(gap)) return null;
+  return Math.max(0, viewportHeight - surfaceTop) + Math.max(0, gap);
+}
 /** Ignored impressions back off gently: 7, 14, then 21 days (never a decline). */
 export const IGNORE_COOLDOWN_DAYS = [7, 14, 21] as const;
 export const EXPLICIT_COOLDOWN_DAYS = [7, 14, 30] as const;
