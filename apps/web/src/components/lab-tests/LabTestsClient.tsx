@@ -5,6 +5,7 @@ import { Search } from 'lucide-react';
 import { useLocalizedField } from '@/lib/i18n-client';
 import { useT } from '@vytanexa/i18n/client';
 import { HospitalCard } from '@/components/shared/HospitalCard';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { LocationChip } from '@/components/layout/LocationChip';
 import { useLocationStore } from '@/stores/location-store';
 import type { Json } from '@vytanexa/database';
@@ -27,16 +28,9 @@ type SearchResult = {
 };
 
 /**
- * Lab & Diagnostic Test Search — VYTANEXA-BLUEPRINT.md § S10. Debounce
- * 300ms, min 2 chars per spec. Popular chips give an instant search
- * with zero typing ("critical for low-literacy UX" per spec) by just
- * setting the query directly, reusing the same debounced-fetch path.
- *
- * District filtering (Location Chip + Zustand store) added after S12
- * uncovered these already existed in the app — see TODO.md's S12
- * correction note. `districtId` is in the debounce effect's deps, so
- * changing district re-runs the current search against the new area
- * without the person needing to retype anything.
+ * Lab & Diagnostic Test Search — keeps the existing district-aware,
+ * debounced search flow. The catalog currently supplies names/aliases only;
+ * this screen does not invent preparation or clinical test details.
  */
 export function LabTestsClient({
   popularTests,
@@ -54,14 +48,13 @@ export function LabTestsClient({
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [results, setResults] = useState<SearchResult[] | null>(null);
   const [loading, setLoading] = useState(false);
-
   const [failed, setFailed] = useState(false);
   const [retryTick, setRetryTick] = useState(0);
   const requestIdRef = useRef(0);
 
   useEffect(() => {
     if (query.trim().length < 2) {
-      requestIdRef.current++; // invalidate any in-flight request
+      requestIdRef.current++;
       setResults(null);
       setSubmittedQuery('');
       setLoading(false);
@@ -71,8 +64,6 @@ export function LabTestsClient({
     setLoading(true);
     setFailed(false);
     const handle = setTimeout(async () => {
-      // Stale-response guard: an older, slower request must not overwrite
-      // the results of what the user has typed since.
       const id = ++requestIdRef.current;
       const params = new URLSearchParams({ q: query.trim() });
       if (districtId) params.set('district', districtId);
@@ -94,9 +85,6 @@ export function LabTestsClient({
     return () => clearTimeout(handle);
   }, [query, districtId, retryTick]);
 
-  // Spec § S10 analytics `test_search { query, results_count }`, logged
-  // once per *settled* query (stable for 1s, results loaded) — not per
-  // keystroke — so searched-but-unavailable counts reflect real intent.
   const lastLoggedRef = useRef('');
   useEffect(() => {
     if (!results || !submittedQuery || submittedQuery !== query.trim()) return;
@@ -121,46 +109,70 @@ export function LabTestsClient({
     <div className="pb-6">
       <LocationChip />
       <div className="px-4 py-3">
-        <div className="flex h-11 items-center gap-2 rounded-full bg-neutral-100 px-4">
-          <Search className="h-4 w-4 text-neutral-400" />
+        <div className="flex h-11 items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 shadow-card">
+          <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-neutral-400" />
           <input
+            aria-label={t('searchPlaceholder')}
+            autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('searchPlaceholder')}
-            className="h-full flex-1 bg-transparent text-[14px] outline-none placeholder:text-neutral-400"
+            className="h-full min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-neutral-400"
           />
         </div>
       </div>
 
       {query.trim().length < 2 && (
-        <div className="px-4 py-4">
-          <h2 className="mb-3 text-[14px] font-semibold text-neutral-700">{t('popularHeading')}</h2>
+        <section className="mx-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-card">
+          <h2 className="mb-3 text-[14px] font-semibold text-neutral-800">{t('popularHeading')}</h2>
           {popularTests.length === 0 ? (
-            <p className="text-[13px] text-neutral-400">{t('noPopularTests')}</p>
+            <EmptyState icon={Search} title={t('noPopularTests')} />
           ) : (
             <div className="flex flex-wrap gap-2">
               {popularTests.map((test) => (
                 <button
                   key={test.canonical_key}
+                  type="button"
                   onClick={() => setQuery(localize(test.name_translations))}
-                  className="rounded-full border border-neutral-200 px-3.5 py-2 text-[13px] font-medium text-neutral-700 active:bg-neutral-50"
+                  className="min-h-11 rounded-full border border-neutral-200 px-4 py-2 text-[13px] font-medium text-neutral-700 transition-colors active:bg-neutral-50"
                 >
                   {localize(test.name_translations)}
                 </button>
               ))}
             </div>
           )}
-        </div>
+        </section>
       )}
 
-      {loading && <p className="py-8 text-center text-[13px] text-neutral-400">{tSearch('searching')}</p>}
+      {loading && (
+        <>
+          <p className="sr-only" role="status">{tSearch('searching')}</p>
+          <div aria-hidden="true" className="space-y-3 px-4 py-3">
+            {[0, 1, 2].map((item) => (
+              <div
+                key={item}
+                className="animate-pulse overflow-hidden rounded-xl border border-neutral-200 bg-white p-3 shadow-card"
+              >
+                <div className="h-32 rounded-lg bg-neutral-100" />
+                <div className="mt-3 h-4 w-2/3 rounded bg-neutral-100" />
+                <div className="mt-2 h-3 w-1/3 rounded bg-neutral-100" />
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="h-11 rounded-full bg-neutral-100" />
+                  <div className="h-11 rounded-full bg-neutral-100" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
       {!loading && failed && (
-        <div className="px-6 py-10 text-center">
+        <div className="mx-4 rounded-xl border border-neutral-200 bg-white px-6 py-8 text-center shadow-card">
           <p className="text-[15px] font-semibold text-neutral-700">{tCommon('error')}</p>
           <button
+            type="button"
             onClick={() => setRetryTick((n) => n + 1)}
-            className="mt-4 h-11 rounded-md bg-brand-600 px-6 text-[14px] font-semibold text-white"
+            className="mt-4 min-h-11 rounded-full bg-brand-600 px-6 text-[14px] font-semibold text-white"
           >
             {tCommon('retry')}
           </button>
@@ -168,28 +180,31 @@ export function LabTestsClient({
       )}
 
       {!loading && !failed && results && results.length === 0 && (
-        <div className="px-6 py-10 text-center">
-          <p className="text-[15px] font-semibold text-neutral-700">
-            {t('noResultsTitle')}
-          </p>
-          <a
-            href="/hospitals?type=diagnostic"
-            className="mt-3 inline-block text-[13px] font-semibold text-brand-600"
-          >
-            {t('seeAllDiagnosticCenters')}
-          </a>
-          {supportWhatsapp && (
-            <div>
-              <a
-                href={`https://wa.me/${supportWhatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-block rounded-md bg-life-600 px-4 py-2.5 text-[13px] font-semibold text-white"
-              >
-                {tSearch('whatsappCta')}
-              </a>
-            </div>
-          )}
+        <div className="mx-4 rounded-xl border border-neutral-200 bg-white shadow-card">
+          <EmptyState
+            icon={Search}
+            title={t('noResultsTitle')}
+            action={
+              <div className="flex flex-col items-stretch gap-2">
+                <a
+                  href="/hospitals?type=diagnostic"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-neutral-200 px-4 text-[13px] font-semibold text-brand-700"
+                >
+                  {t('seeAllDiagnosticCenters')}
+                </a>
+                {supportWhatsapp && (
+                  <a
+                    href={`https://wa.me/${supportWhatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-life-600 px-4 text-[13px] font-semibold text-white"
+                  >
+                    {tSearch('whatsappCta')}
+                  </a>
+                )}
+              </div>
+            }
+          />
         </div>
       )}
 
