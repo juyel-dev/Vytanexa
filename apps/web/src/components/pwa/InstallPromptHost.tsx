@@ -60,6 +60,23 @@ function hasBlockingDialog(): boolean {
   return !!document.querySelector('[role="dialog"][aria-modal="true"], [role="dialog"]');
 }
 
+/**
+ * `?install_debug=1` (kept for the tab session) skips the engagement and
+ * cooldown gates so the ribbon can be checked on a real device. Browser
+ * installability (`beforeinstallprompt`, or iOS) is still required, and
+ * the ribbon still obeys every context rule (dialogs, forms, updates).
+ */
+function isInstallDebug(): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).get('install_debug') === '1') {
+      sessionStorage.setItem('vytanexa_install_debug', '1');
+    }
+    return sessionStorage.getItem('vytanexa_install_debug') === '1';
+  } catch {
+    return false;
+  }
+}
+
 function isFormFocused(): boolean {
   const active = document.activeElement;
   return active instanceof HTMLElement &&
@@ -271,8 +288,9 @@ export function InstallPromptHost() {
       if (pathname !== '/' || !liveRef.current.canInstall || liveRef.current.isInstalled) return;
       if (phaseRef.current !== 'hidden' || requestPendingRef.current) return;
       if (liveRef.current.updateAvailable || liveRef.current.stepsOpen) return;
-      if (hasBlockingDialog() || isFormFocused() || now < userActiveUntilRef.current) return;
-      if (!isDue(state, now, state.currentVisitId!)) return;
+      if (hasBlockingDialog() || isFormFocused() || (!isInstallDebug() && now < userActiveUntilRef.current)) return;
+      const debug = isInstallDebug();
+      if (!debug && !isDue(state, now, state.currentVisitId!)) return;
 
       requestPendingRef.current = true;
       try {
@@ -297,7 +315,7 @@ export function InstallPromptHost() {
           liveRef.current.stepsOpen ||
           hasBlockingDialog() ||
           isFormFocused() ||
-          !isDue(latest, Date.now(), latest.currentVisitId!)
+          (!debug && !isDue(latest, Date.now(), latest.currentVisitId!))
         ) {
           releaseLease();
           return;

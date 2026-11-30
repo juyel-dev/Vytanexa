@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   ACTIVE_SECONDS_REQUIRED,
   IGNORE_COOLDOWN_MS,
+  ignoreBackoffMs,
   backoffMs,
   beginVisit,
   initialNudgeState,
@@ -34,16 +35,16 @@ test('first visit alone is never eligible, even with long active time', () => {
   assert.equal(isDue(state, DAY * 10, 'visit-1'), false);
 });
 
-test('requires two distinct meaningful visits and 90 active seconds', () => {
+test('requires two distinct meaningful visits and enough active seconds', () => {
   let state = beginVisit(initialNudgeState(), 'visit-1', 0);
   state = recordMeaningfulVisit(state, 'visit-1');
   state = recordMeaningfulVisit(state, 'visit-1');
   assert.equal(state.meaningfulVisits, 1);
   state = beginVisit(state, 'visit-2', DAY);
-  assert.equal(isDue({ ...state, activeSeconds: 90 }, DAY, 'visit-2'), false);
+  assert.equal(isDue({ ...state, activeSeconds: ACTIVE_SECONDS_REQUIRED }, DAY, 'visit-2'), false);
   state = recordMeaningfulVisit(state, 'visit-2');
-  assert.equal(isDue({ ...state, activeSeconds: 89 }, DAY, 'visit-2'), false);
-  assert.equal(isDue({ ...state, activeSeconds: 90 }, DAY, 'visit-2'), true);
+  assert.equal(isDue({ ...state, activeSeconds: ACTIVE_SECONDS_REQUIRED - 1 }, DAY, 'visit-2'), false);
+  assert.equal(isDue({ ...state, activeSeconds: ACTIVE_SECONDS_REQUIRED }, DAY, 'visit-2'), true);
 });
 
 test('explicit decline cooldown is 7, 14, then 30 days forever', () => {
@@ -102,10 +103,18 @@ test('state parser rejects malformed v3 data', () => {
 });
 
 test('isMeaningfulRoute counts discovery screens only', () => {
-  for (const ok of ['/search', '/doctors', '/doctors/abc', '/hospitals', '/hospitals/xyz']) {
+  for (const ok of ['/search', '/doctors', '/doctors/abc', '/hospitals', '/hospitals/xyz', '/symptoms', '/symptoms/fever', '/health/lab-tests', '/health/lab-tests/cbc']) {
     assert.equal(isMeaningfulRoute(ok), true, ok);
   }
-  for (const no of ['/', '/more', '/notifications', '/doctorsX', '/community/qa', '/page/privacy']) {
+  for (const no of ['/', '/more', '/notifications', '/doctorsX', '/community/qa', '/page/privacy', '/emergency', '/emergency/blood']) {
     assert.equal(isMeaningfulRoute(no), false, no);
   }
+});
+
+test('ignored impressions back off 7, 14, then 21 days without touching declines', () => {
+  assert.deepEqual([1, 2, 3, 9].map((n) => ignoreBackoffMs(n) / DAY), [7, 14, 21, 21]);
+  let state = recordIgnoredImpression(readyState(), 1_000);
+  state = recordIgnoredImpression(state, 2_000);
+  assert.equal(nextAllowedAt(state), 2_000 + 14 * DAY);
+  assert.equal(state.explicitDeclines, 0);
 });

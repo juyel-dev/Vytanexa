@@ -10,21 +10,32 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const VISIT_GAP_MS = 30 * 60 * 1000;
-export const ACTIVE_SECONDS_REQUIRED = 90;
-export const MEANINGFUL_ROUTE_SECONDS = 5;
+export const ACTIVE_SECONDS_REQUIRED = 45;
+export const MEANINGFUL_ROUTE_SECONDS = 8;
 export const RIBBON_AUTO_HIDE_MS = 15_000;
 export const CONFIRM_TOTAL_MS = 1_500;
 export const IGNORE_COOLDOWN_MS = 7 * DAY_MS;
+/** Ignored impressions back off gently: 7, 14, then 21 days (never a decline). */
+export const IGNORE_COOLDOWN_DAYS = [7, 14, 21] as const;
 export const EXPLICIT_COOLDOWN_DAYS = [7, 14, 30] as const;
 
-/** Discovery screens whose dwell time counts as a meaningful visit. */
+/**
+ * Screens where staying a few seconds means the user is actually using the
+ * app (searching, reading a doctor, hospital, symptom or lab-test page).
+ * Only the route shape is checked; no search text or health topic is stored.
+ * Emergency routes are deliberately excluded.
+ */
 export function isMeaningfulRoute(pathname: string): boolean {
   return (
     pathname === '/search' ||
     pathname === '/doctors' ||
     pathname.startsWith('/doctors/') ||
     pathname === '/hospitals' ||
-    pathname.startsWith('/hospitals/')
+    pathname.startsWith('/hospitals/') ||
+    pathname === '/symptoms' ||
+    pathname.startsWith('/symptoms/') ||
+    pathname.startsWith('/health/lab-tests') ||
+    pathname.startsWith('/health/blood-services')
   );
 }
 
@@ -130,13 +141,19 @@ export function backoffMs(explicitDeclines: number): number {
   return EXPLICIT_COOLDOWN_DAYS[index]! * DAY_MS;
 }
 
+export function ignoreBackoffMs(ignoredImpressions: number): number {
+  if (ignoredImpressions <= 0) return 0;
+  const index = Math.min(ignoredImpressions - 1, IGNORE_COOLDOWN_DAYS.length - 1);
+  return IGNORE_COOLDOWN_DAYS[index]! * DAY_MS;
+}
+
 export function nextAllowedAt(s: NudgeState): number {
   const explicit = s.lastExplicitDeclineAt === null
     ? 0
     : s.lastExplicitDeclineAt + backoffMs(s.explicitDeclines);
   const ignored = s.lastIgnoredAt === null
     ? 0
-    : s.lastIgnoredAt + IGNORE_COOLDOWN_MS;
+    : s.lastIgnoredAt + ignoreBackoffMs(s.ignoredImpressions);
   return Math.max(explicit, ignored);
 }
 
