@@ -4,9 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { Newspaper, WifiOff } from 'lucide-react';
 import { useLocalizedField } from '@/lib/i18n-client';
 import { useT } from '@vytanexa/i18n/client';
 import { ArticleCard, ArticleMeta } from '@/components/shared/ArticleCard';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { ArticleListSkeleton } from '@/components/articles/ArticleListSkeleton';
 import type { Json } from '@vytanexa/database';
 
 type ArticleListItem = {
@@ -124,7 +127,7 @@ export function ArticleListClient({
         <button
           aria-pressed={!activeCategory}
           onClick={() => updateParam('category', null)}
-          className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] ${
+          className={`min-h-[44px] shrink-0 rounded-full px-4 text-[13px] ${
             !activeCategory ? 'bg-brand-600 text-white' : 'bg-neutral-100 text-neutral-700'
           }`}
         >
@@ -135,7 +138,7 @@ export function ArticleListClient({
             key={cat}
             aria-pressed={activeCategory === cat}
             onClick={() => updateParam('category', cat)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] ${
+            className={`min-h-[44px] shrink-0 rounded-full px-4 text-[13px] ${
               activeCategory === cat
                 ? 'bg-brand-600 text-white'
                 : 'border border-neutral-200 text-neutral-700'
@@ -147,50 +150,56 @@ export function ArticleListClient({
       </div>
 
       {articles.length === 0 && loadError ? (
-        <div className="px-6 py-12 text-center">
-          <p className="text-[15px] font-semibold text-neutral-700">{tCommon('error')}</p>
-          <button
-            onClick={() => router.refresh()}
-            className="mt-4 h-11 rounded-md bg-brand-600 px-6 text-[14px] font-semibold text-white"
-          >
-            {tCommon('retry')}
-          </button>
-        </div>
+        <EmptyState
+          icon={WifiOff}
+          title={tCommon('error')}
+          action={
+            <button
+              onClick={() => router.refresh()}
+              className="h-11 rounded-md bg-brand-600 px-6 text-[14px] font-semibold text-white"
+            >
+              {tCommon('retry')}
+            </button>
+          }
+        />
       ) : articles.length === 0 ? (
-        <div className="px-6 py-12 text-center">
-          <p className="text-[15px] font-semibold text-neutral-700">
-            {t('noArticlesFound')}
-          </p>
-        </div>
+        <EmptyState icon={Newspaper} title={t('noArticlesFound')} />
       ) : (
         <>
           {featured && (
-            <Link href={`/community/articles/${featured.slug}`} className="block px-4 py-4">
-              <div className="relative h-[180px] w-full overflow-hidden rounded-xl bg-neutral-100">
-                {featured.cover_image_url && (
-                  <Image
-                    src={featured.cover_image_url}
-                    alt={localize(featured.title_translations)}
-                    fill
-                    priority
-                    sizes="100vw"
-                    className="object-cover"
-                  />
-                )}
-                {featured.category && (
-                  <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
-                    {featured.category}
-                  </span>
-                )}
-              </div>
-              <h2 className="mt-2 line-clamp-2 text-[17px] font-bold text-neutral-900">
-                {localize(featured.title_translations)}
-              </h2>
-              <ArticleMeta article={featured} />
-            </Link>
+            <div className="px-4 pt-4">
+              <Link
+                href={`/community/articles/${featured.slug}`}
+                className="block min-w-0 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-card active:bg-neutral-50"
+              >
+                <div className="relative aspect-[16/9] w-full bg-neutral-100">
+                  {featured.cover_image_url && (
+                    <Image
+                      src={featured.cover_image_url}
+                      alt=""
+                      fill
+                      priority
+                      sizes="100vw"
+                      className="object-cover"
+                    />
+                  )}
+                  {featured.category && (
+                    <span className="absolute left-2.5 top-2.5 max-w-[calc(100%-20px)] truncate rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
+                      {featured.category}
+                    </span>
+                  )}
+                </div>
+                <div className="p-3.5">
+                  <h2 className="line-clamp-2 break-words text-[17px] font-bold leading-snug text-neutral-900">
+                    {localize(featured.title_translations)}
+                  </h2>
+                  <ArticleMeta article={featured} />
+                </div>
+              </Link>
+            </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3 px-4">
+          <div className="grid grid-cols-2 gap-3 px-4 pt-3">
             {rest.map((a) => (
               <ArticleCard key={a.id} article={a} />
             ))}
@@ -201,15 +210,18 @@ export function ArticleListClient({
               {moreFailed ? (
                 <button
                   onClick={loadMore}
-                  className="h-10 rounded-md border border-neutral-300 px-5 font-semibold text-neutral-700"
+                  className="h-11 rounded-md border border-neutral-300 px-5 font-semibold text-neutral-700"
                 >
                   {tCommon('retry')}
                 </button>
               ) : loadingMore ? (
-                tCommon('loading')
-              ) : (
-                ''
-              )}
+                <>
+                  <span className="sr-only" role="status">
+                    {tCommon('loading')}
+                  </span>
+                  <ArticleListSkeleton compact />
+                </>
+              ) : null}
             </div>
           )}
           {!hasMore && !moreFailed && rest.length > 0 && (

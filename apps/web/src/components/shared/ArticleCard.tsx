@@ -32,27 +32,34 @@ export function ArticleCard({ article }: { article: ArticleCardData }) {
   const title = localize(article.title_translations);
 
   return (
-    <Link href={`/community/articles/${article.slug}`} className="block">
-      <div className="relative h-[100px] w-full overflow-hidden rounded-lg bg-neutral-100">
+    <Link
+      href={`/community/articles/${article.slug}`}
+      className="block min-w-0 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-card active:bg-neutral-50"
+    >
+      {/* Fixed aspect ratio so the image never shifts the layout while loading. */}
+      <div className="relative aspect-[16/9] w-full bg-neutral-100">
         {article.cover_image_url && (
           <Image
             src={article.cover_image_url}
-            alt={title}
+            alt=""
             fill
             sizes="50vw"
             className="object-cover"
           />
         )}
         {article.category && (
-          <span className="absolute left-1.5 top-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-brand-700">
+          <span className="absolute left-1.5 top-1.5 max-w-[calc(100%-12px)] truncate rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
             {article.category}
           </span>
         )}
       </div>
-      <h3 className="mt-1.5 line-clamp-2 text-[13px] font-semibold text-neutral-900">
-        {title}
-      </h3>
-      <ArticleMeta article={article} compact />
+      <div className="p-2.5">
+        {/* Two-line clamp; min-height keeps cards in a row the same height. */}
+        <h3 className="line-clamp-2 min-h-[2.5rem] break-words text-[13px] font-semibold leading-5 text-neutral-900">
+          {title}
+        </h3>
+        <ArticleMeta article={article} compact />
+      </div>
     </Link>
   );
 }
@@ -75,7 +82,7 @@ export function ArticleMeta({
   if (bits.length === 0) return null;
 
   return (
-    <p className={`mt-1 text-neutral-500 ${compact ? 'text-[11px]' : 'text-[12px]'}`}>
+    <p className={`mt-1 break-words text-neutral-500 ${compact ? 'text-[11px]' : 'text-[12px]'}`}>
       {bits.join('  ·  ')}
     </p>
   );
