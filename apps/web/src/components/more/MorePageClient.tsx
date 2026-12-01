@@ -153,11 +153,7 @@ export function MorePageClient({
 
       {currentUser && (
         <MenuSection title={t('sections.myAccount')}>
-          <Link
-            href="/account"
-            aria-label={(currentUser.name ?? tAccount('defaultUserName')) + ', ' + t('accountOverview')}
-            className="flex min-h-[64px] items-center gap-3.5 px-4 py-3 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
-          >
+          <div className="flex min-h-[64px] items-center gap-3.5 px-4 py-3">
             <UserAvatar src={currentUser.avatarUrl} name={currentUser.name} className="h-11 w-11 text-[18px]" />
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold text-neutral-900">{t('accountOverview')}</span>
@@ -165,8 +161,7 @@ export function MorePageClient({
                 {currentUser.name ?? tAccount('defaultUserName')}
               </span>
             </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
-          </Link>
+          </div>
           <MenuRow href="/account/profile" icon={UserRound} label={t('editProfile')} />
           <MenuRow href="/account#delete-account" icon={Trash2} label={t('deleteAccount')} />
         </MenuSection>
