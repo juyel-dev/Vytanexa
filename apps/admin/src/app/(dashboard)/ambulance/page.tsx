@@ -1,19 +1,34 @@
 import { requireAdmin } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireReadData } from '@/lib/admin-read';
+import { requireReadCount, requireReadData } from '@/lib/admin-read';
+import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
+import { AdminPagination } from '@/components/ui/AdminPagination';
 import { AmbulanceManager } from '@/components/ambulance/AmbulanceManager';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AmbulancePage() {
+export default async function AmbulancePage({ searchParams }: { searchParams: { page?: string } }) {
   await requireAdmin();
   const supabase = createServiceRoleClient();
 
-  const [ambulancesRes, locationsRes, hospitalsRes] = await Promise.all([
-    supabase.from('ambulance_services').select('id, name_translations, location_id, phone, whatsapp_number, hospital_id, vehicle_count, is_icu_equipped, per_km_rate, coverage_radius_km, is_24x7, verification_status, is_active').is('deleted_at', null).order('created_at', { ascending: false }).limit(200),
+  const fetchAmbulances = (page: number) => {
+    const range = getAdminPageRange(page);
+    return supabase.from('ambulance_services')
+      .select('id, name_translations, location_id, phone, whatsapp_number, hospital_id, vehicle_count, is_icu_equipped, per_km_rate, coverage_radius_km, is_24x7, verification_status, is_active', { count: 'exact' })
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(range.from, range.to);
+  };
+  const requestedPage = parseAdminPage(searchParams.page);
+  const [firstAmbulancesRes, locationsRes, hospitalsRes] = await Promise.all([
+    fetchAmbulances(requestedPage),
     supabase.from('locations').select('id, parent_id, type, name_translations, slug').is('deleted_at', null).order('display_order').limit(500),
     supabase.from('hospitals').select('id, name_translations, slug').is('deleted_at', null).order('display_order').limit(200),
   ]);
+  const ambulanceCount = requireReadCount(firstAmbulancesRes.count, firstAmbulancesRes.error);
+  const page = clampAdminPage(requestedPage, ambulanceCount);
+  const ambulancesRes = page === requestedPage ? firstAmbulancesRes : await fetchAmbulances(page);
   const ambulances = requireReadData(ambulancesRes.data, ambulancesRes.error);
   const locations = requireReadData(locationsRes.data, locationsRes.error);
   const hospitals = requireReadData(hospitalsRes.data, hospitalsRes.error);
@@ -40,6 +55,7 @@ export default async function AmbulancePage() {
     <div className="flex flex-col gap-4">
       <h1 className="text-admin-h1 text-neutral-900">অ্যাম্বুলেন্স</h1>
       <AmbulanceManager ambulances={enriched as never} locations={locations as never} hospitals={hospitals as never} />
+      <AdminPagination basePath="/ambulance" currentPage={page} totalItems={ambulanceCount} pageSize={ADMIN_PAGE_SIZE} />
     </div>
   );
 }
