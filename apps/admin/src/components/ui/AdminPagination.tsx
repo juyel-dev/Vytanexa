@@ -1,6 +1,5 @@
 import Link from 'next/link';
-
-type QueryValue = string | string[] | undefined;
+import { buildAdminPageHref } from '@/lib/admin-pagination';
 
 export function AdminPagination({
   basePath,
@@ -20,16 +19,7 @@ export function AdminPagination({
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const firstItem = (currentPage - 1) * pageSize + 1;
   const lastItem = Math.min(currentPage * pageSize, totalItems);
-  const hrefFor = (page: number) => {
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(query)) {
-      if (key === 'page' || value === undefined) continue;
-      for (const item of Array.isArray(value) ? value : [value]) params.append(key, item);
-    }
-    if (page > 1) params.set('page', String(page));
-    const suffix = params.toString();
-    return suffix ? `${basePath}?${suffix}` : basePath;
-  };
+  const hrefFor = (page: number) => buildAdminPageHref(basePath, page, query);
 
   const visiblePages = new Set<number>([1, totalPages]);
   for (let page = Math.max(1, currentPage - 1); page <= Math.min(totalPages, currentPage + 1); page++) {
