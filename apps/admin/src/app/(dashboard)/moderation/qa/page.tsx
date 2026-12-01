@@ -2,10 +2,12 @@ import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireReadCount, requireReadData } from '@/lib/admin-read';
 import { QuestionsQueue } from '@/components/moderation/QuestionsQueue';
+import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
+import { AdminPagination } from '@/components/ui/AdminPagination';
 
 export const dynamic = 'force-dynamic';
 
-type SP = { status?: string };
+type SP = { status?: string; page?: string };
 
 /**
  * Questions Moderation — ADMIN-PANEL-SPEC.md A03 unified pattern,
@@ -34,13 +36,16 @@ export default async function QuestionsModerationPage({ searchParams }: { search
     })
   );
 
+  const page = clampAdminPage(parseAdminPage(searchParams.page), counts[tab as keyof typeof counts]);
+  const range = getAdminPageRange(page);
   const questionsRes = await supabase
     .from('questions')
     .select('id, title, body, category_id, is_anonymous, author_name, upvote_count, answer_count, status, created_at')
     .eq('status', tab as never)
     .is('deleted_at', null)
     .order('created_at', { ascending: tab === 'pending' })
-    .limit(100);
+    .order('id', { ascending: true })
+    .range(range.from, range.to);
   const questions = requireReadData(questionsRes.data, questionsRes.error);
 
   const rows = questions as {
@@ -72,5 +77,10 @@ export default async function QuestionsModerationPage({ searchParams }: { search
     category_name: r.category_id ? (catMap.get(r.category_id) ?? '—') : '—',
   }));
 
-  return <QuestionsQueue questions={enriched} tab={tab} counts={counts} />;
+  return (
+    <div className="flex flex-col gap-4">
+      <QuestionsQueue questions={enriched} tab={tab} counts={counts} />
+      <AdminPagination basePath="/moderation/qa" currentPage={page} totalItems={counts[tab as keyof typeof counts]} pageSize={ADMIN_PAGE_SIZE} query={{ status: searchParams.status }} />
+    </div>
+  );;
 }
