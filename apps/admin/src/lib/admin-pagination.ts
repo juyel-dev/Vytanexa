@@ -1,5 +1,18 @@
 export const ADMIN_PAGE_SIZE = 25;
 
+type QueryValue = string | string[] | undefined;
+
+export function buildAdminPageHref(basePath: string, page: number, query: Record<string, QueryValue> = {}): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (key === 'page' || value === undefined) continue;
+    for (const item of Array.isArray(value) ? value : [value]) params.append(key, item);
+  }
+  if (page > 1) params.set('page', String(page));
+  const suffix = params.toString();
+  return suffix ? `${basePath}?${suffix}` : basePath;
+}
+
 export function parseAdminPage(value?: string | string[]): number {
   const raw = Array.isArray(value) ? value[0] : value;
   if (!raw || !/^\d+$/.test(raw)) return 1;
