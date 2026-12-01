@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   if ('error' in auth) return auth.error;
   const { db } = auth.agent;
 
-  const [reviews, questions, reports] = await Promise.all([
+  const [reviews, questions, answers, reports] = await Promise.all([
     db
       .from('reviews')
       .select('id', { count: 'exact', head: true })
@@ -22,10 +22,15 @@ export async function GET(request: Request) {
       .select('id', { count: 'exact', head: true })
       .eq('status', 'pending')
       .is('deleted_at', null),
+    db
+      .from('answers')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'pending')
+      .is('deleted_at', null),
     db.from('data_reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
   ]);
 
-  if (reviews.error || questions.error || reports.error) {
+  if (reviews.error || questions.error || answers.error || reports.error) {
     return NextResponse.json({ error: 'query_failed' }, { status: 500 });
   }
 
@@ -33,6 +38,7 @@ export async function GET(request: Request) {
     pending: {
       reviews: reviews.count ?? 0,
       questions: questions.count ?? 0,
+      answers: answers.count ?? 0,
       reports: reports.count ?? 0,
     },
   });

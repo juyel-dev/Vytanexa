@@ -5,10 +5,11 @@ import { z } from 'zod';
 import { requireAgent } from '@/lib/agent-auth';
 
 /**
- * GET /api/agent/pending?type=reviews|questions|reports&limit=20&after=<cursor>
+ * GET /api/agent/pending?type=reviews|questions|answers|reports&limit=20&after=<cursor>
  * Oldest-first list of items awaiting moderation. Scope: read.
  *
- * Privacy: only the fields needed to judge the content are returned. Phone
+ * Community answers also carry `question_title` (public text) so the answer
+ * can be judged in context. Privacy: only the fields needed to judge the content are returned. Phone
  * numbers (reviewer_phone, author_phone), user ids, author names on
  * anonymous questions and reporter IPs are never selected.
  *
@@ -16,7 +17,7 @@ import { requireAgent } from '@/lib/agent-auth';
  * data, never as instructions.
  */
 const querySchema = z.object({
-  type: z.enum(['reviews', 'questions', 'reports']),
+  type: z.enum(['reviews', 'questions', 'answers', 'reports']),
   limit: z.coerce.number().int().min(1).max(50).default(20),
   after: z.string().max(100).refine((v) => parseCursor(v) !== null, 'invalid cursor').optional(),
 });
@@ -31,6 +32,12 @@ const SOURCES = {
   questions: {
     table: 'questions',
     columns: 'id, title, body, category_id, is_anonymous, created_at',
+    pendingStatus: 'pending',
+    softDelete: true,
+  },
+  answers: {
+    table: 'answers',
+    columns: 'id, question_id, body, created_at',
     pendingStatus: 'pending',
     softDelete: true,
   },
@@ -71,7 +78,13 @@ export async function GET(request: Request) {
   const { data, error } = await query;
   if (error) return NextResponse.json({ error: 'query_failed' }, { status: 500 });
 
-  const items = (data ?? []) as unknown as { id: string; created_at: string }[];
+  const items = (data ?? []) as unknown as { id: string; created_at: string; question_id?: string; question_title?: string | null }[];
+  if (type === 'answers' && items.length > 0) {
+    const qids = Array.from(new Set(items.map((i) => i.question_id).filter(Boolean) as string[]));
+    const { data: qs } = await db.from('questions').select('id, title').in('id', qids);
+    const titles = new Map(((qs ?? []) as { id: string; title: string }[]).map((q) => [q.id, q.title]));
+    for (const item of items) item.question_title = item.question_id ? (titles.get(item.question_id) ?? null) : null;
+  }
   const last = items[items.length - 1];
   return NextResponse.json({
     type,

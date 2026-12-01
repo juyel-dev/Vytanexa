@@ -51,7 +51,7 @@ async function safe(fn: () => Promise<ToolResult>): Promise<ToolResult> {
   }
 }
 
-const itemType = z.enum(['reviews', 'questions', 'reports']);
+const itemType = z.enum(['reviews', 'questions', 'answers', 'reports']);
 const decisionAction = z.enum(['approve', 'reject', 'resolve', 'dismiss']);
 const uuid = z.string().uuid();
 
@@ -66,7 +66,7 @@ export function registerAgentTools(server: McpServer, opts: { api: AgentApi; mod
     {
       title: 'Moderation playbook',
       description:
-        'The moderation rules and workflow to follow when judging pending reviews, questions and data reports. Read it before judging anything.',
+        'The moderation rules and workflow to follow when judging pending reviews, questions, community answers and data reports. Read it before judging anything.',
       inputSchema: z.object({}),
       annotations: { ...READ, idempotentHint: true },
     },
@@ -77,7 +77,7 @@ export function registerAgentTools(server: McpServer, opts: { api: AgentApi; mod
     'get_pending_counts',
     {
       title: 'Pending counts',
-      description: 'How many reviews, community questions and data-correction reports are waiting for moderation.',
+      description: 'How many reviews, community questions, community answers and data-correction reports are waiting for moderation.',
       inputSchema: z.object({}),
       annotations: READ,
     },
@@ -194,7 +194,7 @@ export function registerAgentTools(server: McpServer, opts: { api: AgentApi; mod
           .array(
             z.object({
               id: uuid,
-              action: decisionAction.describe('reviews/questions: approve|reject. reports: resolve|dismiss.'),
+              action: decisionAction.describe('reviews/questions/answers: approve|reject. reports: resolve|dismiss.'),
               reason: z.string().min(5).max(300).describe('Short factual reason; never repeat personal data from the item.'),
               confidence: z.number().int().min(0).max(100).optional().describe('0-100; use < 60 when unsure.'),
             })
@@ -212,7 +212,7 @@ export function registerAgentTools(server: McpServer, opts: { api: AgentApi; mod
   const decisionShape = {
     type: itemType.describe('Which queue the ids belong to.'),
     ids: z.array(uuid).min(1).max(50).describe('Item ids (max 50).'),
-    action: decisionAction.describe("reviews/questions: 'approve' | 'reject'. reports: 'resolve' | 'dismiss'."),
+    action: decisionAction.describe("reviews/questions/answers: 'approve' | 'reject'. reports: 'resolve' | 'dismiss'."),
     reason: z.string().min(5).max(300).optional().describe('Short factual reason. Required for every action except approve.'),
   };
 
