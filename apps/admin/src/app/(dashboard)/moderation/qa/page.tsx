@@ -82,5 +82,5 @@ export default async function QuestionsModerationPage({ searchParams }: { search
       <QuestionsQueue questions={enriched} tab={tab} counts={counts} />
       <AdminPagination basePath="/moderation/qa" currentPage={page} totalItems={counts[tab as keyof typeof counts]} pageSize={ADMIN_PAGE_SIZE} query={{ status: searchParams.status }} />
     </div>
-  );;
+  );
 }
