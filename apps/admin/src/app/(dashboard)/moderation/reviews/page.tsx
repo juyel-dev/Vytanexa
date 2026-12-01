@@ -98,5 +98,5 @@ export default async function ReviewsModerationPage({ searchParams }: { searchPa
       <ReviewsQueue reviews={enriched} tab={tab} counts={counts} />
       <AdminPagination basePath="/moderation/reviews" currentPage={page} totalItems={counts[tab as keyof typeof counts]} pageSize={ADMIN_PAGE_SIZE} query={{ status: searchParams.status }} />
     </div>
-  );;
+  );
 }
