@@ -29,10 +29,11 @@ export const PERSONAL_ENTITIES: ReadonlySet<string> = new Set([
   'answer',
   'data_report',
   'data_report_bulk',
+  'page_submission',
 ]);
 
 /** Subset where the person's name is itself personal data (not a public display name). */
-const NAME_PERSONAL_ENTITIES: ReadonlySet<string> = new Set(['lead', 'blood_donor', 'user']);
+const NAME_PERSONAL_ENTITIES: ReadonlySet<string> = new Set(['lead', 'blood_donor', 'user', 'page_submission']);
 
 const SECRET_KEY = /(^|_)(password|passwd|secret|otp|token|token_hash|api_key|private_key|p256dh|auth_key|payment_ref)($|_)/i;
 const PHONE_KEY = /(^|_)(phone|mobile|whatsapp|msisdn)($|_)/i;

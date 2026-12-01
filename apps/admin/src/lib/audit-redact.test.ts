@@ -56,3 +56,20 @@ test('null, undefined and primitives pass through; input is not mutated', () => 
   redactAudit(input, 'lead');
   assert.equal(input.patient_phone, '9876543210');
 });
+
+test('page_submission: visitor phone, email and name-like values inside free-form data are masked', () => {
+  const out = redactAudit(
+    {
+      id: 'x',
+      submitter_phone: '9876543210',
+      handled_at: null,
+      submission_data: { your_name: 'Rahim Uddin', contact_email: 'a@b.com', mobile: '9123456780', wrong_info: 'phone is wrong' },
+    },
+    'page_submission'
+  ) as { submitter_phone: string; submission_data: Record<string, string> };
+  assert.equal(out.submitter_phone, '••••••••10');
+  assert.equal(out.submission_data.your_name, 'R•••');
+  assert.equal(out.submission_data.contact_email, 'a•••@b.com');
+  assert.equal(out.submission_data.mobile, '••••••••80');
+  assert.equal(out.submission_data.wrong_info, 'phone is wrong'); // the report text itself stays readable
+});
