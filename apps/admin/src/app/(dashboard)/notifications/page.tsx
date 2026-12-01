@@ -3,18 +3,46 @@ import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireReadCount, requireReadData } from '@/lib/admin-read';
 import { summarize, type DeliveryReport } from '@/lib/push-report';
 import { NotificationsManager } from '@/components/notifications/NotificationsManager';
+import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
+import { AdminPagination } from '@/components/ui/AdminPagination';
 
 export const dynamic = 'force-dynamic';
 
-export default async function NotificationsPage({ searchParams }: { searchParams: { tab?: string } }) {
+export default async function NotificationsPage({ searchParams }: { searchParams: { tab?: string; page?: string } }) {
   await requireRole('admin');
   const supabase = createServiceRoleClient();
   const tab = searchParams.tab === 'personal' ? 'personal' : 'broadcasts';
 
-  const [broadcastsRes, personalsRes] = await Promise.all([
-    supabase.from('notifications').select('id, type, title, body, target_url, show_as_banner, is_active, is_draft, publish_at, push_dispatched_at, push_retry_at, expires_at, created_at').in('type', ['general', 'emergency']).order('created_at', { ascending: false }).limit(100),
-    supabase.from('notifications').select('id, type, title, body, target_user_id, created_at').eq('type', 'personal').order('created_at', { ascending: false }).limit(100),
+  const fetchBroadcasts = (page: number) => {
+    const range = getAdminPageRange(page);
+    return supabase.from('notifications')
+      .select('id, type, title, body, target_url, show_as_banner, is_active, is_draft, publish_at, push_dispatched_at, push_retry_at, expires_at, created_at', { count: 'exact' })
+      .in('type', ['general', 'emergency'])
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(range.from, range.to);
+  };
+  const fetchPersonals = (page: number) => {
+    const range = getAdminPageRange(page);
+    return supabase.from('notifications')
+      .select('id, type, title, body, target_user_id, created_at', { count: 'exact' })
+      .eq('type', 'personal')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(range.from, range.to);
+  };
+  const requestedPage = parseAdminPage(searchParams.page);
+  const [firstBroadcastsRes, firstPersonalsRes] = await Promise.all([
+    fetchBroadcasts(requestedPage),
+    fetchPersonals(requestedPage),
   ]);
+  const broadcastsCount = requireReadCount(firstBroadcastsRes.count, firstBroadcastsRes.error);
+  const personalsCount = requireReadCount(firstPersonalsRes.count, firstPersonalsRes.error);
+  const totalItems = tab === 'personal' ? personalsCount : broadcastsCount;
+  const page = clampAdminPage(requestedPage, totalItems);
+  const [broadcastsRes, personalsRes] = page === requestedPage
+    ? [firstBroadcastsRes, firstPersonalsRes]
+    : await Promise.all([fetchBroadcasts(page), fetchPersonals(page)]);
   const broadcasts = requireReadData(broadcastsRes.data, broadcastsRes.error);
   const personals = requireReadData(personalsRes.data, personalsRes.error);
 
@@ -50,6 +78,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         push ডিভাইস: মোট {devTotal} · গত ৩০ দিনে সক্রিয় {devActive} · লগইন করা {devSignedIn} · অতিথি {devTotal - devSignedIn}
       </p>
       <NotificationsManager broadcasts={broadcasts as never} personals={personals as never} tab={tab} reports={reports} retryAt={retryAt} />
+      <AdminPagination basePath="/notifications" currentPage={page} totalItems={totalItems} pageSize={ADMIN_PAGE_SIZE} query={{ tab: searchParams.tab }} />
     </div>
   );
 }
