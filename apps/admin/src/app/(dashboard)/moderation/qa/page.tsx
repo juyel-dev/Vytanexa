@@ -1,5 +1,6 @@
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
+import { requireReadCount, requireReadData } from '@/lib/admin-read';
 import { QuestionsQueue } from '@/components/moderation/QuestionsQueue';
 
 export const dynamic = 'force-dynamic';
@@ -24,24 +25,25 @@ export default async function QuestionsModerationPage({ searchParams }: { search
   const counts = { pending: 0, approved: 0, rejected: 0 };
   await Promise.all(
     statuses.map(async (s) => {
-      const { count } = await supabase
+      const { count, error } = await supabase
         .from('questions')
         .select('id', { count: 'exact', head: true })
         .eq('status', s as never)
         .is('deleted_at', null);
-      counts[s as keyof typeof counts] = count ?? 0;
+      counts[s as keyof typeof counts] = requireReadCount(count, error);
     })
   );
 
-  const { data: questions } = await supabase
+  const questionsRes = await supabase
     .from('questions')
     .select('id, title, body, category_id, is_anonymous, author_name, upvote_count, answer_count, status, created_at')
     .eq('status', tab as never)
     .is('deleted_at', null)
     .order('created_at', { ascending: tab === 'pending' })
     .limit(100);
+  const questions = requireReadData(questionsRes.data, questionsRes.error);
 
-  const rows = (questions ?? []) as {
+  const rows = questions as {
     id: string;
     title: string;
     body: string | null;
@@ -57,8 +59,9 @@ export default async function QuestionsModerationPage({ searchParams }: { search
   const catIds = [...new Set(rows.map((r) => r.category_id).filter(Boolean) as string[])];
   const catMap = new Map<string, string>();
   if (catIds.length > 0) {
-    const { data: cats } = await supabase.from('categories').select('id, name_translations').in('id', catIds);
-    for (const c of cats ?? []) {
+    const catsRes = await supabase.from('categories').select('id, name_translations').in('id', catIds);
+    const cats = requireReadData(catsRes.data, catsRes.error);
+    for (const c of cats) {
       const t = (c as { name_translations: { bn?: string; en?: string } | null }).name_translations;
       catMap.set((c as { id: string }).id, (t?.bn || t?.en || '—') as string);
     }

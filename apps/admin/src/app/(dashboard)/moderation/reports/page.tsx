@@ -1,5 +1,6 @@
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
+import { requireReadCount, requireReadData } from '@/lib/admin-read';
 import { ReportsQueue } from '@/components/moderation/ReportsQueue';
 
 export const dynamic = 'force-dynamic';
@@ -30,19 +31,20 @@ export default async function ReportsModerationPage({ searchParams }: { searchPa
   const counts = { open: 0, resolved: 0, dismissed: 0 };
   await Promise.all(
     statuses.map(async (s) => {
-      const { count } = await supabase.from('data_reports').select('id', { count: 'exact', head: true }).eq('status', s as never);
-      counts[s as keyof typeof counts] = count ?? 0;
+      const { count, error } = await supabase.from('data_reports').select('id', { count: 'exact', head: true }).eq('status', s as never);
+      counts[s as keyof typeof counts] = requireReadCount(count, error);
     })
   );
 
-  const { data: reports } = await supabase
+  const reportsRes = await supabase
     .from('data_reports')
     .select('id, entity_type, entity_id, reason, detail, status, created_at')
     .eq('status', tab as never)
     .order('created_at', { ascending: tab === 'open' })
     .limit(100);
+  const reports = requireReadData(reportsRes.data, reportsRes.error);
 
-  const rows = (reports ?? []) as {
+  const rows = reports as {
     id: string;
     entity_type: string;
     entity_id: string;
@@ -58,16 +60,18 @@ export default async function ReportsModerationPage({ searchParams }: { searchPa
   const nameMap = new Map<string, string>();
   const hrefMap = new Map<string, string>();
   if (doctorIds.length > 0) {
-    const { data: docs } = await supabase.from('doctors').select('id, name_translations, slug').in('id', doctorIds);
-    for (const d of docs ?? []) {
+    const docsRes = await supabase.from('doctors').select('id, name_translations, slug').in('id', doctorIds);
+    const docs = requireReadData(docsRes.data, docsRes.error);
+    for (const d of docs) {
       const t = (d as { name_translations: { bn?: string; en?: string } | null }).name_translations;
       nameMap.set((d as { id: string }).id, (t?.bn || t?.en || (d as { slug: string }).slug) as string);
       hrefMap.set((d as { id: string }).id, `/doctors/${(d as { id: string }).id}`);
     }
   }
   if (hospitalIds.length > 0) {
-    const { data: hosps } = await supabase.from('hospitals').select('id, name_translations, slug').in('id', hospitalIds);
-    for (const h of hosps ?? []) {
+    const hospsRes = await supabase.from('hospitals').select('id, name_translations, slug').in('id', hospitalIds);
+    const hosps = requireReadData(hospsRes.data, hospsRes.error);
+    for (const h of hosps) {
       const t = (h as { name_translations: { bn?: string; en?: string } | null }).name_translations;
       nameMap.set((h as { id: string }).id, (t?.bn || t?.en || (h as { slug: string }).slug) as string);
       hrefMap.set((h as { id: string }).id, `/hospitals/${(h as { id: string }).id}`);
