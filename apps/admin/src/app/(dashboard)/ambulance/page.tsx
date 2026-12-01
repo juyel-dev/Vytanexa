@@ -20,12 +20,12 @@ export default async function AmbulancePage() {
 
   // resolve location/hospital names for display
   const locMap = new Map<string, string>();
-  for (const l of locations ?? []) {
+  for (const l of locations) {
     const t = (l as { name_translations: { bn?: string; en?: string } | null; slug: string }).name_translations;
     locMap.set((l as { id: string }).id, (t?.bn || t?.en || (l as { slug: string }).slug) as string);
   }
   const hospMap = new Map<string, string>();
-  for (const h of hospitals ?? []) {
+  for (const h of hospitals) {
     const t = (h as { name_translations: { bn?: string; en?: string } | null; slug: string }).name_translations;
     hospMap.set((h as { id: string }).id, (t?.bn || t?.en || (h as { slug: string }).slug) as string);
   }
