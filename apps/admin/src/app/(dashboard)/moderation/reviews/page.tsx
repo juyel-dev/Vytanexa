@@ -1,5 +1,6 @@
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
+import { requireReadCount, requireReadData } from '@/lib/admin-read';
 import { ReviewsQueue } from '@/components/moderation/ReviewsQueue';
 
 export const dynamic = 'force-dynamic';
@@ -27,24 +28,25 @@ export default async function ReviewsModerationPage({ searchParams }: { searchPa
   const counts = { pending: 0, approved: 0, rejected: 0 };
   await Promise.all(
     statuses.map(async (s) => {
-      const { count } = await supabase
+      const { count, error } = await supabase
         .from('reviews')
         .select('id', { count: 'exact', head: true })
         .eq('status', s as never)
         .is('deleted_at', null);
-      counts[s as keyof typeof counts] = count ?? 0;
+      counts[s as keyof typeof counts] = requireReadCount(count, error);
     })
   );
 
-  const { data: reviews } = await supabase
+  const reviewsRes = await supabase
     .from('reviews')
     .select('id, entity_type, entity_id, reviewer_name, rating, review_text, admin_reply, status, created_at')
     .eq('status', tab as never)
     .is('deleted_at', null)
     .order('created_at', { ascending: tab === 'pending' })
     .limit(100);
+  const reviews = requireReadData(reviewsRes.data, reviewsRes.error);
 
-  const rows = (reviews ?? []) as {
+  const rows = reviews as {
     id: string;
     entity_type: 'doctor' | 'hospital';
     entity_id: string;
@@ -62,16 +64,18 @@ export default async function ReviewsModerationPage({ searchParams }: { searchPa
   const nameMap = new Map<string, string>();
   const slugMap = new Map<string, string>();
   if (doctorIds.length > 0) {
-    const { data: docs } = await supabase.from('doctors').select('id, name_translations, slug').in('id', doctorIds);
-    for (const d of docs ?? []) {
+    const docsRes = await supabase.from('doctors').select('id, name_translations, slug').in('id', doctorIds);
+    const docs = requireReadData(docsRes.data, docsRes.error);
+    for (const d of docs) {
       const t = (d as { name_translations: { bn?: string; en?: string } | null }).name_translations;
       nameMap.set((d as { id: string }).id, (t?.bn || t?.en || (d as { slug: string }).slug) as string);
       slugMap.set((d as { id: string }).id, `/doctors/${(d as { id: string }).id}`);
     }
   }
   if (hospitalIds.length > 0) {
-    const { data: hosps } = await supabase.from('hospitals').select('id, name_translations, slug').in('id', hospitalIds);
-    for (const h of hosps ?? []) {
+    const hospsRes = await supabase.from('hospitals').select('id, name_translations, slug').in('id', hospitalIds);
+    const hosps = requireReadData(hospsRes.data, hospsRes.error);
+    for (const h of hosps) {
       const t = (h as { name_translations: { bn?: string; en?: string } | null }).name_translations;
       nameMap.set((h as { id: string }).id, (t?.bn || t?.en || (h as { slug: string }).slug) as string);
       slugMap.set((h as { id: string }).id, `/hospitals/${(h as { id: string }).id}`);
