@@ -82,3 +82,11 @@ Besides auditing, ChatGPT may implement issues labeled `for:chatgpt-dev` (or any
 - Migrations: write the file and its pgTAP test, never apply live (the lead applies after merge). No secrets, no workflow or settings changes.
 - Needs a token with **Contents: write** limited to non-`main` branches and **Pull requests: write**. If the connector cannot create branches or PRs, stop and say so in the issue instead of working around it.
 - Audit independence: ChatGPT should not review its own PR. The lead reviews all PRs.
+
+### 8.1 ChatGPT's Vercel and Supabase access
+
+ChatGPT also has Vercel and Supabase connectors. Use them for evidence and verification, not as a second writer:
+
+- **Allowed (read-only):** Vercel deployments, build and runtime logs, preview URLs; Supabase `get_advisors`, `list_tables`, `list_migrations`, `get_logs`/`query_logs`, and `SELECT` queries (policies, grants, row counts). Use previews and logs to verify PRs and to turn "assumed" findings into "verified". Never paste secrets, keys or personal data from query results into issues or PRs.
+- **Not allowed:** `apply_migration`, DDL or any write SQL on the live project, Vercel env var or project changes, promotions, rollbacks, domain changes. The lead is the single writer for the live database and deployments so the migration ledger and production never diverge.
+- If a fix needs a live change, say so in the PR; the lead applies it after merge.
