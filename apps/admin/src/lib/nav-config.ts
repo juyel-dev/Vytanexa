@@ -51,6 +51,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/moderation/reviews', labelKey: 'nav.reviews', icon: '⭐', badgeCount: 0 },
       { href: '/moderation/qa', labelKey: 'nav.qa', icon: '💬', badgeCount: 0 },
+      { href: '/moderation/answers', labelKey: 'nav.answers', icon: '✍️', badgeCount: 0 },
       { href: '/moderation/reports', labelKey: 'nav.reports', icon: '🚩', badgeCount: 0 },
     ],
   },
