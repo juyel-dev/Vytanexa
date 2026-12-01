@@ -17,6 +17,7 @@ import {
   FlaskConical,
   Globe,
   Heart,
+  Info,
   HelpCircle,
   Languages,
   LogOut,
@@ -174,7 +175,7 @@ export function MorePageClient({
       <MenuSection title={t('sections.healthcare')}>
         <MenuRow href="/symptoms" icon={Stethoscope} label={t('symptoms')} />
         <MenuRow href="/health/lab-tests" icon={FlaskConical} label={t('labTests')} />
-        <MenuRow href="/health/blood-services" icon={Droplet} label={tEmergencyLabel(t)} />
+        <MenuRow href="/health/blood-services" icon={Droplet} label={t('bloodServices')} />
         <MenuRow href="/emergency" icon={Siren} label={t('emergencyServices')} />
       </MenuSection>
 
@@ -204,7 +205,7 @@ export function MorePageClient({
           {aboutPage && (
             <MenuRow
               href={'/page/' + aboutPage.slug}
-              icon={InfoIcon}
+              icon={Info}
               label={t('aboutVytanexa')}
             />
           )}
@@ -404,10 +405,3 @@ function MenuRow({
   );
 }
 
-function tEmergencyLabel(t: ReturnType<typeof useT<'more'>>) {
-  return t('bloodServices');
-}
-
-function InfoIcon(props: React.ComponentProps<typeof Globe>) {
-  return <Globe {...props} />;
-}
