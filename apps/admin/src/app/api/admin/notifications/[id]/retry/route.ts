@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { retryPush } from '@/lib/notification-dispatch';
 
@@ -11,7 +11,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** POST /api/admin/notifications/[id]/retry — re-send push only to devices that failed or were skipped. */
 export async function POST(_req: Request, { params }: { params: { id: string } }) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   if (!UUID.test(params.id)) return NextResponse.json({ error: 'invalid_id' }, { status: 400 });
   const supabase = createServiceRoleClient();
 

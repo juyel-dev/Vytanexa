@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { planUpdateSchema } from '@/lib/validations/subscriptions';
 
@@ -9,7 +9,9 @@ import { planUpdateSchema } from '@/lib/validations/subscriptions';
  * PATCH /api/admin/subscription-plans/[id] — super_admin only.
  */
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  const session = await requireRole('super_admin');
+  const guard = await requireRoleApi('super_admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const parsed = planUpdateSchema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
   const body = parsed.data;

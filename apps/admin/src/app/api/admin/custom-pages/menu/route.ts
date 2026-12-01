@@ -2,7 +2,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 
 const schema = z.object({
@@ -15,7 +15,9 @@ const schema = z.object({
  * Gate: super_admin. Only custom_pages with is_published handling is client-side; this just persists order/visibility.
  */
 export async function POST(request: Request) {
-  const session = await requireRole('super_admin');
+  const guard = await requireRoleApi('super_admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: 'অবৈধ ডেটা' }, { status: 400 });
   const { orderedIds, visibility } = parsed.data;

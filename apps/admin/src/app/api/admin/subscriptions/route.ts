@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { subscriptionCreateSchema } from '@/lib/validations/subscriptions';
 
@@ -10,7 +10,9 @@ import { subscriptionCreateSchema } from '@/lib/validations/subscriptions';
  * Handles one live subscription per entity (uq_subs_one_active).
  */
 export async function POST(request: Request) {
-  const session = await requireRole('super_admin');
+  const guard = await requireRoleApi('super_admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const parsed = subscriptionCreateSchema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
   const body = parsed.data;

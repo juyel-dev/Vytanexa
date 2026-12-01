@@ -1,12 +1,14 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { adCreateSchema } from '@/lib/validations/subscriptions';
 
 export async function POST(request: Request) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const parsed = adCreateSchema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
   const body = parsed.data;

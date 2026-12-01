@@ -1,14 +1,16 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { customPageUpdateSchema } from '@/lib/validations/custom-pages';
 import { slugify } from '@/lib/location-utils';
 import { sanitizeCustomPageBlocks } from '@/lib/sanitize-html';
 
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const parsed = customPageUpdateSchema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
   const body = parsed.data;
@@ -51,7 +53,9 @@ export async function PATCH(request: Request, { params }: { params: { id: string
 }
 
 export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const supabase = createServiceRoleClient();
   const id = params.id;
   const { data: existing } = await supabase.from('custom_pages').select('id, title').eq('id', id).is('deleted_at', null).maybeSingle();

@@ -1,14 +1,16 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { hospitalUpdateSchema } from '@/lib/validations/hospitals';
 import { hospitalSlugBase } from '@/lib/hospital-utils';
 import { slugify } from '@/lib/location-utils';
 
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const parsed = hospitalUpdateSchema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
   const body = parsed.data;
@@ -67,7 +69,9 @@ export async function PATCH(request: Request, { params }: { params: { id: string
 }
 
 export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const supabase = createServiceRoleClient();
   const id = params.id;
   const { data: existing } = await supabase.from('hospitals').select('id, slug').eq('id', id).is('deleted_at', null).maybeSingle();

@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { doctorCreateSchema } from '@/lib/validations/doctors';
 import { doctorSlugBase } from '@/lib/doctor-utils';
@@ -14,7 +14,9 @@ import { doctorSlugBase } from '@/lib/doctor-utils';
  * first wins and the rest are coerced to false (operator-friendly).
  */
 export async function POST(request: Request) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const parsed = doctorCreateSchema.safeParse(await request.json());
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });

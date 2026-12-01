@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { locationCreateSchema } from '@/lib/validations/locations';
 import {
@@ -20,7 +20,7 @@ function expectedParentType(type: LocationType): LocationType | null {
 
 /**
  * POST /api/admin/locations — create a location (A04).
- * Gate: admin/super_admin via requireRole('admin') — editors/moderators
+ * Gate: admin/super_admin via requireRoleApi('admin') — editors/moderators
  * cannot mutate the entity tree.
  *
  * Enforces (defense in depth, mirroring the DB CHECK constraint):
@@ -30,7 +30,9 @@ function expectedParentType(type: LocationType): LocationType | null {
  * - slug is unique (auto-generated from bn/en name if omitted)
  */
 export async function POST(request: Request) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const parsed = locationCreateSchema.safeParse(await request.json());
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
