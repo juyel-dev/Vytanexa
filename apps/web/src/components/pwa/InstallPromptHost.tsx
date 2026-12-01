@@ -39,14 +39,17 @@ import {
   writeLease,
 } from '@/lib/install-prompt-lease';
 import { InstallStepsSheet } from './InstallStepsSheet';
-import { InstallConfirmRibbon, InstallRibbon } from './InstallRibbon';
+import { InstallRibbon } from './InstallRibbon';
+import { useGuidePrompt } from '@/components/guide/GuidePromptProvider';
 import { useInstall } from './useInstall';
 
 const CHANNEL_NAME = 'vytanexa-install-prompt-v3';
 const QUIET_MS = 8_000;
 /** The ribbon never auto-hides in under this once the user pauses on it. */
 const MIN_RESUME_MS = 3_000;
-type Phase = 'hidden' | 'entering' | 'visible' | 'confirm' | 'leaving';
+type Phase = 'hidden' | 'entering' | 'visible' | 'leaving';
+/** Shown for this long after Later, once the ribbon has retracted (general guide prompt). */
+const LATER_GUIDE_MS = 1_800;
 
 function makeId(): string {
   try {
@@ -90,6 +93,7 @@ export function InstallPromptHost() {
   const isInstalled = useUiStore((s) => s.isInstalled);
   const setInstallRibbonActive = useUiStore((s) => s.setInstallRibbonActive);
   const { canInstall, install, stepsOpen, closeSteps } = useInstall();
+  const { showGuidePrompt } = useGuidePrompt();
 
   const [phase, setPhase] = useState<Phase>('hidden');
   const [paused, setPaused] = useState(false);
@@ -105,6 +109,13 @@ export function InstallPromptHost() {
   const currentRouteRef = useRef(pathname);
   const lastPersistAtRef = useRef(0);
   const remainingMsRef = useRef(RIBBON_AUTO_HIDE_MS);
+  /** Set by Later: show the guide only after the ribbon has fully retracted. */
+  const guideAfterLeaveRef = useRef(false);
+  // Read through refs so a changing `t`/`showGuidePrompt` identity never restarts the exit timer.
+  const showGuideRef = useRef(showGuidePrompt);
+  showGuideRef.current = showGuidePrompt;
+  const reminderRef = useRef('');
+  reminderRef.current = t('reminder');
   const userActiveUntilRef = useRef(0);
   const liveRef = useRef({ pathname, updateAvailable, isInstalled, canInstall, stepsOpen });
   liveRef.current = { pathname, updateAvailable, isInstalled, canInstall, stepsOpen };
@@ -158,6 +169,8 @@ export function InstallPromptHost() {
   }, [phase, pathname]);
 
   const setPhaseSafe = useCallback((next: Phase) => {
+    // A new ribbon cycle cancels a pending guide from an earlier Later.
+    if (next === 'entering') guideAfterLeaveRef.current = false;
     phaseRef.current = next;
     setPhase(next);
   }, []);
@@ -179,7 +192,7 @@ export function InstallPromptHost() {
 
   const suspendWithoutOutcome = useCallback(() => {
     const phaseNow = phaseRef.current;
-    if (phaseNow === 'hidden' || phaseNow === 'leaving' || phaseNow === 'confirm') return;
+    if (phaseNow === 'hidden' || phaseNow === 'leaving') return;
     const current = stateRef.current;
     if (current.currentVisitId && current.lastPromptVisitId === current.currentVisitId) {
       writeState({ ...current, lastPromptVisitId: null });
@@ -193,10 +206,13 @@ export function InstallPromptHost() {
     setPhaseSafe('leaving');
   }, [setPhaseSafe, writeState]);
 
-  const recordLaterAndConfirm = useCallback(() => {
+  // Later: record the explicit decline exactly as before, then retract the
+  // ribbon. The reminder is a separate guide prompt shown after the exit.
+  const recordLaterAndLeave = useCallback(() => {
     if (phaseRef.current !== 'visible') return;
     writeState(recordExplicitDecline(stateRef.current, Date.now()));
-    setPhaseSafe('confirm');
+    guideAfterLeaveRef.current = true;
+    setPhaseSafe('leaving');
   }, [setPhaseSafe, writeState]);
 
   // Keep the engine active across the app so meaningful visits and active time
@@ -430,21 +446,27 @@ export function InstallPromptHost() {
   }, [phase, paused, recordIgnoredAndClose]);
 
   useEffect(() => {
-    if (phase !== 'confirm') return;
-    const timer = window.setTimeout(() => setPhaseSafe('leaving'), 1_500);
-    return () => window.clearTimeout(timer);
-  }, [phase, setPhaseSafe]);
-
-  useEffect(() => {
     if (phase !== 'leaving') return;
     const timer = window.setTimeout(() => {
       setPhaseSafe('hidden');
       releaseLease();
+      // The ribbon is gone and its lease released: now show the general guide.
+      if (guideAfterLeaveRef.current) {
+        guideAfterLeaveRef.current = false;
+        if (!isStandalone() && !liveRef.current.isInstalled) {
+          showGuideRef.current({
+            id: 'install-footer-more',
+            message: reminderRef.current,
+            durationMs: LATER_GUIDE_MS,
+            repeatPolicy: 'always',
+          });
+        }
+      }
     }, 340);
     return () => window.clearTimeout(timer);
   }, [phase, releaseLease, setPhaseSafe]);
 
-  // Renew the tab lease while the ribbon or its short confirmation is visible.
+  // Renew the tab lease while the ribbon is visible.
   useEffect(() => {
     if (phase === 'hidden' || phase === 'leaving') return;
     const timer = window.setInterval(() => {
@@ -462,14 +484,13 @@ export function InstallPromptHost() {
     if (!isInstallRibbonRoute(pathname)) {
       // Leaving the main app (or entering Emergency) closes the ribbon without
       // treating navigation as an explicit decline.
-      if (phaseRef.current === 'confirm') setPhaseSafe('leaving');
-      else recordIgnoredAndClose();
+      recordIgnoredAndClose();
       return;
     }
     if (updateAvailable || isInstalled || stepsOpen) suspendWithoutOutcome();
-  }, [updateAvailable, isInstalled, stepsOpen, pathname, recordIgnoredAndClose, suspendWithoutOutcome, setPhaseSafe]);
+  }, [updateAvailable, isInstalled, stepsOpen, pathname, recordIgnoredAndClose, suspendWithoutOutcome]);
 
-  const handleLater = () => recordLaterAndConfirm();
+  const handleLater = () => recordLaterAndLeave();
 
   const handleInstall = async () => {
     setPhaseSafe('leaving');
@@ -477,17 +498,15 @@ export function InstallPromptHost() {
   };
 
   const isOpen = phase !== 'hidden';
-  const ribbon = phase === 'confirm'
-    ? <InstallConfirmRibbon text={t('reminder')} />
-    : (
-      <InstallRibbon
-        title={t('title')}
-        installLabel={t('install')}
-        laterLabel={t('later')}
-        onInstall={() => void handleInstall()}
-        onLater={handleLater}
-      />
-    );
+  const ribbon = (
+    <InstallRibbon
+      title={t('title')}
+      installLabel={t('install')}
+      laterLabel={t('later')}
+      onInstall={() => void handleInstall()}
+      onLater={handleLater}
+    />
+  );
 
   const animatedRibbon = isOpen ? (
     <div
@@ -498,9 +517,7 @@ export function InstallPromptHost() {
           ? 'motion-safe:animate-ribbon-retract'
           : phase === 'entering'
             ? 'motion-safe:animate-ribbon-drop'
-            : phase === 'confirm'
-              ? 'motion-safe:animate-ribbon-flash'
-              : '')
+            : '')
       }
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -508,9 +525,8 @@ export function InstallPromptHost() {
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
       }}
-      role={phase === 'confirm' ? 'status' : 'region'}
-      aria-label={phase === 'confirm' ? undefined : t('title')}
-      aria-live={phase === 'confirm' ? 'polite' : undefined}
+      role="region"
+      aria-label={t('title')}
     >
       {ribbon}
     </div>

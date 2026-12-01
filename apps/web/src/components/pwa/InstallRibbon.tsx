@@ -54,17 +54,3 @@ export function InstallRibbon({
     </TornRibbon>
   );
 }
-
-/** Button-less confirmation ribbon shown briefly after an explicit Later. */
-export function InstallConfirmRibbon({ text }: { text: string }) {
-  return (
-    <TornRibbon className="h-[54px]">
-      <div className={ROW + ' justify-center'}>
-        <Lead />
-        <span className="min-w-0 truncate font-sans text-[12.5px] font-semibold tracking-tight sm:text-[13px]">
-          {text}
-        </span>
-      </div>
-    </TornRibbon>
-  );
-}
