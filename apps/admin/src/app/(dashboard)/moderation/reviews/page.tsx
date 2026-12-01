@@ -2,10 +2,12 @@ import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireReadCount, requireReadData } from '@/lib/admin-read';
 import { ReviewsQueue } from '@/components/moderation/ReviewsQueue';
+import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
+import { AdminPagination } from '@/components/ui/AdminPagination';
 
 export const dynamic = 'force-dynamic';
 
-type SP = { status?: string };
+type SP = { status?: string; page?: string };
 
 /**
  * Reviews Moderation — ADMIN-PANEL-SPEC.md A03 unified moderation
@@ -37,13 +39,16 @@ export default async function ReviewsModerationPage({ searchParams }: { searchPa
     })
   );
 
+  const page = clampAdminPage(parseAdminPage(searchParams.page), counts[tab as keyof typeof counts]);
+  const range = getAdminPageRange(page);
   const reviewsRes = await supabase
     .from('reviews')
     .select('id, entity_type, entity_id, reviewer_name, rating, review_text, admin_reply, status, created_at')
     .eq('status', tab as never)
     .is('deleted_at', null)
     .order('created_at', { ascending: tab === 'pending' })
-    .limit(100);
+    .order('id', { ascending: true })
+    .range(range.from, range.to);
   const reviews = requireReadData(reviewsRes.data, reviewsRes.error);
 
   const rows = reviews as {
@@ -88,5 +93,10 @@ export default async function ReviewsModerationPage({ searchParams }: { searchPa
     entity_href: slugMap.get(r.entity_id) ?? '#',
   }));
 
-  return <ReviewsQueue reviews={enriched} tab={tab} counts={counts} />;
+  return (
+    <div className="flex flex-col gap-4">
+      <ReviewsQueue reviews={enriched} tab={tab} counts={counts} />
+      <AdminPagination basePath="/moderation/reviews" currentPage={page} totalItems={counts[tab as keyof typeof counts]} pageSize={ADMIN_PAGE_SIZE} query={{ status: searchParams.status }} />
+    </div>
+  );;
 }
