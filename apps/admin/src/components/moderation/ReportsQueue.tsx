@@ -43,7 +43,7 @@ export function ReportsQueue({
 
   useEffect(() => {
     setSelected(new Set());
-  }, [answers]);
+  }, [reports]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkConfirm, setBulkConfirm] = useState<'resolved' | 'dismissed' | null>(null);
