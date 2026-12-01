@@ -13,15 +13,17 @@ import { createServiceRoleClient } from './supabase/service-role';
  */
 export async function getModerationBadgeCounts(): Promise<Record<string, number>> {
   const supabase = createServiceRoleClient();
-  const [reviews, questions, reports] = await Promise.all([
+  const [reviews, questions, answers, reports] = await Promise.all([
     supabase.from('reviews').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('deleted_at', null),
     supabase.from('questions').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('deleted_at', null),
+    supabase.from('answers').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('deleted_at', null),
     supabase.from('data_reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
   ]);
 
   return {
     '/moderation/reviews': reviews.count ?? 0,
     '/moderation/qa': questions.count ?? 0,
+    '/moderation/answers': answers.count ?? 0,
     '/moderation/reports': reports.count ?? 0,
   };
 }
