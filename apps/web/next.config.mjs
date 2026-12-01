@@ -25,6 +25,16 @@ const withSerwist = withSerwistInit({
 });
 
 /** @type {import('next').NextConfig} */
+const SECURITY_HEADERS = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  // Full CSP needs per-request nonces for Next inline scripts; until then only
+  // the framing directive is enforced (clickjacking), see issue "security headers".
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)' },
+];
+
 const nextConfig = {
   reactStrictMode: true,
   images: {
@@ -52,6 +62,7 @@ const nextConfig = {
   // PWA: see withSerwist above + src/app/sw.ts.
   async headers() {
     return [
+      { source: '/:path*', headers: SECURITY_HEADERS },
       {
         // The worker script must never be HTTP-cached, or a new deploy's
         // service worker would not be picked up (browser update check).
