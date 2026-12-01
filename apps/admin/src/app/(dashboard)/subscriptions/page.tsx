@@ -18,8 +18,8 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
   const subs = requireReadData(subsRes.data, subsRes.error);
 
   // enrich subscriptions with entity names
-  const doctorIds = (subs ?? []).filter((s) => (s as { entity_type: string }).entity_type === 'doctor').map((s) => (s as { entity_id: string }).entity_id);
-  const hospitalIds = (subs ?? []).filter((s) => (s as { entity_type: string }).entity_type === 'hospital').map((s) => (s as { entity_id: string }).entity_id);
+  const doctorIds = subs.filter((s) => (s as { entity_type: string }).entity_type === 'doctor').map((s) => (s as { entity_id: string }).entity_id);
+  const hospitalIds = subs.filter((s) => (s as { entity_type: string }).entity_type === 'hospital').map((s) => (s as { entity_id: string }).entity_id);
   const nameMap = new Map<string, string>();
   if (doctorIds.length > 0) {
     const docsRes = await supabase.from('doctors').select('id, name_translations, slug').in('id', doctorIds);
@@ -49,7 +49,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
         <h1 className="text-admin-h1 text-neutral-900">সাবস্ক্রিপশন</h1>
         <p className="mt-1 text-admin-body text-neutral-500">প্ল্যান ও সক্রিয় সাবস্ক্রিপশন — super_admin।</p>
       </div>
-      <SubscriptionsManager plans={(plans ?? []) as never} subscriptions={enrichedSubs as never} tab={tab} />
+      <SubscriptionsManager plans={plans as never} subscriptions={enrichedSubs as never} tab={tab} />
     </div>
   );
 }
