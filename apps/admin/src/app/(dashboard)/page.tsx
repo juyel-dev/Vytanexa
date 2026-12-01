@@ -1,4 +1,5 @@
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
+import { requireReadCount, requireReadData } from '@/lib/admin-read';
 import { requireAdmin } from '@/lib/supabase/auth-verify';
 import { AttentionCards } from '@/components/dashboard/AttentionCards';
 import { RecentActivity } from '@/components/dashboard/RecentActivity';
@@ -61,16 +62,16 @@ export default async function DashboardPage() {
   ]);
 
   const pending = {
-    reviews: reviewsRes.count ?? 0,
-    qa: qaRes.count ?? 0,
-    reports: reportsRes.count ?? 0,
-    leads: leadsRes.count ?? 0,
+    reviews: requireReadCount(reviewsRes.count, reviewsRes.error),
+    qa: requireReadCount(qaRes.count, qaRes.error),
+    reports: requireReadCount(reportsRes.count, reportsRes.error),
+    leads: requireReadCount(leadsRes.count, leadsRes.error),
   };
   const totals = {
-    doctors: doctorsRes.count ?? 0,
-    hospitals: hospitalsRes.count ?? 0,
+    doctors: requireReadCount(doctorsRes.count, doctorsRes.error),
+    hospitals: requireReadCount(hospitalsRes.count, hospitalsRes.error),
   };
-  const activity = auditRes.data ?? [];
+  const activity = requireReadData(auditRes.data, auditRes.error);
 
   return (
     <div className="flex flex-col gap-6">
