@@ -1,14 +1,29 @@
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireReadData } from '@/lib/admin-read';
+import { requireReadCount, requireReadData } from '@/lib/admin-read';
+import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
+import { AdminPagination } from '@/components/ui/AdminPagination';
 import { AdsManager } from '@/components/ads/AdsManager';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdsPage() {
+export default async function AdsPage({ searchParams }: { searchParams: { page?: string } }) {
   await requireRole('admin');
   const supabase = createServiceRoleClient();
-  const adsRes = await supabase.from('ads').select('id, placement, sponsor_name, image_url, target_url, display_order, start_date, end_date, is_active, created_at').is('deleted_at', null).order('display_order').limit(100);
+  const fetchAds = (page: number) => {
+    const range = getAdminPageRange(page);
+    return supabase.from('ads')
+      .select('id, placement, sponsor_name, image_url, target_url, display_order, start_date, end_date, is_active, created_at', { count: 'exact' })
+      .is('deleted_at', null)
+      .order('display_order', { ascending: true })
+      .order('id', { ascending: true })
+      .range(range.from, range.to);
+  };
+  const requestedPage = parseAdminPage(searchParams.page);
+  const firstAdsRes = await fetchAds(requestedPage);
+  const adsCount = requireReadCount(firstAdsRes.count, firstAdsRes.error);
+  const page = clampAdminPage(requestedPage, adsCount);
+  const adsRes = page === requestedPage ? firstAdsRes : await fetchAds(page);
   const ads = requireReadData(adsRes.data, adsRes.error);
 
   // Fetch analytics counts per ad (impressions/clicks).
@@ -39,6 +54,7 @@ export default async function AdsPage() {
         <p className="mt-1 text-admin-body text-neutral-500">প্লেসমেন্ট, তারিখ পরিসীমা ও সক্রিয় টগল — `ads` টেবিল super_admin নয়, admin-ও পারে।</p>
       </div>
       <AdsManager ads={enriched as never} />
+      <AdminPagination basePath="/ads" currentPage={page} totalItems={adsCount} pageSize={ADMIN_PAGE_SIZE} />
     </div>
   );
 }

@@ -2,10 +2,12 @@ import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireReadCount, requireReadData } from '@/lib/admin-read';
 import { ReportsQueue } from '@/components/moderation/ReportsQueue';
+import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
+import { AdminPagination } from '@/components/ui/AdminPagination';
 
 export const dynamic = 'force-dynamic';
 
-type SP = { status?: string };
+type SP = { status?: string; page?: string };
 
 /**
  * Data Reports Moderation — ADMIN-PANEL-SPEC.md A03 unified pattern,
@@ -36,12 +38,15 @@ export default async function ReportsModerationPage({ searchParams }: { searchPa
     })
   );
 
+  const page = clampAdminPage(parseAdminPage(searchParams.page), counts[tab as keyof typeof counts]);
+  const range = getAdminPageRange(page);
   const reportsRes = await supabase
     .from('data_reports')
     .select('id, entity_type, entity_id, reason, detail, status, created_at')
     .eq('status', tab as never)
     .order('created_at', { ascending: tab === 'open' })
-    .limit(100);
+    .order('id', { ascending: true })
+    .range(range.from, range.to);
   const reports = requireReadData(reportsRes.data, reportsRes.error);
 
   const rows = reports as {
@@ -84,5 +89,10 @@ export default async function ReportsModerationPage({ searchParams }: { searchPa
     entity_href: hrefMap.get(r.entity_id) ?? '#',
   }));
 
-  return <ReportsQueue reports={enriched} tab={tab} counts={counts} />;
+  return (
+    <div className="flex flex-col gap-4">
+      <ReportsQueue reports={enriched} tab={tab} counts={counts} />
+      <AdminPagination basePath="/moderation/reports" currentPage={page} totalItems={counts[tab as keyof typeof counts]} pageSize={ADMIN_PAGE_SIZE} query={{ status: searchParams.status }} />
+    </div>
+  );
 }

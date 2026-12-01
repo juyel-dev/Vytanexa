@@ -1,20 +1,34 @@
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireReadData } from '@/lib/admin-read';
+import { requireReadCount, requireReadData } from '@/lib/admin-read';
 import { SubscriptionsManager } from '@/components/subscriptions/SubscriptionsManager';
+import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
+import { AdminPagination } from '@/components/ui/AdminPagination';
 
 export const dynamic = 'force-dynamic';
 
-export default async function SubscriptionsPage({ searchParams }: { searchParams: { tab?: string } }) {
+export default async function SubscriptionsPage({ searchParams }: { searchParams: { tab?: string; page?: string } }) {
   await requireRole('super_admin');
   const supabase = createServiceRoleClient();
   const tab = searchParams.tab === 'entities' ? 'entities' : 'plans';
 
-  const [plansRes, subsRes] = await Promise.all([
+  const fetchSubscriptions = (page: number) => {
+    const range = getAdminPageRange(page);
+    return supabase.from('subscriptions')
+      .select('id, entity_type, entity_id, plan_id, status, expires_at, created_at, subscription_plans(tier, name_translations)', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(range.from, range.to);
+  };
+  const requestedPage = tab === 'entities' ? parseAdminPage(searchParams.page) : 1;
+  const [plansRes, firstSubsRes] = await Promise.all([
     supabase.from('subscription_plans').select('id, tier, name_translations, applies_to, price_monthly, price_yearly, benefits, is_active').order('price_monthly'),
-    supabase.from('subscriptions').select('id, entity_type, entity_id, plan_id, status, expires_at, created_at, subscription_plans(tier, name_translations)').order('created_at', { ascending: false }).limit(100),
+    fetchSubscriptions(requestedPage),
   ]);
   const plans = requireReadData(plansRes.data, plansRes.error);
+  const subscriptionsCount = requireReadCount(firstSubsRes.count, firstSubsRes.error);
+  const page = tab === 'entities' ? clampAdminPage(requestedPage, subscriptionsCount) : 1;
+  const subsRes = page === requestedPage ? firstSubsRes : await fetchSubscriptions(page);
   const subs = requireReadData(subsRes.data, subsRes.error);
 
   // enrich subscriptions with entity names
@@ -50,6 +64,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
         <p className="mt-1 text-admin-body text-neutral-500">প্ল্যান ও সক্রিয় সাবস্ক্রিপশন — super_admin।</p>
       </div>
       <SubscriptionsManager plans={plans as never} subscriptions={enrichedSubs as never} tab={tab} />
+      {tab === 'entities' && <AdminPagination basePath="/subscriptions" currentPage={page} totalItems={subscriptionsCount} pageSize={ADMIN_PAGE_SIZE} query={{ tab: searchParams.tab }} />}
     </div>
   );
 }

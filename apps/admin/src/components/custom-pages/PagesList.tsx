@@ -11,7 +11,7 @@ type PageRow = { id: string; slug: string; title: string; is_published: boolean;
 export function PagesList({ initialPages }: { initialPages: PageRow[] }) {
   const router = useRouter();
   const toast = useToast();
-  const [pages] = useState(initialPages);
+  const pages = initialPages;
   const [showNew, setShowNew] = useState(false);
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
