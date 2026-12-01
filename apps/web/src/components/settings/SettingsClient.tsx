@@ -173,8 +173,8 @@ export function SettingsClient({
         ) : null}
       </Card>
 
-      {/* Terms and Privacy Policy live in More > Support only. This card is
-          just the signed-in data export, so guests don't get an empty card. */}
+      {/* Legal pages live in More > Information & Support. This card only
+          contains the signed-in data export request. */}
       {isSignedIn && (
         <Card id="download-data" title={t('privacy')}>
           <button
