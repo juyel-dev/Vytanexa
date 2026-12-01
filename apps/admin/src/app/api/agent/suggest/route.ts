@@ -7,11 +7,12 @@ import { ALLOWED_ACTIONS, PENDING_STATUS, type EntityType } from '@/lib/moderati
 const TABLE: Record<EntityType, { table: string; softDelete: boolean }> = {
   reviews: { table: 'reviews', softDelete: true },
   questions: { table: 'questions', softDelete: true },
+  answers: { table: 'answers', softDelete: true },
   reports: { table: 'data_reports', softDelete: false },
 };
 
 const schema = z.object({
-  type: z.enum(['reviews', 'questions', 'reports']),
+  type: z.enum(['reviews', 'questions', 'answers', 'reports']),
   suggestions: z
     .array(
       z.object({

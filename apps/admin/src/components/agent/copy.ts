@@ -117,7 +117,7 @@ export const copy = {
     waiting: 'Waiting',
     ready: 'Ready',
     needsData: 'Needs more data',
-    types: { reviews: 'Reviews', questions: 'Questions', reports: 'Data reports' } as const,
+    types: { reviews: 'Reviews', questions: 'Questions', answers: 'Answers', reports: 'Data reports' } as const,
   },
   access: {
     legendTitle: 'How access works',

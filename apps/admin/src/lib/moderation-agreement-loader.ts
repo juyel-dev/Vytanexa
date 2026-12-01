@@ -7,8 +7,8 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { scoreAgreement, type Agreement, type EntityType, type Sample, type SuggestedAction } from '@/lib/moderation-agreement';
 
-const TABLE: Record<EntityType, string> = { reviews: 'reviews', questions: 'questions', reports: 'data_reports' };
-const BULK_ENTITY = ['review_bulk', 'question_bulk', 'data_report_bulk'];
+const TABLE: Record<EntityType, string> = { reviews: 'reviews', questions: 'questions', answers: 'answers', reports: 'data_reports' };
+const BULK_ENTITY = ['review_bulk', 'question_bulk', 'answer_bulk', 'data_report_bulk'];
 const CHUNK = 200;
 const MAX_SUGGESTIONS = 2000;
 

@@ -8,9 +8,9 @@ import { writeAgentAudit } from '@/lib/audit';
  * POST /api/agent/decide — low-risk moderation decisions. Scope: moderate.
  *
  * Body: {
- *   type:    'reviews' | 'questions' | 'reports',
+ *   type:    'reviews' | 'questions' | 'answers' | 'reports',
  *   ids:     uuid[]  (1..50),
- *   action:  reviews/questions → 'approve' | 'reject'
+ *   action:  reviews/questions/answers → 'approve' | 'reject'
  *            reports           → 'resolve' | 'dismiss',
  *   reason:  string (required unless action is 'approve'),
  *   dry_run: boolean (default TRUE — nothing is written)
@@ -25,7 +25,7 @@ import { writeAgentAudit } from '@/lib/audit';
  *   - Every write is audited with actor_type 'agent', the before-state, the
  *     token id and the stated reason.
  */
-type ItemType = 'reviews' | 'questions' | 'reports';
+type ItemType = 'reviews' | 'questions' | 'answers' | 'reports';
 
 type Source = {
   table: string;
@@ -53,6 +53,14 @@ const SOURCES: Record<ItemType, Source> = {
     actions: { approve: 'approved', reject: 'rejected' },
     extraFields: () => ({}),
   },
+  answers: {
+    table: 'answers',
+    pendingStatus: 'pending',
+    softDelete: true,
+    auditEntity: 'answer_bulk',
+    actions: { approve: 'approved', reject: 'rejected' },
+    extraFields: () => ({}),
+  },
   reports: {
     table: 'data_reports',
     pendingStatus: 'open',
@@ -64,7 +72,7 @@ const SOURCES: Record<ItemType, Source> = {
 };
 
 const schema = z.object({
-  type: z.enum(['reviews', 'questions', 'reports']),
+  type: z.enum(['reviews', 'questions', 'answers', 'reports']),
   ids: z.array(z.string().uuid()).min(1).max(50),
   action: z.enum(['approve', 'reject', 'resolve', 'dismiss']),
   reason: z.string().trim().min(5).max(300).optional(),
