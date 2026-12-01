@@ -19,7 +19,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   const personals = requireReadData(personalsRes.data, personalsRes.error);
 
   // Delivery report per already-pushed announcement.
-  const pushedIds = (broadcasts ?? []).filter((b) => b.push_dispatched_at).map((b) => b.id);
+  const pushedIds = broadcasts.filter((b) => b.push_dispatched_at).map((b) => b.id);
   const reports: Record<string, DeliveryReport> = {};
   if (pushedIds.length) {
     const reportRes = await supabase.rpc('push_delivery_summary', { p_ids: pushedIds });
@@ -27,7 +27,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
     for (const id of pushedIds) reports[id] = summarize(rows.filter((r) => r.notification_id === id));
   }
   const retryAt: Record<string, string | null> = {};
-  for (const b of broadcasts ?? []) retryAt[b.id] = (b as { push_retry_at?: string | null }).push_retry_at ?? null;
+  for (const b of broadcasts) retryAt[b.id] = (b as { push_retry_at?: string | null }).push_retry_at ?? null;
 
   // Device overview: counts only, never endpoints or keys.
   const since30 = new Date(Date.now() - 30 * 86_400_000).toISOString();
