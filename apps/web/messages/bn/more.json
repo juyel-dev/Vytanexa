@@ -1,5 +1,4 @@
 {
-  "profile": "প্রোফাইল",
   "symptoms": "উপসর্গ দেখুন",
   "labTests": "ল্যাব টেস্ট",
   "polls": "জরিপ",
@@ -7,8 +6,8 @@
   "terms": "শর্তাবলী",
   "privacyPolicy": "গোপনীয়তা নীতি",
   "signOut": "সাইন আউট",
+  "notificationInbox": "নোটিফিকেশন ইনবক্স",
   "signIn": "সাইন ইন",
-  "welcome": "স্বাগতম, {name}!",
   "guestMode": "অতিথি হিসেবে ব্যবহার করছেন",
   "signOutConfirm": "আপনি কি সাইন আউট করতে চান?",
   "appVersion": "Vytanexa v{version}",

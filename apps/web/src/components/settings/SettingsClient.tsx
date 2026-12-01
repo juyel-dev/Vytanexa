@@ -171,10 +171,10 @@ export function SettingsClient({
         ) : null}
       </Card>
 
-      <Card title={t('privacy')}>
-        <SettingsRow icon="📜" label={t('viewTerms')} href="/page/terms" />
-        <SettingsRow icon="🔐" label={t('viewPrivacyPolicy')} href="/page/privacy" />
-        {isSignedIn && (
+      {/* Terms and Privacy Policy live in More > Support only. This card is
+          just the signed-in data export, so guests don't get an empty card. */}
+      {isSignedIn && (
+        <Card title={t('privacy')}>
           <button
             onClick={handleDataExport}
             disabled={exportSent || exporting}
@@ -185,9 +185,9 @@ export function SettingsClient({
             </span>
             {!exportSent && <ChevronRight className="h-4 w-4 text-neutral-300" />}
           </button>
-        )}
-        {exportFailed && <p className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>}
-      </Card>
+          {exportFailed && <p className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>}
+        </Card>
+      )}
 
       <Card title={t('about')}>
         <div className="flex min-h-[52px] items-center justify-between">
@@ -223,14 +223,12 @@ function SettingsRow({
   icon,
   label,
   value,
-  href,
   onClick,
 }: {
   icon: string;
   label: string;
   value?: string;
-  href?: string;
-  onClick?: () => void;
+  onClick: () => void;
 }) {
   const content = (
     <>
@@ -244,13 +242,6 @@ function SettingsRow({
     </>
   );
 
-  if (href) {
-    return (
-      <Link href={href} className="flex min-h-[52px] items-center justify-between">
-        {content}
-      </Link>
-    );
-  }
   return (
     <button onClick={onClick} className="flex min-h-[52px] w-full items-center justify-between">
       {content}
