@@ -3,32 +3,34 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useResolvedLocale } from '@/lib/i18n-client';
-import { LanguagePills } from './LanguagePills';
 import { UserAvatar } from '@/components/shared/UserAvatar';
 import { InstallStepsSheet } from '@/components/pwa/InstallStepsSheet';
 import { useInstall } from '@/components/pwa/useInstall';
 import { useT } from '@vytanexa/i18n/client';
 import { useAuthMethods } from '@/lib/use-auth-methods';
-import { NotificationBadge } from '@/components/notifications/NotificationBadge';
+import { getInformationSupportGroup } from '@/lib/queries/more-page';
 import {
-  Stethoscope,
-  FlaskConical,
+  CalendarClock,
+  ChevronRight,
   Download,
   Droplet,
-  Siren,
-  Newspaper,
-  HelpCircle,
-  BarChart3,
+  FlaskConical,
   Globe,
+  Heart,
+  HelpCircle,
   Languages,
   LogOut,
-  Settings,
-  Bell,
+  MapPin,
   MessageCircle,
+  Newspaper,
   ScrollText,
   ShieldCheck,
-  ChevronRight,
+  Siren,
+  Star,
+  Stethoscope,
+  Trash2,
+  UserRound,
+  BarChart3,
 } from 'lucide-react';
 
 type MenuIconKey = keyof typeof CUSTOM_PAGE_ICONS;
@@ -40,12 +42,11 @@ type CurrentUserView = {
 } | null;
 
 type CustomPageLink = { slug: string; title: string; menu_icon: string | null };
+type InformationSupportPage = CustomPageLink;
 
 const APP_VERSION = '1.0.0';
 
-/** Admin's `menu_icon` is free text: a Lucide key OR an emoji (the admin
- *  Menu Manager previews it as an emoji). The web used to ignore emoji and
- *  show a generic globe for every custom page. */
+/** Admin's menu_icon is free text: a Lucide key OR an emoji. */
 function resolveMenuIcon(menuIcon: string | null): {
   icon?: React.ComponentType<{ className?: string }>;
   emoji?: string;
@@ -56,23 +57,44 @@ function resolveMenuIcon(menuIcon: string | null): {
   return value.length <= 8 ? { emoji: value } : { icon: Globe };
 }
 
-/**
- * More Page — VYTANEXA-BLUEPRINT.md § S16. Grouped sections exactly
- * per the spec's mockup: account, health tools, community, custom
- * pages (data-driven, admin-extensible), settings, support. Server
- * Component (`app/(main)/more/page.tsx`) resolves auth state and
- * passes it down — this client component only needs interactivity
- * for the sign-out confirm dialog, so it stays deliberately light
- * (no direct Supabase import — see `/api/auth/signout`'s comment).
- */
+function pageLabel(slug: string, t: ReturnType<typeof useT<'more'>>) {
+  switch (slug.trim().toLowerCase()) {
+    case 'about-vytanexa':
+    case 'about':
+      return t('aboutVytanexa');
+    case 'support':
+      return t('support');
+    case 'faq':
+      return t('faq');
+    case 'user-guide':
+      return t('userGuide');
+    case 'terms':
+      return t('termsOfUse');
+    case 'privacy':
+      return t('privacyPolicy');
+    case 'license':
+      return t('license');
+    case 'copyright-notice':
+      return t('copyrightNotice');
+    case 'whats-new':
+      return t('whatsNew');
+    case 'changelog':
+      return t('changelog');
+    default:
+      return slug;
+  }
+}
+
 export function MorePageClient({
   currentUser,
   customPages,
+  infoSupportPages,
   showQA,
   showPolls,
 }: {
   currentUser: CurrentUserView;
   customPages: CustomPageLink[];
+  infoSupportPages: InformationSupportPage[];
   showQA: boolean;
   showPolls: boolean;
 }) {
@@ -80,30 +102,26 @@ export function MorePageClient({
   const t = useT('more');
   const tc = useT('common');
   const tAccount = useT('account');
-  const tSettings = useT('settings');
-  const tEmergency = useT('emergency');
-  const tHome = useT('home');
-  const tQa = useT('qa');
-  const tRibbon = useT('pwa.ribbon');
   const { canInstall, install, stepsOpen, closeSteps } = useInstall();
-  // Real current language (cookie-driven). The profile value was always
-  // 'bn' for guests and stale for signed-in users on another device.
-  const language = useResolvedLocale();
   const authMethods = useAuthMethods();
   const signInAvailable = !!authMethods && (authMethods.phone || authMethods.google);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
 
+  const aboutPage =
+    infoSupportPages.find((page) => page.slug === 'about-vytanexa') ??
+    infoSupportPages.find((page) => page.slug === 'about');
+  const helpPages = infoSupportPages.filter((page) => getInformationSupportGroup(page.slug) === 'help');
+  const legalPages = infoSupportPages.filter((page) => getInformationSupportGroup(page.slug) === 'legal');
+  const updatePages = infoSupportPages.filter((page) => getInformationSupportGroup(page.slug) === 'updates');
+
   const handleSignOut = async () => {
     setSigningOut(true);
     setSignOutError(false);
-    // Previously the dialog closed and the page refreshed regardless of the
-    // outcome, so a failed sign-out (network / server error) looked like a
-    // success. Keep the dialog open with an error until it really worked.
     try {
       const res = await fetch('/api/auth/signout', { method: 'POST' });
-      if (!res.ok) throw new Error(`status ${res.status}`);
+      if (!res.ok) throw new Error('signout failed');
       setConfirmSignOut(false);
       router.refresh();
     } catch {
@@ -114,80 +132,132 @@ export function MorePageClient({
   };
 
   return (
-    // pb-24 keeps the last row + version line clear of the floating
-    // emergency button; min-h fills the viewport so the paper tone doesn't
-    // stop mid-screen on short lists.
     <div className="min-h-[calc(100dvh-theme(spacing.topbar)-theme(spacing.navbar))] bg-paper px-4 pb-24 pt-4">
-      {/* Account header: avatar + name, one tap to My account. Favorites,
-          history, profile etc. live in /account only (no duplicate rows here). */}
-      {currentUser ? (
-        <Link
-          href="/account"
-          aria-label={`${currentUser.name ?? tAccount('defaultUserName')}, ${tAccount('pageTitle')}`}
-          className="flex min-h-[56px] items-center gap-3.5 rounded-2xl border border-neutral-200/80 bg-white px-4 py-3 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
-        >
-          <UserAvatar src={currentUser.avatarUrl} name={currentUser.name} className="h-11 w-11 text-[18px]" />
-          <p className="min-w-0 flex-1 truncate text-[15px] font-semibold text-neutral-900">
-            {currentUser.name ?? tAccount('defaultUserName')}
-          </p>
-          <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
-        </Link>
-      ) : (
+      {!currentUser && (
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200/80 bg-white px-4 py-3.5">
-          <p className="text-[15px] font-semibold text-neutral-800">{t('guestMode')}</p>
+          <span className="min-w-0">
+            <span className="block text-[15px] font-semibold text-neutral-900">{t('guestAccount')}</span>
+            <span className="mt-0.5 block text-[12px] text-neutral-500">{t('guestMode')}</span>
+          </span>
           {signInAvailable && (
             <Link
               href="/auth/login"
-              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-brand-600 px-5 text-[13px] font-semibold text-white active:bg-brand-700"
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-brand-600 px-4 text-[13px] font-semibold text-white active:bg-brand-700"
             >
-              {t('signIn')}
+              {t('signInOrCreateAccount')}
             </Link>
           )}
         </div>
       )}
 
-      {canInstall && (
-        <button
-          type="button"
-          onClick={() => void install()}
-          className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-brand-600/15 bg-gradient-to-r from-brand-50 via-white to-white px-3.5 py-3 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-        >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-            <Download className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[14px] font-bold text-neutral-900">{tRibbon('title')}</span>
-            <span className="mt-0.5 block text-[12px] text-neutral-500">{tRibbon('subtitle')}</span>
-          </span>
-          <span className="shrink-0 rounded-lg bg-brand-600 px-3 py-2 text-[12px] font-bold text-white shadow-sm">
-            {tRibbon('install')}
-          </span>
-        </button>
+      {currentUser && (
+        <MenuSection title={t('sections.myAccount')}>
+          <Link
+            href="/account"
+            aria-label={(currentUser.name ?? tAccount('defaultUserName')) + ', ' + t('accountOverview')}
+            className="flex min-h-[64px] items-center gap-3.5 px-4 py-3 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
+          >
+            <UserAvatar src={currentUser.avatarUrl} name={currentUser.name} className="h-11 w-11 text-[18px]" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold text-neutral-900">{t('accountOverview')}</span>
+              <span className="mt-0.5 block truncate text-[13px] text-neutral-500">
+                {currentUser.name ?? tAccount('defaultUserName')}
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
+          </Link>
+          <MenuRow href="/account/profile" icon={UserRound} label={t('editProfile')} />
+          <MenuRow href="/account#delete-account" icon={Trash2} label={t('deleteAccount')} />
+        </MenuSection>
       )}
 
-      <MenuSection title={t('sections.healthTools')}>
+      <MenuSection title={t('sections.healthcare')}>
         <MenuRow href="/symptoms" icon={Stethoscope} label={t('symptoms')} />
         <MenuRow href="/health/lab-tests" icon={FlaskConical} label={t('labTests')} />
-        <MenuRow href="/health/blood-services" icon={Droplet} label={tEmergency('fab.bloodService')} />
-        <MenuRow href="/emergency" icon={Siren} label={tEmergency('pageTitle')} />
+        <MenuRow href="/health/blood-services" icon={Droplet} label={tEmergencyLabel(t)} />
+        <MenuRow href="/emergency" icon={Siren} label={t('emergencyServices')} />
       </MenuSection>
 
       <MenuSection title={t('sections.community')}>
-        <MenuRow href="/community/articles" icon={Newspaper} label={tHome('sectionLabels.articles')} />
-        {showQA && <MenuRow href="/community/qa" icon={HelpCircle} label={tQa('heading')} />}
-        {showPolls && <MenuRow href="/community/polls" icon={BarChart3} label={t('polls')} />}
+        <MenuRow href="/community/articles" icon={Newspaper} label={t('healthMagazine')} />
+        {showQA && <MenuRow href="/community/qa" icon={HelpCircle} label={t('communityQa')} />}
+        {showPolls && <MenuRow href="/community/polls" icon={BarChart3} label={t('healthPolls')} />}
       </MenuSection>
 
-      {customPages.length > 0 && (
-        <MenuSection title={t('sections.info')}>
+      {currentUser && (
+        <MenuSection title={t('sections.myActivity')}>
+          <MenuRow href="/account/favorites" icon={Heart} label={tAccount('rows.favorites')} />
+          <MenuRow href="/account/history" icon={CalendarClock} label={t('appointmentRequests')} />
+          <MenuRow href="/account/qa" icon={MessageCircle} label={t('myQuestions')} />
+          <MenuRow href="/account/reviews" icon={Star} label={tAccount('rows.myReviews')} />
+        </MenuSection>
+      )}
+
+      <MenuSection title={t('sections.preferences')}>
+        <MenuRow href="/settings#location" icon={MapPin} label={t('location')} />
+        <MenuRow href="/settings#language" icon={Languages} label={t('language')} />
+        <MenuRow href="/settings#notifications" icon={ShieldCheck} label={t('notificationPreferences')} />
+      </MenuSection>
+
+      {(aboutPage || helpPages.length > 0 || legalPages.length > 0 || updatePages.length > 0 || customPages.length > 0) && (
+        <MenuSection title={t('sections.informationSupport')}>
+          {aboutPage && (
+            <MenuRow
+              href={'/page/' + aboutPage.slug}
+              icon={InfoIcon}
+              label={t('aboutVytanexa')}
+            />
+          )}
+          {helpPages.length > 0 && (
+            <>
+              <MenuSubheading>{t('sections.helpAndSupport')}</MenuSubheading>
+              {helpPages.map((page) => (
+                <MenuRow
+                  key={page.slug}
+                  href={'/page/' + page.slug}
+                  icon={resolveMenuIcon(page.menu_icon).icon}
+                  emoji={resolveMenuIcon(page.menu_icon).emoji}
+                  label={pageLabel(page.slug, t)}
+                />
+              ))}
+            </>
+          )}
+          {legalPages.length > 0 && (
+            <>
+              <MenuSubheading>{t('sections.legalAndPolicies')}</MenuSubheading>
+              {legalPages.map((page) => (
+                <MenuRow
+                  key={page.slug}
+                  href={'/page/' + page.slug}
+                  icon={resolveMenuIcon(page.menu_icon).icon}
+                  emoji={resolveMenuIcon(page.menu_icon).emoji}
+                  label={pageLabel(page.slug, t)}
+                />
+              ))}
+            </>
+          )}
+          {updatePages.length > 0 && (
+            <>
+              <MenuSubheading>{t('sections.updates')}</MenuSubheading>
+              {updatePages.map((page) => (
+                <MenuRow
+                  key={page.slug}
+                  href={'/page/' + page.slug}
+                  icon={resolveMenuIcon(page.menu_icon).icon}
+                  emoji={resolveMenuIcon(page.menu_icon).emoji}
+                  label={pageLabel(page.slug, t)}
+                />
+              ))}
+            </>
+          )}
           {customPages.map((page) => {
-            const { icon, emoji } = resolveMenuIcon(page.menu_icon);
+            const resolved = resolveMenuIcon(page.menu_icon);
             return (
               <MenuRow
                 key={page.slug}
-                href={`/page/${page.slug}`}
-                icon={icon}
-                emoji={emoji}
+                href={'/page/' + page.slug}
+                icon={resolved.icon}
+                emoji={resolved.emoji}
                 label={page.title}
               />
             );
@@ -195,38 +265,23 @@ export function MorePageClient({
         </MenuSection>
       )}
 
-      <MenuSection title={tSettings('title')}>
-        {/* Language is changed in place (no sheet): one tap, same behaviour
-            as Settings → Language. Three pills don't fit beside the label on
-            phones, so they sit on their own line, aligned with the label text. */}
-        <div className="flex flex-col gap-2.5 px-4 py-3">
-          <span className="flex items-center gap-3.5">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
-              <Languages className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            <span className="text-[15px] font-medium text-neutral-900">{tSettings('language')}</span>
+      <MenuSection title={t('sections.appSettings')}>
+        {canInstall && (
+          <button type="button" onClick={() => void install()} className={ROW_CLASS}>
+            <RowContent icon={Download} label={t('installApp')} />
+          </button>
+        )}
+        {currentUser && (
+          <MenuRow href="/settings#download-data" icon={Download} label={t('downloadMyData')} />
+        )}
+        <MenuRow href="/settings#clear-cache" icon={Trash2} label={t('clearCache')} />
+        <div className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
+            <Globe className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <div className="pl-[38px]">
-            <LanguagePills
-              current={language}
-              isSignedIn={!!currentUser}
-              label={tSettings('language')}
-            />
-          </div>
+          <span className="min-w-0 flex-1 text-[15px] font-medium text-neutral-900">{t('appVersionLabel')}</span>
+          <span className="text-[13px] text-neutral-500">Vytanexa v{APP_VERSION}</span>
         </div>
-        <MenuRow href="/settings" icon={Settings} label={tSettings('title')} />
-        <MenuRow
-          href="/notifications"
-          icon={Bell}
-          label={t('notificationInbox')}
-          trailing={<NotificationBadge />}
-        />
-      </MenuSection>
-
-      <MenuSection title={t('sections.support')}>
-        <MenuRow href="/page/support" icon={MessageCircle} label={t('support')} />
-        <MenuRow href="/page/terms" icon={ScrollText} label={t('terms')} />
-        <MenuRow href="/page/privacy" icon={ShieldCheck} label={t('privacyPolicy')} />
       </MenuSection>
 
       {currentUser && (
@@ -243,8 +298,6 @@ export function MorePageClient({
           </button>
         </div>
       )}
-
-      <p className="pt-6 text-center text-[12px] text-neutral-500">{t('appVersion', { version: APP_VERSION })}</p>
 
       <InstallStepsSheet open={stepsOpen} onClose={closeSteps} />
 
@@ -287,14 +340,15 @@ export function MorePageClient({
   );
 }
 
-/** A titled group: small heading above, rows inside one white rounded card
- *  separated by hairline dividers (issue #82 reference layout). */
+const ROW_CLASS =
+  'flex min-h-[56px] w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]';
+
+type RowIcon = React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
+
 function MenuSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-6">
-      <h2 className="px-2 pb-2 text-[13px] font-semibold text-neutral-600">
-        {title}
-      </h2>
+      <h2 className="px-2 pb-2 text-[13px] font-semibold text-neutral-600">{title}</h2>
       <div className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
         {children}
       </div>
@@ -302,65 +356,58 @@ function MenuSection({ title, children }: { title: string; children: React.React
   );
 }
 
-type RowIcon = React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
-
-const ROW_CLASS =
-  'flex min-h-[56px] w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]';
+function MenuSubheading({ children }: { children: React.ReactNode }) {
+  return <div className="bg-neutral-50/70 px-4 py-2 text-[12px] font-semibold text-neutral-500">{children}</div>;
+}
 
 function RowContent({
   icon: Icon,
   emoji,
   label,
-  subtitle,
-  trailing,
-  chevron = true,
 }: {
   icon?: RowIcon;
   emoji?: string;
   label: string;
-  /** Second, muted line (e.g. the current value of a setting). */
-  subtitle?: string;
-  /** Optional element at the end of the row (e.g. an unread badge). */
-  trailing?: React.ReactNode;
-  chevron?: boolean;
 }) {
   return (
     <>
       <span className="relative flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
         {Icon ? (
-          <Icon className="h-[22px] w-[22px]" strokeWidth={1.75} />
+          <Icon className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
         ) : (
-          <span className="text-[20px] leading-none" aria-hidden="true">
-            {emoji}
-          </span>
+          <span className="text-[20px] leading-none" aria-hidden="true">{emoji}</span>
         )}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block break-words text-[15px] font-medium text-neutral-900">{label}</span>
-        {subtitle && (
-          <span className="mt-0.5 block truncate text-[13px] text-neutral-500">{subtitle}</span>
-        )}
       </span>
-      {trailing}
-      {chevron && <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />}
+      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
     </>
   );
 }
 
 function MenuRow({
   href,
-  ...content
+  icon,
+  emoji,
+  label,
 }: {
   href: string;
   icon?: RowIcon;
   emoji?: string;
   label: string;
-  subtitle?: string;
-  trailing?: React.ReactNode;
 }) {
   return (
     <Link href={href} className={ROW_CLASS}>
-      <RowContent {...content} />
+      <RowContent icon={icon} emoji={emoji} label={label} />
     </Link>
   );
+}
+
+function tEmergencyLabel(t: ReturnType<typeof useT<'more'>>) {
+  return t('bloodServices');
+}
+
+function InfoIcon(props: React.ComponentProps<typeof Globe>) {
+  return <Globe {...props} />;
 }
