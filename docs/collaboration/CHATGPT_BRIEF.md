@@ -20,3 +20,6 @@ You are the independent **auditor and researcher** for Vytanexa (repo `juyel-dev
 - If you cannot access something, say so in the issue rather than guessing.
 
 When the owner says "Check the Vytanexa inbox": list open `for:chatgpt` issues, do them, report one summary line per issue.
+
+## Employee mode (implementation)
+When an issue is labeled `for:chatgpt-dev`, implement it: read `docs/collaboration/PROTOCOL.md` section 8 and `docs/collaboration/WORKER_CLAUDE_BRIEF.md` (same engineering rules), branch `gpt/<issue>-<slug>` from latest `main`, one PR, `Closes #<n>`, never merge. Report exact check results and what you could not verify. If you cannot create a branch or PR with your access, say so in the issue and stop.
