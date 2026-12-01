@@ -78,5 +78,5 @@ export default async function AnswersModerationPage({ searchParams }: { searchPa
       <AnswersQueue answers={answers} tab={tab} counts={counts} />
       <AdminPagination basePath="/moderation/answers" currentPage={page} totalItems={counts[tab]} pageSize={ADMIN_PAGE_SIZE} query={{ status: searchParams.status }} />
     </div>
-  );;
+  );
 }
