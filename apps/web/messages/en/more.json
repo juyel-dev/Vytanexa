@@ -1,5 +1,4 @@
 {
-  "profile": "Profile",
   "symptoms": "Check symptoms",
   "labTests": "Lab tests",
   "polls": "Polls",
@@ -7,8 +6,8 @@
   "terms": "Terms",
   "privacyPolicy": "Privacy Policy",
   "signOut": "Sign out",
+  "notificationInbox": "Notification inbox",
   "signIn": "Sign in",
-  "welcome": "Welcome, {name}!",
   "guestMode": "Browsing as a guest",
   "signOutConfirm": "Do you want to sign out?",
   "appVersion": "Vytanexa v{version}",

@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useLocationNames } from '@/lib/use-location-names';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import { LanguagePills } from './LanguagePills';
 import { UserAvatar } from '@/components/shared/UserAvatar';
@@ -13,9 +12,6 @@ import { useT } from '@vytanexa/i18n/client';
 import { useAuthMethods } from '@/lib/use-auth-methods';
 import { NotificationBadge } from '@/components/notifications/NotificationBadge';
 import {
-  Heart,
-  User,
-  ClipboardList,
   Stethoscope,
   FlaskConical,
   Download,
@@ -27,9 +23,8 @@ import {
   Globe,
   Languages,
   LogOut,
-  MapPin,
+  Settings,
   Bell,
-  Lock,
   MessageCircle,
   ScrollText,
   ShieldCheck,
@@ -41,21 +36,12 @@ const CUSTOM_PAGE_ICONS = { ScrollText, ShieldCheck, MessageCircle, Globe } as c
 
 type CurrentUserView = {
   name: string | null;
-  phone: string | null;
   avatarUrl: string | null;
 } | null;
 
 type CustomPageLink = { slug: string; title: string; menu_icon: string | null };
 
 const APP_VERSION = '1.0.0';
-
-/** Spec § S16: "masked phone". Keeps the first 3 and last 2 characters
- *  (e.g. `+91•••••••••10`) so the number isn't readable to anyone glancing
- *  at the screen — it was previously shown in full. */
-function maskPhone(phone: string): string {
-  if (phone.length <= 6) return phone;
-  return `${phone.slice(0, 3)}${'•'.repeat(phone.length - 5)}${phone.slice(-2)}`;
-}
 
 /** Admin's `menu_icon` is free text: a Lucide key OR an emoji (the admin
  *  Menu Manager previews it as an emoji). The web used to ignore emoji and
@@ -100,15 +86,6 @@ export function MorePageClient({
   const tQa = useT('qa');
   const tRibbon = useT('pwa.ribbon');
   const { canInstall, install, stepsOpen, closeSteps } = useInstall();
-  // TODO.md Phase 9.2: the "ভাষা"/"অবস্থান" rows below used to show a
-  // hardcoded "বাংলা" and no value at all, respectively — regardless
-  // of what the user had actually set. `language` comes from the
-  // server (users.preferred_language, same source SettingsClient.tsx
-  // uses); `districtName` is read the same way SettingsClient reads
-  // it — client-side from the location store, since that (not
-  // users.default_location_id, a separate account-profile field) is
-  // the "current active location" concept used app-wide.
-  const { districtName } = useLocationNames();
   // Real current language (cookie-driven). The profile value was always
   // 'bn' for guests and stale for signed-in users on another device.
   const language = useResolvedLocale();
@@ -141,21 +118,18 @@ export function MorePageClient({
     // emergency button; min-h fills the viewport so the paper tone doesn't
     // stop mid-screen on short lists.
     <div className="min-h-[calc(100dvh-theme(spacing.topbar)-theme(spacing.navbar))] bg-paper px-4 pb-24 pt-4">
-      {/* Account header */}
+      {/* Account header: avatar + name, one tap to My account. Favorites,
+          history, profile etc. live in /account only (no duplicate rows here). */}
       {currentUser ? (
         <Link
           href="/account"
-          className="flex items-center gap-3.5 rounded-2xl border border-neutral-200/80 bg-white px-4 py-3.5 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
+          aria-label={`${currentUser.name ?? tAccount('defaultUserName')}, ${tAccount('pageTitle')}`}
+          className="flex min-h-[56px] items-center gap-3.5 rounded-2xl border border-neutral-200/80 bg-white px-4 py-3 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
         >
           <UserAvatar src={currentUser.avatarUrl} name={currentUser.name} className="h-11 w-11 text-[18px]" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold text-neutral-900">
-              {t('welcome', { name: currentUser.name ?? tAccount('defaultUserName') })}
-            </p>
-            {currentUser.phone && (
-              <p className="text-[13px] text-neutral-500">{maskPhone(currentUser.phone)}</p>
-            )}
-          </div>
+          <p className="min-w-0 flex-1 truncate text-[15px] font-semibold text-neutral-900">
+            {currentUser.name ?? tAccount('defaultUserName')}
+          </p>
           <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
         </Link>
       ) : (
@@ -164,7 +138,7 @@ export function MorePageClient({
           {signInAvailable && (
             <Link
               href="/auth/login"
-              className="shrink-0 rounded-full bg-brand-600 px-4 py-2 text-[13px] font-semibold text-white active:bg-brand-700"
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-brand-600 px-5 text-[13px] font-semibold text-white active:bg-brand-700"
             >
               {t('signIn')}
             </Link>
@@ -189,14 +163,6 @@ export function MorePageClient({
             {tRibbon('install')}
           </span>
         </button>
-      )}
-
-      {currentUser && (
-        <MenuSection title={tAccount('pageTitle')}>
-          <MenuRow href="/account/favorites" icon={Heart} label={tAccount('rows.favorites')} />
-          <MenuRow href="/account" icon={User} label={t('profile')} />
-          <MenuRow href="/account/history" icon={ClipboardList} label={tAccount('rows.appointmentHistory')} />
-        </MenuSection>
       )}
 
       <MenuSection title={t('sections.healthTools')}>
@@ -248,20 +214,13 @@ export function MorePageClient({
             />
           </div>
         </div>
-        <MenuRow
-          href="/settings"
-          icon={MapPin}
-          label={tSettings('location')}
-          subtitle={districtName ?? tc('select')}
-        />
+        <MenuRow href="/settings" icon={Settings} label={tSettings('title')} />
         <MenuRow
           href="/notifications"
           icon={Bell}
-          label={tc('notifications')}
+          label={t('notificationInbox')}
           trailing={<NotificationBadge />}
         />
-        <MenuRow href="/settings" icon={Lock} label={tSettings('privacy')} />
-
       </MenuSection>
 
       <MenuSection title={t('sections.support')}>

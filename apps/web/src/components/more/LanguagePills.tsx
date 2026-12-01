@@ -52,7 +52,7 @@ export function LanguagePills({
             lang={lang.code}
             disabled={disabled}
             onClick={() => handleSelect(lang.code)}
-            className={`h-9 min-w-[4.25rem] rounded-full border px-3.5 text-[13px] font-semibold transition-colors disabled:opacity-60 ${
+            className={`h-11 min-w-[4.25rem] rounded-full border px-3.5 text-[13px] font-semibold transition-colors disabled:opacity-60 ${
               isSelected
                 ? 'border-brand-600 bg-brand-600 text-white'
                 : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 active:bg-neutral-100'

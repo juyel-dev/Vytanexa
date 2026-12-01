@@ -42,7 +42,6 @@ export default async function MorePage() {
                 // Same sources as the Account page: profile name first, then the
                 // sign-in provider's name; the provider photo is the avatar.
                 name: currentUser.profile.name ?? provider?.name ?? null,
-                phone: currentUser.profile.phone,
                 avatarUrl: provider?.avatarUrl ?? null,
               }
             : null
