@@ -36,7 +36,7 @@ export function QuestionsQueue({
 
   useEffect(() => {
     setSelected(new Set());
-  }, [answers]);
+  }, [questions]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [rejectTarget, setRejectTarget] = useState<Question | null>(null);
