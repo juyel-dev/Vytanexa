@@ -2,7 +2,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 
 const schema = z.object({
   canonical_key: z.string().trim().min(1).regex(/^[a-z0-9_]+$/, 'canonical_key: a-z, 0-9, _ only'),
@@ -16,7 +16,8 @@ const schema = z.object({
  * Gate: admin.
  */
 export async function POST(request: Request) {
-  await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
   const body = parsed.data;

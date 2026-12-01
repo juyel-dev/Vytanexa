@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { generalSettingsSchema as schema } from '@/lib/validations/app-settings';
 
@@ -9,7 +9,9 @@ import { generalSettingsSchema as schema } from '@/lib/validations/app-settings'
  * POST /api/admin/app-settings/general — super_admin only (A15 Settings).
  */
 export async function POST(request: Request) {
-  const session = await requireRole('super_admin');
+  const guard = await requireRoleApi('super_admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
   const supabase = createServiceRoleClient();

@@ -2,7 +2,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 
 const sectionSchema = z.object({ id: z.string().min(1), visible: z.boolean(), order: z.number().int() });
@@ -14,7 +14,9 @@ const schema = z.object({ sections: z.array(sectionSchema).min(1).max(30) });
  * audit-logs before/after, returns new row.
  */
 export async function POST(request: Request) {
-  const session = await requireRole('super_admin');
+  const guard = await requireRoleApi('super_admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
 

@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { hospitalCreateSchema } from '@/lib/validations/hospitals';
 import { hospitalSlugBase } from '@/lib/hospital-utils';
@@ -11,7 +11,9 @@ import { hospitalSlugBase } from '@/lib/hospital-utils';
  * Gate: admin/super_admin. Slug auto, unique. Validates location exists.
  */
 export async function POST(request: Request) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const parsed = hospitalCreateSchema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
   const body = parsed.data;

@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +13,8 @@ export const dynamic = 'force-dynamic';
  * from another tab. This backs a small autocomplete instead.
  */
 export async function GET(request: NextRequest) {
-  await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
   const type = request.nextUrl.searchParams.get('type');
   const q = request.nextUrl.searchParams.get('q')?.trim() ?? '';
   if (type !== 'doctor' && type !== 'hospital') {

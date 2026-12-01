@@ -1,14 +1,16 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 
 /**
  * POST /api/admin/polls/[id]/close — end poll early (expires_at=now).
  */
 export async function POST(_request: Request, { params }: { params: { id: string } }) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   const supabase = createServiceRoleClient();
   const { data: poll } = await supabase.from('polls').select('id').eq('id', params.id).is('deleted_at', null).maybeSingle();
   if (!poll) return NextResponse.json({ error: 'পোল পাওয়া যায়নি' }, { status: 404 });

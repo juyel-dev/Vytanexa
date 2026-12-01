@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireRole } from '@/lib/supabase/auth-verify';
+import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { notificationUpdateSchema } from '@/lib/validations/polls';
 import { sendAndRecordPush, type PushOutcome } from '@/lib/notification-dispatch';
@@ -32,7 +32,9 @@ async function load(id: string) {
  * Personal (system or per-user) notifications are not editable here.
  */
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'অবৈধ আইডি' }, { status: 400 });
   const parsed = notificationUpdateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
@@ -97,7 +99,9 @@ export async function PATCH(request: Request, { params }: { params: { id: string
 
 /** DELETE /api/admin/notifications/[id] — remove a broadcast (users' read marks go with it). Audited with the full before-image. */
 export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
-  const session = await requireRole('admin');
+  const guard = await requireRoleApi('admin');
+  if ('error' in guard) return guard.error;
+  const { session } = guard;
   if (!UUID_RE.test(params.id)) return NextResponse.json({ error: 'অবৈধ আইডি' }, { status: 400 });
   const { supabase, row } = await load(params.id);
   if (!row) return NextResponse.json({ error: 'নোটিফিকেশন পাওয়া যায়নি' }, { status: 404 });
