@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { buildAdminPageHref } from '@/lib/admin-pagination';
 
+type QueryValue = string | string[] | undefined;
+
 export function AdminPagination({
   basePath,
   currentPage,
@@ -45,7 +47,7 @@ export function AdminPagination({
           )}
           {pages.map((page, index) => (
             <span key={page} className="contents">
-              {index > 0 && page - pages[index - 1] > 1 && <span className="px-1 text-neutral-400" aria-hidden>…</span>}
+              {index > 0 && pages[index - 1] !== undefined && page - pages[index - 1]! > 1 && <span className="px-1 text-neutral-400" aria-hidden>…</span>}
               {page === currentPage ? (
                 <span aria-current="page" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-brand-600 px-3 text-admin-body font-semibold text-white">
                   {page}
