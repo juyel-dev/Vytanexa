@@ -1760,6 +1760,8 @@ export type Database = {
         Row: {
           block_index: number
           created_at: string
+          handled_at: string | null
+          handled_by: string | null
           id: string
           ip_address: unknown
           page_id: string
@@ -1769,6 +1771,8 @@ export type Database = {
         Insert: {
           block_index: number
           created_at?: string
+          handled_at?: string | null
+          handled_by?: string | null
           id?: string
           ip_address?: unknown
           page_id: string
@@ -1778,6 +1782,8 @@ export type Database = {
         Update: {
           block_index?: number
           created_at?: string
+          handled_at?: string | null
+          handled_by?: string | null
           id?: string
           ip_address?: unknown
           page_id?: string
@@ -1790,6 +1796,13 @@ export type Database = {
             columns: ["page_id"]
             isOneToOne: false
             referencedRelation: "custom_pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "page_submissions_handled_by_fkey"
+            columns: ["handled_by"]
+            isOneToOne: false
+            referencedRelation: "admin_users"
             referencedColumns: ["id"]
           },
         ]

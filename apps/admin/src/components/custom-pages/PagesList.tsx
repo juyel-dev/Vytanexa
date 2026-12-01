@@ -83,14 +83,19 @@ export function PagesList({ initialPages }: { initialPages: PageRow[] }) {
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead className="bg-neutral-50 text-admin-small uppercase tracking-wide text-neutral-500">
-              <tr><th className="px-3 py-2">শিরোনাম</th><th className="px-3 py-2">স্ট্যাটাস</th><th className="px-3 py-2">মেনুতে</th><th className="px-3 py-2">শেষ সম্পাদনা</th><th className="px-3 py-2">একশন</th></tr>
+              <tr><th className="px-3 py-2">শিরোনাম</th><th className="px-3 py-2">স্ট্যাটাস</th><th className="px-3 py-2">মেনুতে</th><th className="px-3 py-2">ফর্ম জমা</th><th className="px-3 py-2">শেষ সম্পাদনা</th><th className="px-3 py-2">একশন</th></tr>
             </thead>
             <tbody className="divide-y divide-admin-border">
-              {pages.length === 0 ? <tr><td colSpan={5} className="px-6 py-10 text-center text-admin-body text-neutral-500">কোনো কাস্টম পেজ নেই।</td></tr> : pages.map((p) => (
+              {pages.length === 0 ? <tr><td colSpan={6} className="px-6 py-10 text-center text-admin-body text-neutral-500">কোনো কাস্টম পেজ নেই।</td></tr> : pages.map((p) => (
                 <tr key={p.id} className="hover:bg-neutral-50">
                   <td className="px-3 py-2"><a href={`/pages/${p.id}`} className="block text-admin-body font-medium text-neutral-900 hover:text-brand-600">{p.title}</a><span className="block text-admin-small text-neutral-400">/page/{p.slug}</span></td>
                   <td className="px-3 py-2">{p.is_published ? <span className="rounded-full bg-life-100 px-2 py-0.5 text-[11px] font-medium text-life-700">✅ প্রকাশিত</span> : <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] text-neutral-600">📝 খসড়া</span>}</td>
                   <td className="px-3 py-2 text-admin-body">{p.show_in_menu ? '✓' : '✗'}</td>
+                  <td className="px-3 py-2">
+                    <a href={`/pages/${p.id}/submissions`} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-2 text-admin-body text-brand-600 hover:bg-neutral-50" aria-label={`${p.title} — ফর্ম সাবমিশন`}>
+                      📥 {p.submission_count}
+                    </a>
+                  </td>
                   <td className="px-3 py-2 text-admin-small text-neutral-500">{new Date(p.updated_at).toLocaleDateString('bn-IN')}</td>
                   <td className="px-3 py-2">
                     <span className="flex gap-1">
