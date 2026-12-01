@@ -41,18 +41,11 @@ const config: Config = {
           '15%': { opacity: '.9' },
           '100%': { transform: 'translateX(420%) skewX(-18deg)', opacity: '0' },
         },
-        'ribbon-flash': {
-          '0%': { opacity: '0', transform: 'translateY(-8px)' },
-          '10%': { opacity: '1', transform: 'translateY(0)' },
-          '88%': { opacity: '1', transform: 'translateY(0)' },
-          '100%': { opacity: '0', transform: 'translateY(-4px)' },
-        },
       },
       animation: {
         'ribbon-drop': 'ribbon-drop 430ms cubic-bezier(.2,.75,.2,1) both',
         'ribbon-retract': 'ribbon-retract 340ms ease-in both',
         'ribbon-sheen': 'ribbon-sheen 850ms ease-out 460ms both',
-        'ribbon-flash': 'ribbon-flash 1500ms ease-in-out both',
       },
       zIndex: {
         dropdown: '100',
