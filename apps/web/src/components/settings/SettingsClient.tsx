@@ -96,13 +96,16 @@ export function SettingsClient({
             value={LANGUAGE_NAMES[language] ?? language}
             onClick={() => setLanguageOpen(true)}
           />
-          <LanguageSheet
-            open={languageOpen}
-            onClose={() => setLanguageOpen(false)}
-            currentLanguage={language}
-            isSignedIn={isSignedIn}
-          />
         </Card>
+      )}
+
+      {showLanguage && (
+        <LanguageSheet
+          open={languageOpen}
+          onClose={() => setLanguageOpen(false)}
+          currentLanguage={language}
+          isSignedIn={isSignedIn}
+        />
       )}
 
       {showLocation && (
