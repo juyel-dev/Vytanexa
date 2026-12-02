@@ -60,6 +60,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/articles', labelKey: 'nav.articles', icon: '📰' },
       { href: '/symptoms', labelKey: 'nav.symptoms', icon: '🤒', roles: ['super_admin', 'admin'] },
+      { href: '/test-catalog', labelKey: 'nav.testCatalog', icon: '🧪', roles: ['super_admin', 'admin'] },
       { href: '/qa', labelKey: 'nav.qaManage', icon: '🩺' },
       { href: '/polls', labelKey: 'nav.polls', icon: '📊' },
       { href: '/pages', labelKey: 'nav.pages', icon: '📄' },
