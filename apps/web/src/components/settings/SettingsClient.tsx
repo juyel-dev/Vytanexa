@@ -32,9 +32,11 @@ type NotificationPrefs = { general: boolean; emergency: boolean; articles: boole
  * prompt row" for guests).
  */
 export function SettingsClient({
+  section,
   isSignedIn,
   initialPrefs,
 }: {
+  section: 'preferences' | 'app-settings';
   isSignedIn: boolean;
   initialPrefs: NotificationPrefs;
 }) {
@@ -127,7 +129,9 @@ export function SettingsClient({
 
   return (
     <div className="bg-paper px-4 pb-10 pt-3">
-      <PushToggle compact />
+      {section === 'preferences' && (
+        <>
+          <PushToggle compact />
       <Card>
         <SettingsRow
           id="language"
@@ -173,6 +177,11 @@ export function SettingsClient({
         ) : null}
       </Card>
 
+        </>
+      )}
+
+      {section === 'app-settings' && (
+        <>
       {/* Legal pages live in More > Information & Support. This card only
           contains the signed-in data export request. */}
       {isSignedIn && (
@@ -211,6 +220,11 @@ export function SettingsClient({
         <p className="pb-3 text-[12px] text-neutral-500">{t('clearCacheHint')}</p>
       </Card>
 
+        </>
+      )}
+
+      {section === 'preferences' && (
+        <>
       <LanguageSheet
         open={languageOpen}
         onClose={() => setLanguageOpen(false)}
@@ -218,6 +232,8 @@ export function SettingsClient({
         isSignedIn={isSignedIn}
       />
       <LocationPickerSheet open={locationOpen} onClose={() => setLocationOpen(false)} />
+        </>
+      )}
     </div>
   );
 }
