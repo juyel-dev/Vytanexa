@@ -121,37 +121,36 @@ export function SettingsClient({
         </Card>
       )}
 
+      {showNotifications && <PushToggle compact />}
+
       {showNotifications && (
-        <>
-          <Card id="notifications" title={t('notifications')}>
-            <PushToggle compact />
-            {isSignedIn ? (
-              <>
-                <ToggleRow
-                  label={t('notifGeneral')}
-                  checked={prefs.general}
-                  onChange={() => handleToggle('general')}
-                />
-                <ToggleRow label={t('notifEmergency')} checked locked />
-                <ToggleRow
-                  label={t('notifArticles')}
-                  checked={prefs.articles}
-                  onChange={() => handleToggle('articles')}
-                />
-                {toggleError && (
-                  <p role="alert" className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>
-                )}
-              </>
-            ) : signInAvailable ? (
-              <Link
-                href="/auth/login"
-                className="mb-2 block rounded-lg bg-brand-50 px-3 py-3 text-[14px] font-semibold text-brand-700"
-              >
-                {t('signInForNotifications')}
-              </Link>
-            ) : null}
-          </Card>
-        </>
+        <Card id="notifications" title={t('notifications')}>
+          {isSignedIn ? (
+            <>
+              <ToggleRow
+                label={t('notifGeneral')}
+                checked={prefs.general}
+                onChange={() => handleToggle('general')}
+              />
+              <ToggleRow label={t('notifEmergency')} checked locked />
+              <ToggleRow
+                label={t('notifArticles')}
+                checked={prefs.articles}
+                onChange={() => handleToggle('articles')}
+              />
+              {toggleError && (
+                <p role="alert" className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>
+              )}
+            </>
+          ) : signInAvailable ? (
+            <Link
+              href="/auth/login"
+              className="mb-2 block rounded-lg bg-brand-50 px-3 py-3 text-[14px] font-semibold text-brand-700"
+            >
+              {t('signInForNotifications')}
+            </Link>
+          ) : null}
+        </Card>
       )}
 
       {section === 'app-settings' && (
