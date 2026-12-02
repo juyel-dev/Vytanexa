@@ -7,7 +7,7 @@ import { getT } from '@vytanexa/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT('more');
-  return { title: \`\${t('sections.appSettings')} | Vytanexa\` };
+  return { title: `${t('sections.appSettings')} | Vytanexa` };
 }
 
 const DEFAULT_PREFS = { general: true, emergency: true, articles: true };
