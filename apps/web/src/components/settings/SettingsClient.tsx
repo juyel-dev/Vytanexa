@@ -25,11 +25,9 @@ const LocationPickerSheet = dynamic(
 type NotificationPrefs = { general: boolean; emergency: boolean; articles: boolean };
 
 /**
- * Settings — VYTANEXA-BLUEPRINT.md § S18 (`/settings`), "Not
- * Auth-Gated": language/location/privacy work for guests too;
- * notification toggles are the one section that's signed-in-only
- * (spec: "hidden, replaced with 'নোটিফিকেশন পেতে সাইন ইন করুন'
- * prompt row" for guests).
+ * Shared settings controls rendered in two distinct route destinations:
+ * Preferences (language, location, notification preferences) and App
+ * Settings (data export, cache recovery, app version).
  */
 export function SettingsClient({
   section,
