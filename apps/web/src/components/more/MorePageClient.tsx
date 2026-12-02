@@ -190,9 +190,9 @@ export function MorePageClient({
       )}
 
       <MenuSection title={t('sections.preferences')}>
-        <MenuRow href="/settings#location" icon={MapPin} label={t('location')} />
-        <MenuRow href="/settings#language" icon={Languages} label={t('language')} />
-        <MenuRow href="/settings#notifications" icon={ShieldCheck} label={t('notificationPreferences')} />
+        <MenuRow href="/preferences#location" icon={MapPin} label={t('location')} />
+        <MenuRow href="/preferences#language" icon={Languages} label={t('language')} />
+        <MenuRow href="/preferences#notifications" icon={ShieldCheck} label={t('notificationPreferences')} />
       </MenuSection>
 
       {(aboutPage || helpPages.length > 0 || legalPages.length > 0 || updatePages.length > 0 || customPages.length > 0) && (
@@ -268,9 +268,9 @@ export function MorePageClient({
           </button>
         )}
         {currentUser && (
-          <MenuRow href="/settings#download-data" icon={Download} label={t('downloadMyData')} />
+          <MenuRow href="/app-settings#download-data" icon={Download} label={t('downloadMyData')} />
         )}
-        <MenuRow href="/settings#clear-cache" icon={Trash2} label={t('clearCache')} />
+        <MenuRow href="/app-settings#clear-cache" icon={Trash2} label={t('clearCache')} />
         <div className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5">
           <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
             <Globe className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
