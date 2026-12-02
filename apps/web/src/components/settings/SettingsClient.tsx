@@ -4,7 +4,7 @@ import { PushToggle } from '@/components/pwa/PushToggle';
 import { useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { ChevronRight, Trash2 } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { LanguageSheet } from './LanguageSheet';
 import { useLocationNames } from '@/lib/use-location-names';
 import { LANGUAGE_NAMES, useResolvedLocale } from '@/lib/i18n-client';
@@ -19,12 +19,11 @@ const LocationPickerSheet = dynamic(
 );
 
 type NotificationPrefs = { general: boolean; emergency: boolean; articles: boolean };
-type SettingsSection = 'preferences' | 'app-settings';
+type SettingsSection = 'preferences' | 'language' | 'location' | 'notifications' | 'app-settings';
 
 /**
- * Shared settings controls rendered in two distinct route destinations:
- * Preferences (language, location, notification preferences) and App
- * Settings (data export, cache recovery, app version).
+ * Shared settings controls. Menu shortcuts may request one focused control;
+ * the Preferences and App Settings routes retain their compact landing views.
  */
 export function SettingsClient({
   section,
@@ -38,8 +37,8 @@ export function SettingsClient({
   const { districtName } = useLocationNames();
   const t = useT('settings');
   const tCommon = useT('common');
-  const [languageOpen, setLanguageOpen] = useState(false);
-  const [locationOpen, setLocationOpen] = useState(false);
+  const [languageOpen, setLanguageOpen] = useState(section === 'language');
+  const [locationOpen, setLocationOpen] = useState(section === 'location');
   const language = useResolvedLocale();
   const authMethods = useAuthMethods();
   const signInAvailable = !!authMethods && (authMethods.phone || authMethods.google);
@@ -48,8 +47,10 @@ export function SettingsClient({
   const [exporting, setExporting] = useState(false);
   const [exportFailed, setExportFailed] = useState(false);
   const [toggleError, setToggleError] = useState(false);
-  const [clearingCache, setClearingCache] = useState(false);
-  const [cacheCleared, setCacheCleared] = useState(false);
+
+  const showLanguage = section === 'preferences' || section === 'language';
+  const showLocation = section === 'preferences' || section === 'location';
+  const showNotifications = section === 'preferences' || section === 'notifications';
 
   const handleToggle = async (key: 'general' | 'articles') => {
     const nextValue = !prefs[key];
@@ -69,7 +70,7 @@ export function SettingsClient({
   };
 
   const handleDataExport = async () => {
-    if (exporting) return;
+    if (exporting || exportSent) return;
     setExporting(true);
     setExportFailed(false);
 
@@ -84,53 +85,43 @@ export function SettingsClient({
     }
   };
 
-  /**
-   * Clear only non-critical caches. Keep the app shell and emergency data so
-   * offline emergency access and the PWA installation are not removed.
-   */
-  const handleClearCache = async () => {
-    setClearingCache(true);
-    try {
-      if ('caches' in window) {
-        const keys = await caches.keys();
-        await Promise.all(
-          keys
-            .filter((key) => !key.includes('precache') && key !== 'emergency-pages' && key !== 'emergency-data')
-            .map((key) => caches.delete(key))
-        );
-      }
-    } catch {
-      // Cache cleanup is best-effort and must not break the settings screen.
-    }
-    setClearingCache(false);
-    setCacheCleared(true);
-    setTimeout(() => setCacheCleared(false), 2500);
-  };
-
   return (
     <div className="bg-paper px-4 pb-10 pt-3">
-      {section === 'preferences' ? (
+      {showLanguage && (
+        <Card id="language">
+          <SettingsRow
+            id="language-setting"
+            icon="🌐"
+            label={t('language')}
+            value={LANGUAGE_NAMES[language] ?? language}
+            onClick={() => setLanguageOpen(true)}
+          />
+          <LanguageSheet
+            open={languageOpen}
+            onClose={() => setLanguageOpen(false)}
+            currentLanguage={language}
+            isSignedIn={isSignedIn}
+          />
+        </Card>
+      )}
+
+      {showLocation && (
+        <Card id="location">
+          <SettingsRow
+            id="location-setting"
+            icon="📍"
+            label={t('location')}
+            value={districtName ?? tCommon('select')}
+            onClick={() => setLocationOpen(true)}
+          />
+          <LocationPickerSheet open={locationOpen} onClose={() => setLocationOpen(false)} />
+        </Card>
+      )}
+
+      {showNotifications && (
         <>
-          <PushToggle compact />
-
-          <Card>
-            <SettingsRow
-              id="language"
-              icon="🌐"
-              label={t('language')}
-              value={LANGUAGE_NAMES[language] ?? language}
-              onClick={() => setLanguageOpen(true)}
-            />
-            <SettingsRow
-              id="location"
-              icon="📍"
-              label={t('location')}
-              value={districtName ?? tCommon('select')}
-              onClick={() => setLocationOpen(true)}
-            />
-          </Card>
-
           <Card id="notifications" title={t('notifications')}>
+            <PushToggle compact />
             {isSignedIn ? (
               <>
                 <ToggleRow
@@ -145,7 +136,7 @@ export function SettingsClient({
                   onChange={() => handleToggle('articles')}
                 />
                 {toggleError && (
-                  <p className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>
+                  <p role="alert" className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>
                 )}
               </>
             ) : signInAvailable ? (
@@ -157,55 +148,26 @@ export function SettingsClient({
               </Link>
             ) : null}
           </Card>
-
-          <LanguageSheet
-            open={languageOpen}
-            onClose={() => setLanguageOpen(false)}
-            currentLanguage={language}
-            isSignedIn={isSignedIn}
-          />
-          <LocationPickerSheet open={locationOpen} onClose={() => setLocationOpen(false)} />
         </>
-      ) : (
-        <>
-          {isSignedIn && (
-            <Card id="download-data" title={t('privacy')}>
-              <button
-                type="button"
-                onClick={handleDataExport}
-                disabled={exportSent || exporting}
-                className="flex min-h-[52px] w-full items-center justify-between text-left disabled:opacity-60"
-              >
-                <span className="text-[15px] text-neutral-900">
-                  {exportSent ? t('exportRequestSent') : t('downloadMyData')}
-                </span>
-                {!exportSent && <ChevronRight className="h-4 w-4 text-neutral-300" />}
-              </button>
-              {exportFailed && <p className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>}
-            </Card>
-          )}
+      )}
 
-          <Card id="app-settings" title={t('about')}>
-            <div id="app-version" className="scroll-mt-24 flex min-h-[52px] items-center justify-between">
-              <span className="text-[15px] text-neutral-900">{t('version')}</span>
-              <span className="text-[13px] text-neutral-500">1.0.0</span>
-            </div>
+      {section === 'app-settings' && (
+        isSignedIn ? (
+          <Card id="download-data" title={t('privacy')}>
             <button
-              id="clear-cache"
               type="button"
-              onClick={handleClearCache}
-              disabled={clearingCache}
+              onClick={() => void handleDataExport()}
+              disabled={exportSent || exporting}
               className="flex min-h-[52px] w-full items-center justify-between text-left disabled:opacity-60"
             >
-              <span className="flex items-center gap-1.5 text-[15px] text-neutral-900">
-                <Trash2 className="h-4 w-4 text-neutral-400" />
-                {cacheCleared ? t('cacheCleared') : t('clearCache')}
+              <span className="text-[15px] text-neutral-900">
+                {exportSent ? t('exportRequestSent') : exporting ? '…' : t('downloadMyData')}
               </span>
-              {!cacheCleared && <ChevronRight className="h-4 w-4 text-neutral-300" />}
+              {!exportSent && <ChevronRight className="h-4 w-4 text-neutral-300" />}
             </button>
-            <p className="pb-3 text-[12px] text-neutral-500">{t('clearCacheHint')}</p>
+            {exportFailed && <p role="alert" className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>}
           </Card>
-        </>
+        ) : null
       )}
     </div>
   );
