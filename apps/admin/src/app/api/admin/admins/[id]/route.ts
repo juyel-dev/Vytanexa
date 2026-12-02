@@ -4,6 +4,7 @@ import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 import { adminUpdateSchema } from '@/lib/validations/admins';
+import { lockoutProblem } from '@/lib/admin-lockout';
 
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
   const guard = await requireRoleApi('super_admin');
@@ -15,13 +16,25 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   const supabase = createServiceRoleClient();
   const id = params.id;
 
-  // prevent self-deactivation lockout
-  if (id === session.id && body.is_active === false) {
-    return NextResponse.json({ error: 'নিজের অ্যাকাউন্ট নিষ্ক্রিয় করা যাবে না' }, { status: 400 });
-  }
-
   const { data: existing } = await supabase.from('admin_users').select('*').eq('id', id).maybeSingle();
   if (!existing) return NextResponse.json({ error: 'অ্যাডমিন পাওয়া যায়নি' }, { status: 404 });
+
+  // Lockout guards: no self role change / self deactivation, and never remove the last active super_admin.
+  const { count: others, error: countError } = await supabase
+    .from('admin_users')
+    .select('id', { count: 'exact', head: true })
+    .eq('role', 'super_admin')
+    .eq('is_active', true)
+    .neq('id', id);
+  if (countError || others === null) return NextResponse.json({ error: 'যাচাই করা যায়নি — আবার চেষ্টা করুন' }, { status: 500 });
+  const blocked = lockoutProblem({
+    actorId: session.id,
+    targetId: id,
+    existing: { role: existing.role, is_active: existing.is_active },
+    change: { role: body.role, is_active: body.is_active },
+    otherActiveSuperAdmins: others,
+  });
+  if (blocked) return NextResponse.json({ error: blocked }, { status: 400 });
 
   // only super_admin can set super_admin role
   if (body.role === 'super_admin' && session.role !== 'super_admin') {
