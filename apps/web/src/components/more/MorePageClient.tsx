@@ -103,12 +103,40 @@ export function MorePageClient({
   const t = useT('more');
   const tc = useT('common');
   const tAccount = useT('account');
+  const tSettings = useT('settings');
   const { canInstall, install, stepsOpen, closeSteps } = useInstall();
   const authMethods = useAuthMethods();
   const signInAvailable = !!authMethods && (authMethods.phone || authMethods.google);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
+  const [clearingCache, setClearingCache] = useState(false);
+  const [cacheCleared, setCacheCleared] = useState(false);
+
+  /**
+   * Clear only disposable caches. Keep precached app assets and emergency
+   * content so offline emergency access remains available.
+   */
+  const handleClearCache = async () => {
+    if (clearingCache) return;
+    setClearingCache(true);
+    try {
+      if ('caches' in window) {
+        const keys = await window.caches.keys();
+        await Promise.all(
+          keys
+            .filter((key) => !key.includes('precache') && key !== 'emergency-pages' && key !== 'emergency-data')
+            .map((key) => window.caches.delete(key))
+        );
+      }
+    } catch {
+      // Cache cleanup is best-effort and must not interrupt the More page.
+    } finally {
+      setClearingCache(false);
+    }
+    setCacheCleared(true);
+    window.setTimeout(() => setCacheCleared(false), 2500);
+  };
 
   const aboutPage =
     infoSupportPages.find((page) => page.slug === 'about-vytanexa') ??
@@ -190,9 +218,9 @@ export function MorePageClient({
       )}
 
       <MenuSection title={t('sections.preferences')}>
-        <MenuRow href="/settings#location" icon={MapPin} label={t('location')} />
-        <MenuRow href="/settings#language" icon={Languages} label={t('language')} />
-        <MenuRow href="/settings#notifications" icon={ShieldCheck} label={t('notificationPreferences')} />
+        <MenuRow href="/preferences/location" icon={MapPin} label={t('location')} />
+        <MenuRow href="/preferences/language" icon={Languages} label={t('language')} />
+        <MenuRow href="/preferences/notifications" icon={ShieldCheck} label={t('notificationPreferences')} />
       </MenuSection>
 
       {(aboutPage || helpPages.length > 0 || legalPages.length > 0 || updatePages.length > 0 || customPages.length > 0) && (
@@ -268,9 +296,22 @@ export function MorePageClient({
           </button>
         )}
         {currentUser && (
-          <MenuRow href="/settings#download-data" icon={Download} label={t('downloadMyData')} />
+          <MenuRow href="/app-settings" icon={Download} label={t('downloadMyData')} />
         )}
-        <MenuRow href="/settings#clear-cache" icon={Trash2} label={t('clearCache')} />
+        <button
+          type="button"
+          onClick={() => void handleClearCache()}
+          disabled={clearingCache}
+          className={ROW_CLASS}
+          aria-live="polite"
+        >
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
+            <Trash2 className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1 text-[15px] font-medium text-neutral-900">
+            {clearingCache ? '…' : cacheCleared ? tSettings('cacheCleared') : t('clearCache')}
+          </span>
+        </button>
         <div className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5">
           <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
             <Globe className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />

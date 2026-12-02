@@ -48,7 +48,7 @@ const DAY = 24 * 60 * 60;
 const VARY_TOLERANT: CacheQueryOptions = { ignoreVary: true };
 
 // Per-user / sensitive / mutating: always network, never stored.
-const PRIVATE_PREFIXES = ['/auth', '/account', '/notifications', '/settings', '/api/'];
+const PRIVATE_PREFIXES = ['/auth', '/account', '/notifications', '/settings', '/preferences', '/app-settings', '/api/'];
 const isPrivate = (pathname: string) =>
   PRIVATE_PREFIXES.some((p) => pathname === p.replace(/\/$/, '') || pathname.startsWith(p));
 
