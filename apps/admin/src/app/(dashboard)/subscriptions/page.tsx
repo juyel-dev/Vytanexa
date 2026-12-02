@@ -1,6 +1,6 @@
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireReadCount, requireReadData } from '@/lib/admin-read';
+import { readPageWithRangeFallback, requireReadCount, requireReadData } from '@/lib/admin-read';
 import { SubscriptionsManager } from '@/components/subscriptions/SubscriptionsManager';
 import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
 import { AdminPagination } from '@/components/ui/AdminPagination';
@@ -23,7 +23,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
   const requestedPage = tab === 'entities' ? parseAdminPage(searchParams.page) : 1;
   const [plansRes, firstSubsRes] = await Promise.all([
     supabase.from('subscription_plans').select('id, tier, name_translations, applies_to, price_monthly, price_yearly, benefits, is_active').order('price_monthly'),
-    fetchSubscriptions(requestedPage),
+    readPageWithRangeFallback(fetchSubscriptions, requestedPage),
   ]);
   const plans = requireReadData(plansRes.data, plansRes.error);
   const subscriptionsCount = requireReadCount(firstSubsRes.count, firstSubsRes.error);

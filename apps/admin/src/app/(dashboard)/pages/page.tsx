@@ -1,7 +1,7 @@
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { PagesList } from '@/components/custom-pages/PagesList';
-import { requireReadCount, requireReadData } from '@/lib/admin-read';
+import { readPageWithRangeFallback, requireReadCount, requireReadData } from '@/lib/admin-read';
 import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
 import { AdminPagination } from '@/components/ui/AdminPagination';
 
@@ -24,7 +24,7 @@ export default async function CustomPagesPage({ searchParams }: { searchParams: 
       .range(range.from, range.to);
   };
   const requestedPage = parseAdminPage(searchParams.page);
-  const firstPagesRes = await fetchPages(requestedPage);
+  const firstPagesRes = await readPageWithRangeFallback(fetchPages, requestedPage);
   const pagesCount = requireReadCount(firstPagesRes.count, firstPagesRes.error);
   const page = clampAdminPage(requestedPage, pagesCount);
   const pagesRes = page === requestedPage ? firstPagesRes : await fetchPages(page);

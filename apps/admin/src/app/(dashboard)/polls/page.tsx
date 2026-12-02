@@ -1,7 +1,7 @@
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { PollsList } from '@/components/polls/PollsList';
-import { requireReadCount, requireReadData } from '@/lib/admin-read';
+import { readPageWithRangeFallback, requireReadCount, requireReadData } from '@/lib/admin-read';
 import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
 import { AdminPagination } from '@/components/ui/AdminPagination';
 
@@ -20,7 +20,7 @@ export default async function PollsPage({ searchParams }: { searchParams: { page
       .range(range.from, range.to);
   };
   const requestedPage = parseAdminPage(searchParams.page);
-  const firstPollsRes = await fetchPolls(requestedPage);
+  const firstPollsRes = await readPageWithRangeFallback(fetchPolls, requestedPage);
   const pollsCount = requireReadCount(firstPollsRes.count, firstPollsRes.error);
   const page = clampAdminPage(requestedPage, pollsCount);
   const pollsRes = page === requestedPage ? firstPollsRes : await fetchPolls(page);

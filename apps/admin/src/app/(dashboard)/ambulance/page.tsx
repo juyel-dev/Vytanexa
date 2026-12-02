@@ -1,6 +1,6 @@
 import { requireAdmin } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireReadCount, requireReadData } from '@/lib/admin-read';
+import { readPageWithRangeFallback, requireReadCount, requireReadData } from '@/lib/admin-read';
 import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
 import { AdminPagination } from '@/components/ui/AdminPagination';
 import { AmbulanceManager } from '@/components/ambulance/AmbulanceManager';
@@ -22,7 +22,7 @@ export default async function AmbulancePage({ searchParams }: { searchParams: { 
   };
   const requestedPage = parseAdminPage(searchParams.page);
   const [firstAmbulancesRes, locationsRes, hospitalsRes] = await Promise.all([
-    fetchAmbulances(requestedPage),
+    readPageWithRangeFallback(fetchAmbulances, requestedPage),
     supabase.from('locations').select('id, parent_id, type, name_translations, slug').is('deleted_at', null).order('display_order').limit(500),
     supabase.from('hospitals').select('id, name_translations, slug').is('deleted_at', null).order('display_order').limit(200),
   ]);
