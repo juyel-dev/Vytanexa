@@ -1,10 +1,22 @@
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { AnalyticsDashboard } from '@/components/analytics/AnalyticsDashboard';
+import { requireReadCount, requireReadData } from '@/lib/admin-read';
+import { fillDaily, parseAnalyticsSummary } from '@/lib/analytics-summary';
 
 export const dynamic = 'force-dynamic';
 
 type SP = { range?: string };
+
+/** id -> display name (bn, then en, then slug) for the few ranked rows. */
+async function nameMap(supabase: ReturnType<typeof createServiceRoleClient>, table: 'doctors' | 'locations', ids: string[]) {
+  const names = new Map<string, string>();
+  if (ids.length === 0) return names;
+  const res = await supabase.from(table).select('id, name_translations, slug').in('id', ids);
+  const rows = requireReadData(res.data, res.error) as unknown as { id: string; name_translations: { bn?: string; en?: string } | null; slug: string }[];
+  for (const r of rows) names.set(r.id, r.name_translations?.bn || r.name_translations?.en || r.slug);
+  return names;
+}
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: SP }) {
   await requireRole('admin');
@@ -15,77 +27,29 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: SP
   const sincePrev = new Date(Date.now() - days * 2 * 24 * 60 * 60 * 1000).toISOString();
 
   // cards: counts for current range and previous range for % delta
-  const [{ count: pageViews }, { count: pageViewsPrev }, { count: callClicks }, { count: waClicks }, { count: newLeads }] = await Promise.all([
+  const cardRes = await Promise.all([
     supabase.from('analytics_events').select('id', { count: 'exact', head: true }).in('event_type', ['doctor_view', 'hospital_view', 'article_view', 'page_view', 'search']).gte('created_at', since),
     supabase.from('analytics_events').select('id', { count: 'exact', head: true }).in('event_type', ['doctor_view', 'hospital_view', 'article_view', 'page_view', 'search']).gte('created_at', sincePrev).lt('created_at', since),
     supabase.from('analytics_events').select('id', { count: 'exact', head: true }).eq('event_type', 'call_click').gte('created_at', since),
     supabase.from('analytics_events').select('id', { count: 'exact', head: true }).eq('event_type', 'whatsapp_click').gte('created_at', since),
     supabase.from('leads').select('id', { count: 'exact', head: true }).gte('created_at', since),
   ]);
+  const [pageViews, pageViewsPrev, callClicks, waClicks, newLeads] = cardRes.map((r) => requireReadCount(r.count, r.error));
 
-  // daily traffic: group by day
-  const { data: dailyRows } = await supabase.from('analytics_events').select('created_at').gte('created_at', since).limit(5000);
-  const dailyMap = new Map<string, number>();
-  for (let i = 0; i < days; i++) {
-    const d = new Date(Date.now() - (days - 1 - i) * 24 * 60 * 60 * 1000);
-    const key = d.toISOString().slice(0, 10);
-    dailyMap.set(key, 0);
-  }
-  for (const r of dailyRows ?? []) {
-    const key = (r as { created_at: string }).created_at.slice(0, 10);
-    if (dailyMap.has(key)) dailyMap.set(key, (dailyMap.get(key) ?? 0) + 1);
-  }
-  const daily = [...dailyMap.entries()].map(([date, count]) => ({ date, count }));
+  // Daily traffic and the top lists are grouped inside the database over the WHOLE window
+  // (#144), never from a capped row sample, so rankings and CSV exports stay exact.
+  const summaryRes = await supabase.rpc('admin_analytics_summary' as never, { p_since: since, p_top: 5 } as never);
+  const summary = parseAnalyticsSummary(requireReadData(summaryRes.data as unknown, summaryRes.error));
+  const daily = fillDaily(summary.daily, days);
 
-  // top doctors
-  const { data: docViews } = await supabase.from('analytics_events').select('entity_id').eq('entity_type', 'doctor').eq('event_type', 'doctor_view').gte('created_at', since).limit(5000);
-  const docCounts = new Map<string, number>();
-  for (const r of docViews ?? []) {
-    const id = (r as { entity_id: string | null }).entity_id;
-    if (!id) continue;
-    docCounts.set(id, (docCounts.get(id) ?? 0) + 1);
-  }
-  const topDocIds = [...docCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id]) => id);
-  let topDoctors: { id: string; name: string; views: number }[] = [];
-  if (topDocIds.length > 0) {
-    const { data: docs } = await supabase.from('doctors').select('id, name_translations, slug').in('id', topDocIds);
-    const nameMap = new Map<string, string>();
-    for (const d of docs ?? []) {
-      const t = (d as { name_translations: { bn?: string; en?: string } | null; slug: string }).name_translations;
-      nameMap.set((d as { id: string }).id, (t?.bn || t?.en || (d as { slug: string }).slug) as string);
-    }
-    topDoctors = topDocIds.map((id) => ({ id, name: nameMap.get(id) ?? id.slice(0, 8), views: docCounts.get(id) ?? 0 }));
-  }
+  const topDocIds = summary.top_doctors.map((d) => d.id);
+  const docNames = await nameMap(supabase, 'doctors', topDocIds);
+  const topDoctors = summary.top_doctors.map((d) => ({ id: d.id, name: docNames.get(d.id) ?? d.id.slice(0, 8), views: d.count }));
 
-  // top search queries
-  const { data: searches } = await supabase.from('analytics_events').select('metadata').eq('event_type', 'search').gte('created_at', since).limit(5000);
-  const searchCounts = new Map<string, number>();
-  for (const r of searches ?? []) {
-    const q = ((r as { metadata: { query?: string } | null }).metadata?.query ?? '').trim();
-    if (!q) continue;
-    searchCounts.set(q, (searchCounts.get(q) ?? 0) + 1);
-  }
-  const topSearches = [...searchCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([query, count]) => ({ query, count }));
+  const topSearches = summary.top_searches.map((s) => ({ query: s.query, count: s.count }));
 
-  // location traffic
-  const { data: locEvents } = await supabase.from('analytics_events').select('location_id').gte('created_at', since).not('location_id', 'is', null).limit(5000);
-  const locCounts = new Map<string, number>();
-  for (const r of locEvents ?? []) {
-    const lid = (r as { location_id: string | null }).location_id;
-    if (!lid) continue;
-    locCounts.set(lid, (locCounts.get(lid) ?? 0) + 1);
-  }
-  const topLocIds = [...locCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id]) => id);
-  let topLocations: { id: string; name: string; count: number }[] = [];
-  if (topLocIds.length > 0) {
-    const { data: locs } = await supabase.from('locations').select('id, name_translations, slug').in('id', topLocIds);
-    const locNameMap = new Map<string, string>();
-    for (const l of locs ?? []) {
-      const t = (l as { name_translations: { bn?: string; en?: string } | null; slug: string }).name_translations;
-      locNameMap.set((l as { id: string }).id, (t?.bn || t?.en || (l as { slug: string }).slug) as string);
-    }
-    topLocations = topLocIds.map((id) => ({ id, name: locNameMap.get(id) ?? id.slice(0, 8), count: locCounts.get(id) ?? 0 }));
-  }
+  const locNames = await nameMap(supabase, 'locations', summary.top_locations.map((l) => l.id));
+  const topLocations = summary.top_locations.map((l) => ({ id: l.id, name: locNames.get(l.id) ?? l.id.slice(0, 8), count: l.count }));
 
   const pct = (cur: number | null, prev: number | null) => {
     if (prev == null || prev === 0) return cur && cur > 0 ? 100 : 0;
