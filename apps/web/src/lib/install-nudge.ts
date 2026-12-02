@@ -20,7 +20,7 @@ export const IGNORE_COOLDOWN_MS = 7 * DAY_MS;
  * authentication, SEO, API, and offline routes are intentionally excluded. */
 const MAIN_APP_INSTALL_ROUTE_PREFIXES = [
   '/account', '/community', '/doctors', '/health', '/hospitals',
-  '/more', '/notifications', '/search', '/settings', '/symptoms',
+  '/more', '/notifications', '/search', '/settings', '/preferences', '/app-settings', '/symptoms',
 ] as const;
 
 export function isInstallRibbonRoute(pathname: string): boolean {
