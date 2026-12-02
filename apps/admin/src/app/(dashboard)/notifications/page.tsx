@@ -1,6 +1,6 @@
 import { requireRole } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
-import { requireReadCount, requireReadData } from '@/lib/admin-read';
+import { readPageWithRangeFallback, requireReadCount, requireReadData } from '@/lib/admin-read';
 import { summarize, type DeliveryReport } from '@/lib/push-report';
 import { NotificationsManager } from '@/components/notifications/NotificationsManager';
 import { ADMIN_PAGE_SIZE, clampAdminPage, getAdminPageRange, parseAdminPage } from '@/lib/admin-pagination';
@@ -33,8 +33,8 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   };
   const requestedPage = parseAdminPage(searchParams.page);
   const [firstBroadcastsRes, firstPersonalsRes] = await Promise.all([
-    fetchBroadcasts(requestedPage),
-    fetchPersonals(requestedPage),
+    readPageWithRangeFallback(fetchBroadcasts, requestedPage),
+    readPageWithRangeFallback(fetchPersonals, requestedPage),
   ]);
   const broadcastsCount = requireReadCount(firstBroadcastsRes.count, firstBroadcastsRes.error);
   const personalsCount = requireReadCount(firstPersonalsRes.count, firstPersonalsRes.error);
