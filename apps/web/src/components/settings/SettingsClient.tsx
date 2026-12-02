@@ -130,12 +130,14 @@ export function SettingsClient({
       <PushToggle compact />
       <Card>
         <SettingsRow
+          id="language"
           icon="🌐"
           label={t('language')}
           value={LANGUAGE_NAMES[language] ?? language}
           onClick={() => setLanguageOpen(true)}
         />
         <SettingsRow
+          id="location"
           icon="📍"
           label={t('location')}
           value={districtName ?? tCommon('select')}
@@ -143,7 +145,7 @@ export function SettingsClient({
         />
       </Card>
 
-      <Card title={t('notifications')}>
+      <Card id="notifications" title={t('notifications')}>
         {isSignedIn ? (
           <>
             <ToggleRow
@@ -171,10 +173,10 @@ export function SettingsClient({
         ) : null}
       </Card>
 
-      {/* Terms and Privacy Policy live in More > Support only. This card is
-          just the signed-in data export, so guests don't get an empty card. */}
+      {/* Legal pages live in More > Information & Support. This card only
+          contains the signed-in data export request. */}
       {isSignedIn && (
-        <Card title={t('privacy')}>
+        <Card id="download-data" title={t('privacy')}>
           <button
             onClick={handleDataExport}
             disabled={exportSent || exporting}
@@ -190,11 +192,12 @@ export function SettingsClient({
       )}
 
       <Card title={t('about')}>
-        <div className="flex min-h-[52px] items-center justify-between">
+        <div id="app-version" className="scroll-mt-24 flex min-h-[52px] items-center justify-between">
           <span className="text-[15px] text-neutral-900">{t('version')}</span>
           <span className="text-[13px] text-neutral-500">1.0.0</span>
         </div>
         <button
+          id="clear-cache"
           onClick={handleClearCache}
           disabled={clearingCache}
           className="flex min-h-[52px] w-full items-center justify-between text-left"
@@ -220,11 +223,13 @@ export function SettingsClient({
 }
 
 function SettingsRow({
+  id,
   icon,
   label,
   value,
   onClick,
 }: {
+  id?: string;
   icon: string;
   label: string;
   value?: string;
@@ -243,7 +248,7 @@ function SettingsRow({
   );
 
   return (
-    <button onClick={onClick} className="flex min-h-[52px] w-full items-center justify-between">
+    <button id={id} onClick={onClick} className="scroll-mt-24 flex min-h-[52px] w-full items-center justify-between">
       {content}
     </button>
   );
@@ -287,9 +292,9 @@ function ToggleRow({
 }
 
 /** A titled group in one white rounded card, matching the More page. */
-function Card({ title, children }: { title?: string; children: React.ReactNode }) {
+function Card({ id, title, children }: { id?: string; title?: string; children: React.ReactNode }) {
   return (
-    <section className="mt-5 first:mt-3">
+    <section id={id} className="mt-5 scroll-mt-24 first:mt-3">
       {title && <h2 className="px-2 pb-2 text-[13px] font-semibold text-neutral-600">{title}</h2>}
       <div className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white px-4">{children}</div>
     </section>

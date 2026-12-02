@@ -118,6 +118,7 @@ export function AccountHomeClient({
         </button>
         {signOutFailed && <Notice>{tc('error')}</Notice>}
         <button
+          id="delete-account"
           type="button"
           onClick={() => setDeleteOpen(true)}
           className="inline-flex min-h-11 items-center justify-center gap-1.5 text-[13px] font-medium text-neutral-500 transition-colors hover:text-emergency-600"

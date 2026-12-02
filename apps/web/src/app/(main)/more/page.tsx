@@ -4,7 +4,7 @@ import { MorePageClient } from '@/components/more/MorePageClient';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { providerProfile } from '@/lib/auth-profile';
-import { getMenuCustomPages } from '@/lib/queries/more-page';
+import { getInformationSupportPages, getMenuCustomPages } from '@/lib/queries/more-page';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { getT } from '@vytanexa/i18n/server';
 
@@ -23,9 +23,10 @@ export default async function MorePage() {
   const supabase = createClient();
   const t = await getT('nav');
 
-  const [currentUser, customPages, showQA, showPolls] = await Promise.all([
+  const [currentUser, customPages, infoSupportPages, showQA, showPolls] = await Promise.all([
     getCurrentUser(supabase),
     getMenuCustomPages(supabase),
+    getInformationSupportPages(supabase),
     isFeatureEnabled(supabase, 'community_qa'),
     isFeatureEnabled(supabase, 'polls'),
   ]);
@@ -47,6 +48,7 @@ export default async function MorePage() {
             : null
         }
         customPages={customPages}
+        infoSupportPages={infoSupportPages}
         showQA={showQA}
         showPolls={showPolls}
       />
