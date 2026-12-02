@@ -1,24 +1,18 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireRoleApi } from '@/lib/supabase/auth-verify';
-
-const schema = z.object({
-  canonical_key: z.string().trim().min(1).regex(/^[a-z0-9_]+$/, 'canonical_key: a-z, 0-9, _ only'),
-  name_translations: z.object({ bn: z.string().trim().min(1), en: z.string().trim().default(''), hi: z.string().trim().default('') }),
-  aliases: z.array(z.string().trim()).optional().default([]),
-  category: z.string().trim().optional().default(''),
-});
+import { writeAudit } from '@/lib/audit';
+import { testCreateSchema } from '@/lib/validations/test-catalog';
 
 /**
- * POST /api/admin/test-catalog — add a new test to catalog inline from hospital form.
- * Gate: admin.
+ * POST /api/admin/test-catalog — add a test to the catalog (Test Catalog manager and the inline
+ * hospital-form shortcut share this one path). Gate: admin. Every create is audited (#143).
  */
 export async function POST(request: Request) {
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
-  const parsed = schema.safeParse(await request.json());
+  const parsed = testCreateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
   const body = parsed.data;
   const supabase = createServiceRoleClient();
@@ -33,11 +27,21 @@ export async function POST(request: Request) {
       name_translations: body.name_translations,
       aliases: body.aliases,
       category: body.category || null,
+      is_popular: body.is_popular,
+      display_order: body.display_order,
       is_active: true,
     } as never)
     .select()
     .single();
 
-  if (error || !created) return NextResponse.json({ error: 'ক্যাটালগে যোগ করা যায়নি: ' + (error?.message ?? '') }, { status: 500 });
+  if (error?.code === '23505') {
+    return NextResponse.json({ error: `canonical_key "${body.canonical_key}" আগে থেকেই আছে` }, { status: 409 });
+  }
+  if (error || !created) {
+    console.error('test_catalog insert failed', error?.message);
+    return NextResponse.json({ error: 'ক্যাটালগে যোগ করা যায়নি' }, { status: 500 });
+  }
+
+  await writeAudit(supabase, guard.session.id, 'create', 'test_catalog', created.id, { after: created });
   return NextResponse.json({ test: created }, { status: 201 });
 }
