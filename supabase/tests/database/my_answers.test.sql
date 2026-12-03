@@ -4,7 +4,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 BEGIN;
-SELECT plan(10);
+SELECT plan(9);
 
 -- Fixtures (as the table owner, before impersonating) -------------------------
 INSERT INTO auth.users (id, instance_id, aud, role, email)
