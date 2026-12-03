@@ -93,6 +93,13 @@ export const ENTITIES: Record<string, EntityConfig> = {
     columns: 'id,blood_group,location_id,last_donated_at,consent_contact,verification_status,created_at,updated_at',
     filterable: ['blood_group', 'location_id', 'verification_status'],
   },
+  blood_bank_inventory: {
+    table: 'blood_bank_inventory', softDelete: false, order: 'reported_at', search: [],
+    // Stock levels only: no personal data. Service-role read, so rows older than 48h (hidden from the public
+    // by RLS) are still visible here: compare reported_at before deciding what needs a refresh.
+    columns: 'id,hospital_id,blood_group,stock_level,reported_at',
+    filterable: ['hospital_id', 'blood_group', 'stock_level'],
+  },
   notifications: {
     table: 'notifications', softDelete: false, order: 'created_at', search: ['title'],
     columns: 'id,type,title,body,target_url,show_as_banner,is_active,expires_at,created_at',

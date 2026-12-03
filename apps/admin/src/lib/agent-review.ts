@@ -33,6 +33,7 @@ export const OPERATION_TARGETS: Readonly<Record<string, { table: string; entity:
   'custom_pages.update': { table: 'custom_pages', entity: 'custom_page' },
   'custom_pages.delete': { table: 'custom_pages', entity: 'custom_page' },
   'leads.set_status': { table: 'leads', entity: 'lead' },
+  'reviews.reply': { table: 'reviews', entity: 'review' },
   'ads.update': { table: 'ads', entity: 'ad' },
   'ads.delete': { table: 'ads', entity: 'ad' },
   'subscription_plans.update': { table: 'subscription_plans', entity: 'subscription_plan' },
@@ -66,7 +67,8 @@ export type Review = {
   target_missing: boolean;
 };
 
-const LABEL_KEYS = ['name', 'title', 'question', 'full_name', 'slug'] as const;
+// `review_text` so an approver of reviews.reply sees WHICH review is being answered (public content once approved).
+const LABEL_KEYS = ['name', 'title', 'question', 'full_name', 'slug', 'review_text'] as const;
 
 type Row = Record<string, unknown>;
 const isObj = (v: unknown): v is Row => v !== null && typeof v === 'object' && !Array.isArray(v);
