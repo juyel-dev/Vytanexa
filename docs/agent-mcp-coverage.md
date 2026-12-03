@@ -33,7 +33,7 @@ Legend: **S** supported, **X** intentionally excluded, **G** genuine gap.
 | entity-search | `query_data` | X | internal UI helper; `query_data` covers it |
 | notifications/dispatch | none | X | manual trigger of the scheduled push job; the daily cron already dispatches, so an agent trigger adds site-wide push risk for no gain |
 | blood-inventory | `blood_inventory.update` | S | hospital blood-bank stock (no personal data). high tier: wrong stock misleads people in an emergency. Atomic upsert, 1-8 distinct groups, stamps `reported_at` |
-| **test-catalog** (create) | none | **G** | adds a lab test to the catalog used by hospital forms. Reversible, standard tier |
+| test-catalog (create) | `test_catalog.create` | S | adds a lab test (permanent `canonical_key`, audited since #143). Standard tier; no edit/retire for agents |
 | **notifications/[id]** (edit/schedule) | none | **G** | only create is exposed; correcting a typo or rescheduling a not-yet-pushed announcement needs this. high tier; the route already refuses personal notifications and already-pushed rescheduling |
 | **notifications/[id]/retry** | none | **G (optional)** | retries failed push deliveries, already capped at 3 attempts per device with a 5 minute cooldown. high tier; low value until agents send notifications often |
 | reviews/[id] `admin_reply` | `reviews.reply` | S | the public reply under a review; body limited to `admin_reply` (`status`/`reason` forbidden, moderation stays in `/api/agent/decide`). high tier. An agent can only reply to an APPROVED, non-deleted review (409 otherwise); clearing a reply is always allowed |
@@ -46,7 +46,7 @@ Legend: **S** supported, **X** intentionally excluded, **G** genuine gap.
 | pending reviews / questions / answers / reports | `list_pending`, `get_pending_counts` | S | |
 | approved or rejected history of reviews, questions, answers | none | X | public content is already readable on the web app; agents only need the queue |
 | blood_bank_inventory | `query_data` entity | S | `id, hospital_id, blood_group, stock_level, reported_at`; includes rows older than 48h that the public RLS hides, so compare `reported_at` |
-| **test_catalog** | none | **G** | needed to avoid duplicate `canonical_key` and to map services |
+| test_catalog | `query_data` entity | S | `id, canonical_key, name_translations, aliases, category, is_active, is_popular, display_order`; includes inactive tests |
 | analytics page | none | **G (aggregate only)** | counts of views, calls, WhatsApp clicks, leads. Never raw `analytics_events` rows or search text (`metadata` holds search queries) |
 | push device overview, delivery report (notifications page) | none | X | operational detail with device tokens nearby; human only |
 | page_submissions (report, support, partner forms) | none | X for now | free-text from the public, may hold phone numbers. Human inbox first (#118), then reconsider a redacted agent read |
@@ -55,7 +55,7 @@ Legend: **S** supported, **X** intentionally excluded, **G** genuine gap.
 
 1. ~~`blood_inventory.update` operation (high) plus a `blood_bank_inventory` read entity.~~ Done (#135).
 2. ~~`reviews.reply` operation (high), body limited to `admin_reply`, `status` forbidden.~~ Done (#136).
-3. `test_catalog` read entity plus `test_catalog.create` (standard).
+3. ~~`test_catalog` read entity plus `test_catalog.create` (standard).~~ Done (#137).
 4. `notifications.update` (high) for unsent notifications only.
 5. Aggregate-only `analytics` read entity (counts per event type and day, top doctors by id, no search text).
 6. `notifications.retry_push` (high), only if agents start sending notifications regularly.

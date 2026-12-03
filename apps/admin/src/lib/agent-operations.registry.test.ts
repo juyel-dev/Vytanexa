@@ -101,3 +101,20 @@ test('the review route and the registry share ONE schema module (a route file ma
   assert.match(route, /from '@\/lib\/validations\/reviews'/);
   assert.doesNotMatch(route, /^export const (schema|reviewPatchSchema)/m);
 });
+
+test('test_catalog.create: standard tier, POST /test-catalog, no :id, the shared create schema', () => {
+  const o = byId('test_catalog.create')!;
+  assert.ok(o, 'test_catalog.create is registered');
+  assert.equal(o.method, 'POST');
+  assert.equal(o.route, '/test-catalog');
+  assert.equal(o.tier, 'standard');
+  assert.equal(o.requiresId, false);
+  assert.equal(o.schemaName, 'testCreateSchema');
+  assert.equal(resolvePath(o, undefined), '/test-catalog');
+  assert.equal(effectiveMode(o, undefined), 'approve'); // still waits for a human unless a grant allows it
+  assert.equal(effectiveMode(o, 'deny'), 'deny');
+});
+
+test('test_catalog exposes create only: no update, retire or delete for agents', () => {
+  assert.deepEqual(registry.filter((o) => o.id.startsWith('test_catalog.')).map((o) => o.id), ['test_catalog.create']);
+});
