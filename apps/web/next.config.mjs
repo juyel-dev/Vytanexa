@@ -25,6 +25,27 @@ const withSerwist = withSerwistInit({
 });
 
 /** @type {import('next').NextConfig} */
+// #152 phase 1: a strict policy in REPORT-ONLY mode (production only, because Next dev needs eval). It blocks
+// nothing; violations show in the browser console as "[Report Only] ...". Scripts keep 'unsafe-inline' on purpose:
+// a per-request nonce would force every page to render dynamically and end ISR/static caching, so the plan is
+// strict everything-else first (see docs/security/CSP_PLAN.md). frame-ancestors is enforced separately below.
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "media-src 'self'",
+  "frame-src 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
 const SECURITY_HEADERS = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -33,6 +54,7 @@ const SECURITY_HEADERS = [
   { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)' },
+  ...(process.env.NODE_ENV === 'production' ? [{ key: 'Content-Security-Policy-Report-Only', value: CSP_REPORT_ONLY }] : []),
 ];
 
 const nextConfig = {
