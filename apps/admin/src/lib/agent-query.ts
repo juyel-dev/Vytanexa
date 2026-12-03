@@ -100,6 +100,13 @@ export const ENTITIES: Record<string, EntityConfig> = {
     columns: 'id,hospital_id,blood_group,stock_level,reported_at',
     filterable: ['hospital_id', 'blood_group', 'stock_level'],
   },
+  test_catalog: {
+    // Lab-test catalog (no personal data). Includes inactive tests so an agent can see what is retired
+    // before proposing a create; aliases are the search synonyms the public site matches on.
+    table: 'test_catalog', softDelete: false, order: 'display_order', search: ['canonical_key', 'name_translations->>bn', 'name_translations->>en'],
+    columns: 'id,canonical_key,name_translations,aliases,category,is_active,is_popular,display_order,created_at,updated_at',
+    filterable: ['category', 'is_active', 'is_popular', 'canonical_key'],
+  },
   notifications: {
     table: 'notifications', softDelete: false, order: 'created_at', search: ['title'],
     columns: 'id,type,title,body,target_url,show_as_banner,is_active,expires_at,created_at',

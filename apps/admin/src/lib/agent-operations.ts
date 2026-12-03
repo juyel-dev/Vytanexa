@@ -30,6 +30,7 @@ import { ambulanceCreateSchema, ambulanceUpdateSchema } from '@/lib/validations/
 import { answerCreateSchema, articleCreateSchema, articleUpdateSchema } from '@/lib/validations/articles';
 import { donorPatchSchema, donorSchema, inventorySchema } from '@/lib/validations/blood';
 import { reviewPatchSchema } from '@/lib/validations/reviews';
+import { testCreateSchema } from '@/lib/validations/test-catalog';
 import { footerSettingsSchema, generalSettingsSchema, themeSettingsSchema } from '@/lib/validations/app-settings';
 import { categoryCreateSchema, categoryUpdateSchema } from '@/lib/validations/categories';
 import { customPageCreateSchema, customPageUpdateSchema } from '@/lib/validations/custom-pages';
@@ -99,6 +100,7 @@ export const OPERATIONS: Operation[] = [
   op({ id: 'hospitals.delete', summary: 'Soft-delete a hospital.', method: 'DELETE', route: '/hospitals/:id', tier: 'high', load: () => import('@/app/api/admin/hospitals/[id]/route') }),
 
   // ───────── catalog ─────────
+  op({ id: 'test_catalog.create', summary: 'Add a lab test to the catalog: { canonical_key (a-z, 0-9, _; permanent), name_translations: { bn (required), en, hi }, aliases?: string[] (max 20), category?, is_popular?, display_order? }. Starts active. Read entity test_catalog first: an existing canonical_key is refused with 409. Cannot edit or retire tests.', method: 'POST', route: '/test-catalog', tier: 'standard', schema: testCreateSchema, load: () => import('@/app/api/admin/test-catalog/route') }),
   op({ id: 'categories.create', summary: 'Create a category.', method: 'POST', route: '/categories', tier: 'standard', schema: categoryCreateSchema, load: () => import('@/app/api/admin/categories/route') }),
   op({ id: 'categories.update', summary: 'Edit a category.', method: 'PATCH', route: '/categories/:id', tier: 'standard', schema: categoryUpdateSchema, load: () => import('@/app/api/admin/categories/[id]/route') }),
   op({ id: 'categories.delete', summary: 'Soft-delete a category.', method: 'DELETE', route: '/categories/:id', tier: 'high', load: () => import('@/app/api/admin/categories/[id]/route') }),
