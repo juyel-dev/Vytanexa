@@ -55,6 +55,12 @@
     "entityNotFound": "Could not find details"
   },
   "myQa": {
-    "noQuestionsYet": "You haven't asked any questions yet"
+    "noQuestionsYet": "You haven't asked any questions yet",
+    "tabQuestions": "My Questions",
+    "tabAnswers": "My Answers",
+    "noAnswersYet": "You haven't answered any questions yet",
+    "answerTo": "Answer to",
+    "questionUnavailable": "This question is no longer available",
+    "browseQuestions": "Browse questions"
   }
 }

@@ -109,6 +109,36 @@ export async function getMyQuestions(supabase: SupabaseClient<Database>) {
 }
 
 /**
+ * My Answers (issue #148): the answers the signed-in user submitted to other
+ * people's questions, any moderation status. get_my_answers() filters by
+ * auth.uid() inside PostgreSQL (no user id parameter) and returns the question
+ * id/title only while that question is public.
+ */
+export type MyAnswerRow = {
+  id: string;
+  body: string;
+  status: 'pending' | 'approved' | 'rejected';
+  created_at: string;
+  question_id: string | null;
+  question_title: string | null;
+};
+
+type MyAnswersRpcClient = {
+  rpc: (name: 'get_my_answers') => Promise<{
+    data: MyAnswerRow[] | null;
+    error: { message: string } | null;
+  }>;
+};
+
+export async function getMyAnswers(supabase: SupabaseClient<Database>): Promise<MyAnswerRow[]> {
+  const client = supabase as unknown as MyAnswersRpcClient;
+  const { data, error } = await client.rpc('get_my_answers');
+  // Throw: an error must not render as an empty list.
+  if (error) throw new Error(`getMyAnswers failed: ${error.message}`);
+  return data ?? [];
+}
+
+/**
  * My Reviews — VYTANEXA-BLUEPRINT.md § S17 "⭐ আমার রিভিউ". Uses the
  * get_my_reviews() RPC, which filters by auth.uid() inside the database
  * and returns only safe display/history fields. Entity names are
