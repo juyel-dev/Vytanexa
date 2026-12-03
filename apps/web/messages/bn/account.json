@@ -55,6 +55,12 @@
     "entityNotFound": "তথ্য পাওয়া যায়নি"
   },
   "myQa": {
-    "noQuestionsYet": "আপনি এখনো কোনো প্রশ্ন করেননি"
+    "noQuestionsYet": "আপনি এখনো কোনো প্রশ্ন করেননি",
+    "tabQuestions": "আমার প্রশ্ন",
+    "tabAnswers": "আমার উত্তর",
+    "noAnswersYet": "আপনি এখনও কোনো প্রশ্নের উত্তর দেননি",
+    "answerTo": "যে প্রশ্নের উত্তর",
+    "questionUnavailable": "প্রশ্নটি আর পাওয়া যাচ্ছে না",
+    "browseQuestions": "প্রশ্নগুলো দেখুন"
   }
 }

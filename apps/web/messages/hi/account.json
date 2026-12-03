@@ -55,6 +55,12 @@
     "entityNotFound": "जानकारी नहीं मिली"
   },
   "myQa": {
-    "noQuestionsYet": "आपने अभी तक कोई प्रश्न नहीं पूछा है"
+    "noQuestionsYet": "आपने अभी तक कोई प्रश्न नहीं पूछा है",
+    "tabQuestions": "मेरे प्रश्न",
+    "tabAnswers": "मेरे उत्तर",
+    "noAnswersYet": "आपने अभी तक किसी प्रश्न का उत्तर नहीं दिया",
+    "answerTo": "इस प्रश्न का उत्तर",
+    "questionUnavailable": "यह प्रश्न अब उपलब्ध नहीं है",
+    "browseQuestions": "प्रश्न देखें"
   }
 }
