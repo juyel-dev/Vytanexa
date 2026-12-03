@@ -38,7 +38,18 @@
     "callShort": "कॉल",
     "directions": "दिशा-निर्देश",
     "timeNotAvailable": "चेंबर का समय उपलब्ध नहीं",
-    "updatedOn": "अपडेट: {date}"
+    "updatedOn": "अपडेट: {date}",
+    "photos": {
+      "label": "पहचानने के लिए तस्वीरें",
+      "kind": {
+        "signboard": "साइनबोर्ड",
+        "entrance": "प्रवेश द्वार",
+        "inside": "प्रतीक्षा क्षेत्र"
+      },
+      "open": "तस्वीर देखें: {kind}",
+      "alt": "{name} — {kind}",
+      "close": "तस्वीर बंद करें"
+    }
   },
   "hospitalsTab": {
     "noHospitalLink": "यह डॉक्टर किसी अस्पताल से जुड़े नहीं हैं। निजी चेंबर में मरीज़ देखते हैं।",

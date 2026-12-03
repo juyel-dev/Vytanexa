@@ -38,7 +38,18 @@
     "callShort": "কল",
     "directions": "দিকনির্দেশনা",
     "timeNotAvailable": "চেম্বারের সময় জানা নেই",
-    "updatedOn": "আপডেট: {date}"
+    "updatedOn": "আপডেট: {date}",
+    "photos": {
+      "label": "চিনে নিতে ছবি",
+      "kind": {
+        "signboard": "সাইনবোর্ড",
+        "entrance": "প্রবেশপথ",
+        "inside": "অপেক্ষার জায়গা"
+      },
+      "open": "ছবি দেখুন: {kind}",
+      "alt": "{name} — {kind}",
+      "close": "ছবি বন্ধ করুন"
+    }
   },
   "hospitalsTab": {
     "noHospitalLink": "এই ডাক্তার কোনো হাসপাতালের সাথে যুক্ত নেই। ব্যক্তিগত চেম্বারে চিকিৎসা দেন।",

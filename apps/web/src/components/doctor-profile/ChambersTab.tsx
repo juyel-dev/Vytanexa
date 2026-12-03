@@ -4,6 +4,8 @@ import { Phone, MapPin as MapPinIcon } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useT } from '@vytanexa/i18n/client';
 import { useFormatter } from '@/lib/i18n-client';
+import { ChamberPhotoStrip } from './ChamberPhotoStrip';
+import { toChamberPhotos } from '@/lib/chamber-photos';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
 import {
   groupSchedule,
@@ -82,6 +84,8 @@ export function ChambersTab({ chambers, doctorId }: { chambers: Chamber[]; docto
               <MapPinIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-400" />
               {chamber.address_line}
             </p>
+
+            <ChamberPhotoStrip photos={toChamberPhotos(chamber.chamber_photos)} chamberName={chamber.chamber_name} />
 
             {grouped.length === 0 && (
               <p className="mt-3 text-[13px] text-neutral-500">{t('timeNotAvailable')}</p>

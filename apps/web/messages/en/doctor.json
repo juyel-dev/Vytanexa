@@ -38,7 +38,18 @@
     "callShort": "Call",
     "directions": "Directions",
     "timeNotAvailable": "Visiting time not available",
-    "updatedOn": "Updated {date}"
+    "updatedOn": "Updated {date}",
+    "photos": {
+      "label": "Photos to help you find it",
+      "kind": {
+        "signboard": "Signboard",
+        "entrance": "Entrance",
+        "inside": "Waiting area"
+      },
+      "open": "View photo: {kind}",
+      "alt": "{name} — {kind}",
+      "close": "Close photo"
+    }
   },
   "hospitalsTab": {
     "noHospitalLink": "This doctor is not affiliated with any hospital. Sees patients at a private chamber.",

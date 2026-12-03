@@ -889,6 +889,38 @@ export type Database = {
         }
         Relationships: []
       }
+      chamber_photos: {
+        Row: {
+          chamber_id: string
+          created_at: string
+          id: string
+          kind: string
+          storage_path: string
+        }
+        Insert: {
+          chamber_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          storage_path: string
+        }
+        Update: {
+          chamber_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chamber_photos_chamber_id_fkey"
+            columns: ["chamber_id"]
+            isOneToOne: false
+            referencedRelation: "chambers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chambers: {
         Row: {
           address_line: string
