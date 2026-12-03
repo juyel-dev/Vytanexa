@@ -7,6 +7,8 @@ import { usePathname } from 'next/navigation';
 import { ChevronLeft, ChevronUp, Lock } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useViewer } from '@/components/identity/useViewer';
+import { UserAvatar } from '@/components/shared/UserAvatar';
+import { AnonymousAvatar } from '@/components/shared/AnonymousAvatar';
 import { useLocalizedField, formatRelativeTimeBn, useResolvedLocale } from '@/lib/i18n-client';
 import { getDeviceId } from '@/lib/device-id';
 import type { QuestionDetail } from '@/lib/queries/qa-detail';
@@ -271,10 +273,18 @@ export function QuestionDetailClient({
             ))}
             {communityAnswers.map((a) => (
               <div key={a.id} className="mb-2.5 rounded-lg bg-neutral-50 p-3.5">
-                <p className="text-[13px] font-semibold text-neutral-800">
-                  {a.author_name ?? t('anonymousUser')}
-                </p>
-                <p className="mt-1 text-[14px] leading-relaxed text-neutral-700">{a.body}</p>
+                {/* Initial-letter avatar only: public answers never expose a user's profile photo (#146). */}
+                <div className="flex items-center gap-2">
+                  {a.author_name ? (
+                    <UserAvatar name={a.author_name} className="h-8 w-8 text-[13px]" />
+                  ) : (
+                    <AnonymousAvatar className="h-8 w-8" />
+                  )}
+                  <p className="min-w-0 break-words text-[13px] font-semibold text-neutral-800">
+                    {a.author_name ?? t('anonymousUser')}
+                  </p>
+                </div>
+                <p className="mt-2 text-[14px] leading-relaxed text-neutral-700">{a.body}</p>
                 <p className="mt-1 text-[11px] text-neutral-400">
                   {formatRelativeTimeBn(a.created_at, locale)}
                 </p>
