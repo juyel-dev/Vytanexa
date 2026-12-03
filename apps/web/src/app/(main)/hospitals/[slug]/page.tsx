@@ -24,7 +24,9 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   const [hospital, t] = await Promise.all([loadHospital(params.slug), getT('hospital')]);
-  if (!hospital) return { title: t('notFoundTitle') };
+  // Resolve missing profiles before Next.js 14 starts streaming the route.
+  // Otherwise the parent (main)/loading.tsx boundary can make a soft 404 (200).
+  if (!hospital) notFound();
 
   const name = getLocalizedField(hospital.name_translations);
   const description =
