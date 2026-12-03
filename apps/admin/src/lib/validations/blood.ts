@@ -4,12 +4,19 @@ export const bloodGroupSchema = z.enum(['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+
 
 export const inventorySchema = z.object({
   hospital_id: z.string().uuid(),
-  inventory: z.array(
-    z.object({
-      blood_group: bloodGroupSchema,
-      stock_level: z.enum(['available', 'low', 'unavailable', 'unknown']),
-    })
-  ),
+  inventory: z
+    .array(
+      z.object({
+        blood_group: bloodGroupSchema,
+        stock_level: z.enum(['available', 'low', 'unavailable', 'unknown']),
+      })
+    )
+    .min(1, 'কমপক্ষে একটি রক্তের গ্রুপ দিন')
+    .max(8, 'সর্বোচ্চ ৮টি রক্তের গ্রুপ')
+    // One upsert statement cannot touch the same (hospital, group) row twice.
+    .refine((rows) => new Set(rows.map((r) => r.blood_group)).size === rows.length, {
+      message: 'একই রক্তের গ্রুপ একাধিকবার দেওয়া যাবে না',
+    }),
 });
 export type InventoryInput = z.infer<typeof inventorySchema>;
 

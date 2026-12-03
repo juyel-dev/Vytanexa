@@ -125,7 +125,7 @@ export function registerAgentTools(server: McpServer, opts: { api: AgentApi; mod
     {
       title: 'Query admin data',
       description:
-        'Read admin data (doctors, hospitals, categories, locations, articles, polls, ads, ambulance, custom_pages, subscription_plans, subscriptions, leads, blood_donors, notifications, audit_logs, app_settings). Personal data (names/phones of patients and donors, IPs) is never returned; public business contact details of doctors, hospitals and ambulance services (phone, WhatsApp) are. Returns JSON {entity, total, count, next_offset, items}; page with offset until next_offset is null (an offset past the end returns an empty page). Ordering is stable. An unknown filter key returns filter_not_allowed with the allowed keys for that entity. Pass id for one record with full detail (e.g. article body).',
+        'Read admin data (doctors, hospitals, categories, locations, articles, polls, ads, ambulance, custom_pages, subscription_plans, subscriptions, leads, blood_donors, blood_bank_inventory, notifications, audit_logs, app_settings). Personal data (names/phones of patients and donors, IPs) is never returned; public business contact details of doctors, hospitals and ambulance services (phone, WhatsApp) are. Returns JSON {entity, total, count, next_offset, items}; page with offset until next_offset is null (an offset past the end returns an empty page). Ordering is stable. An unknown filter key returns filter_not_allowed with the allowed keys for that entity. Pass id for one record with full detail (e.g. article body).',
       inputSchema: z.object({
         entity: z.string().describe('Entity name, e.g. "doctors".'),
         id: uuid.optional().describe('Fetch one record with detail fields.'),

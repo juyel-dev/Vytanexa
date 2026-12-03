@@ -23,15 +23,12 @@ export async function POST(request: Request) {
   const { data: hosp } = await supabase.from('hospitals').select('id, facility_tags').eq('id', hospital_id).is('deleted_at', null).maybeSingle();
   if (!hosp) return NextResponse.json({ error: 'হাসপাতাল পাওয়া যায়নি' }, { status: 404 });
 
-  for (const row of inventory) {
-    const { error } = await supabase
-      .from('blood_bank_inventory')
-      .upsert(
-        { hospital_id, blood_group: row.blood_group, stock_level: row.stock_level, reported_at: new Date().toISOString() } as never,
-        { onConflict: 'hospital_id,blood_group' }
-      );
-    if (error) return NextResponse.json({ error: 'স্টক আপডেট করা যায়নি: ' + error.message }, { status: 500 });
-  }
+  // ONE statement (atomic): the old per-row loop could leave rows 1..n-1 written, answer 500, and never
+  // reach the audit line below. All rows also share one reported_at.
+  const reportedAt = new Date().toISOString();
+  const rows = inventory.map((row) => ({ hospital_id, blood_group: row.blood_group, stock_level: row.stock_level, reported_at: reportedAt }));
+  const { error } = await supabase.from('blood_bank_inventory').upsert(rows as never, { onConflict: 'hospital_id,blood_group' });
+  if (error) return NextResponse.json({ error: 'স্টক আপডেট করা যায়নি: ' + error.message }, { status: 500 });
 
   await writeAudit(supabase, session.id, 'update', 'blood_inventory', hospital_id, { after: { inventory } });
   return NextResponse.json({ ok: true });

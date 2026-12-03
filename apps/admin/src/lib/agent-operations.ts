@@ -17,8 +17,9 @@
  *   admin accounts & roles, login/sign-out, agent tokens & grants themselves,
  *   and a verification_status smuggled through a create/edit (each entity has a
  *   dedicated, higher-tier verification operation),
- *   and review/question/report moderation (those have their own audited
- *   `/api/agent/decide` flow with dry-run).
+ *   and review/question/report MODERATION (those have their own audited
+ *   `/api/agent/decide` flow with dry-run). The one exception on reviews is the public
+ *   reply text (`reviews.reply`, admin_reply only; status/reason are forbidden).
  */
 import 'server-only';
 import { z } from 'zod';
@@ -27,7 +28,8 @@ import type { AppRole } from '@/lib/supabase/auth-verify';
 import { adCreateSchema, adUpdateSchema, planUpdateSchema, subscriptionCreateSchema, subscriptionUpdateSchema } from '@/lib/validations/subscriptions';
 import { ambulanceCreateSchema, ambulanceUpdateSchema } from '@/lib/validations/ambulance';
 import { answerCreateSchema, articleCreateSchema, articleUpdateSchema } from '@/lib/validations/articles';
-import { donorPatchSchema, donorSchema } from '@/lib/validations/blood';
+import { donorPatchSchema, donorSchema, inventorySchema } from '@/lib/validations/blood';
+import { reviewPatchSchema } from '@/lib/validations/reviews';
 import { footerSettingsSchema, generalSettingsSchema, themeSettingsSchema } from '@/lib/validations/app-settings';
 import { categoryCreateSchema, categoryUpdateSchema } from '@/lib/validations/categories';
 import { customPageCreateSchema, customPageUpdateSchema } from '@/lib/validations/custom-pages';
@@ -116,10 +118,13 @@ export const OPERATIONS: Operation[] = [
   op({ id: 'blood_donors.set_verification', summary: 'Change a blood donor verification_status only.', method: 'PATCH', route: '/blood-donors/:id', tier: 'high', schema: verificationOnlySchema, onlyKeys: ['verification_status'], load: () => import('@/app/api/admin/blood-donors/[id]/route') }),
   op({ id: 'blood_donors.delete', summary: 'Soft-delete a blood donor record.', method: 'DELETE', route: '/blood-donors/:id', tier: 'high', load: () => import('@/app/api/admin/blood-donors/[id]/route') }),
 
+  op({ id: 'blood_inventory.update', summary: 'Set blood-bank stock for ONE hospital: { hospital_id, inventory: [{ blood_group, stock_level }] }, 1-8 distinct groups, stock_level available|low|unavailable|unknown. One atomic upsert; every call stamps reported_at = now, and the public site hides stock older than 48h, so only send levels you verified recently. Read current stock first with query_data entity blood_bank_inventory.', method: 'POST', route: '/blood-inventory', tier: 'high', schema: inventorySchema, load: () => import('@/app/api/admin/blood-inventory/route') }),
+
   // ───────── content ─────────
   op({ id: 'articles.create', summary: 'Create an article (draft or published).', method: 'POST', route: '/articles', tier: 'standard', schema: articleCreateSchema, load: () => import('@/app/api/admin/articles/route') }),
   op({ id: 'articles.update', summary: 'Edit an article.', method: 'PATCH', route: '/articles/:id', tier: 'standard', schema: articleUpdateSchema, load: () => import('@/app/api/admin/articles/[id]/route') }),
   op({ id: 'articles.delete', summary: 'Soft-delete an article.', method: 'DELETE', route: '/articles/:id', tier: 'high', load: () => import('@/app/api/admin/articles/[id]/route') }),
+  op({ id: 'reviews.reply', summary: 'Set or clear the PUBLIC reply under an already APPROVED review (body: only admin_reply, max 1000 chars; empty or null clears it). status and reason are not accepted: approve or reject reviews through /api/agent/decide, then reply. A reply to a pending, rejected or deleted review is refused.', method: 'PATCH', route: '/reviews/:id', tier: 'high', schema: reviewPatchSchema, onlyKeys: ['admin_reply'], forbiddenKeys: ['status', 'reason'], load: () => import('@/app/api/admin/reviews/[id]/route') }),
   op({ id: 'qa.answer', summary: 'Post an official answer to a community question.', method: 'POST', route: '/qa/answer', tier: 'standard', schema: answerCreateSchema, load: () => import('@/app/api/admin/qa/answer/route') }),
   op({ id: 'polls.create', summary: 'Create a poll.', method: 'POST', route: '/polls', tier: 'standard', schema: pollCreateSchema, load: () => import('@/app/api/admin/polls/route') }),
   op({ id: 'polls.update', summary: 'Edit a poll.', method: 'PATCH', route: '/polls/:id', tier: 'standard', schema: pollUpdateSchema, load: () => import('@/app/api/admin/polls/[id]/route') }),

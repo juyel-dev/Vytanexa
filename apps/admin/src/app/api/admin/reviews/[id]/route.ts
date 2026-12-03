@@ -1,9 +1,10 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
+import { currentAgentExecution } from '@/lib/agent-context';
+import { agentReplyRefusal, reviewPatchSchema } from '@/lib/validations/reviews';
 
 /**
  * PATCH /api/admin/reviews/[id] — ADMIN-PANEL-SPEC.md's "UNIFIED
@@ -24,17 +25,11 @@ import { writeAudit } from '@/lib/audit';
  * `admin_reply` (approve or already-approved reviews only, per S07)
  * is a separate optional field, settable independently of status.
  */
-const schema = z.object({
-  status: z.enum(['approved', 'rejected']).optional(),
-  reason: z.string().trim().max(500).optional(),
-  admin_reply: z.string().trim().max(1000).nullable().optional(),
-});
-
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   const { session } = guard;
-  const parsed = schema.safeParse(await request.json());
+  const parsed = reviewPatchSchema.safeParse(await request.json());
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'অবৈধ ডেটা' }, { status: 400 });
   }
@@ -45,6 +40,12 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   const supabase = createServiceRoleClient();
   const { data: existing } = await supabase.from('reviews').select('*').eq('id', params.id).maybeSingle();
   if (!existing) return NextResponse.json({ error: 'রিভিউ পাওয়া যায়নি' }, { status: 404 });
+
+  // The UI only offers a reply on APPROVED reviews (S07), and a stored reply goes public the moment the
+  // review is approved. A human sees the review before replying; an agent (reviews.reply) may not reply
+  // to a pending/rejected/deleted one. Human behaviour is unchanged.
+  const refusal = currentAgentExecution() ? agentReplyRefusal(existing, parsed.data.admin_reply) : null;
+  if (refusal) return NextResponse.json({ error: refusal }, { status: 409 });
 
   const updates: Record<string, unknown> = {};
   if (parsed.data.status !== undefined) {
