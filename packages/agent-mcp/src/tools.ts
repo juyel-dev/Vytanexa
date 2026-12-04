@@ -85,6 +85,18 @@ export function registerAgentTools(server: McpServer, opts: { api: AgentApi; mod
   );
 
   server.registerTool(
+    'get_analytics_summary',
+    {
+      title: 'Traffic summary',
+      description:
+        'Aggregate site traffic for the last 7, 30 or 90 days: total events, events per UTC day, top doctors (by views) and top locations. Counts only; search text and visitor data are never included.',
+      inputSchema: z.object({ days: z.union([z.literal(7), z.literal(30), z.literal(90)]).default(30) }),
+      annotations: { ...READ, idempotentHint: true },
+    },
+    async ({ days }) => safe(async () => render(await api(`/api/agent/analytics?days=${days}`)))
+  );
+
+  server.registerTool(
     'list_pending',
     {
       title: 'List pending items',

@@ -37,7 +37,7 @@ import { customPageCreateSchema, customPageUpdateSchema } from '@/lib/validation
 import { doctorCreateSchema, doctorUpdateSchema } from '@/lib/validations/doctors';
 import { hospitalCreateSchema, hospitalUpdateSchema } from '@/lib/validations/hospitals';
 import { locationCreateSchema, locationImportSchema, locationUpdateSchema } from '@/lib/validations/locations';
-import { notificationCreateSchema, pollCreateSchema, pollUpdateSchema } from '@/lib/validations/polls';
+import { notificationCreateSchema, notificationUpdateSchema, pollCreateSchema, pollUpdateSchema } from '@/lib/validations/polls';
 
 export type OperationTier = 'standard' | 'high' | 'critical';
 export type GrantMode = 'allow' | 'approve' | 'deny';
@@ -136,6 +136,8 @@ export const OPERATIONS: Operation[] = [
   op({ id: 'custom_pages.update', summary: 'Edit a custom page.', method: 'PATCH', route: '/custom-pages/:id', tier: 'standard', schema: customPageUpdateSchema, load: () => import('@/app/api/admin/custom-pages/[id]/route') }),
   op({ id: 'custom_pages.delete', summary: 'Soft-delete a custom page.', method: 'DELETE', route: '/custom-pages/:id', tier: 'high', load: () => import('@/app/api/admin/custom-pages/[id]/route') }),
   op({ id: 'notifications.send', summary: 'Create a notification / banner / push broadcast to users. Not undoable once pushed.', method: 'POST', route: '/notifications', tier: 'high', schema: notificationCreateSchema, load: () => import('@/app/api/admin/notifications/route') }),
+  op({ id: 'notifications.update', summary: 'Edit a broadcast that has NOT been pushed yet (title, body, target_url, show_as_banner, is_active, expires_at, publish_at). Not accepted: action (publish_now/expire_now), personal notifications, or a notification that was already pushed. To send one now use notifications.send.', method: 'PATCH', route: '/notifications/:id', tier: 'high', schema: notificationUpdateSchema, forbiddenKeys: ['action'], load: () => import('@/app/api/admin/notifications/[id]/route') }),
+  op({ id: 'notifications.retry_push', summary: 'Re-send a live broadcast push only to devices that failed or were skipped (max 3 attempts per device, 5 minute cooldown, enforced by the route). No body.', method: 'POST', route: '/notifications/:id/retry', tier: 'high', load: () => import('@/app/api/admin/notifications/[id]/retry/route') }),
 
   // ───────── business ─────────
   op({ id: 'leads.set_status', summary: 'Set a patient lead status.', method: 'PATCH', route: '/leads/:id', tier: 'standard', schema: leadStatusSchema, load: () => import('@/app/api/admin/leads/[id]/route') }),

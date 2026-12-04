@@ -34,6 +34,8 @@ export const OPERATION_TARGETS: Readonly<Record<string, { table: string; entity:
   'custom_pages.delete': { table: 'custom_pages', entity: 'custom_page' },
   'leads.set_status': { table: 'leads', entity: 'lead' },
   'reviews.reply': { table: 'reviews', entity: 'review' },
+  'notifications.update': { table: 'notifications', entity: 'notification' },
+  'notifications.retry_push': { table: 'notifications', entity: 'notification' },
   'ads.update': { table: 'ads', entity: 'ad' },
   'ads.delete': { table: 'ads', entity: 'ad' },
   'subscription_plans.update': { table: 'subscription_plans', entity: 'subscription_plan' },
@@ -164,4 +166,43 @@ export function buildReview(input: {
     stale_keys: staleKeys,
     target_missing: missing,
   };
+}
+
+/**
+ * Refusals decided when an action is PROPOSED, so the agent hears "no" at once instead of the approver
+ * discovering it later. `current` is the live target row. null = nothing to refuse.
+ */
+export function proposalRefusal(operation: string, current: Row | null | undefined, body: unknown): string | null {
+  if (operation === 'notifications.update' || operation === 'notifications.retry_push') {
+    if (!current) return null;
+    if (current.type === 'personal') return 'Personal notifications cannot be edited or retried by an agent.';
+    if (operation === 'notifications.update' && current.push_dispatched_at != null) {
+      return 'This notification was already pushed to devices; an agent may only edit notifications that have not been pushed.';
+    }
+    return null;
+  }
+  if (operation !== 'reviews.reply' || !current || !isObj(body)) return null;
+  const reply = body.admin_reply;
+  // Clearing a reply is always allowed.
+  if (typeof reply !== 'string' || !reply.trim()) return null;
+  if (current.deleted_at != null || current.status !== 'approved') {
+    return 'Only an approved review can receive a reply. Approve the review first (decide), then propose the reply.';
+  }
+  return null;
+}
+
+type InventoryRow = { blood_group: string; stock_level: string };
+
+/** Current stock vs the proposed levels, per blood group, so the approver sees what actually changes. */
+export function inventoryDiff(current: InventoryRow[], body: unknown): DiffRow[] {
+  if (!isObj(body) || !Array.isArray(body.inventory)) return [];
+  const now = new Map(current.map((r) => [r.blood_group, r.stock_level]));
+  const rows: DiffRow[] = [];
+  for (const entry of body.inventory) {
+    if (!isObj(entry) || typeof entry.blood_group !== 'string') continue;
+    const before = now.get(entry.blood_group) ?? null;
+    const after = typeof entry.stock_level === 'string' ? entry.stock_level : null;
+    rows.push({ key: `stock ${entry.blood_group}`, before, after, before_known: true, changed: before !== after });
+  }
+  return rows;
 }

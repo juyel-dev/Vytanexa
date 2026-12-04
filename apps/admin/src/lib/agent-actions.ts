@@ -22,7 +22,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { hashRequest, stableStringify, validateBodyShape, effectiveMode, resolvePath } from '@/lib/agent-policy';
-import { OPERATION_TARGETS, buildReview, isMissing, takeSnapshot, type Review, type Snapshot } from '@/lib/agent-review';
+import { OPERATION_TARGETS, buildReview, inventoryDiff, isMissing, proposalRefusal, takeSnapshot, type Review, type Snapshot } from '@/lib/agent-review';
 import { limitReached, utcDayStart } from '@/lib/agent-presets';
 import { notifyPending } from '@/lib/notify';
 import { runAsAgent } from '@/lib/agent-context';
@@ -176,6 +176,20 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
     }
   }
 
+  // Remember what the target looks like now (approvals diff against this). Done before any quota is
+  // consumed so a refused proposal costs nothing.
+  let snapshot: Snapshot | null = null;
+  const target = OPERATION_TARGETS[operation.id];
+  if (target && input.id) {
+    const { data: current } = await agent.db.from(target.table).select('*').eq('id', input.id).maybeSingle();
+    if (!current || isMissing(target.table, current as Record<string, unknown>)) {
+      return { ok: false, httpStatus: 404, error: 'target_not_found', detail: `${operation.id}: no such record (or it was deleted).` };
+    }
+    const refusal = proposalRefusal(operation.id, current as Record<string, unknown>, body);
+    if (refusal) return { ok: false, httpStatus: 409, error: 'precondition_failed', detail: refusal };
+    snapshot = takeSnapshot(current as Record<string, unknown>, body, target.entity);
+  }
+
   let ownerSession: AdminSession | null = null;
   if (mode === 'allow') {
     const { data: token } = await agent.db.from('agent_tokens').select('created_by').eq('id', agent.tokenId).maybeSingle();
@@ -190,17 +204,6 @@ export async function proposeAction(agent: AgentContext, input: ProposeInput): P
     if (!(await consumeAgentQuota(agent, 1))) {
       return { ok: false, httpStatus: 429, error: 'daily_cap_reached' };
     }
-  }
-
-  // Remember what the target looks like now (approvals diff against this).
-  let snapshot: Snapshot | null = null;
-  const target = OPERATION_TARGETS[operation.id];
-  if (target && input.id) {
-    const { data: current } = await agent.db.from(target.table).select('*').eq('id', input.id).maybeSingle();
-    if (!current || isMissing(target.table, current as Record<string, unknown>)) {
-      return { ok: false, httpStatus: 404, error: 'target_not_found', detail: `${operation.id}: no such record (or it was deleted).` };
-    }
-    snapshot = takeSnapshot(current as Record<string, unknown>, body, target.entity);
   }
 
   const now = new Date();
@@ -327,6 +330,24 @@ export async function reviewFor(db: SupabaseClient, row: ActionRow): Promise<Rev
   if (target && row.params.id) {
     const { data } = await db.from(target.table).select('*').eq('id', row.params.id).maybeSingle();
     current = (data as Record<string, unknown> | null) ?? null;
+  }
+  if (row.operation === 'blood_inventory.update') {
+    const hospitalId = (row.body as { hospital_id?: unknown } | null)?.hospital_id;
+    if (typeof hospitalId === 'string' && UUID.test(hospitalId)) {
+      const [{ data: stock }, { data: hospital }] = await Promise.all([
+        db.from('blood_bank_inventory').select('blood_group, stock_level').eq('hospital_id', hospitalId),
+        db.from('hospitals').select('name_translations, slug').eq('id', hospitalId).maybeSingle(),
+      ]);
+      const names = (hospital as { name_translations?: { en?: string; bn?: string } | null; slug?: string } | null) ?? null;
+      return {
+        label: names?.name_translations?.en || names?.name_translations?.bn || names?.slug || null,
+        diff: inventoryDiff((stock as { blood_group: string; stock_level: string }[] | null) ?? [], row.body),
+        kind: 'update',
+        stale: false,
+        stale_keys: [],
+        target_missing: !hospital,
+      };
+    }
   }
   return buildReview({
     operation: row.operation,

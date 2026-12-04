@@ -30,7 +30,7 @@ async function connect(mode: AgentMode, respond?: (c: Call) => { ok: boolean; st
 
 const names = async (c: Client) => (await c.listTools()).tools.map((t) => t.name).sort();
 
-const READ_TOOLS = ['get_action_status', 'get_moderation_playbook', 'get_pending_counts', 'list_my_actions', 'list_operations', 'list_pending', 'query_data'];
+const READ_TOOLS = ['get_action_status', 'get_analytics_summary', 'get_moderation_playbook', 'get_pending_counts', 'list_my_actions', 'list_operations', 'list_pending', 'query_data'];
 
 test('mode gates which tools exist', async () => {
   const ro = await connect('read_only');
@@ -103,4 +103,16 @@ test('modeFromEnv: read-only wins over shadow', () => {
   assert.equal(modeFromEnv({}), 'full');
   assert.equal(modeFromEnv({ VYTANEXA_SHADOW_ONLY: 'true' }), 'shadow');
   assert.equal(modeFromEnv({ VYTANEXA_READ_ONLY: 'true', VYTANEXA_SHADOW_ONLY: 'true' }), 'read_only');
+});
+
+test('get_analytics_summary calls the aggregate route with the chosen window', async () => {
+  const s = await connect('read_only');
+  await s.client.callTool({ name: 'get_analytics_summary', arguments: { days: 7 } });
+  assert.equal(s.calls[0]?.path, '/api/agent/analytics?days=7');
+  await s.client.callTool({ name: 'get_analytics_summary', arguments: {} });
+  assert.equal(s.calls[1]?.path, '/api/agent/analytics?days=30');
+  const bad = await s.client.callTool({ name: 'get_analytics_summary', arguments: { days: 5 } });
+  assert.equal(bad.isError, true);
+  assert.equal(s.calls.length, 2);
+  await s.close();
 });
