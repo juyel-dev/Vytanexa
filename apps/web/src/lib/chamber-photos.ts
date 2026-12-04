@@ -5,7 +5,11 @@ export type ChamberPhoto = { id: string; kind: ChamberPhotoKind; url: string };
 const KIND_ORDER: ChamberPhotoKind[] = ['signboard', 'entrance', 'inside'];
 const BUCKET = 'chamber-photos';
 
+const SEED_PATH = /^seed\/chambers\/[a-z0-9-]+\.svg$/;
+
 export function chamberPhotoUrl(storagePath: string, baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL): string | null {
+  // Preview-data illustrations ship with the web app itself.
+  if (SEED_PATH.test(storagePath)) return `/${storagePath}`;
   if (!baseUrl || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/.test(storagePath)) return null;
   return `${baseUrl.replace(/\/$/, '')}/storage/v1/object/public/${BUCKET}/${storagePath}`;
 }

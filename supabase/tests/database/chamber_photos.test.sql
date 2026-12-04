@@ -5,7 +5,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 BEGIN;
-SELECT plan(9);
+SELECT plan(11);
 
 INSERT INTO public.categories (id, slug, name_translations)
 VALUES ('00000000-0000-4000-8000-0000000000c1', 'pgtap-photo-cat', '{"en":"Photo cat"}'::jsonb);
@@ -41,9 +41,18 @@ SELECT throws_ok(
     ('00000000-0000-4000-8000-0000000000d3', 'inside', '../../etc/passwd.webp')$$,
   '23514', NULL, 'storage path must be doctor/chamber/photo.webp');
 
+SELECT lives_ok(
+  $$INSERT INTO public.chamber_photos (chamber_id, kind, storage_path) VALUES
+    ('00000000-0000-4000-8000-0000000000d3', 'entrance', 'seed/chambers/pgtap-doctor-entrance.svg')$$,
+  'a seed illustration path is accepted');
+SELECT throws_ok(
+  $$INSERT INTO public.chamber_photos (chamber_id, kind, storage_path) VALUES
+    ('00000000-0000-4000-8000-0000000000d3', 'inside', 'seed/chambers/../escape.svg')$$,
+  '23514', NULL, 'a seed path cannot escape its folder');
+
 SET LOCAL ROLE anon;
-SELECT is((SELECT count(*)::int FROM public.chamber_photos), 1, 'anon sees only the verified doctor''s photo');
-SELECT is((SELECT kind FROM public.chamber_photos), 'signboard', 'the visible photo is the verified chamber''s');
+SELECT is((SELECT count(*)::int FROM public.chamber_photos), 2, 'anon sees only the verified doctor''s photos');
+SELECT is((SELECT count(*)::int FROM public.chamber_photos WHERE chamber_id = '00000000-0000-4000-8000-0000000000d4'), 0, 'the pending doctor''s chamber photo stays hidden');
 SELECT throws_ok(
   $$INSERT INTO public.chamber_photos (chamber_id, kind, storage_path) VALUES
     ('00000000-0000-4000-8000-0000000000d3', 'entrance',

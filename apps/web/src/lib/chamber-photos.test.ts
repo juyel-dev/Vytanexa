@@ -14,6 +14,13 @@ test('builds the public bucket URL and rejects unexpected paths', () => {
   assert.equal(chamberPhotoUrl(path('e1'), ''), null);
 });
 
+test('seed illustrations are served from the web app, other paths stay rejected', () => {
+  assert.equal(chamberPhotoUrl('seed/chambers/dr-x-roy-ent-signboard.svg', base), '/seed/chambers/dr-x-roy-ent-signboard.svg');
+  assert.equal(chamberPhotoUrl('seed/chambers/dr-x-roy-ent-signboard.svg', ''), '/seed/chambers/dr-x-roy-ent-signboard.svg');
+  assert.equal(chamberPhotoUrl('seed/other/x.svg', base), null);
+  assert.equal(chamberPhotoUrl('seed/chambers/../x.svg', base), null);
+});
+
 test('photos come out signboard, entrance, inside; unknown kinds are dropped', () => {
   const out = toChamberPhotos(
     [

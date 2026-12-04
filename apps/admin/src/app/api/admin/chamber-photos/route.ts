@@ -9,12 +9,15 @@ import {
   buildChamberPhotoPath,
   CHAMBER_PHOTO_BUCKET,
   chamberPhotoProblem,
+  isSeedPhotoPath,
   isUuid,
+  seedPhotoUrl,
 } from '@/lib/chamber-photos';
 
 type PhotoRow = Database['public']['Tables']['chamber_photos']['Row'];
 
 function withUrl(supabase: ReturnType<typeof createServiceRoleClient>, row: PhotoRow) {
+  if (isSeedPhotoPath(row.storage_path)) return { ...row, url: seedPhotoUrl(row.storage_path) };
   const { data } = supabase.storage.from(CHAMBER_PHOTO_BUCKET).getPublicUrl(row.storage_path);
   return { ...row, url: data.publicUrl };
 }
@@ -97,7 +100,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'ছবি সংরক্ষণ করা যায়নি' }, { status: 500 });
   }
 
-  if (existing) await supabase.storage.from(CHAMBER_PHOTO_BUCKET).remove([existing.storage_path]);
+  if (existing && !isSeedPhotoPath(existing.storage_path)) {
+    await supabase.storage.from(CHAMBER_PHOTO_BUCKET).remove([existing.storage_path]);
+  }
 
   await writeAudit(supabase, guard.session.id, existing ? 'update' : 'create', 'chamber_photo', write.data.id, {
     before: existing ?? undefined,
