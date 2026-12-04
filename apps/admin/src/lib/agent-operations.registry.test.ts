@@ -118,3 +118,25 @@ test('test_catalog.create: standard tier, POST /test-catalog, no :id, the shared
 test('test_catalog exposes create only: no update, retire or delete for agents', () => {
   assert.deepEqual(registry.filter((o) => o.id.startsWith('test_catalog.')).map((o) => o.id), ['test_catalog.create']);
 });
+
+test('notifications.update: high tier, PATCH /notifications/:id, `action` (publish_now/expire_now) is forbidden', () => {
+  const o = byId('notifications.update')!;
+  assert.ok(o, 'notifications.update is registered');
+  assert.equal(o.method, 'PATCH');
+  assert.equal(o.route, '/notifications/:id');
+  assert.equal(o.tier, 'high');
+  assert.equal(o.requiresId, true);
+  assert.deepEqual(o.forbiddenKeys, ['action']);
+  assert.equal(o.schemaName, 'notificationUpdateSchema');
+  assert.equal(effectiveMode(o, undefined), 'approve');
+});
+
+test('notifications.retry_push: high tier, POST /notifications/:id/retry, no body schema', () => {
+  const o = byId('notifications.retry_push')!;
+  assert.ok(o, 'notifications.retry_push is registered');
+  assert.equal(o.method, 'POST');
+  assert.equal(o.route, '/notifications/:id/retry');
+  assert.equal(o.tier, 'high');
+  assert.equal(o.requiresId, true);
+  assert.equal(resolvePath(o, '00000000-0000-4000-8000-000000000001'), '/notifications/00000000-0000-4000-8000-000000000001/retry');
+});

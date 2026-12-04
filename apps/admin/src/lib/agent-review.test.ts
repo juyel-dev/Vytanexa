@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReview, computeDiff, rowLabel, takeSnapshot } from './agent-review.ts';
+import { buildReview, computeDiff, inventoryDiff, proposalRefusal, rowLabel, takeSnapshot } from './agent-review.ts';
 
 const row = { id: '1', name: 'Dr A', slug: 'dr-a', phone: '9876543210', city: 'Cooch', updated_at: '2026-11-01T00:00:00Z', deleted_at: null };
 
@@ -77,4 +77,44 @@ test('review: create has no target and is never stale; delete has no diff', () =
 
 test('review: snapshot missing (older proposal) is not flagged stale', () => {
   assert.equal(buildReview({ ...base, snapshot: null, current: row }).stale, false);
+});
+
+test('reviews.reply is refused at proposal time unless the review is approved', () => {
+  const body = { admin_reply: 'Thank you' };
+  assert.equal(proposalRefusal('reviews.reply', { status: 'approved', deleted_at: null }, body), null);
+  assert.ok(proposalRefusal('reviews.reply', { status: 'pending', deleted_at: null }, body));
+  assert.ok(proposalRefusal('reviews.reply', { status: 'rejected', deleted_at: null }, body));
+  assert.ok(proposalRefusal('reviews.reply', { status: 'approved', deleted_at: '2026-12-01T00:00:00Z' }, body));
+});
+
+test('clearing a reply and other operations are never refused', () => {
+  const pending = { status: 'pending', deleted_at: null };
+  assert.equal(proposalRefusal('reviews.reply', pending, { admin_reply: null }), null);
+  assert.equal(proposalRefusal('reviews.reply', pending, { admin_reply: '   ' }), null);
+  assert.equal(proposalRefusal('doctors.update', pending, { admin_reply: 'x' }), null);
+  assert.equal(proposalRefusal('reviews.reply', null, body0()), null);
+});
+function body0() { return { admin_reply: 'x' }; }
+
+test('inventoryDiff shows the current stock next to the proposed level', () => {
+  const diff = inventoryDiff(
+    [{ blood_group: 'A+', stock_level: 'available' }, { blood_group: 'O-', stock_level: 'low' }],
+    { hospital_id: 'h', inventory: [{ blood_group: 'A+', stock_level: 'available' }, { blood_group: 'O-', stock_level: 'unavailable' }, { blood_group: 'B+', stock_level: 'low' }] }
+  );
+  assert.deepEqual(diff.map((d) => [d.key, d.before, d.after, d.changed]), [
+    ['stock A+', 'available', 'available', false],
+    ['stock O-', 'low', 'unavailable', true],
+    ['stock B+', null, 'low', true],
+  ]);
+  assert.deepEqual(inventoryDiff([], { inventory: 'nope' }), []);
+});
+
+test('notifications: personal ones and already-pushed ones are refused for edits', () => {
+  const live = { type: 'general', push_dispatched_at: null };
+  assert.equal(proposalRefusal('notifications.update', live, { title: 'x' }), null);
+  assert.ok(proposalRefusal('notifications.update', { type: 'general', push_dispatched_at: '2026-12-01T00:00:00Z' }, { title: 'x' }));
+  assert.ok(proposalRefusal('notifications.update', { type: 'personal', push_dispatched_at: null }, { title: 'x' }));
+  assert.ok(proposalRefusal('notifications.retry_push', { type: 'personal', push_dispatched_at: null }, null));
+  // retrying only makes sense after a push, so a pushed notification is fine here
+  assert.equal(proposalRefusal('notifications.retry_push', { type: 'general', push_dispatched_at: '2026-12-01T00:00:00Z' }, null), null);
 });

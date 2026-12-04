@@ -40,6 +40,8 @@ export const OPERATION_TITLES: Readonly<Record<string, string>> = {
   'articles.update': 'Edit article',
   'articles.delete': 'Delete article',
   'reviews.reply': 'Reply to a review',
+  'notifications.update': 'Edit an unsent notification',
+  'notifications.retry_push': 'Retry failed push deliveries',
   'qa.answer': 'Post official answer',
   'polls.create': 'Create poll',
   'polls.update': 'Edit poll',
