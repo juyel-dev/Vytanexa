@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Trash2, Plus } from 'lucide-react';
 import { sortLocationsHierarchically } from '@/lib/location-hierarchy';
+import { ChamberPhotosPanel } from './ChamberPhotosPanel';
 
 type ScheduleEntry = { day: 'sat' | 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri'; open: string; close: string };
 
@@ -208,6 +209,14 @@ export function ChamberEditor({ chambers, onChange, locations }: Props) {
               </div>
             </div>
           </div>
+
+          {ch.id ? (
+            <ChamberPhotosPanel chamberId={ch.id} />
+          ) : (
+            <p className="mt-4 rounded-md bg-neutral-50 px-3 py-2 text-admin-small text-neutral-500">
+              ছবি যোগ করতে আগে ডাক্তারকে সংরক্ষণ করুন, তারপর আবার সম্পাদনা খুলুন।
+            </p>
+          )}
         </div>
       ))}
 

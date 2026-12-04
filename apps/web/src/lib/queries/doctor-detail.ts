@@ -15,7 +15,8 @@ export async function getDoctorBySlug(supabase: SupabaseClient<Database>, slug: 
       `*, categories(id, slug, name_translations),
        chambers(id, chamber_name, address_line, latitude, longitude, map_link,
                  phone, whatsapp_number, schedule, consultation_fee, is_primary,
-                 display_order, location_id, updated_at),
+                 display_order, location_id, updated_at,
+                 chamber_photos(id, kind, storage_path)),
        doctor_hospital_links(id, role, hospitals(id, slug, name_translations,
                  cover_image_url, address_line, location_id))`
     )
