@@ -140,3 +140,7 @@ test('notifications.retry_push: high tier, POST /notifications/:id/retry, no bod
   assert.equal(o.requiresId, true);
   assert.equal(resolvePath(o, '00000000-0000-4000-8000-000000000001'), '/notifications/00000000-0000-4000-8000-000000000001/retry');
 });
+
+test('chamber_photos is a read-only entity: no write operation exists for it', () => {
+  assert.equal(registry.filter((o) => o.id.startsWith('chamber_photos.')).length, 0);
+});
