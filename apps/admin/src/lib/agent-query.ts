@@ -107,6 +107,12 @@ export const ENTITIES: Record<string, EntityConfig> = {
     columns: 'id,canonical_key,name_translations,aliases,category,is_active,is_popular,display_order,created_at,updated_at',
     filterable: ['category', 'is_active', 'is_popular', 'canonical_key'],
   },
+  chamber_photos: {
+    // Read-only: which recognition photos each chamber has (one per kind). Uploads stay in the admin UI.
+    table: 'chamber_photos', softDelete: false, order: 'created_at', search: [],
+    columns: 'id,chamber_id,kind,storage_path,created_at',
+    filterable: ['chamber_id', 'kind'],
+  },
   notifications: {
     table: 'notifications', softDelete: false, order: 'created_at', search: ['title'],
     columns: 'id,type,title,body,target_url,show_as_banner,is_active,expires_at,created_at',
