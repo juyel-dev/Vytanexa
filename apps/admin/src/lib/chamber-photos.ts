@@ -45,3 +45,14 @@ export function chamberPhotoProblem(input: { kind: unknown; size: number; head: 
   if (!looksLikeWebp(input.head)) return 'শুধু WebP ছবি গ্রহণযোগ্য';
   return null;
 }
+
+const SEED_PATH = /^seed\/chambers\/[a-z0-9-]+\.svg$/;
+
+/** Preview-data illustrations live in the web app's public folder, not in the storage bucket. */
+export function isSeedPhotoPath(path: string): boolean {
+  return SEED_PATH.test(path);
+}
+
+export function seedPhotoUrl(path: string, webOrigin = process.env.WEB_APP_URL || 'https://vytanexa-web.vercel.app'): string {
+  return `${webOrigin.replace(/\/$/, '')}/${path}`;
+}

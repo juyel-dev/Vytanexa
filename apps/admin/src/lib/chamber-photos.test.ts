@@ -5,7 +5,9 @@ import {
   chamberPhotoProblem,
   CHAMBER_PHOTO_MAX_BYTES,
   isChamberPhotoKind,
+  isSeedPhotoPath,
   isUuid,
+  seedPhotoUrl,
   looksLikeWebp,
 } from './chamber-photos.ts';
 
@@ -41,4 +43,11 @@ test('storage path has the doctor/chamber/photo.webp shape and uuids are validat
   assert.equal(isUuid(a), true);
   assert.equal(isUuid('../etc/passwd'), false);
   assert.equal(isUuid(undefined), false);
+});
+
+test('seed illustration paths are recognised and mapped to the web app', () => {
+  assert.equal(isSeedPhotoPath('seed/chambers/dr-a-roy-ent-inside.svg'), true);
+  assert.equal(isSeedPhotoPath('seed/chambers/../x.svg'), false);
+  assert.equal(isSeedPhotoPath(`${'0'.repeat(8)}-0000-4000-8000-000000000000/x.webp`), false);
+  assert.equal(seedPhotoUrl('seed/chambers/a.svg', 'https://web.example/'), 'https://web.example/seed/chambers/a.svg');
 });
