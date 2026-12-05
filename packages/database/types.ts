@@ -921,6 +921,167 @@ export type Database = {
           },
         ]
       }
+      doctor_accounts: {
+        Row: {
+          consent_version: string
+          consented_at: string
+          created_at: string
+          doctor_id: string
+          source: string
+          user_id: string
+        }
+        Insert: {
+          consent_version: string
+          consented_at?: string
+          created_at?: string
+          doctor_id: string
+          source: string
+          user_id: string
+        }
+        Update: {
+          consent_version?: string
+          consented_at?: string
+          created_at?: string
+          doctor_id?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_accounts_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: true
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doctor_claim_invites: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          doctor_id: string
+          expires_at: string
+          id: string
+          token_hash: string
+          used_at: string | null
+          used_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          doctor_id: string
+          expires_at: string
+          id?: string
+          token_hash: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          doctor_id?: string
+          expires_at?: string
+          id?: string
+          token_hash?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_claim_invites_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doctor_claims: {
+        Row: {
+          consent_version: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          doctor_id: string
+          id: string
+          note: string | null
+          registration_no_given: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          consent_version: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          doctor_id: string
+          id?: string
+          note?: string | null
+          registration_no_given?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          consent_version?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          doctor_id?: string
+          id?: string
+          note?: string | null
+          registration_no_given?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_claims_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doctor_profile_revisions: {
+        Row: {
+          actor_user_id: string | null
+          changes: Json
+          created_at: string
+          doctor_id: string
+          id: number
+          kind: string
+        }
+        Insert: {
+          actor_user_id?: string | null
+          changes?: Json
+          created_at?: string
+          doctor_id: string
+          id?: never
+          kind: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          changes?: Json
+          created_at?: string
+          doctor_id?: string
+          id?: never
+          kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_profile_revisions_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chambers: {
         Row: {
           address_line: string
@@ -1165,6 +1326,7 @@ export type Database = {
           experience_years: number
           expertise_tags: string[]
           featured_priority: number
+          hidden_by_doctor: boolean
           id: string
           is_available: boolean
           is_featured: boolean
@@ -1194,6 +1356,7 @@ export type Database = {
           experience_years?: number
           expertise_tags?: string[]
           featured_priority?: number
+          hidden_by_doctor?: boolean
           id?: string
           is_available?: boolean
           is_featured?: boolean
@@ -1223,6 +1386,7 @@ export type Database = {
           experience_years?: number
           expertise_tags?: string[]
           featured_priority?: number
+          hidden_by_doctor?: boolean
           id?: string
           is_available?: boolean
           is_featured?: boolean
@@ -2576,6 +2740,41 @@ export type Database = {
       }
     }
     Functions: {
+      admin_decide_doctor_claim: {
+        Args: {
+          p_admin_id: string
+          p_claim_id: string
+          p_decision: string
+          p_note?: string
+          p_replace?: boolean
+        }
+        Returns: string
+      }
+      doctor_set_hidden: { Args: { p_hidden: boolean }; Returns: boolean }
+      get_my_doctor_account: {
+        Args: never
+        Returns: {
+          consented_at: string
+          doctor_id: string
+          hidden_by_doctor: boolean
+          slug: string
+          verification_status: Database["public"]["Enums"]["verification_status"]
+        }[]
+      }
+      redeem_doctor_invite: {
+        Args: { p_consent_version: string; p_token: string }
+        Returns: string
+      }
+      request_doctor_claim: {
+        Args: {
+          p_consent_version: string
+          p_doctor_id: string
+          p_note: string
+          p_registration_no: string
+        }
+        Returns: string
+      }
+      withdraw_doctor_claim: { Args: { p_claim_id: string }; Returns: undefined }
       agent_consume_quota: {
         Args: { p_amount: number; p_cap: number; p_token_id: string }
         Returns: boolean
