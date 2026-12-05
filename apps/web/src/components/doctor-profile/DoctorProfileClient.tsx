@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ProfileTopBar } from '@/components/layout/ProfileTopBar';
 import { initialsOf } from '@/lib/text-format';
 import { Star, Calendar } from 'lucide-react';
+import Link from 'next/link';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField, useFormatter, SPOKEN_LANGUAGE_LABELS } from '@/lib/i18n-client';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
@@ -45,6 +46,7 @@ export function DoctorProfileClient({
   const t = useT('doctor');
   const tc = useT('common');
   const tShared = useT('shared');
+  const tPortal = useT('doctorPortal');
   const format = useFormatter();
   const tabLabels = t.raw('tabs' as Parameters<typeof t.raw>[0]) as Record<string, string>;
   const [activeTab, setActiveTabRaw] = useState<(typeof TAB_KEYS)[number]>('info');
@@ -211,6 +213,12 @@ export function DoctorProfileClient({
           onGoToChambers={() => setActiveTab('chambers')}
         />
       )}
+
+      <p className="px-4 pb-28 pt-2 text-center text-[13px]">
+        <Link href={`/doctor/claim?doctor=${doctor.slug}`} className="text-brand-700 underline underline-offset-2" rel="nofollow">
+          {tPortal('cta.isThisYou')}
+        </Link>
+      </p>
 
       {/* Sticky bottom action bar */}
       <div data-install-bottom-surface className="fixed bottom-0 left-1/2 z-navbar flex h-[72px] w-full max-w-[480px] -translate-x-1/2 items-center justify-between border-t border-neutral-200 bg-white px-4 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">

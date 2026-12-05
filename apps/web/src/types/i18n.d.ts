@@ -19,6 +19,7 @@ import type offline from '../../messages/bn/offline.json';
 import type articles from '../../messages/bn/articles.json';
 import type hospital from '../../messages/bn/hospital.json';
 import type shared from '../../messages/bn/shared.json';
+import type doctorPortal from '../../messages/bn/doctorPortal.json';
 import type reviews from '../../messages/bn/reviews.json';
 import type location from '../../messages/bn/location.json';
 import type emergency from '../../messages/bn/emergency.json';
@@ -67,6 +68,7 @@ type Messages = {
   footer: typeof footer;
   notifications: typeof notifications;
   pwa: typeof pwa;
+  doctorPortal: typeof doctorPortal;
 };
 
 declare global {
