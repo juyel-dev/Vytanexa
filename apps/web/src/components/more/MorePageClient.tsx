@@ -92,18 +92,21 @@ export function MorePageClient({
   infoSupportPages,
   showQA,
   showPolls,
+  isDoctor,
 }: {
   currentUser: CurrentUserView;
   customPages: CustomPageLink[];
   infoSupportPages: InformationSupportPage[];
   showQA: boolean;
   showPolls: boolean;
+  isDoctor: boolean;
 }) {
   const router = useRouter();
   const t = useT('more');
   const tc = useT('common');
   const tAccount = useT('account');
   const tSettings = useT('settings');
+  const tPortal = useT('doctorPortal');
   const { canInstall, install, stepsOpen, closeSteps } = useInstall();
   const authMethods = useAuthMethods();
   const signInAvailable = !!authMethods && (authMethods.phone || authMethods.google);
@@ -190,6 +193,7 @@ export function MorePageClient({
               </span>
             </span>
           </div>
+          {isDoctor && <MenuRow href="/doctor" icon={Stethoscope} label={tPortal('cta.dashboard')} />}
           <MenuRow href="/account/profile" icon={UserRound} label={t('editProfile')} />
           <MenuRow href="/account#delete-account" icon={Trash2} label={t('deleteAccount')} />
         </MenuSection>

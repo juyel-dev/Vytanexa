@@ -31,6 +31,7 @@ export default async function MorePage() {
     isFeatureEnabled(supabase, 'polls'),
   ]);
 
+  const { data: doctorAccount } = currentUser ? await supabase.rpc('get_my_doctor_account') : { data: null };
   const provider = currentUser ? providerProfile(currentUser.authUser) : null;
 
   return (
@@ -51,6 +52,7 @@ export default async function MorePage() {
         infoSupportPages={infoSupportPages}
         showQA={showQA}
         showPolls={showPolls}
+        isDoctor={Boolean(doctorAccount?.length)}
       />
     </>
   );

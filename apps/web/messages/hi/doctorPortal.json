@@ -1,0 +1,93 @@
+{
+  "title": "Doctor dashboard",
+  "notDoctor": {
+    "title": "You don't manage a doctor profile yet",
+    "body": "Doctors can take over their Vytanexa profile and keep it accurate themselves. Open your profile page and choose \"Is this your profile?\", or open the invite link you were sent.",
+    "browse": "Find your profile"
+  },
+  "pending": {
+    "title": "Your claim is being reviewed",
+    "body": "We check your registration number before giving access. This page shows your dashboard as soon as the claim is approved.",
+    "doctor": "Profile: {name}",
+    "withdraw": "Withdraw claim",
+    "withdrawing": "Withdrawing...",
+    "withdrawn": "Claim withdrawn"
+  },
+  "home": {
+    "greeting": "Hello, {name}",
+    "status": {
+      "verified": "Verified",
+      "pending": "Pending verification",
+      "rejected": "Not verified",
+      "suspended": "Suspended",
+      "hidden": "Hidden from patients"
+    },
+    "completeness": "Profile completeness: {percent}%",
+    "missingTitle": "Still to add",
+    "missing": {
+      "photo": "Profile photo",
+      "bio": "About you",
+      "degree": "Qualifications",
+      "expertise": "Areas of expertise",
+      "languages": "Languages you speak",
+      "experience": "Years of experience",
+      "chamber": "A chamber with address, timing and fee"
+    },
+    "views": "Profile views",
+    "chambers": "Active chambers",
+    "viewPublic": "View public page",
+    "editSoon": "Editing your profile and chambers is coming soon. Until then, ask the Vytanexa team to change anything.",
+    "visibility": {
+      "title": "Visibility",
+      "visibleBody": "Patients can find your profile.",
+      "hiddenBody": "Your profile is hidden. Patients cannot see it until you show it again.",
+      "hide": "Hide my profile",
+      "show": "Show my profile",
+      "hideConfirmTitle": "Hide your profile?",
+      "hideConfirmBody": "Patients will no longer find you or your chambers. You can show it again at any time.",
+      "confirmHide": "Hide",
+      "cancel": "Cancel",
+      "failed": "Could not change visibility"
+    }
+  },
+  "join": {
+    "title": "Take over your profile",
+    "checking": "Checking your link...",
+    "invalidTitle": "This link doesn't work",
+    "invalidBody": "It may have expired or already been used. Ask the Vytanexa team for a new link.",
+    "signInTitle": "Sign in to continue",
+    "signInBody": "Use the account you want to manage your profile with. Your invite link is kept until you come back.",
+    "signIn": "Sign in",
+    "consent": "I am this doctor, or authorised by them, and I agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+    "accept": "Accept and continue",
+    "accepting": "Saving..."
+  },
+  "claim": {
+    "title": "Claim this profile",
+    "intro": "Tell us your registration number. We check it before giving you access.",
+    "profile": "Profile: {name}",
+    "registration": "Registration number",
+    "registrationHint": "Medical council number, for example WBMC 12345",
+    "note": "Anything else we should know (optional)",
+    "consent": "I am this doctor, or authorised by them, and I agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+    "submit": "Send claim",
+    "submitting": "Sending...",
+    "missingDoctor": "Open a doctor's page and choose \"Is this your profile?\" to start a claim."
+  },
+  "cta": {
+    "isThisYou": "Is this your profile?",
+    "dashboard": "Doctor dashboard"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "signedOut": "Please sign in again.",
+    "inviteInvalid": "This link doesn't work. It may have expired or already been used.",
+    "alreadyHasProfile": "Your account already manages a doctor profile.",
+    "doctorAlreadyClaimed": "This profile already has an owner. Contact the Vytanexa team.",
+    "claimAlreadyPending": "You already have a claim under review.",
+    "tooManyClaims": "Too many claims today. Try again tomorrow.",
+    "doctorNotFound": "This profile no longer exists.",
+    "consentRequired": "Please accept the terms to continue.",
+    "registrationRequired": "Enter your registration number."
+  }
+}

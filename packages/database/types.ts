@@ -2751,6 +2751,24 @@ export type Database = {
         Returns: string
       }
       doctor_set_hidden: { Args: { p_hidden: boolean }; Returns: boolean }
+      get_my_doctor_home: {
+        Args: never
+        Returns: {
+          bio_translations: Json
+          chamber_count: number
+          degree: string[]
+          doctor_id: string
+          expertise_tags: string[]
+          experience_years: number
+          hidden_by_doctor: boolean
+          languages: string[]
+          name_translations: Json
+          photo_url: string
+          slug: string
+          verification_status: Database["public"]["Enums"]["verification_status"]
+          view_count: number
+        }[]
+      }
       get_my_doctor_account: {
         Args: never
         Returns: {
