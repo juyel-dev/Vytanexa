@@ -1055,6 +1055,9 @@ export type Database = {
           doctor_id: string
           id: number
           kind: string
+          needs_review: boolean
+          reviewed_at: string | null
+          reviewed_by: string | null
         }
         Insert: {
           actor_user_id?: string | null
@@ -1063,6 +1066,9 @@ export type Database = {
           doctor_id: string
           id?: never
           kind: string
+          needs_review?: boolean
+          reviewed_at?: string | null
+          reviewed_by?: string | null
         }
         Update: {
           actor_user_id?: string | null
@@ -1071,6 +1077,9 @@ export type Database = {
           doctor_id?: string
           id?: never
           kind?: string
+          needs_review?: boolean
+          reviewed_at?: string | null
+          reviewed_by?: string | null
         }
         Relationships: [
           {
@@ -1327,6 +1336,7 @@ export type Database = {
           expertise_tags: string[]
           featured_priority: number
           hidden_by_doctor: boolean
+          registration_unverified: boolean
           id: string
           is_available: boolean
           is_featured: boolean
@@ -1357,6 +1367,7 @@ export type Database = {
           expertise_tags?: string[]
           featured_priority?: number
           hidden_by_doctor?: boolean
+          registration_unverified?: boolean
           id?: string
           is_available?: boolean
           is_featured?: boolean
@@ -1387,6 +1398,7 @@ export type Database = {
           expertise_tags?: string[]
           featured_priority?: number
           hidden_by_doctor?: boolean
+          registration_unverified?: boolean
           id?: string
           is_available?: boolean
           is_featured?: boolean
@@ -2764,11 +2776,16 @@ export type Database = {
           languages: string[]
           name_translations: Json
           photo_url: string
+          registration_unverified: boolean
           slug: string
           verification_status: Database["public"]["Enums"]["verification_status"]
           view_count: number
         }[]
       }
+      get_my_doctor_profile: { Args: never; Returns: Json }
+      doctor_update_profile: { Args: { p_changes: Json }; Returns: Json }
+      doctor_save_chamber: { Args: { p_chamber_id: string | null; p_data: Json }; Returns: string }
+      doctor_delete_chamber: { Args: { p_chamber_id: string }; Returns: undefined }
       get_my_doctor_account: {
         Args: never
         Returns: {
