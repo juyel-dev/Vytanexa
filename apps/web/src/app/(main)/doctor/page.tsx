@@ -40,6 +40,7 @@ export default async function DoctorDashboardPage() {
           slug={home.slug}
           status={home.verification_status}
           hidden={home.hidden_by_doctor}
+          registrationUnverified={home.registration_unverified}
           views={home.view_count}
           chambers={home.chamber_count}
           percent={percent}
