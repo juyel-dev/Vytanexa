@@ -1047,6 +1047,63 @@ export type Database = {
           },
         ]
       }
+      doctor_listing_requests: {
+        Row: {
+          consent_version: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          doctor_id: string | null
+          full_name: string
+          id: string
+          note: string | null
+          phone: string | null
+          place: string | null
+          registration_council: string | null
+          registration_no: string
+          specialty: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          consent_version: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          doctor_id?: string | null
+          full_name: string
+          id?: string
+          note?: string | null
+          phone?: string | null
+          place?: string | null
+          registration_council?: string | null
+          registration_no: string
+          specialty?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          consent_version?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          doctor_id?: string | null
+          full_name?: string
+          id?: string
+          note?: string | null
+          phone?: string | null
+          place?: string | null
+          registration_council?: string | null
+          registration_no?: string
+          specialty?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       doctor_photo_submissions: {
         Row: {
           created_at: string
@@ -2796,6 +2853,33 @@ export type Database = {
       }
     }
     Functions: {
+      admin_decide_doctor_listing: {
+        Args: {
+          p_admin_id: string
+          p_decision: string
+          p_doctor_id?: string
+          p_id: string
+          p_note?: string
+        }
+        Returns: string
+      }
+      request_doctor_listing: {
+        Args: {
+          p_consent_version: string
+          p_full_name: string
+          p_note: string
+          p_phone: string
+          p_place: string
+          p_registration_council: string
+          p_registration_no: string
+          p_specialty: string
+        }
+        Returns: string
+      }
+      withdraw_doctor_listing: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
       admin_decide_doctor_claim: {
         Args: {
           p_admin_id: string
