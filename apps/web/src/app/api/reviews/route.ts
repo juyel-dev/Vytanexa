@@ -153,6 +153,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: t('generic.validationFailed') }, { status: 400 });
   }
 
+  if (result.error === 'own_profile') {
+    return NextResponse.json({ error: t('reviews.ownProfile') }, { status: 403 });
+  }
+
   if (result.error === 'entity_unavailable') {
     return NextResponse.json({ error: t('generic.incompleteData') }, { status: 404 });
   }

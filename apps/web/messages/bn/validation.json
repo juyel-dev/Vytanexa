@@ -17,7 +17,8 @@
     "textLength": "রিভিউ ২০-৫০০ অক্ষরের মধ্যে হতে হবে",
     "alreadyReviewedHospital": "আপনি ইতিমধ্যে এই হাসপাতালকে রিভিউ দিয়েছেন। ২৪ ঘণ্টা পর আবার চেষ্টা করুন।",
     "alreadyReviewedDoctor": "আপনি ইতিমধ্যে এই ডাক্তারকে রিভিউ দিয়েছেন। ২৪ ঘণ্টা পর আবার চেষ্টা করুন।",
-    "submitFailed": "সাবমিট করতে সমস্যা হয়েছে"
+    "submitFailed": "সাবমিট করতে সমস্যা হয়েছে",
+    "ownProfile": "You can't review your own profile."
   },
   "bloodDonors": {
     "phoneInvalid": "সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন",
