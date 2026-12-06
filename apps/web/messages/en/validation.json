@@ -17,7 +17,8 @@
     "textLength": "Review must be 20-500 characters",
     "alreadyReviewedHospital": "You've already reviewed this hospital. Please try again after 24 hours.",
     "alreadyReviewedDoctor": "You've already reviewed this doctor. Please try again after 24 hours.",
-    "submitFailed": "Could not submit"
+    "submitFailed": "Could not submit",
+    "ownProfile": "You can't review your own profile."
   },
   "bloodDonors": {
     "phoneInvalid": "Enter a valid 10-digit mobile number",

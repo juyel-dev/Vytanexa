@@ -17,7 +17,8 @@
     "textLength": "समीक्षा 20-500 अक्षरों के बीच होनी चाहिए",
     "alreadyReviewedHospital": "आप पहले ही इस अस्पताल की समीक्षा कर चुके हैं। 24 घंटे बाद फिर कोशिश करें।",
     "alreadyReviewedDoctor": "आप पहले ही इस डॉक्टर की समीक्षा कर चुके हैं। 24 घंटे बाद फिर कोशिश करें।",
-    "submitFailed": "सबमिट नहीं हो सका"
+    "submitFailed": "सबमिट नहीं हो सका",
+    "ownProfile": "You can't review your own profile."
   },
   "bloodDonors": {
     "phoneInvalid": "सही 10 अंकों का मोबाइल नंबर दर्ज करें",
