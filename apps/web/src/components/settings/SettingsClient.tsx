@@ -169,6 +169,13 @@ export function SettingsClient({
             </button>
             {exportFailed && <p role="alert" className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>}
           </Card>
+        ) : signInAvailable ? (
+          <Link
+            href="/auth/login"
+            className="block rounded-lg bg-brand-50 px-3 py-3 text-[14px] font-semibold text-brand-700"
+          >
+            {t('signInForAppSettings')}
+          </Link>
         ) : null
       )}
     </div>
