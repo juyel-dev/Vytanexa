@@ -116,7 +116,7 @@ export function DoctorProfileClient({
           ) : (
             initials
           )}
-          {doctor.verification_status === 'verified' && (
+          {doctor.verification_status === 'verified' && !doctor.registration_unverified && (
             <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-life-600 text-white">
               ✓
             </span>

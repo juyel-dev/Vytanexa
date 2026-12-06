@@ -14,6 +14,7 @@ type Props = {
   slug: string;
   status: 'pending' | 'verified' | 'rejected' | 'suspended';
   hidden: boolean;
+  registrationUnverified: boolean;
   views: number;
   chambers: number;
   percent: number;
@@ -27,7 +28,7 @@ const STATUS_STYLE: Record<string, string> = {
   suspended: 'bg-neutral-100 text-neutral-700',
 };
 
-export function DashboardHome({ name, slug, status, hidden, views, chambers, percent, missing }: Props) {
+export function DashboardHome({ name, slug, status, hidden, registrationUnverified, views, chambers, percent, missing }: Props) {
   const t = useT('doctorPortal');
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -55,7 +56,7 @@ export function DashboardHome({ name, slug, status, hidden, views, chambers, per
         <h1 className="text-[20px] font-bold text-neutral-900">{t('home.greeting', { name })}</h1>
         <div className="mt-2 flex flex-wrap gap-2">
           <span className={`rounded-full px-3 py-1 text-[12px] font-semibold ${STATUS_STYLE[status] ?? STATUS_STYLE.pending}`}>
-            {t(`home.status.${status}`)}
+            {status === 'verified' && registrationUnverified ? t('home.status.registrationReview') : t(`home.status.${status}`)}
           </span>
           {hidden && (
             <span className="rounded-full bg-neutral-100 px-3 py-1 text-[12px] font-semibold text-neutral-700">
@@ -104,7 +105,14 @@ export function DashboardHome({ name, slug, status, hidden, views, chambers, per
         </Link>
       )}
 
-      <p className="text-[13px] leading-5 text-neutral-500">{t('home.editSoon')}</p>
+      <div className="grid grid-cols-2 gap-3">
+        <Link href="/doctor/profile" className="flex h-12 items-center justify-center rounded-lg bg-brand-600 text-[15px] font-semibold text-white active:scale-[0.99]">
+          {t('home.editProfile')}
+        </Link>
+        <Link href="/doctor/chambers" className="flex h-12 items-center justify-center rounded-lg bg-brand-600 text-[15px] font-semibold text-white active:scale-[0.99]">
+          {t('home.manageChambers')}
+        </Link>
+      </div>
 
       <section className="rounded-2xl border border-neutral-200 bg-white p-4">
         <p className="text-[14px] font-semibold text-neutral-900">{t('home.visibility.title')}</p>
