@@ -1047,6 +1047,50 @@ export type Database = {
           },
         ]
       }
+      doctor_photo_submissions: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          doctor_id: string
+          id: string
+          status: string
+          storage_path: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          doctor_id: string
+          id?: string
+          status?: string
+          storage_path: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          doctor_id?: string
+          id?: string
+          status?: string
+          storage_path?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_photo_submissions_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       doctor_profile_revisions: {
         Row: {
           actor_user_id: string | null
@@ -2784,6 +2828,11 @@ export type Database = {
       }
       admin_review_doctor_revision: {
         Args: { p_revision_id: number; p_decision: string; p_admin_id: string; p_restore_badge?: boolean }
+        Returns: string
+      }
+      doctor_submit_photo: { Args: { p_path: string }; Returns: string }
+      admin_decide_doctor_photo: {
+        Args: { p_id: string; p_decision: string; p_admin_id: string; p_photo_url?: string; p_note?: string }
         Returns: string
       }
       get_my_doctor_profile: { Args: never; Returns: Json }
