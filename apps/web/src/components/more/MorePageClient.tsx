@@ -58,10 +58,9 @@ function resolveMenuIcon(menuIcon: string | null): {
   return value.length <= 8 ? { emoji: value } : { icon: Globe };
 }
 
-function pageLabel(slug: string, t: ReturnType<typeof useT<'more'>>, fallback?: string) {
+function pageLabel(slug: string, t: ReturnType<typeof useT<'more'>>) {
   switch (slug.trim().toLowerCase()) {
     case 'about-vytanexa':
-    case 'about-us':
     case 'about':
       return t('aboutVytanexa');
     case 'support':
@@ -83,7 +82,7 @@ function pageLabel(slug: string, t: ReturnType<typeof useT<'more'>>, fallback?: 
     case 'changelog':
       return t('changelog');
     default:
-      return fallback ?? slug;
+      return slug;
   }
 }
 
@@ -185,7 +184,7 @@ export function MorePageClient({
 
       {currentUser && (
         <MenuSection title={t('sections.myAccount')}>
-          <Link href="/account" className="flex min-h-[64px] items-center gap-3.5 px-4 py-3 transition-colors hover:bg-neutral-50 active:bg-neutral-100">
+          <div className="flex min-h-[64px] items-center gap-3.5 px-4 py-3">
             <UserAvatar src={currentUser.avatarUrl} name={currentUser.name} className="h-11 w-11 text-[18px]" />
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold text-neutral-900">{t('accountOverview')}</span>
@@ -193,24 +192,11 @@ export function MorePageClient({
                 {currentUser.name ?? tAccount('defaultUserName')}
               </span>
             </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
-          </Link>
+          </div>
           {isDoctor && <MenuRow href="/doctor" icon={Stethoscope} label={tPortal('cta.dashboard')} />}
           <MenuRow href="/account/profile" icon={UserRound} label={t('editProfile')} />
           <MenuRow href="/account#delete-account" icon={Trash2} label={t('deleteAccount')} />
         </MenuSection>
-      )}
-
-      {canInstall && (
-        <button
-          type="button"
-          onClick={() => void install()}
-          className="mt-6 flex min-h-[56px] w-full items-center gap-3.5 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-left active:bg-brand-100"
-        >
-          <Download className="h-[22px] w-[22px] shrink-0 text-brand-700" strokeWidth={1.75} aria-hidden="true" />
-          <span className="min-w-0 flex-1 text-[15px] font-semibold text-brand-700">{t('installApp')}</span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-        </button>
       )}
 
       <MenuSection title={t('sections.healthcare')}>
@@ -235,8 +221,14 @@ export function MorePageClient({
         </MenuSection>
       )}
 
-      {(aboutPage || customPages.length > 0) && (
-        <MenuSection title={t('sections.information')}>
+      <MenuSection title={t('sections.preferences')}>
+        <MenuRow href="/preferences/location" icon={MapPin} label={t('location')} />
+        <MenuRow href="/preferences/language" icon={Languages} label={t('language')} />
+        <MenuRow href="/preferences/notifications" icon={ShieldCheck} label={t('notificationPreferences')} />
+      </MenuSection>
+
+      {(aboutPage || helpPages.length > 0 || legalPages.length > 0 || updatePages.length > 0 || customPages.length > 0) && (
+        <MenuSection title={t('sections.informationSupport')}>
           {aboutPage && (
             <MenuRow
               href={'/page/' + aboutPage.slug}
@@ -244,56 +236,6 @@ export function MorePageClient({
               label={t('aboutVytanexa')}
             />
           )}
-          {customPages.map((page) => {
-            const resolved = resolveMenuIcon(page.menu_icon);
-            return (
-              <MenuRow
-                key={page.slug}
-                href={'/page/' + page.slug}
-                icon={resolved.icon}
-                emoji={resolved.emoji}
-                label={pageLabel(page.slug, t, page.title)}
-              />
-            );
-          })}
-        </MenuSection>
-      )}
-
-      <MenuSection title={t('sections.preferences')}>
-        <MenuRow href="/preferences/location" icon={MapPin} label={t('location')} />
-        <MenuRow href="/preferences/language" icon={Languages} label={t('language')} />
-        <MenuRow href="/preferences/notifications" icon={ShieldCheck} label={t('notificationPreferences')} />
-      </MenuSection>
-
-      <MenuSection title={t('sections.appSettings')}>
-        {currentUser && (
-          <MenuRow href="/app-settings" icon={Download} label={t('downloadMyData')} />
-        )}
-        <button
-          type="button"
-          onClick={() => void handleClearCache()}
-          disabled={clearingCache}
-          className={ROW_CLASS}
-          aria-live="polite"
-        >
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
-            <Trash2 className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1 text-[15px] font-medium text-neutral-900">
-            {clearingCache ? '…' : cacheCleared ? tSettings('cacheCleared') : t('clearCache')}
-          </span>
-        </button>
-        <div className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
-            <Globe className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1 text-[15px] font-medium text-neutral-900">{t('appVersionLabel')}</span>
-          <span className="text-[13px] text-neutral-500">Vytanexa v{APP_VERSION}</span>
-        </div>
-      </MenuSection>
-
-      {(helpPages.length > 0 || legalPages.length > 0 || updatePages.length > 0) && (
-        <MenuSection title={t('sections.supportAndLegal')}>
           {helpPages.length > 0 && (
             <>
               <MenuSubheading>{t('sections.helpAndSupport')}</MenuSubheading>
@@ -336,8 +278,52 @@ export function MorePageClient({
               ))}
             </>
           )}
+          {customPages.map((page) => {
+            const resolved = resolveMenuIcon(page.menu_icon);
+            return (
+              <MenuRow
+                key={page.slug}
+                href={'/page/' + page.slug}
+                icon={resolved.icon}
+                emoji={resolved.emoji}
+                label={page.title}
+              />
+            );
+          })}
         </MenuSection>
       )}
+
+      <MenuSection title={t('sections.appSettings')}>
+        {canInstall && (
+          <button type="button" onClick={() => void install()} className={ROW_CLASS}>
+            <RowContent icon={Download} label={t('installApp')} />
+          </button>
+        )}
+        {currentUser && (
+          <MenuRow href="/app-settings" icon={Download} label={t('downloadMyData')} />
+        )}
+        <button
+          type="button"
+          onClick={() => void handleClearCache()}
+          disabled={clearingCache}
+          className={ROW_CLASS}
+          aria-live="polite"
+        >
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
+            <Trash2 className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1 text-[15px] font-medium text-neutral-900">
+            {clearingCache ? '…' : cacheCleared ? tSettings('cacheCleared') : t('clearCache')}
+          </span>
+        </button>
+        <div className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
+            <Globe className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1 text-[15px] font-medium text-neutral-900">{t('appVersionLabel')}</span>
+          <span className="text-[13px] text-neutral-500">Vytanexa v{APP_VERSION}</span>
+        </div>
+      </MenuSection>
 
       {currentUser && (
         <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
