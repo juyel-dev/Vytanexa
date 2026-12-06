@@ -3,7 +3,8 @@
   "notDoctor": {
     "title": "You don't manage a doctor profile yet",
     "body": "Doctors can take over their Vytanexa profile and keep it accurate themselves. Open your profile page and choose \"Is this your profile?\", or open the invite link you were sent.",
-    "browse": "Find your profile"
+    "browse": "Find your profile",
+    "notListed": "My name is not listed"
   },
   "pending": {
     "title": "Your claim is being reviewed",
@@ -90,7 +91,10 @@
     "tooManyClaims": "Too many claims today. Try again tomorrow.",
     "doctorNotFound": "This profile no longer exists.",
     "consentRequired": "Please accept the terms to continue.",
-    "registrationRequired": "Enter your registration number."
+    "registrationRequired": "Enter your registration number.",
+    "listingAlreadyPending": "You already have a listing request under review.",
+    "tooManyRequests": "Too many requests today. Try again tomorrow.",
+    "nameRequired": "Enter your full name."
   },
   "edit": {
     "title": "Edit profile",
@@ -207,5 +211,25 @@
       "upload": "The photo could not be uploaded. Please try again.",
       "tooMany": "Too many uploads today. Please try again tomorrow."
     }
+  },
+  "listing": {
+    "title": "Add my profile",
+    "intro": "Can't find your name? Send your details. We check your registration number, create your profile and give you access.",
+    "fullName": "Full name",
+    "registration": "Registration number",
+    "registrationHint": "Medical council number, for example WBMC 12345",
+    "council": "Medical council (optional)",
+    "specialty": "Speciality (optional)",
+    "phone": "Phone (optional)",
+    "place": "Where you practise (optional)",
+    "note": "Anything else we should know (optional)",
+    "consent": "These details are mine, and I agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+    "submit": "Send request",
+    "submitting": "Sending...",
+    "pendingTitle": "Your request is being reviewed",
+    "pendingBody": "We check your registration number and create your profile. This page shows your dashboard as soon as it is ready.",
+    "pendingName": "Name: {name}",
+    "withdraw": "Withdraw request",
+    "withdrawing": "Withdrawing..."
   }
 }

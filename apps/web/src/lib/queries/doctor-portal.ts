@@ -25,6 +25,18 @@ export async function getMyOpenClaim(supabase: Client, userId: string) {
   return { ...data, doctorNames: (doctor?.name_translations ?? null) as Database['public']['Tables']['doctors']['Row']['name_translations'] | null };
 }
 
+/** The signed-in user's open "name not listed" request, if any. */
+export async function getMyOpenListing(supabase: Client, userId: string) {
+  const { data, error } = await supabase
+    .from('doctor_listing_requests')
+    .select('id, full_name, created_at')
+    .eq('user_id', userId)
+    .eq('status', 'pending')
+    .maybeSingle();
+  if (error) throw new Error(`getMyOpenListing failed: ${error.message}`);
+  return data;
+}
+
 /** A public doctor by slug, only the fields the claim page shows. */
 export async function getDoctorForClaim(supabase: Client, slug: string) {
   const { data } = await supabase.from('doctors').select('id, slug, name_translations').eq('slug', slug).maybeSingle();

@@ -28,6 +28,9 @@ export type PortalErrorKey =
   | 'doctorNotFound'
   | 'consentRequired'
   | 'registrationRequired'
+  | 'listingAlreadyPending'
+  | 'tooManyRequests'
+  | 'nameRequired'
   | 'generic';
 
 export function portalErrorKey(message: string | undefined): PortalErrorKey {
@@ -48,6 +51,14 @@ export function portalErrorKey(message: string | undefined): PortalErrorKey {
       return 'doctorNotFound';
     case 'consent_required':
       return 'consentRequired';
+    case 'registration_required':
+      return 'registrationRequired';
+    case 'listing_already_pending':
+      return 'listingAlreadyPending';
+    case 'too_many_requests':
+      return 'tooManyRequests';
+    case 'name_required':
+      return 'nameRequired';
     default:
       return 'generic';
   }
