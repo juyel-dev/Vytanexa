@@ -32,3 +32,18 @@ export async function getAreaOptions(supabase: Client) {
   if (error) throw new Error(`getAreaOptions failed: ${error.message}`);
   return data ?? [];
 }
+
+export type PhotoSubmission = { id: string; status: string; storage_path: string; decision_note: string | null; created_at: string };
+
+/** The owner's most recent photo submission (RLS limits the table to their own doctor). */
+export async function getLatestPhotoSubmission(supabase: Client): Promise<PhotoSubmission | null> {
+  const { data, error } = await supabase
+    .from('doctor_photo_submissions')
+    .select('id, status, storage_path, decision_note, created_at')
+    .neq('status', 'replaced')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`getLatestPhotoSubmission failed: ${error.message}`);
+  return data;
+}
