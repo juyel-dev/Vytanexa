@@ -2782,6 +2782,10 @@ export type Database = {
           view_count: number
         }[]
       }
+      admin_review_doctor_revision: {
+        Args: { p_revision_id: number; p_decision: string; p_admin_id: string; p_restore_badge?: boolean }
+        Returns: string
+      }
       get_my_doctor_profile: { Args: never; Returns: Json }
       doctor_update_profile: { Args: { p_changes: Json }; Returns: Json }
       doctor_save_chamber: { Args: { p_chamber_id: string | null; p_data: Json }; Returns: string }
