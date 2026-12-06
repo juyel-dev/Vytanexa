@@ -64,3 +64,10 @@ test('profileCompleteness counts the seven items', () => {
   assert.deepEqual(part.missing, ['bio', 'expertise', 'chamber']);
   assert.equal(part.percent, 57);
 });
+
+test('maps listing request errors', () => {
+  assert.equal(portalErrorKey('listing_already_pending'), 'listingAlreadyPending');
+  assert.equal(portalErrorKey('too_many_requests'), 'tooManyRequests');
+  assert.equal(portalErrorKey('name_required'), 'nameRequired');
+  assert.equal(portalErrorKey('registration_required'), 'registrationRequired');
+});

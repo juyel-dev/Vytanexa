@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { TopBarSection } from '@/components/layout/TopBar';
 import { DashboardHome } from '@/components/doctor-portal/DashboardHome';
 import { PendingClaim } from '@/components/doctor-portal/PendingClaim';
+import { PendingListing } from '@/components/doctor-portal/PendingListing';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
-import { getMyDoctorHome, getMyOpenClaim } from '@/lib/queries/doctor-portal';
+import { getMyDoctorHome, getMyOpenClaim, getMyOpenListing } from '@/lib/queries/doctor-portal';
 import { profileCompleteness } from '@/lib/doctor-portal';
 import { getLocalizedField } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
@@ -60,6 +61,16 @@ export default async function DoctorDashboardPage() {
     );
   }
 
+  const listing = await getMyOpenListing(supabase, currentUser.authUser.id);
+  if (listing) {
+    return (
+      <>
+        <TopBarSection title={t('title')} backHref="/more" />
+        <PendingListing requestId={listing.id} name={listing.full_name} />
+      </>
+    );
+  }
+
   return (
     <>
       <TopBarSection title={t('title')} backHref="/more" />
@@ -68,6 +79,9 @@ export default async function DoctorDashboardPage() {
         <p className="text-[14px] leading-6 text-neutral-600">{t('notDoctor.body')}</p>
         <Link href="/doctors" className={BTN_PRIMARY}>
           {t('notDoctor.browse')}
+        </Link>
+        <Link href="/doctor/request" className="text-center text-[14px] font-semibold text-brand-700 underline underline-offset-2">
+          {t('notDoctor.notListed')}
         </Link>
       </div>
     </>
