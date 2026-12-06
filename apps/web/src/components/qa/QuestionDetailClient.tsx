@@ -1,5 +1,6 @@
 'use client';
 
+import { plainAnswerText } from '@/lib/plain-text';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -265,7 +266,7 @@ export function QuestionDetailClient({
                     )}
                   </div>
                 </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-neutral-800">{a.body}</p>
+                <p className="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-neutral-800">{plainAnswerText(a.body)}</p>
                 <p className="mt-1 text-[11px] text-neutral-400">
                   {formatRelativeTimeBn(a.created_at, locale)}
                 </p>
@@ -284,7 +285,7 @@ export function QuestionDetailClient({
                     {a.author_name ?? t('anonymousUser')}
                   </p>
                 </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-neutral-700">{a.body}</p>
+                <p className="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-neutral-700">{plainAnswerText(a.body)}</p>
                 <p className="mt-1 text-[11px] text-neutral-400">
                   {formatRelativeTimeBn(a.created_at, locale)}
                 </p>
