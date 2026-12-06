@@ -41,6 +41,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/doctors', labelKey: 'nav.doctors', icon: '👨‍⚕️' },
       { href: '/doctor-claims', labelKey: 'nav.doctorClaims', icon: '🪪' },
       { href: '/doctor-reviews', labelKey: 'nav.doctorReviews', icon: '📝' },
+      { href: '/doctor-photos', labelKey: 'nav.doctorPhotos', icon: '🖼️' },
       { href: '/hospitals', labelKey: 'nav.hospitals', icon: '🏥' },
       { href: '/locations', labelKey: 'nav.locations', icon: '📍' },
       { href: '/categories', labelKey: 'nav.categories', icon: '🏷️' },
