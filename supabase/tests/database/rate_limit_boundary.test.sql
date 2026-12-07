@@ -4,7 +4,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 BEGIN;
-SELECT plan(16);
+SELECT plan(19);
 
 INSERT INTO private.rate_limit_secret (id, secret)
 VALUES (true, 'pgtap-secret-pgtap-secret-pgtap-secret-0123')
@@ -18,6 +18,12 @@ SELECT ok(NOT has_function_privilege('authenticated', 'public.admin_prune_rate_l
   'signed-in users cannot prune');
 SELECT ok(has_function_privilege('service_role', 'public.rate_limit_consume_service(text,text)', 'EXECUTE'),
   'service role can use the service path');
+SELECT ok(NOT has_function_privilege('anon', 'public.check_rate_limit(text,integer,interval)', 'EXECUTE'),
+  'anon cannot call the legacy generic function');
+SELECT ok(NOT has_function_privilege('authenticated', 'public.check_rate_limit(text,integer,interval)', 'EXECUTE'),
+  'authenticated cannot call the legacy generic function');
+SELECT ok(NOT has_function_privilege('service_role', 'public.check_rate_limit(text,integer,interval)', 'EXECUTE'),
+  'service role cannot call the legacy generic function');
 SELECT ok(NOT has_table_privilege('anon', 'public.rate_limit_events', 'INSERT'),
   'anon has no direct table access');
 

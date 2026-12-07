@@ -2951,10 +2951,6 @@ export type Database = {
         Args: { p_amount: number; p_cap: number; p_token_id: string }
         Returns: boolean
       }
-      check_rate_limit: {
-        Args: { p_key: string; p_max_count: number; p_window: string }
-        Returns: boolean
-      }
       rate_limit_consume: {
         Args: { p_namespace: string; p_subject: string; p_signature: string }
         Returns: boolean
