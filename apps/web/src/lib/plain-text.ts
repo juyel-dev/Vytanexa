@@ -8,7 +8,7 @@ export function plainAnswerText(input: string): string {
     .replace(/\*\*([^*\n]+)\*\*/g, '$1')
     .replace(/__([^_\n]+)__/g, '$1')
     .replace(/^\s{0,3}#{1,6}\s+/gm, '')
-    .replace(/\\+(?=\n|$)/g, '')
+    .replace(/\\+(?=\s|$)/g, '')
     .replace(/\\([*_#`~\\])/g, '$1')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
