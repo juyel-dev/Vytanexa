@@ -16,5 +16,8 @@
   "downloadMyData": "मेरा डेटा डाउनलोड करें",
   "cacheCleared": "✅ कैश साफ़ हो गया",
   "clearCacheHint": "अगर ऐप सही से काम नहीं कर रहा है",
-  "locked": "(लॉक)"
+  "locked": "(लॉक)",
+  "notifGeneralDesc": "Vytanexa की खबरें और अपडेट",
+  "notifEmergencyDesc": "ज़रूरी स्वास्थ्य और सुरक्षा अलर्ट। हमेशा चालू।",
+  "notifArticlesDesc": "नए स्वास्थ्य लेख और टिप्स"
 }

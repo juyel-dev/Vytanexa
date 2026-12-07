@@ -16,5 +16,8 @@
   "downloadMyData": "Download my data",
   "cacheCleared": "✅ Cache cleared",
   "clearCacheHint": "If the app isn't working properly",
-  "locked": "(Locked)"
+  "locked": "(Locked)",
+  "notifGeneralDesc": "News and updates from Vytanexa",
+  "notifEmergencyDesc": "Critical health and safety alerts. Always on.",
+  "notifArticlesDesc": "New health articles and tips"
 }
