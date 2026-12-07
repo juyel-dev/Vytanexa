@@ -15,7 +15,7 @@ export const BUILT_IN_PAGE_SLUGS = [
 ] as const;
 
 export const INFORMATION_SUPPORT_PAGE_GROUPS = {
-  about: ['about-vytanexa', 'about'],
+  about: ['about-vytanexa', 'about', 'about-us'],
   help: ['support', 'faq', 'user-guide'],
   legal: ['terms', 'privacy', 'license', 'copyright-notice'],
   updates: ['whats-new', 'changelog'],

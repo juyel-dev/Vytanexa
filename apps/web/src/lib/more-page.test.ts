@@ -20,17 +20,18 @@ test('reserved Information & Support pages are not duplicated in generic custom 
 
 test('ordinary admin-managed pages stay in their original menu order', () => {
   const pages = [page('about-us'), page('terms'), page('health-camps'), page('support'), page('faq')];
-  assert.deepEqual(excludeBuiltInPages(pages).map((p) => p.slug), ['about-us', 'health-camps']);
+  assert.deepEqual(excludeBuiltInPages(pages).map((p) => p.slug), ['health-camps']);
 });
 
 test('reserved page slugs map to the correct Information & Support groups', () => {
   assert.equal(getInformationSupportGroup('about-vytanexa'), 'about');
+  assert.equal(getInformationSupportGroup('about-us'), 'about');
   assert.equal(getInformationSupportGroup('FAQ'), 'help');
   assert.equal(getInformationSupportGroup('user-guide'), 'help');
   assert.equal(getInformationSupportGroup('copyright-notice'), 'legal');
   assert.equal(getInformationSupportGroup('whats-new'), 'updates');
   assert.equal(getInformationSupportGroup('changelog'), 'updates');
-  assert.equal(getInformationSupportGroup('about-us'), null);
+  assert.equal(getInformationSupportGroup('about-us-extra'), null);
 });
 
 test('slug matching ignores case and surrounding spaces but not partial matches', () => {
