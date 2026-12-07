@@ -4,6 +4,7 @@ import { getClientIp } from '@/lib/get-client-ip';
 import type { Json } from '@vytanexa/database';
 import { pageSubmissionSchema } from '@/lib/validations/page-submissions';
 import { getT } from '@vytanexa/i18n/server';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 /**
  * POST /api/page-submissions — VYTANEXA-BLUEPRINT.md § S19
@@ -29,11 +30,7 @@ export async function POST(request: NextRequest) {
 
   // Global per-IP key (no page_id) — a per-page key lets a script
   // bypass the limit by cycling through many pages.
-  const { data: allowed, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
-    p_key: `page_submission:${ip}`,
-    p_max_count: 5,
-    p_window: '1 hour',
-  });
+  const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'page_submission', `${ip}`);
 
   if (rateLimitError) {
     console.error('rate limit check failed:', rateLimitError.message);

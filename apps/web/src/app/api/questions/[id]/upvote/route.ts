@@ -4,6 +4,7 @@ import { getClientIp } from '@/lib/get-client-ip';
 import { z } from 'zod';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { getT } from '@vytanexa/i18n/server';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 type ToggleUpvoteRpc = {
   rpc: (
@@ -57,11 +58,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   // RPC is server-to-server and would otherwise see a shared Vercel egress IP.
   const ip = getClientIp(request);
   if (ip !== 'unknown') {
-    const { data: allowed, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
-      p_key: `question_upvote:${ip}:${params.id}`,
-      p_max_count: 20,
-      p_window: '1 hour',
-    });
+    const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'question_upvote', `${ip}:${params.id}`);
 
     if (rateLimitError || allowed == null) {
       console.error('question upvote IP rate limit check failed:', rateLimitError?.message);

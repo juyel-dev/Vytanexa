@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@vytanexa/i18n/server';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 /**
  * POST /api/account/data-export-request — VYTANEXA-BLUEPRINT.md § S18
@@ -34,11 +35,7 @@ export async function POST() {
   // Every tap used to insert another request row — an admin queue could be
   // flooded by one user. One request per 24h; repeats are acknowledged
   // (not an error) since the earlier request is still pending.
-  const { data: allowed, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
-    p_key: `data_export:${user.id}`,
-    p_max_count: 1,
-    p_window: '24 hours',
-  });
+  const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'data_export', `${user.id}`);
   if (rateLimitError) {
     console.error('rate limit check failed:', rateLimitError.message);
   } else if (!allowed) {

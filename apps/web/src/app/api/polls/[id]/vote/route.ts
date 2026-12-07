@@ -6,6 +6,7 @@ import { pollVoteSchema } from '@/lib/validations/polls';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { z } from 'zod';
 import { getT } from '@vytanexa/i18n/server';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 type SubmitPollVoteRpc = {
   rpc: (
@@ -53,11 +54,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
   const ip = getClientIp(request);
   const ipHash = createHash('sha256').update(ip).digest('hex');
-  const { data: allowed, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
-    p_key: `poll_vote_ip:${ipHash}:${params.id}`,
-    p_max_count: 10,
-    p_window: '1 hour',
-  });
+  const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'poll_vote_ip', `${ipHash}:${params.id}`);
 
   if (rateLimitError || allowed == null) {
     console.error('poll vote IP rate limit failed:', rateLimitError?.message);

@@ -2955,6 +2955,18 @@ export type Database = {
         Args: { p_key: string; p_max_count: number; p_window: string }
         Returns: boolean
       }
+      rate_limit_consume: {
+        Args: { p_namespace: string; p_subject: string; p_signature: string }
+        Returns: boolean
+      }
+      rate_limit_consume_service: {
+        Args: { p_namespace: string; p_subject: string }
+        Returns: boolean
+      }
+      admin_prune_rate_limit_events: {
+        Args: { p_batch?: number }
+        Returns: Json
+      }
       delete_my_account: { Args: never; Returns: string }
       get_donor_phone: { Args: { p_donor_id: string }; Returns: string }
       get_my_questions: {

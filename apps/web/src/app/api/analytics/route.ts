@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getClientIp } from '@/lib/get-client-ip';
 import type { Json } from '@vytanexa/database';
 import { analyticsSchema } from '@/lib/validations/analytics';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 /**
  * POST /api/analytics — VYTANEXA-BLUEPRINT.md § S07 "Analytics Events",
@@ -36,11 +37,7 @@ export async function POST(request: NextRequest) {
     const supabase = createClient();
     const ip = getClientIp(request);
 
-    const { data: allowed, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
-      p_key: `analytics:${ip}`,
-      p_max_count: 120,
-      p_window: '1 hour',
-    });
+    const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'analytics', `${ip}`);
 
     if (rateLimitError) {
       // Analytics is fire-and-forget: drop the event if the limiter is

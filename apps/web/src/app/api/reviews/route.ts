@@ -5,6 +5,7 @@ import { getClientIp } from '@/lib/get-client-ip';
 import { reviewSchema } from '@/lib/validations/reviews';
 import { getT } from '@vytanexa/i18n/server';
 import { getViewer } from '@/lib/viewer';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 type SubmitReviewRpc = {
   rpc: (
@@ -86,11 +87,7 @@ export async function POST(request: NextRequest) {
   // Apply the original browser request's IP limit here, not from the later
   // server-to-server RPC headers. Hash the IP before storing a rate key.
   if (ip !== 'unknown') {
-    const { data: allowed, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
-      p_key: `review_ip:${createHash('sha256').update(ip).digest('hex')}:${resolvedType}:${resolvedId}`,
-      p_max_count: 3,
-      p_window: '24 hours',
-    });
+    const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'review_ip', `${createHash('sha256').update(ip).digest('hex')}:${resolvedType}:${resolvedId}`);
 
     if (rateLimitError || allowed == null) {
       console.error('review IP rate limit failed:', rateLimitError?.message);

@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getClientIp } from '@/lib/get-client-ip';
 import { leadSchema } from '@/lib/validations/leads';
 import { getT } from '@vytanexa/i18n/server';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 type SubmitLeadRpc = {
   rpc: (
@@ -58,11 +59,7 @@ export async function POST(request: NextRequest) {
   // available here. Never infer the client IP from the later Supabase RPC's
   // server-to-server request headers.
   if (ip !== 'unknown') {
-    const { data: allowed, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
-      p_key: `patient_lead_ip:${createHash('sha256').update(ip).digest('hex')}`,
-      p_max_count: 20,
-      p_window: '1 hour',
-    });
+    const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'patient_lead_ip', `${createHash('sha256').update(ip).digest('hex')}`);
 
     if (rateLimitError || allowed == null) {
       console.error('patient lead IP rate limit failed:', rateLimitError?.message);
