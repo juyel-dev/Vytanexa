@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { UserAvatar } from '@/components/shared/UserAvatar';
@@ -8,34 +8,60 @@ import { InstallStepsSheet } from '@/components/pwa/InstallStepsSheet';
 import { useInstall } from '@/components/pwa/useInstall';
 import { useT } from '@vytanexa/i18n/client';
 import { useAuthMethods } from '@/lib/use-auth-methods';
+import { useLocationNames } from '@/lib/use-location-names';
+import { LANGUAGE_NAMES, useResolvedLocale } from '@/lib/i18n-client';
 import { getInformationSupportGroup } from '@/lib/queries/more-page';
 import {
-  CalendarClock,
+  BarChart3,
+  BookOpen,
+  Bell,
+  CalendarDays,
   ChevronRight,
+  Copyright,
   Download,
   Droplet,
+  FileText,
   FlaskConical,
   Globe,
   Heart,
-  Info,
   HelpCircle,
+  History,
+  Info,
   Languages,
+  LifeBuoy,
   LogOut,
   MapPin,
   MessageCircle,
   Newspaper,
+  RefreshCw,
   ScrollText,
   ShieldCheck,
   Siren,
+  Sparkles,
   Star,
   Stethoscope,
-  Trash2,
   UserRound,
-  BarChart3,
 } from 'lucide-react';
 
-type MenuIconKey = keyof typeof CUSTOM_PAGE_ICONS;
+type RowIcon = React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
+
 const CUSTOM_PAGE_ICONS = { ScrollText, ShieldCheck, MessageCircle, Globe } as const;
+type MenuIconKey = keyof typeof CUSTOM_PAGE_ICONS;
+
+/** Known CMS pages keep a fixed icon; anything else falls back to the admin's menu_icon. */
+const PAGE_ICONS: Record<string, RowIcon> = {
+  'about-vytanexa': Info,
+  about: Info,
+  support: LifeBuoy,
+  faq: HelpCircle,
+  'user-guide': BookOpen,
+  terms: ScrollText,
+  privacy: ShieldCheck,
+  license: FileText,
+  'copyright-notice': Copyright,
+  'whats-new': Sparkles,
+  changelog: History,
+};
 
 type CurrentUserView = {
   name: string | null;
@@ -48,14 +74,16 @@ type InformationSupportPage = CustomPageLink;
 const APP_VERSION = '1.0.0';
 
 /** Admin's menu_icon is free text: a Lucide key OR an emoji. */
-function resolveMenuIcon(menuIcon: string | null): {
-  icon?: React.ComponentType<{ className?: string }>;
-  emoji?: string;
-} {
+function resolveMenuIcon(menuIcon: string | null): { icon?: RowIcon; emoji?: string } {
   const value = menuIcon?.trim();
   if (!value) return { icon: Globe };
   if (value in CUSTOM_PAGE_ICONS) return { icon: CUSTOM_PAGE_ICONS[value as MenuIconKey] };
   return value.length <= 8 ? { emoji: value } : { icon: Globe };
+}
+
+function pageIcon(page: CustomPageLink): { icon?: RowIcon; emoji?: string } {
+  const known = PAGE_ICONS[page.slug.trim().toLowerCase()];
+  return known ? { icon: known } : resolveMenuIcon(page.menu_icon);
 }
 
 function pageLabel(slug: string, t: ReturnType<typeof useT<'more'>>) {
@@ -86,6 +114,28 @@ function pageLabel(slug: string, t: ReturnType<typeof useT<'more'>>) {
   }
 }
 
+/** On/Off for this device's push subscription; undefined while unknown or unsupported. */
+function usePushStatus(): boolean | undefined {
+  const [on, setOn] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+        const reg = await navigator.serviceWorker.getRegistration();
+        const sub = await reg?.pushManager.getSubscription();
+        if (!cancelled) setOn(Notification.permission === 'granted' && !!sub);
+      } catch {
+        // Status is a nicety; the row works without it.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return on;
+}
+
 export function MorePageClient({
   currentUser,
   customPages,
@@ -110,6 +160,9 @@ export function MorePageClient({
   const { canInstall, install, stepsOpen, closeSteps } = useInstall();
   const authMethods = useAuthMethods();
   const signInAvailable = !!authMethods && (authMethods.phone || authMethods.google);
+  const { districtName } = useLocationNames();
+  const language = useResolvedLocale();
+  const pushOn = usePushStatus();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
@@ -163,6 +216,25 @@ export function MorePageClient({
     }
   };
 
+  const pageRow = (page: CustomPageLink, extra?: { badge?: string }) => {
+    const resolved = pageIcon(page);
+    return (
+      <MenuRow
+        key={page.slug}
+        href={'/page/' + page.slug}
+        icon={resolved.icon}
+        emoji={resolved.emoji}
+        label={pageLabel(page.slug, t)}
+        badge={extra?.badge}
+      />
+    );
+  };
+
+  const aboutRows = [
+    ...(aboutPage ? [pageRow(aboutPage)] : []),
+    ...updatePages.map((page) => pageRow(page, page.slug === 'whats-new' ? { badge: t('newBadge') } : undefined)),
+  ];
+
   return (
     <div className="min-h-[calc(100dvh-theme(spacing.topbar)-theme(spacing.navbar))] bg-paper px-4 pb-24 pt-4">
       {!currentUser && (
@@ -183,27 +255,30 @@ export function MorePageClient({
       )}
 
       {currentUser && (
-        <MenuSection title={t('sections.myAccount')}>
-          <div className="flex min-h-[64px] items-center gap-3.5 px-4 py-3">
+        <div className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
+          <Link
+            href="/account"
+            className="flex min-h-[72px] items-center gap-3.5 px-4 py-3 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
+          >
             <UserAvatar src={currentUser.avatarUrl} name={currentUser.name} className="h-11 w-11 text-[18px]" />
             <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-semibold text-neutral-900">{t('accountOverview')}</span>
-              <span className="mt-0.5 block truncate text-[13px] text-neutral-500">
+              <span className="block truncate text-[16px] font-semibold text-neutral-900">
                 {currentUser.name ?? tAccount('defaultUserName')}
               </span>
+              <span className="mt-0.5 block text-[13px] text-neutral-500">{t('accountOverview')}</span>
             </span>
-          </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
+          </Link>
           {isDoctor && <MenuRow href="/doctor" icon={Stethoscope} label={tPortal('cta.dashboard')} />}
           <MenuRow href="/account/profile" icon={UserRound} label={t('editProfile')} />
-          <MenuRow href="/account#delete-account" icon={Trash2} label={t('deleteAccount')} />
-        </MenuSection>
+        </div>
       )}
 
-      <MenuSection title={t('sections.healthcare')}>
+      <MenuSection title={t('sections.health')}>
+        <MenuRow href="/emergency" icon={Siren} label={t('emergencyServices')} tone="emergency" />
         <MenuRow href="/symptoms" icon={Stethoscope} label={t('symptoms')} />
         <MenuRow href="/health/lab-tests" icon={FlaskConical} label={t('labTests')} />
         <MenuRow href="/health/blood-services" icon={Droplet} label={t('bloodServices')} />
-        <MenuRow href="/emergency" icon={Siren} label={t('emergencyServices')} />
       </MenuSection>
 
       <MenuSection title={t('sections.community')}>
@@ -215,69 +290,34 @@ export function MorePageClient({
       {currentUser && (
         <MenuSection title={t('sections.myActivity')}>
           <MenuRow href="/account/favorites" icon={Heart} label={tAccount('rows.favorites')} />
-          <MenuRow href="/account/history" icon={CalendarClock} label={t('appointmentRequests')} />
+          <MenuRow href="/account/history" icon={CalendarDays} label={t('appointmentRequests')} />
           <MenuRow href="/account/qa" icon={MessageCircle} label={t('myQuestions')} />
           <MenuRow href="/account/reviews" icon={Star} label={tAccount('rows.myReviews')} />
         </MenuSection>
       )}
 
       <MenuSection title={t('sections.preferences')}>
-        <MenuRow href="/preferences/location" icon={MapPin} label={t('location')} />
-        <MenuRow href="/preferences/language" icon={Languages} label={t('language')} />
-        <MenuRow href="/preferences/notifications" icon={ShieldCheck} label={t('notificationPreferences')} />
+        <MenuRow href="/preferences/location" icon={MapPin} label={t('location')} value={districtName ?? undefined} />
+        <MenuRow
+          href="/preferences/language"
+          icon={Languages}
+          label={t('language')}
+          value={LANGUAGE_NAMES[language] ?? language}
+        />
+        <MenuRow
+          href="/preferences/notifications"
+          icon={Bell}
+          label={t('notifications')}
+          value={pushOn === undefined ? undefined : pushOn ? t('statusOn') : t('statusOff')}
+        />
       </MenuSection>
 
-      {(aboutPage || helpPages.length > 0 || legalPages.length > 0 || updatePages.length > 0 || customPages.length > 0) && (
-        <MenuSection title={t('sections.informationSupport')}>
-          {aboutPage && (
-            <MenuRow
-              href={'/page/' + aboutPage.slug}
-              icon={Info}
-              label={t('aboutVytanexa')}
-            />
-          )}
-          {helpPages.length > 0 && (
-            <>
-              <MenuSubheading>{t('sections.helpAndSupport')}</MenuSubheading>
-              {helpPages.map((page) => (
-                <MenuRow
-                  key={page.slug}
-                  href={'/page/' + page.slug}
-                  icon={resolveMenuIcon(page.menu_icon).icon}
-                  emoji={resolveMenuIcon(page.menu_icon).emoji}
-                  label={pageLabel(page.slug, t)}
-                />
-              ))}
-            </>
-          )}
-          {legalPages.length > 0 && (
-            <>
-              <MenuSubheading>{t('sections.legalAndPolicies')}</MenuSubheading>
-              {legalPages.map((page) => (
-                <MenuRow
-                  key={page.slug}
-                  href={'/page/' + page.slug}
-                  icon={resolveMenuIcon(page.menu_icon).icon}
-                  emoji={resolveMenuIcon(page.menu_icon).emoji}
-                  label={pageLabel(page.slug, t)}
-                />
-              ))}
-            </>
-          )}
-          {updatePages.length > 0 && (
-            <>
-              <MenuSubheading>{t('sections.updates')}</MenuSubheading>
-              {updatePages.map((page) => (
-                <MenuRow
-                  key={page.slug}
-                  href={'/page/' + page.slug}
-                  icon={resolveMenuIcon(page.menu_icon).icon}
-                  emoji={resolveMenuIcon(page.menu_icon).emoji}
-                  label={pageLabel(page.slug, t)}
-                />
-              ))}
-            </>
-          )}
+      {helpPages.length > 0 && <MenuSection title={t('sections.help')}>{helpPages.map((page) => pageRow(page))}</MenuSection>}
+
+      {aboutRows.length > 0 && <MenuSection title={t('sections.about')}>{aboutRows}</MenuSection>}
+
+      {customPages.length > 0 && (
+        <MenuSection title={t('sections.explore')}>
           {customPages.map((page) => {
             const resolved = resolveMenuIcon(page.menu_icon);
             return (
@@ -293,15 +333,15 @@ export function MorePageClient({
         </MenuSection>
       )}
 
-      <MenuSection title={t('sections.appSettings')}>
+      {legalPages.length > 0 && <MenuSection title={t('sections.legal')}>{legalPages.map((page) => pageRow(page))}</MenuSection>}
+
+      <MenuSection title={t('sections.appAndData')}>
         {canInstall && (
           <button type="button" onClick={() => void install()} className={ROW_CLASS}>
             <RowContent icon={Download} label={t('installApp')} />
           </button>
         )}
-        {currentUser && (
-          <MenuRow href="/app-settings" icon={Download} label={t('downloadMyData')} />
-        )}
+        {currentUser && <MenuRow href="/app-settings" icon={Download} label={t('downloadMyData')} />}
         <button
           type="button"
           onClick={() => void handleClearCache()}
@@ -309,35 +349,39 @@ export function MorePageClient({
           className={ROW_CLASS}
           aria-live="polite"
         >
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
-            <Trash2 className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
-          </span>
+          <IconTile icon={RefreshCw} />
           <span className="min-w-0 flex-1 text-[15px] font-medium text-neutral-900">
             {clearingCache ? '…' : cacheCleared ? tSettings('cacheCleared') : t('clearCache')}
           </span>
         </button>
         <div className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
-            <Globe className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
-          </span>
+          <IconTile icon={Info} />
           <span className="min-w-0 flex-1 text-[15px] font-medium text-neutral-900">{t('appVersionLabel')}</span>
-          <span className="text-[13px] text-neutral-500">Vytanexa v{APP_VERSION}</span>
+          <span className="text-[13px] text-neutral-500">v{APP_VERSION}</span>
         </div>
       </MenuSection>
 
       {currentUser && (
-        <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
-          <button
-            type="button"
-            onClick={() => setConfirmSignOut(true)}
-            className="flex min-h-[56px] w-full items-center gap-3.5 px-4 text-left text-[15px] font-medium text-emergency-600 transition-colors hover:bg-emergency-50 active:bg-emergency-50 focus-visible:outline-offset-[-2px]"
-          >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center">
-              <LogOut className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            {t('signOut')}
-          </button>
-        </div>
+        <>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
+            <button
+              type="button"
+              onClick={() => setConfirmSignOut(true)}
+              className="flex min-h-[56px] w-full items-center gap-3.5 px-4 py-2.5 text-left text-[15px] font-medium text-emergency-600 transition-colors hover:bg-emergency-50 active:bg-emergency-50 focus-visible:outline-offset-[-2px]"
+            >
+              <IconTile icon={LogOut} tone="emergency" />
+              {t('signOut')}
+            </button>
+          </div>
+          <div className="mt-4 text-center">
+            <Link
+              href="/account#delete-account"
+              className="inline-flex min-h-[44px] items-center px-3 text-[13px] font-medium text-emergency-600 underline underline-offset-2"
+            >
+              {t('deleteAccount')}
+            </Link>
+          </div>
+        </>
       )}
 
       <InstallStepsSheet open={stepsOpen} onClose={closeSteps} />
@@ -384,7 +428,7 @@ export function MorePageClient({
 const ROW_CLASS =
   'flex min-h-[56px] w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]';
 
-type RowIcon = React.ComponentType<{ className?: string; strokeWidth?: number | string }>;
+type Tone = 'default' | 'emergency';
 
 function MenuSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -397,31 +441,54 @@ function MenuSection({ title, children }: { title: string; children: React.React
   );
 }
 
-function MenuSubheading({ children }: { children: React.ReactNode }) {
-  return <div className="bg-neutral-50/70 px-4 py-2 text-[12px] font-semibold text-neutral-500">{children}</div>;
+/** Soft square tile behind each row icon. */
+function IconTile({
+  icon: Icon,
+  emoji,
+  tone = 'default',
+}: {
+  icon?: RowIcon;
+  emoji?: string;
+  tone?: Tone;
+}) {
+  return (
+    <span
+      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+        tone === 'emergency' ? 'bg-emergency-50 text-emergency-600' : 'bg-neutral-100 text-neutral-600'
+      }`}
+    >
+      {Icon ? (
+        <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+      ) : (
+        <span className="text-[16px] leading-none" aria-hidden="true">{emoji}</span>
+      )}
+    </span>
+  );
 }
 
 function RowContent({
-  icon: Icon,
+  icon,
   emoji,
   label,
+  value,
+  badge,
+  tone,
 }: {
   icon?: RowIcon;
   emoji?: string;
   label: string;
+  value?: string;
+  badge?: string;
+  tone?: Tone;
 }) {
   return (
     <>
-      <span className="relative flex h-6 w-6 shrink-0 items-center justify-center text-neutral-500">
-        {Icon ? (
-          <Icon className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
-        ) : (
-          <span className="text-[20px] leading-none" aria-hidden="true">{emoji}</span>
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block break-words text-[15px] font-medium text-neutral-900">{label}</span>
-      </span>
+      <IconTile icon={icon} emoji={emoji} tone={tone} />
+      <span className="min-w-0 flex-1 break-words text-[15px] font-medium text-neutral-900">{label}</span>
+      {badge && (
+        <span className="shrink-0 rounded-full bg-neutral-900 px-2 py-0.5 text-[11px] font-semibold text-white">{badge}</span>
+      )}
+      {value && <span className="max-w-[40%] shrink-0 truncate text-[13px] text-neutral-500">{value}</span>}
       <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
     </>
   );
@@ -432,16 +499,21 @@ function MenuRow({
   icon,
   emoji,
   label,
+  value,
+  badge,
+  tone,
 }: {
   href: string;
   icon?: RowIcon;
   emoji?: string;
   label: string;
+  value?: string;
+  badge?: string;
+  tone?: Tone;
 }) {
   return (
     <Link href={href} className={ROW_CLASS}>
-      <RowContent icon={icon} emoji={emoji} label={label} />
+      <RowContent icon={icon} emoji={emoji} label={label} value={value} badge={badge} tone={tone} />
     </Link>
   );
 }
-

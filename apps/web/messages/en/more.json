@@ -41,12 +41,22 @@
     "myAccount": "My Account",
     "healthcare": "Healthcare",
     "community": "Community",
-    "myActivity": "My Activity",
+    "myActivity": "My activity",
     "preferences": "Preferences",
     "informationSupport": "Information & Support",
     "helpAndSupport": "Help & Support",
     "legalAndPolicies": "Legal & Policies",
     "updates": "Updates",
-    "appSettings": "App Settings"
-  }
+    "appSettings": "App Settings",
+    "health": "Health",
+    "help": "Help",
+    "about": "About",
+    "explore": "Explore",
+    "legal": "Legal",
+    "appAndData": "App & data"
+  },
+  "notifications": "Notifications",
+  "statusOn": "On",
+  "statusOff": "Off",
+  "newBadge": "New"
 }

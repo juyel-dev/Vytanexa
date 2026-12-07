@@ -47,6 +47,16 @@
     "helpAndSupport": "সাহায্য ও সাপোর্ট",
     "legalAndPolicies": "আইনি তথ্য ও নীতিমালা",
     "updates": "আপডেট",
-    "appSettings": "অ্যাপ সেটিংস"
-  }
+    "appSettings": "অ্যাপ সেটিংস",
+    "health": "স্বাস্থ্য",
+    "help": "সাহায্য",
+    "about": "সম্পর্কে",
+    "explore": "এক্সপ্লোর",
+    "legal": "আইনি",
+    "appAndData": "অ্যাপ ও ডেটা"
+  },
+  "notifications": "নোটিফিকেশন",
+  "statusOn": "চালু",
+  "statusOff": "বন্ধ",
+  "newBadge": "নতুন"
 }

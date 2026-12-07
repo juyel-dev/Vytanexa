@@ -47,6 +47,16 @@
     "helpAndSupport": "मदद और सहायता",
     "legalAndPolicies": "कानूनी और नीतियां",
     "updates": "अपडेट",
-    "appSettings": "ऐप सेटिंग्स"
-  }
+    "appSettings": "ऐप सेटिंग्स",
+    "health": "स्वास्थ्य",
+    "help": "मदद",
+    "about": "परिचय",
+    "explore": "एक्सप्लोर",
+    "legal": "कानूनी",
+    "appAndData": "ऐप और डेटा"
+  },
+  "notifications": "सूचनाएं",
+  "statusOn": "चालू",
+  "statusOff": "बंद",
+  "newBadge": "नया"
 }
