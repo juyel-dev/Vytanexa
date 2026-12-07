@@ -10,7 +10,6 @@ import { useT } from '@vytanexa/i18n/client';
 import { useAuthMethods } from '@/lib/use-auth-methods';
 import { useLocationNames } from '@/lib/use-location-names';
 import { LANGUAGE_NAMES, useResolvedLocale } from '@/lib/i18n-client';
-import { getInformationSupportGroup } from '@/lib/queries/more-page';
 import {
   BarChart3,
   BookOpen,
@@ -51,6 +50,7 @@ type MenuIconKey = keyof typeof CUSTOM_PAGE_ICONS;
 /** Known CMS pages keep a fixed icon; anything else falls back to the admin's menu_icon. */
 const PAGE_ICONS: Record<string, RowIcon> = {
   'about-vytanexa': Info,
+  'about-us': Info,
   about: Info,
   support: LifeBuoy,
   faq: HelpCircle,
@@ -84,34 +84,6 @@ function resolveMenuIcon(menuIcon: string | null): { icon?: RowIcon; emoji?: str
 function pageIcon(page: CustomPageLink): { icon?: RowIcon; emoji?: string } {
   const known = PAGE_ICONS[page.slug.trim().toLowerCase()];
   return known ? { icon: known } : resolveMenuIcon(page.menu_icon);
-}
-
-function pageLabel(slug: string, t: ReturnType<typeof useT<'more'>>) {
-  switch (slug.trim().toLowerCase()) {
-    case 'about-vytanexa':
-    case 'about':
-      return t('aboutVytanexa');
-    case 'support':
-      return t('support');
-    case 'faq':
-      return t('faq');
-    case 'user-guide':
-      return t('userGuide');
-    case 'terms':
-      return t('termsOfUse');
-    case 'privacy':
-      return t('privacyPolicy');
-    case 'license':
-      return t('license');
-    case 'copyright-notice':
-      return t('copyrightNotice');
-    case 'whats-new':
-      return t('whatsNew');
-    case 'changelog':
-      return t('changelog');
-    default:
-      return slug;
-  }
 }
 
 /** On/Off for this device's push subscription; undefined while unknown or unsupported. */
@@ -194,12 +166,13 @@ export function MorePageClient({
     window.setTimeout(() => setCacheCleared(false), 2500);
   };
 
-  const aboutPage =
-    infoSupportPages.find((page) => page.slug === 'about-vytanexa') ??
-    infoSupportPages.find((page) => page.slug === 'about');
-  const helpPages = infoSupportPages.filter((page) => getInformationSupportGroup(page.slug) === 'help');
-  const legalPages = infoSupportPages.filter((page) => getInformationSupportGroup(page.slug) === 'legal');
-  const updatePages = infoSupportPages.filter((page) => getInformationSupportGroup(page.slug) === 'updates');
+  const findPage = (...slugs: string[]) => {
+    for (const slug of slugs) {
+      const found = infoSupportPages.find((page) => page.slug === slug);
+      if (found) return found;
+    }
+    return undefined;
+  };
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -216,24 +189,26 @@ export function MorePageClient({
     }
   };
 
-  const pageRow = (page: CustomPageLink, extra?: { badge?: string }) => {
-    const resolved = pageIcon(page);
-    return (
+  /**
+   * Fixed slots from the design: a published page links to it, a missing one stays visible as a
+   * non-clickable "Coming soon" row so the menu always looks the same.
+   */
+  const slot = (fallbackSlug: string, label: string, aliases: string[] = [], badge?: string) => {
+    const page = findPage(fallbackSlug, ...aliases);
+    const resolved = pageIcon(page ?? { slug: fallbackSlug, title: label, menu_icon: null });
+    return page ? (
       <MenuRow
-        key={page.slug}
+        key={fallbackSlug}
         href={'/page/' + page.slug}
         icon={resolved.icon}
         emoji={resolved.emoji}
-        label={pageLabel(page.slug, t)}
-        badge={extra?.badge}
+        label={label}
+        badge={badge}
       />
+    ) : (
+      <SoonRow key={fallbackSlug} icon={resolved.icon} label={label} soon={t('comingSoon')} />
     );
   };
-
-  const aboutRows = [
-    ...(aboutPage ? [pageRow(aboutPage)] : []),
-    ...updatePages.map((page) => pageRow(page, page.slug === 'whats-new' ? { badge: t('newBadge') } : undefined)),
-  ];
 
   return (
     <div className="min-h-[calc(100dvh-theme(spacing.topbar)-theme(spacing.navbar))] bg-paper px-4 pb-24 pt-4">
@@ -312,9 +287,17 @@ export function MorePageClient({
         />
       </MenuSection>
 
-      {helpPages.length > 0 && <MenuSection title={t('sections.help')}>{helpPages.map((page) => pageRow(page))}</MenuSection>}
+      <MenuSection title={t('sections.help')}>
+        {slot('support', t('support'))}
+        {slot('faq', t('faq'))}
+        {slot('user-guide', t('userGuide'))}
+      </MenuSection>
 
-      {aboutRows.length > 0 && <MenuSection title={t('sections.about')}>{aboutRows}</MenuSection>}
+      <MenuSection title={t('sections.about')}>
+        {slot('about-vytanexa', t('aboutVytanexa'), ['about-us', 'about'])}
+        {slot('whats-new', t('whatsNew'), [], t('newBadge'))}
+        {slot('changelog', t('changelog'))}
+      </MenuSection>
 
       {customPages.length > 0 && (
         <MenuSection title={t('sections.explore')}>
@@ -333,7 +316,12 @@ export function MorePageClient({
         </MenuSection>
       )}
 
-      {legalPages.length > 0 && <MenuSection title={t('sections.legal')}>{legalPages.map((page) => pageRow(page))}</MenuSection>}
+      <MenuSection title={t('sections.legal')}>
+        {slot('privacy', t('privacyPolicy'))}
+        {slot('terms', t('termsOfUse'))}
+        {slot('license', t('license'))}
+        {slot('copyright-notice', t('copyrightNotice'))}
+      </MenuSection>
 
       <MenuSection title={t('sections.appAndData')}>
         {canInstall && (
@@ -491,6 +479,18 @@ function RowContent({
       {value && <span className="max-w-[40%] shrink-0 truncate text-[13px] text-neutral-500">{value}</span>}
       <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
     </>
+  );
+}
+
+function SoonRow({ icon, label, soon }: { icon?: RowIcon; label: string; soon: string }) {
+  return (
+    <div className="flex min-h-[56px] w-full items-center gap-3.5 px-4 py-2.5" aria-disabled="true">
+      <span className="opacity-60">
+        <IconTile icon={icon} />
+      </span>
+      <span className="min-w-0 flex-1 break-words text-[15px] font-medium text-neutral-500">{label}</span>
+      <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-500">{soon}</span>
+    </div>
   );
 }
 
