@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getClientIp } from '@/lib/get-client-ip';
 import { dataReportSchema } from '@/lib/validations/data-reports';
 import { getT } from '@vytanexa/i18n/server';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 type SubmitDataReportRpc = {
   rpc: (
@@ -35,11 +36,7 @@ export async function POST(request: NextRequest) {
   const supabase = createClient();
   const ip = getClientIp(request);
   const ipHash = createHash('sha256').update(ip).digest('hex');
-  const { data: allowed, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
-    p_key: `data_report_ip:${ipHash}`,
-    p_max_count: 10,
-    p_window: '24 hours',
-  });
+  const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'data_report_ip', `${ipHash}`);
 
   if (rateLimitError || allowed == null) {
     console.error('data report IP rate limit failed:', rateLimitError?.message);

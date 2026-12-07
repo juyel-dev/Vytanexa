@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { getClientIp } from '@/lib/get-client-ip';
 import { getT } from '@vytanexa/i18n/server';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 const idSchema = z.string().uuid();
 const donorPhoneSchema = z.string().regex(/^[6-9][0-9]{9}$/);
@@ -49,11 +50,7 @@ export async function GET(
   }
 
   const ip = getClientIp(request);
-  const { data: allowed, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
-    p_key: `donor_contact:${ip}:${params.id}`,
-    p_max_count: 5,
-    p_window: '1 hour',
-  });
+  const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'donor_contact', `${ip}:${params.id}`);
 
   // Fail closed. A rate-limiter outage must never silently disable a
   // privacy control protecting donor phone numbers.

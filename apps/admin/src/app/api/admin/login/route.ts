@@ -60,15 +60,13 @@ export async function POST(request: Request) {
   const rateLimiter = createServiceRoleClient();
 
   const [ipCheck, emailCheck] = await Promise.all([
-    rateLimiter.rpc('check_rate_limit', {
-      p_key: `admin_login_ip:${ip}`,
-      p_max_count: 10,
-      p_window: '15 minutes',
+    rateLimiter.rpc('rate_limit_consume_service', {
+      p_namespace: 'admin_login_ip',
+      p_subject: ip,
     }),
-    rateLimiter.rpc('check_rate_limit', {
-      p_key: `admin_login_email:${normalizedEmail}`,
-      p_max_count: 5,
-      p_window: '15 minutes',
+    rateLimiter.rpc('rate_limit_consume_service', {
+      p_namespace: 'admin_login_email',
+      p_subject: normalizedEmail,
     }),
   ]);
 

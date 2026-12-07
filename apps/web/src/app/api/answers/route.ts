@@ -6,6 +6,7 @@ import { answerSchema } from '@/lib/validations/answers';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { getT } from '@vytanexa/i18n/server';
 import { getViewer } from '@/lib/viewer';
+import { consumeRateLimit } from '@/lib/rate-limit';
 
 type SubmitAnswerRpc = {
   rpc: (
@@ -55,11 +56,7 @@ export async function POST(request: NextRequest) {
 
   const ip = getClientIp(request);
   const ipHash = createHash('sha256').update(ip).digest('hex');
-  const { data: allowed, error: rateLimitError } = await supabase.rpc('check_rate_limit', {
-    p_key: `answer_submit_ip:${ipHash}`,
-    p_max_count: 10,
-    p_window: '24 hours',
-  });
+  const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'answer_submit_ip', `${ipHash}`);
 
   if (rateLimitError || allowed == null) {
     console.error('answer IP rate limit failed:', rateLimitError?.message);
