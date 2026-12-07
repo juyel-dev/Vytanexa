@@ -11,3 +11,6 @@ test('strips headings and unescapes', () => {
 test('keeps plain text and collapses blank runs', () => {
   assert.equal(plainAnswerText('a\n\n\n\nb'), 'a\n\nb');
 });
+test('strips a backslash followed by a space', () => {
+  assert.equal(plainAnswerText('a.\\ b'), 'a. b');
+});
