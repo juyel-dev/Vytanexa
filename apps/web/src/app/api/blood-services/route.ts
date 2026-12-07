@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/current-user';
 import { getBloodBanks, getBloodDonors } from '@/lib/queries/blood-services';
 
 /**
@@ -21,11 +22,15 @@ export async function GET(request: NextRequest) {
 
   try {
     const supabase = createClient();
+    // Donor rows are for signed-in users only (list_blood_donors requires auth). Guests get the
+    // public blood banks and an empty donor list, same as the SSR page.
+    const currentUser = await getCurrentUser(supabase);
     const [bloodBanks, donors] = await Promise.all([
       getBloodBanks(supabase, district),
-      getBloodDonors(supabase, bloodGroup, district),
+      currentUser ? getBloodDonors(supabase, bloodGroup, district) : Promise.resolve([]),
     ]);
-    return NextResponse.json({ bloodBanks, donors });
+    // Per-user result: never let a shared cache serve one person's donor list to another.
+    return NextResponse.json({ bloodBanks, donors }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (err) {
     console.error('blood-services route failed:', err);
     // 500, not an empty 200: the client keeps the list it already has
