@@ -4,7 +4,7 @@ import { PushToggle } from '@/components/pwa/PushToggle';
 import { useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Lock, LogIn } from 'lucide-react';
 import { LanguageSheet } from './LanguageSheet';
 import { useLocationNames } from '@/lib/use-location-names';
 import { LANGUAGE_NAMES, useResolvedLocale } from '@/lib/i18n-client';
@@ -121,7 +121,7 @@ export function SettingsClient({
         </Card>
       )}
 
-      {showNotifications && <PushToggle compact />}
+      {showNotifications && <PushToggle compact={section === 'preferences'} />}
 
       {showNotifications && (
         <Card id="notifications" title={t('notifications')}>
@@ -129,12 +129,14 @@ export function SettingsClient({
             <>
               <ToggleRow
                 label={t('notifGeneral')}
+                description={t('notifGeneralDesc')}
                 checked={prefs.general}
                 onChange={() => handleToggle('general')}
               />
-              <ToggleRow label={t('notifEmergency')} checked locked />
+              <ToggleRow label={t('notifEmergency')} description={t('notifEmergencyDesc')} checked locked />
               <ToggleRow
                 label={t('notifArticles')}
+                description={t('notifArticlesDesc')}
                 checked={prefs.articles}
                 onChange={() => handleToggle('articles')}
               />
@@ -145,8 +147,9 @@ export function SettingsClient({
           ) : signInAvailable ? (
             <Link
               href="/auth/login"
-              className="mb-2 block rounded-lg bg-brand-50 px-3 py-3 text-[14px] font-semibold text-brand-700"
+              className="my-3 flex min-h-[48px] items-center gap-2 rounded-xl bg-brand-50 px-4 py-3 text-[14px] font-semibold text-brand-700 active:opacity-80"
             >
+              <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
               {t('signInForNotifications')}
             </Link>
           ) : null}
@@ -215,26 +218,32 @@ function SettingsRow({
 
 function ToggleRow({
   label,
+  description,
   checked,
   onChange,
   locked,
 }: {
   label: string;
+  description?: string;
   checked: boolean;
   onChange?: () => void;
   locked?: boolean;
 }) {
   const t = useT('settings');
-  const className = [
-    'relative h-7 w-12 shrink-0 rounded-full transition-colors',
-    checked ? 'bg-brand-600' : 'bg-neutral-200',
-    locked ? 'opacity-60' : '',
-  ].filter(Boolean).join(' ');
 
   return (
-    <div className="flex min-h-[52px] items-center justify-between">
-      <span className="text-[15px] text-neutral-900">
-        {label} {locked && <span className="text-[12px] text-neutral-500">{t('locked')}</span>}
+    <div className="flex min-h-[64px] items-center justify-between gap-4 py-3">
+      <span className="min-w-0">
+        <span className="flex items-center gap-1.5 text-[15px] font-medium text-neutral-900">
+          {label}
+          {locked && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-600">
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              {t('locked')}
+            </span>
+          )}
+        </span>
+        {description && <span className="mt-0.5 block text-[13px] leading-5 text-neutral-500">{description}</span>}
       </span>
       <button
         type="button"
@@ -243,12 +252,18 @@ function ToggleRow({
         role="switch"
         aria-checked={checked}
         aria-label={label}
-        className={className}
+        className={[
+          'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors',
+          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+          checked ? 'bg-brand-600' : 'bg-neutral-300',
+          locked ? 'cursor-not-allowed opacity-60' : '',
+        ].join(' ')}
       >
         <span
+          aria-hidden="true"
           className={[
-            'absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform motion-reduce:transition-none',
-            checked ? 'translate-x-[22px]' : 'translate-x-0.5',
+            'absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none',
+            checked ? 'translate-x-5' : 'translate-x-0',
           ].join(' ')}
         />
       </button>
