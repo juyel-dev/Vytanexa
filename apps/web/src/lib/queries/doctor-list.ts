@@ -52,6 +52,7 @@ export async function queryDoctorList(
       `id, slug, name_translations, photo_url, experience_years,
        rating_avg, rating_count, consultation_fee_min, consultation_fee_max,
        is_featured, featured_priority, whatsapp_number, languages,
+       verification_status, registration_unverified,
        categories!inner(id, slug, name_translations)`,
       { count: 'exact' }
     )

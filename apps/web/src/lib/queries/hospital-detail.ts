@@ -21,6 +21,7 @@ export async function getHospitalBySlug(supabase: SupabaseClient<Database>, slug
          doctors(id, slug, name_translations, photo_url, experience_years,
                   rating_avg, rating_count, consultation_fee_min,
                   consultation_fee_max, is_featured, whatsapp_number,
+                  verification_status, registration_unverified,
                   categories(name_translations)))`
     )
     .eq('slug', slug)
