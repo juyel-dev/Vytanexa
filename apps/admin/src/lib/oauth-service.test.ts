@@ -267,3 +267,64 @@ test('revoke: only the owning client can revoke; unknown tokens are a silent no-
   await revokeToken(ctx, tok.refresh_token, clientId);
   assert.equal(await verifyAccessToken(ctx, tok.access_token), null);
 });
+
+// ---- #212 abuse limits
+
+function limiter(budgets: Record<string, number>) {
+  const used = new Map<string, number>();
+  const calls: string[] = [];
+  return {
+    calls,
+    limit: async (ns: string, subject: string) => {
+      calls.push(`${ns}|${subject}`);
+      const k = `${ns}|${subject}`;
+      const n = (used.get(k) ?? 0) + 1;
+      used.set(k, n);
+      return n <= (budgets[ns] ?? Infinity);
+    },
+  };
+}
+
+test('registration: global budget is atomic and answers 429 with Retry-After', async () => {
+  const { ctx } = setup();
+  ctx.limit = limiter({ oauth_register_global: 2 }).limit;
+  await register(ctx);
+  await register(ctx);
+  const e = await failure(register(ctx));
+  assert.equal(e?.status, 429);
+  assert.equal(e?.code, 'temporarily_unavailable');
+  assert.ok((e?.retryAfter ?? 0) > 0);
+});
+
+test('authorize: per-client throttle applies to known and unknown ids alike', async () => {
+  const { ctx } = setup();
+  ctx.limit = limiter({ oauth_authorize_client: 1 }).limit;
+  const id = await register(ctx);
+  assert.equal((await beginAuthorization(ctx, authQuery(id))).kind, 'consent');
+  assert.equal((await beginAuthorization(ctx, authQuery(id))).kind, 'rate_limited');
+  const unknown = 'vtx_cli_' + 'f'.repeat(32);
+  assert.equal((await beginAuthorization(ctx, authQuery(unknown))).kind, 'page_error');
+  assert.equal((await beginAuthorization(ctx, authQuery(unknown))).kind, 'rate_limited');
+});
+
+test('authorize: pending-request cap per client, consent still works for the rest', async () => {
+  const { store, ctx } = setup();
+  store.maxPendingPerClient = 2;
+  const id = await register(ctx);
+  const a = await beginAuthorization(ctx, authQuery(id));
+  const b = await beginAuthorization(ctx, authQuery(id));
+  assert.equal(a.kind, 'consent');
+  assert.equal(b.kind, 'consent');
+  assert.equal((await beginAuthorization(ctx, authQuery(id))).kind, 'rate_limited');
+  // consuming one frees a slot
+  const c = await loadConsent(ctx, (a as { requestId: string }).requestId);
+  await completeAuthorization(ctx, { requestId: c!.requestId, nonce: c!.nonce, adminId: 'admin-1', approve: true, scopes: ['read'] });
+  assert.equal((await beginAuthorization(ctx, authQuery(id))).kind, 'consent');
+});
+
+test('authorize: a limiter outage propagates (endpoints fail closed)', async () => {
+  const { ctx } = setup();
+  const id = await register(ctx);
+  ctx.limit = async () => { throw new Error('down'); };
+  await assert.rejects(beginAuthorization(ctx, authQuery(id)));
+});

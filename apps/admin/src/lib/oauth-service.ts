@@ -32,7 +32,8 @@ export interface OAuthStore {
   getClient(clientId: string): Promise<ClientRow | null>;
   countClientsSince(since: Date): Promise<number>;
 
-  createAuthRequest(r: AuthRequestRow): Promise<void>;
+  /** Atomically reserves a pending request. false = per-client or global pending cap reached. */
+  createAuthRequest(r: AuthRequestRow): Promise<boolean>;
   getAuthRequest(id: string): Promise<AuthRequestRow | null>;
   /** Atomically mark consumed; returns false if it was already consumed or expired. */
   consumeAuthRequest(id: string, now: Date): Promise<boolean>;
@@ -66,7 +67,15 @@ export type Ctx = {
   issuer: string;
   policy: RedirectPolicy;
   now?: () => Date;
+  /**
+   * Atomic rate limit (namespace, subject) -> allowed. Throws when the limiter itself is
+   * unavailable (callers fail closed). Absent in unit tests that don't exercise limits.
+   */
+  limit?: (namespace: string, subject: string) => Promise<boolean>;
 };
+
+/** Retry-After hints (seconds) matching the windows in private.rate_limit_namespaces. */
+export const RETRY_AFTER_S = { register: 3600, authorize: 900 } as const;
 const nowOf = (c: Ctx) => (c.now ? c.now() : new Date());
 const addS = (d: Date, s: number) => new Date(d.getTime() + s * 1000);
 
@@ -96,8 +105,12 @@ export async function registerClient(ctx: Ctx, body: unknown) {
   const clientName = (rawName || 'Unnamed client').slice(0, 80);
 
   const now = nowOf(ctx);
+  // Atomic global budget (no count-then-insert race); per-IP limits are applied by the route.
+  if (ctx.limit && !(await ctx.limit('oauth_register_global', 'all'))) {
+    throw new OAuthFailure('temporarily_unavailable', 'registration temporarily unavailable', 429, RETRY_AFTER_S.register);
+  }
   if ((await ctx.store.countClientsSince(addS(now, -3600))) >= MAX_CLIENTS_PER_HOUR) {
-    throw new OAuthFailure('server_error', 'registration temporarily unavailable', 429);
+    throw new OAuthFailure('temporarily_unavailable', 'registration temporarily unavailable', 429, RETRY_AFTER_S.register);
   }
   const clientId = newClientId();
   await ctx.store.createClient({ clientId, clientName, redirectUris: [...new Set(uris as string[])] });
@@ -116,11 +129,16 @@ export async function registerClient(ctx: Ctx, body: unknown) {
 
 export type AuthorizeResult =
   | { kind: 'page_error'; message: string } // client/redirect untrusted: never redirect
+  | { kind: 'rate_limited'; retryAfter: number } // too many requests: generic, reveals nothing about the client
   | { kind: 'redirect'; url: string } // error back to the (validated) client
   | { kind: 'consent'; requestId: string };
 
 export async function beginAuthorization(ctx: Ctx, q: URLSearchParams): Promise<AuthorizeResult> {
   const clientId = q.get('client_id') ?? '';
+  // Throttle on the raw value before any lookup, so existing and unknown ids behave alike.
+  if (clientId && ctx.limit && !(await ctx.limit('oauth_authorize_client', clientId.slice(0, 120)))) {
+    return { kind: 'rate_limited', retryAfter: RETRY_AFTER_S.authorize };
+  }
   const client = clientId ? await ctx.store.getClient(clientId) : null;
   if (!client) return { kind: 'page_error', message: 'Unknown client.' };
   const redirectUri = q.get('redirect_uri') ?? (client.redirectUris.length === 1 ? client.redirectUris[0]! : '');
@@ -145,10 +163,11 @@ export async function beginAuthorization(ctx: Ctx, q: URLSearchParams): Promise<
 
   const now = nowOf(ctx);
   const id = crypto.randomUUID();
-  await ctx.store.createAuthRequest({
+  const reserved = await ctx.store.createAuthRequest({
     id, clientId, redirectUri, scopes, state: state ?? null, codeChallenge: challenge,
     resource: ctx.resource, nonce: newNonce(), expiresAt: addS(now, REQUEST_TTL_S), consumedAt: null,
   });
+  if (!reserved) return { kind: 'rate_limited', retryAfter: RETRY_AFTER_S.authorize };
   return { kind: 'consent', requestId: id };
 }
 

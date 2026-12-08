@@ -35,11 +35,12 @@ export function supabaseOAuthStore(): OAuthStore {
     },
 
     async createAuthRequest(r: AuthRequestRow) {
-      const { error } = await db().from('oauth_auth_requests').insert({
-        id: r.id, client_id: r.clientId, redirect_uri: r.redirectUri, scopes: r.scopes, state: r.state,
-        code_challenge: r.codeChallenge, resource: r.resource, nonce: r.nonce, expires_at: iso(r.expiresAt),
+      const { data, error } = await db().rpc('oauth_create_auth_request', {
+        p_id: r.id, p_client_id: r.clientId, p_redirect_uri: r.redirectUri, p_scopes: r.scopes, p_state: r.state,
+        p_code_challenge: r.codeChallenge, p_resource: r.resource, p_nonce: r.nonce, p_expires_at: iso(r.expiresAt),
       });
       if (error) throw new Error(`oauth store: createAuthRequest: ${error.message}`);
+      return data === true;
     },
     async getAuthRequest(id) {
       const { data } = await db().from('oauth_auth_requests').select('*').eq('id', id).maybeSingle();

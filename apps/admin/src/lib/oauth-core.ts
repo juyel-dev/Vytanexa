@@ -177,6 +177,7 @@ export type OAuthErrorCode =
   | 'unsupported_response_type'
   | 'access_denied'
   | 'server_error'
+  | 'temporarily_unavailable'
   | 'invalid_redirect_uri'
   | 'invalid_client_metadata';
 
@@ -184,8 +185,11 @@ export class OAuthFailure extends Error {
   code: OAuthErrorCode;
   description: string;
   status: number;
-  constructor(code: OAuthErrorCode, description: string, status = 400) {
+  /** Seconds, for 429/503 responses (Retry-After). */
+  retryAfter?: number;
+  constructor(code: OAuthErrorCode, description: string, status = 400, retryAfter?: number) {
     super(description);
+    this.retryAfter = retryAfter;
     this.code = code;
     this.description = description;
     this.status = status;

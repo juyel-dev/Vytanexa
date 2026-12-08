@@ -23,6 +23,7 @@ export const preflight = () => new Response(null, { status: 204, headers: CORS }
 export function oauthFailureResponse(e: unknown): Response {
   if (e instanceof OAuthFailure) {
     const headers: Record<string, string> = e.status === 401 ? { 'www-authenticate': 'Basic realm="oauth"' } : {};
+    if (e.retryAfter) headers['retry-after'] = String(e.retryAfter);
     return Response.json({ error: e.code, error_description: e.description }, { status: e.status, headers: { ...CORS, ...NO_STORE, ...headers } });
   }
   console.error('[oauth] unexpected error:', e instanceof Error ? e.message : e);
@@ -30,3 +31,12 @@ export function oauthFailureResponse(e: unknown): Response {
 }
 
 export const disabled = () => Response.json({ error: 'agent_api_disabled' }, { status: 503, headers: { ...CORS, ...NO_STORE } });
+
+export const tooManyRequests = (retryAfter: number) =>
+  Response.json(
+    { error: 'temporarily_unavailable', error_description: 'too many requests, retry later' },
+    { status: 429, headers: { ...CORS, ...NO_STORE, 'retry-after': String(retryAfter) } }
+  );
+
+export const limiterUnavailable = () =>
+  Response.json({ error: 'temporarily_unavailable' }, { status: 503, headers: { ...CORS, ...NO_STORE, 'retry-after': '30' } });
