@@ -2954,6 +2954,34 @@ export type Database = {
         Args: { p_amount: number; p_cap: number; p_token_id: string }
         Returns: boolean
       }
+      record_analytics_event: {
+        Args: {
+          p_event_type: string
+          p_entity_type?: string
+          p_entity_id?: string
+          p_location_id?: string
+          p_metadata: Json
+          p_device_type: string
+          p_ts: number
+          p_sig: string
+        }
+        Returns: undefined
+      }
+      submit_page_form: {
+        Args: {
+          p_page_id: string
+          p_block_index: number
+          p_data: Json
+          p_phone?: string
+          p_ts: number
+          p_sig: string
+        }
+        Returns: undefined
+      }
+      admin_prune_high_volume_tables: {
+        Args: { p_batch?: number }
+        Returns: Json
+      }
       rate_limit_consume: {
         Args: { p_namespace: string; p_subject: string; p_signature: string }
         Returns: boolean

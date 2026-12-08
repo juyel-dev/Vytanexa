@@ -35,5 +35,8 @@ export async function GET(request: Request) {
     remaining = r?.expired_remaining ?? 0;
     if (remaining === 0) break;
   }
-  return NextResponse.json({ ok: true, deleted, expired_remaining: remaining });
+  // Same daily housekeeping pass for the other high-volume public tables (#211).
+  const { data: other, error: otherError } = await db.rpc('admin_prune_high_volume_tables', { p_batch: 10000 });
+  if (otherError) console.error('high-volume prune failed:', otherError.message);
+  return NextResponse.json({ ok: true, deleted, expired_remaining: remaining, other: other ?? null });
 }

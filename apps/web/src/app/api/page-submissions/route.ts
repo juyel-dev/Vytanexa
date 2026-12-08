@@ -5,15 +5,15 @@ import type { Json } from '@vytanexa/database';
 import { pageSubmissionSchema } from '@/lib/validations/page-submissions';
 import { getT } from '@vytanexa/i18n/server';
 import { consumeRateLimit } from '@/lib/rate-limit';
+import { serverProof } from '@/lib/server-proof';
 
 /**
  * POST /api/page-submissions — VYTANEXA-BLUEPRINT.md § S19
  * `report_form` block: "submissions land in a generic
- * page_submissions table." Write-only from the app's perspective —
- * `page_submissions_public_insert` RLS allows INSERT but there's no
- * public SELECT policy at all ("admin reads via service role" per
- * DATABASE-SCHEMA.md § 1.7), so this route only ever inserts, never
- * reads back.
+ * page_submissions table." Write-only from the app's perspective: the
+ * table has no public INSERT or SELECT (#211); rows are created only by
+ * the server-proof-gated RPC `submit_page_form`, which re-checks that the
+ * page is published and the block is a report_form.
  */
 export async function POST(request: NextRequest) {
   const t = await getT('validation');
@@ -42,11 +42,12 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const { error } = await supabase.from('page_submissions').insert({
-    page_id,
-    block_index,
-    submission_data: submission_data as unknown as Json,
-    submitter_phone: submitter_phone?.trim() || null,
+  const { error } = await supabase.rpc('submit_page_form', {
+    p_page_id: page_id,
+    p_block_index: block_index,
+    p_data: submission_data as unknown as Json,
+    p_phone: submitter_phone?.trim() || undefined,
+    ...serverProof('page_form'),
   });
 
   if (error) {
