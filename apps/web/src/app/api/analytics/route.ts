@@ -4,14 +4,15 @@ import { getClientIp } from '@/lib/get-client-ip';
 import type { Json } from '@vytanexa/database';
 import { analyticsSchema } from '@/lib/validations/analytics';
 import { consumeRateLimit } from '@/lib/rate-limit';
+import { serverProof } from '@/lib/server-proof';
 
 /**
  * POST /api/analytics — VYTANEXA-BLUEPRINT.md § S07 "Analytics Events",
  * generic across every screen (search, shares, ad clicks, etc.).
- * Writes to `analytics_events` (DATABASE-SCHEMA.md § 5.5) via the RLS
- * `analytics_public_insert` policy (INSERT-only, no read-back —
- * DATABASE-SCHEMA.md § 5.9) — this route is a thin, honest pass-through
- * to that policy, not a privileged bypass.
+ * Writes to `analytics_events` (DATABASE-SCHEMA.md § 5.5) through the
+ * server-proof-gated RPC `record_analytics_event` (#211): the table has no
+ * public INSERT any more, and the database re-validates the event type
+ * allowlist and metadata size.
  *
  * Deliberately fire-and-forget from the client's perspective: analytics
  * failures must never surface as user-facing errors, so this handler
@@ -50,15 +51,14 @@ export async function POST(request: NextRequest) {
       // user-facing error; we just silently drop the excess.
       return new NextResponse(null, { status: 204 });
     }
-    const { error } = await supabase.from('analytics_events').insert({
-      event_type,
-      entity_type: entity_type ?? null,
-      entity_id: entity_id ?? null,
-      location_id: location_id ?? null,
-      metadata: (metadata ?? {}) as unknown as Json,
-      device_type: request.headers.get('user-agent')?.includes('Mobile')
-        ? 'mobile'
-        : 'desktop',
+    const { error } = await supabase.rpc('record_analytics_event', {
+      p_event_type: event_type,
+      p_entity_type: entity_type ?? undefined,
+      p_entity_id: entity_id ?? undefined,
+      p_location_id: location_id ?? undefined,
+      p_metadata: (metadata ?? {}) as unknown as Json,
+      p_device_type: request.headers.get('user-agent')?.includes('Mobile') ? 'mobile' : 'desktop',
+      ...serverProof('analytics'),
     });
 
     if (error) {
