@@ -116,7 +116,7 @@ export function usePushNotifications() {
         await fetch('/api/push/unsubscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ endpoint: sub.endpoint }),
+          body: JSON.stringify({ endpoint: sub.endpoint, auth: sub.toJSON().keys?.auth }),
         }).catch(() => {});
         await sub.unsubscribe();
       }

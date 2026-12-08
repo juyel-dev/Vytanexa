@@ -2268,6 +2268,7 @@ export type Database = {
           last_seen_at: string
           locale: string | null
           p256dh: string
+          quarantined_at: string | null
           user_agent: string | null
           user_id: string | null
         }
@@ -2280,6 +2281,7 @@ export type Database = {
           last_seen_at?: string
           locale?: string | null
           p256dh: string
+          quarantined_at?: string | null
           user_agent?: string | null
           user_id?: string | null
         }
@@ -2292,6 +2294,7 @@ export type Database = {
           last_seen_at?: string
           locale?: string | null
           p256dh?: string
+          quarantined_at?: string | null
           user_agent?: string | null
           user_id?: string | null
         }
@@ -3100,10 +3103,9 @@ export type Database = {
         Returns: Json
       }
       unaccent: { Args: { "": string }; Returns: string }
-      unregister_push_subscription: {
-        Args: { p_endpoint: string }
-        Returns: string
-      }
+      unregister_push_subscription:
+        | { Args: { p_endpoint: string }; Returns: string }
+        | { Args: { p_endpoint: string; p_auth: string }; Returns: string }
     }
     Enums: {
       ad_placement: "homepage_banner" | "native_feed"
