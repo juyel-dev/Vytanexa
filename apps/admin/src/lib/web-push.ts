@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
 import { dropOptedOut, preferenceKeyFor } from './push-recipients';
 import { MAX_ATTEMPTS, describeSendError } from './push-report';
+import { isAllowedPushEndpoint } from './push-endpoint';
 
 /**
  * Web Push delivery for admin notifications (PWA).
@@ -132,6 +133,7 @@ export async function sendPushForNotification(
       const { data, error } = await supabase
         .from('push_subscriptions')
         .select('id, endpoint, p256dh, auth, user_id')
+        .is('quarantined_at', null)
         .in('id', chunk);
       if (error) throw new Error(`push_subscriptions read failed: ${error.message}`);
       page = data ?? [];
@@ -150,6 +152,7 @@ export async function sendPushForNotification(
       let q = supabase
         .from('push_subscriptions')
         .select('id, endpoint, p256dh, auth, user_id')
+        .is('quarantined_at', null)
         .gt('id', after)
         .order('id')
         .limit(PAGE);
@@ -183,6 +186,13 @@ export async function sendPushForNotification(
         if (Date.now() > deadline) {
           skipped++;
           records.push(record(n.id, sub.id, 'skipped', Math.max(1, prior.get(sub.id) ?? 0), 'time budget reached'));
+          continue;
+        }
+        // Policy re-check right before dispatch (#207): a stored endpoint is never trusted.
+        if (!isAllowedPushEndpoint(sub.endpoint)) {
+          failed++;
+          records.push(record(n.id, sub.id, 'failed', MAX_ATTEMPTS, 'endpoint not allowed'));
+          await supabase.from('push_subscriptions').update({ quarantined_at: new Date().toISOString() }).eq('id', sub.id);
           continue;
         }
         try {
