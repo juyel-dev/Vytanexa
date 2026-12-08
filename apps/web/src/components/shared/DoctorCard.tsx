@@ -8,6 +8,7 @@ import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField } from '@/lib/i18n-client';
 import { FavoriteToggle } from './FavoriteToggle';
+import { showsVerifiedBadge } from '@/lib/doctor-verification';
 
 export type DoctorCardData = {
   id: string;
@@ -20,6 +21,8 @@ export type DoctorCardData = {
   consultation_fee_min: number | null;
   consultation_fee_max: number | null;
   is_featured: boolean;
+  verification_status: string;
+  registration_unverified: boolean;
   whatsapp_number: string | null;
   categories: { name_translations: Json } | null;
 };
@@ -54,7 +57,10 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
   return (
     <div className="relative mx-4 mb-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-card">
       {doctor.is_featured && (
-        <span className="absolute -top-2 right-3 rounded-full bg-brand-600 px-2.5 py-0.5 text-[10px] font-bold text-white">
+        <span
+          title={t('proTitle')}
+          className="absolute -top-2 right-3 rounded-full bg-brand-600 px-2.5 py-0.5 text-[10px] font-bold text-white"
+        >
           PRO
         </span>
       )}
@@ -73,12 +79,16 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
           ) : (
             initials
           )}
-          <span
-            aria-hidden="true"
-            className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-life-600 text-[10px] text-white"
-          >
-            ✓
-          </span>
+          {showsVerifiedBadge(doctor) && (
+            <span
+              role="img"
+              aria-label={t('verifiedBadgeLabel')}
+              title={t('verifiedBadgeLabel')}
+              className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-life-600 text-[10px] text-white"
+            >
+              ✓
+            </span>
+          )}
         </div>
         <div className="min-w-0 flex-1 pr-8">
           <h3 className="truncate text-[17px] font-bold text-neutral-900">{name}</h3>

@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField, useFormatter, SPOKEN_LANGUAGE_LABELS } from '@/lib/i18n-client';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
+import { showsVerifiedBadge } from '@/lib/doctor-verification';
 import { InfoTab } from './InfoTab';
 import { ChambersTab } from './ChambersTab';
 import { HospitalsTab } from './HospitalsTab';
@@ -116,8 +117,13 @@ export function DoctorProfileClient({
           ) : (
             initials
           )}
-          {doctor.verification_status === 'verified' && !doctor.registration_unverified && (
-            <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-life-600 text-white">
+          {showsVerifiedBadge(doctor) && (
+            <span
+              role="img"
+              aria-label={t('verifiedBadgeLabel')}
+              title={t('verifiedBadgeLabel')}
+              className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-life-600 text-white"
+            >
               ✓
             </span>
           )}
@@ -144,7 +150,7 @@ export function DoctorProfileClient({
 
         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
           {doctor.is_featured && (
-            <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand-600">
+            <span title={t('proTitle')} className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand-600">
               PRO
             </span>
           )}
@@ -157,6 +163,9 @@ export function DoctorProfileClient({
             {t('experience', { years: doctor.experience_years })}
           </span>
         </div>
+        <Link href="/verification" className="mt-2.5 inline-block text-[12px] text-white/80 underline underline-offset-2">
+          {t('verifiedInfoLink')}
+        </Link>
       </div>
 
       {/* Trust strip */}

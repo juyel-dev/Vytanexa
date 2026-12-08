@@ -205,10 +205,13 @@ export async function Footer() {
       </div>
       <p className="mx-auto mt-3 max-w-[320px] text-[13px] leading-relaxed text-neutral-600">{t('mission')}</p>
       <div className="mt-3 flex flex-wrap justify-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-brand-700 ring-1 ring-brand-600/15">
+        <Link
+          href="/verification"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-brand-700 ring-1 ring-brand-600/15"
+        >
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
           {t('trustVerified')}
-        </span>
+        </Link>
         <span className="inline-flex items-center rounded-full bg-life-50 px-3 py-1.5 text-[11px] font-semibold text-life-700">
           {t('trustFree')}
         </span>

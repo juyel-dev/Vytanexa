@@ -25,7 +25,8 @@ export async function PopularDoctors() {
     .select(
       `id, slug, name_translations, photo_url, experience_years,
        rating_avg, rating_count, consultation_fee_min, consultation_fee_max,
-       is_featured, whatsapp_number, categories(name_translations)`
+       is_featured, whatsapp_number, verification_status, registration_unverified,
+       categories(name_translations)`
     )
     .eq('verification_status', 'verified')
     .order('is_featured', { ascending: false })

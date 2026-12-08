@@ -103,5 +103,23 @@
   "seeResults": "See results",
   "notFoundTitle": "Doctor not found | Vytanexa",
   "metaDescriptionTemplate": "{name}, a {specialty} specialist. {degree}. See details and contact on Vytanexa.",
-  "cardFeeLabel": "Visit fee"
+  "cardFeeLabel": "Visit fee",
+  "verifiedBadgeLabel": "Listing reviewed by Vytanexa",
+  "verifiedInfoLink": "What do the ✓ and PRO marks mean?",
+  "proTitle": "Featured listing",
+  "verification": {
+    "metaTitle": "What “verified” means",
+    "title": "What “verified” means on Vytanexa",
+    "intro": "Marks on doctor listings mean specific things. Here is exactly what they do and do not tell you.",
+    "checkTitle": "Green ✓ — listing reviewed",
+    "checkBody": "The Vytanexa team has reviewed this listing and marked it verified, and the doctor’s registration details have not been changed since that review. If a doctor edits their registration number or council, the ✓ is removed until our team reviews the change again.",
+    "registrationTitle": "Medical registration",
+    "registrationBody": "Registration numbers and councils are shown as provided. Vytanexa does not currently check them automatically against the WBMC or NMC registers, so the ✓ is not an official registry confirmation. Please confirm registration with the medical council before relying on it.",
+    "proTitle": "PRO — featured listing",
+    "proBody": "PRO means the listing is featured and may appear higher in lists. It is not a medical qualification and says nothing about registration or quality of care.",
+    "notTitle": "What a mark does not mean",
+    "not1": "It does not guarantee quality of care, treatment outcomes or availability.",
+    "not2": "It is not medical advice. In an emergency call your local emergency number.",
+    "report": "See something wrong on a listing? Use “Report” on the doctor’s page and we will review it."
+  }
 }
