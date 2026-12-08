@@ -35,12 +35,12 @@ SELECT is(public.register_push_subscription('https://fcm.googleapis.com/fcm/send
   'ok', 'device holding the auth secret can refresh');
 
 -- Unsubscribe
-SELECT public.unregister_push_subscription('https://fcm.googleapis.com/fcm/send/pgtap-guest-1', repeat('z', 16));
+DO $$ BEGIN PERFORM public.unregister_push_subscription('https://fcm.googleapis.com/fcm/send/pgtap-guest-1', repeat('z', 16)); END $$;
 RESET ROLE;
 SELECT is((SELECT count(*)::int FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/pgtap-guest-1'), 1,
   'wrong auth secret does not delete');
 SET LOCAL ROLE anon;
-SELECT public.unregister_push_subscription('https://fcm.googleapis.com/fcm/send/pgtap-guest-1');
+DO $$ BEGIN PERFORM public.unregister_push_subscription('https://fcm.googleapis.com/fcm/send/pgtap-guest-1'); END $$;
 RESET ROLE;
 SELECT is((SELECT count(*)::int FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/pgtap-guest-1'), 1,
   'legacy one-arg unsubscribe cannot delete as a guest');
@@ -50,15 +50,15 @@ INSERT INTO public.push_subscriptions (endpoint, p256dh, auth, user_id)
 VALUES ('https://fcm.googleapis.com/fcm/send/pgtap-user-1', repeat('p', 30), repeat('c', 16), '00000000-0000-0000-0000-0000000007a1');
 SET LOCAL ROLE authenticated;
 SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000007a2', true);
-SELECT public.unregister_push_subscription('https://fcm.googleapis.com/fcm/send/pgtap-user-1', repeat('c', 16));
-SELECT public.unregister_push_subscription('https://fcm.googleapis.com/fcm/send/pgtap-user-1');
+DO $$ BEGIN PERFORM public.unregister_push_subscription('https://fcm.googleapis.com/fcm/send/pgtap-user-1', repeat('c', 16)); END $$;
+DO $$ BEGIN PERFORM public.unregister_push_subscription('https://fcm.googleapis.com/fcm/send/pgtap-user-1'); END $$;
 RESET ROLE;
 SELECT is((SELECT count(*)::int FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/pgtap-user-1'), 1,
   'another signed-in user cannot unsubscribe it, even knowing the auth secret');
 
 SET LOCAL ROLE authenticated;
 SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000007a1', true);
-SELECT public.unregister_push_subscription('https://fcm.googleapis.com/fcm/send/pgtap-user-1');
+DO $$ BEGIN PERFORM public.unregister_push_subscription('https://fcm.googleapis.com/fcm/send/pgtap-user-1'); END $$;
 RESET ROLE;
 SELECT is((SELECT count(*)::int FROM public.push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/pgtap-user-1'), 0,
   'the owner can unsubscribe');
