@@ -6,6 +6,7 @@ import { BlockRenderer } from '@/components/custom-page/BlockRenderer';
 import { createClient } from '@/lib/supabase/server';
 import { getCustomPageBySlug } from '@/lib/queries/custom-page';
 import { getT } from '@vytanexa/i18n/server';
+import { legalPageText } from '@/lib/legal-pages';
 import type { PageBlock } from '@/lib/custom-page-blocks';
 
 // SSR (not SSG) with short ISR revalidate per S19: "content changes
@@ -30,11 +31,13 @@ export async function generateMetadata({
 }: {
   params: { slug: string };
 }): Promise<Metadata> {
-  const [page, t] = await Promise.all([loadPage(params.slug), getT('common')]);
+  const [page, t, tMore] = await Promise.all([loadPage(params.slug), getT('common'), getT('more')]);
   if (!page) return { title: t('notFoundTitle') };
 
-  const title = page.meta_title || page.title;
-  const description = page.meta_description || undefined;
+  // Built-in legal pages take their title/description from the message files so they follow the reader's language.
+  const legal = legalPageText(params.slug, (k) => tMore(k));
+  const title = legal?.title ?? (page.meta_title || page.title);
+  const description = legal?.description ?? (page.meta_description || undefined);
 
   // OG image fallback: first hero or image block, per spec.
   const blocks = toBlocks(page.blocks);
@@ -69,14 +72,15 @@ export async function generateMetadata({
  * distinguish them.
  */
 export default async function CustomPage({ params }: { params: { slug: string } }) {
-  const page = await loadPage(params.slug);
+  const [page, tMore] = await Promise.all([loadPage(params.slug), getT('more')]);
   if (!page) notFound();
 
   const blocks = toBlocks(page.blocks);
+  const legal = legalPageText(params.slug, (k) => tMore(k));
 
   return (
     <>
-      <TopBarSection title={page.title} />
+      <TopBarSection title={legal?.title ?? page.title} />
       <div className="pb-8">
         {blocks.map((block, i) => (
           <BlockRenderer key={i} block={block} pageId={page.id} blockIndex={i} />

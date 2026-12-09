@@ -24,7 +24,10 @@ export type HeroBlock = {
 
 export type RichTextBlock = {
   type: 'rich_text';
+  /** Default / fallback body (English for built-in legal pages). */
   content_html?: string;
+  /** Optional per-locale bodies ({ en, bn, hi }); the reader's locale wins, then `content_html`. */
+  content_html_translations?: Record<string, string>;
 };
 
 export type ImageBlock = {

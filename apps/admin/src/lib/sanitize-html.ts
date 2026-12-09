@@ -14,16 +14,19 @@ export { sanitizeContentHtml };
  */
 export function sanitizeCustomPageBlocks(blocks: unknown[]): unknown[] {
   return blocks.map((block) => {
-    if (
-      block &&
-      typeof block === 'object' &&
-      (block as Record<string, unknown>).type === 'rich_text' &&
-      typeof (block as Record<string, unknown>).content_html === 'string'
-    ) {
-      return {
-        ...(block as Record<string, unknown>),
-        content_html: sanitizeContentHtml((block as Record<string, unknown>).content_html as string),
-      };
+    if (block && typeof block === 'object' && (block as Record<string, unknown>).type === 'rich_text') {
+      const b = block as Record<string, unknown>;
+      const out: Record<string, unknown> = { ...b };
+      if (typeof b.content_html === 'string') out.content_html = sanitizeContentHtml(b.content_html);
+      // Per-locale bodies are HTML too: sanitize each one, drop anything that is not a string.
+      if (b.content_html_translations && typeof b.content_html_translations === 'object') {
+        out.content_html_translations = Object.fromEntries(
+          Object.entries(b.content_html_translations as Record<string, unknown>)
+            .filter(([, v]) => typeof v === 'string')
+            .map(([k, v]) => [k, sanitizeContentHtml(v as string)])
+        );
+      }
+      return out;
     }
     return block;
   });
