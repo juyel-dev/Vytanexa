@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LIMITS, tagList } from './limits.ts';
 
 const nameTranslationsSchema = z.object({
   bn: z.string().trim().default(''),
@@ -20,6 +21,7 @@ const operatingHoursSchema = z
           close: z.string().regex(/^\d{2}:\d{2}$/),
         })
       )
+      .max(LIMITS.scheduleEntries)
       .optional()
       .default([]),
   })
@@ -45,8 +47,8 @@ const baseHospitalSchema = z.object({
     .object({ bn: z.string().trim().default(''), en: z.string().trim().default(''), hi: z.string().trim().default('') })
     .optional()
     .default({ bn: '', en: '', hi: '' }),
-  services: z.array(z.string().trim()).optional().default([]),
-  facility_tags: z.array(z.string().trim()).optional().default([]),
+  services: tagList(LIMITS.hospitalServices).optional().default([]),
+  facility_tags: tagList(LIMITS.hospitalServices).optional().default([]),
   has_emergency_dept: z.boolean().optional().default(false),
   operating_hours: operatingHoursSchema,
   verification_status: verificationSchema.optional().default('pending'),

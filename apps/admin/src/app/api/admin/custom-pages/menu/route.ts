@@ -1,13 +1,14 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { boundedRecord } from '@/lib/validations/limits';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { requireRoleApi } from '@/lib/supabase/auth-verify';
 import { writeAudit } from '@/lib/audit';
 
 const schema = z.object({
   orderedIds: z.array(z.string().uuid()).max(200),
-  visibility: z.record(z.boolean()).optional(), // id -> show_in_menu
+  visibility: boundedRecord(z.boolean()).optional(), // id -> show_in_menu
 });
 
 /**

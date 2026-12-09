@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { tagList } from './limits.ts';
 
 const titleTranslationsSchema = z.object({
   bn: z.string().trim().default(''),
@@ -16,7 +17,7 @@ const baseArticleSchema = z.object({
   body_html: z.string().trim().min(1, 'বিষয়বস্তু বাধ্যতামূলক'),
   author_name: z.string().trim().optional().default(''),
   author_doctor_id: z.string().uuid().nullable().optional().default(null),
-  tags: z.array(z.string().trim()).optional().default([]),
+  tags: tagList(20, 50).optional().default([]),
   read_time_minutes: z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.number().int().min(1).max(60).nullable().optional()),
   is_published: z.boolean().optional().default(false),
   meta_title: z.string().trim().nullable().optional().default(null),

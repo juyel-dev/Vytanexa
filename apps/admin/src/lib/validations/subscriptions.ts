@@ -1,14 +1,15 @@
 import { z } from 'zod';
+import { boundedJsonObject } from './limits.ts';
 
 export const tierSchema = z.enum(['free', 'basic', 'pro', 'premium']);
 export const placementSchema = z.enum(['homepage_banner', 'native_feed']);
 
 export const planUpdateSchema = z.object({
   name_translations: z.object({ bn: z.string().trim().default(''), en: z.string().trim().default(''), hi: z.string().trim().default('') }).optional(),
-  applies_to: z.array(z.enum(['doctor', 'hospital'])).min(1).optional(),
+  applies_to: z.array(z.enum(['doctor', 'hospital'])).min(1).max(2).optional(),
   price_monthly: z.preprocess((v) => (v === '' || v == null ? 0 : v), z.coerce.number().min(0)).optional(),
   price_yearly: z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.number().min(0).nullable().optional()),
-  benefits: z.record(z.unknown()).optional(),
+  benefits: boundedJsonObject().optional(),
   is_active: z.boolean().optional(),
 });
 export type PlanUpdateInput = z.infer<typeof planUpdateSchema>;

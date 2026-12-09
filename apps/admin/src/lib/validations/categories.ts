@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { tagList } from './limits.ts';
 
 const nameTranslationsSchema = z.object({
   bn: z.string().trim().default(''),
@@ -12,7 +13,7 @@ export const categoryCreateSchema = z.object({
   }),
   slug: z.string().trim().optional().default(''),
   icon_key: z.string().trim().nullable().optional().default(null),
-  search_keywords: z.array(z.string().trim()).optional().default([]),
+  search_keywords: tagList(50, 60).optional().default([]),
   display_order: z.coerce.number().int().optional().default(0),
   is_visible_home: z.boolean().optional().default(true),
   is_active: z.boolean().optional().default(true),
