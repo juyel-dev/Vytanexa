@@ -23,6 +23,7 @@
  */
 import 'server-only';
 import { z } from 'zod';
+import { boundedRecord } from '@/lib/validations/limits';
 import { effectiveMode, resolvePath } from '@/lib/agent-policy';
 import type { AppRole } from '@/lib/supabase/auth-verify';
 import { adCreateSchema, adUpdateSchema, planUpdateSchema, subscriptionCreateSchema, subscriptionUpdateSchema } from '@/lib/validations/subscriptions';
@@ -152,12 +153,12 @@ export const OPERATIONS: Operation[] = [
   op({ id: 'subscriptions.delete', summary: 'Delete a subscription.', method: 'DELETE', route: '/subscriptions/:id', tier: 'critical', load: () => import('@/app/api/admin/subscriptions/[id]/route') }),
 
   // ───────── critical: god-mode / site-wide ─────────
-  op({ id: 'settings.flags', summary: 'Toggle feature flags (merged into app_settings.features).', method: 'POST', route: '/app-settings/flags', tier: 'critical', schema: z.object({ features: z.record(z.boolean()) }), load: () => import('@/app/api/admin/app-settings/flags/route') }),
+  op({ id: 'settings.flags', summary: 'Toggle feature flags (merged into app_settings.features).', method: 'POST', route: '/app-settings/flags', tier: 'critical', schema: z.object({ features: boundedRecord(z.boolean()) }), load: () => import('@/app/api/admin/app-settings/flags/route') }),
   op({ id: 'settings.general', summary: 'Change app name, locales, SEO defaults.', method: 'POST', route: '/app-settings/general', tier: 'critical', schema: generalSettingsSchema, load: () => import('@/app/api/admin/app-settings/general/route') }),
   op({ id: 'settings.homepage', summary: 'Reorder/show/hide homepage sections.', method: 'POST', route: '/app-settings/homepage', tier: 'critical', schema: z.object({ sections: z.array(z.object({ id: z.string().min(1), visible: z.boolean(), order: z.number().int() })).min(1).max(30) }), load: () => import('@/app/api/admin/app-settings/homepage/route') }),
   op({ id: 'settings.footer', summary: 'Change footer links, social links, contact details.', method: 'POST', route: '/app-settings/footer', tier: 'critical', schema: footerSettingsSchema, load: () => import('@/app/api/admin/app-settings/footer/route') }),
   op({ id: 'settings.theme', summary: 'Change logo / favicon / theme.', method: 'POST', route: '/app-settings/theme', tier: 'critical', schema: themeSettingsSchema, load: () => import('@/app/api/admin/app-settings/theme/route') }),
-  op({ id: 'custom_pages.menu', summary: 'Reorder / show-hide custom pages in the site menu.', method: 'POST', route: '/custom-pages/menu', tier: 'critical', schema: z.object({ orderedIds: z.array(z.string().uuid()).max(200), visibility: z.record(z.boolean()).optional() }), load: () => import('@/app/api/admin/custom-pages/menu/route') }),
+  op({ id: 'custom_pages.menu', summary: 'Reorder / show-hide custom pages in the site menu.', method: 'POST', route: '/custom-pages/menu', tier: 'critical', schema: z.object({ orderedIds: z.array(z.string().uuid()).max(200), visibility: boundedRecord(z.boolean()).optional() }), load: () => import('@/app/api/admin/custom-pages/menu/route') }),
 ];
 
 const BY_ID = new Map(OPERATIONS.map((o) => [o.id, o]));

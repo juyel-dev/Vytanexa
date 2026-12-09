@@ -8,9 +8,9 @@ const VALID_ENTITY_TYPES = ['doctor', 'hospital', 'article', 'question', 'poll']
 
 export function dataReportSchema(t: Translator) {
   return z.object({
-    entity_type: z.enum(VALID_ENTITY_TYPES, { errorMap: () => ({ message: t('generic.incompleteData') }) }),
+    entity_type: z.enum(VALID_ENTITY_TYPES, { message: t('generic.incompleteData') }),
     entity_id: z.string().uuid(t('dataReports.invalidId')),
-    reason: z.enum(VALID_REASONS, { errorMap: () => ({ message: t('dataReports.reasonRequired') }) }),
+    reason: z.enum(VALID_REASONS, { message: t('dataReports.reasonRequired') }),
     detail: z.string().trim().max(1000, t('dataReports.detailMax')).nullable().optional(),
   });
 }

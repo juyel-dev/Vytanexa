@@ -5,7 +5,7 @@ export const analyticsSchema = z.object({
   entity_type: z.string().trim().max(64).nullable().optional(),
   entity_id: z.string().trim().max(128).nullable().optional(),
   location_id: z.string().uuid().nullable().optional(),
-  metadata: z.record(z.unknown()).nullable().optional(),
+  metadata: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 
 export type AnalyticsInput = z.infer<typeof analyticsSchema>;

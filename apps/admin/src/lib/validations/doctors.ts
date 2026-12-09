@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LIMITS, tagList } from './limits.ts';
 
 const nameTranslationsSchema = z.object({
   bn: z.string().trim().default(''),
@@ -25,7 +26,7 @@ export const chamberInputSchema = z.object({
   latitude: z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.number().min(-90).max(90).nullable().optional()),
   longitude: z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.number().min(-180).max(180).nullable().optional()),
   consultation_fee: z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.number().min(0).nullable().optional()),
-  schedule: z.array(scheduleEntrySchema).optional().default([]),
+  schedule: z.array(scheduleEntrySchema).max(LIMITS.scheduleEntries, `সর্বোচ্চ ${LIMITS.scheduleEntries}টি সময়সূচি`).optional().default([]),
   is_primary: z.boolean().optional().default(false),
   display_order: z.coerce.number().int().optional().default(0),
   is_active: z.boolean().optional().default(true),
@@ -38,7 +39,7 @@ const baseDoctorSchema = z.object({
   slug: z.string().trim().optional().default(''),
   photo_url: z.string().trim().optional().default(''),
   category_id: z.string().uuid('বিভাগ নির্বাচন করুন'),
-  degree: z.array(z.string().trim()).optional().default([]),
+  degree: tagList().optional().default([]),
   registration_no: z.string().trim().max(40).optional().default(''),
   /** Issuing council: NMC or a State Medical Council (e.g. WBMC). */
   registration_council: z.string().trim().max(60).optional().default(''),
@@ -47,10 +48,10 @@ const baseDoctorSchema = z.object({
     .object({ bn: z.string().trim().default(''), en: z.string().trim().default(''), hi: z.string().trim().default('') })
     .optional()
     .default({ bn: '', en: '', hi: '' }),
-  expertise_tags: z.array(z.string().trim()).optional().default([]),
-  treats_conditions: z.array(z.string().trim()).optional().default([]),
-  languages: z.array(z.string().trim()).optional().default(['bn']),
-  search_aliases: z.array(z.string().trim()).optional().default([]),
+  expertise_tags: tagList().optional().default([]),
+  treats_conditions: tagList().optional().default([]),
+  languages: tagList(10, 30).optional().default(['bn']),
+  search_aliases: tagList().optional().default([]),
   consultation_fee_min: z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.number().min(0).nullable().optional()),
   consultation_fee_max: z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.number().min(0).nullable().optional()),
   whatsapp_number: z.string().trim().optional().default(''),
@@ -58,7 +59,7 @@ const baseDoctorSchema = z.object({
   is_available: z.boolean().optional().default(true),
   is_featured: z.boolean().optional().default(false),
   featured_priority: z.coerce.number().int().optional().default(0),
-  chambers: z.array(chamberInputSchema).optional().default([]),
+  chambers: z.array(chamberInputSchema).max(LIMITS.chambers, `সর্বোচ্চ ${LIMITS.chambers}টি চেম্বার`).optional().default([]),
 });
 
 export const doctorCreateSchema = baseDoctorSchema.superRefine((val, ctx) => {
@@ -72,6 +73,6 @@ export type ChamberInput = z.infer<typeof chamberInputSchema>;
 
 // Update: all fields optional (partial), but chambers if provided must be valid.
 export const doctorUpdateSchema = baseDoctorSchema.partial().extend({
-  chambers: z.array(chamberInputSchema).optional(),
+  chambers: z.array(chamberInputSchema).max(LIMITS.chambers, `সর্বোচ্চ ${LIMITS.chambers}টি চেম্বার`).optional(),
 });
 export type DoctorUpdateInput = z.infer<typeof doctorUpdateSchema>;

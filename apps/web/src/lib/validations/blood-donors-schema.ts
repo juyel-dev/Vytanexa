@@ -22,9 +22,9 @@ export function bloodDonorSchema(t: Translator) {
   return z.object({
     name: z.string().trim().min(2, t('name.min')).max(80, t('name.max')),
     phone: phoneField,
-    blood_group: z.enum(BLOOD_GROUPS, { errorMap: () => ({ message: t('bloodDonors.groupInvalid') }) }),
+    blood_group: z.enum(BLOOD_GROUPS, { message: t('bloodDonors.groupInvalid') }),
     location_id: z.string().uuid(t('bloodDonors.locationRequired')),
-    consent_contact: z.literal(true, { errorMap: () => ({ message: t('bloodDonors.consentRequired') }) }),
+    consent_contact: z.literal(true, { message: t('bloodDonors.consentRequired') }),
   });
 }
 

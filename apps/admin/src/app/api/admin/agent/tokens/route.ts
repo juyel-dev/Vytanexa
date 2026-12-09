@@ -12,7 +12,7 @@ import { isSameOrigin } from '@/lib/same-origin';
 
 const createSchema = z.object({
   name: z.string().trim().min(1).max(80),
-  scopes: z.array(z.enum(['read', 'moderate', 'propose'])).min(1),
+  scopes: z.array(z.enum(['read', 'moderate', 'propose'])).min(1).max(3),
   daily_action_cap: z.number().int().min(1).max(5000).default(200),
   expires_in_days: z.number().int().min(1).max(365).default(90),
 });
