@@ -2954,6 +2954,10 @@ export type Database = {
         Args: { p_amount: number; p_cap: number; p_token_id: string }
         Returns: boolean
       }
+      request_data_export: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       record_analytics_event: {
         Args: {
           p_event_type: string

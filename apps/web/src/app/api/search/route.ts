@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { serverProof } from '@/lib/server-proof';
 
 /**
  * GET /api/search?q=... — VYTANEXA-BLUEPRINT.md § S05
@@ -100,13 +101,21 @@ export async function GET(request: NextRequest) {
       (hospitalsRes.data?.length ?? 0) +
       (categoriesRes.data?.length ?? 0) +
       (symptomsRes.data?.length ?? 0);
-    void supabase
-      .from('analytics_events')
-      .insert({
-        event_type: 'search',
-        metadata: { query: q, result_count: totalResults },
-      })
-      .then(() => {});
+    // analytics_events has no public INSERT any more (#211): go through the signed RPC.
+    try {
+      void supabase
+        .rpc('record_analytics_event', {
+          p_event_type: 'search',
+          p_metadata: { query: q.slice(0, 200), result_count: totalResults },
+          p_device_type: request.headers.get('user-agent')?.includes('Mobile') ? 'mobile' : 'desktop',
+          ...serverProof('analytics'),
+        })
+        .then(({ error }) => {
+          if (error) console.error('search tracking failed:', error.message);
+        });
+    } catch (e) {
+      console.error('search tracking skipped:', e instanceof Error ? e.message : e);
+    }
   }
 
   return NextResponse.json({
