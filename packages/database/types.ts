@@ -2986,6 +2986,14 @@ export type Database = {
         Args: { p_namespace: string; p_subject: string; p_signature: string }
         Returns: boolean
       }
+      oauth_create_auth_request: {
+        Args: {
+          p_id: string; p_client_id: string; p_redirect_uri: string; p_scopes: string[]; p_state: string | null
+          p_code_challenge: string; p_resource: string; p_nonce: string; p_expires_at: string
+          p_max_per_client?: number; p_max_total?: number
+        }
+        Returns: boolean
+      }
       rate_limit_consume_service: {
         Args: { p_namespace: string; p_subject: string }
         Returns: boolean

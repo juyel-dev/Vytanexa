@@ -13,7 +13,14 @@ export class MemoryStore implements OAuthStore {
   async getClient(id: string) { return this.clients.get(id) ?? null; }
   async countClientsSince(since: Date) { return [...this.clients.values()].filter((c) => c.createdAt >= since).length; }
 
-  async createAuthRequest(r: AuthRequestRow) { this.requests.set(r.id, { ...r }); }
+  maxPendingPerClient = 10;
+  async createAuthRequest(r: AuthRequestRow) {
+    const now = this.clock();
+    const pending = [...this.requests.values()].filter((x) => x.clientId === r.clientId && !x.consumedAt && x.expiresAt > now).length;
+    if (pending >= this.maxPendingPerClient) return false;
+    this.requests.set(r.id, { ...r });
+    return true;
+  }
   async getAuthRequest(id: string) { return this.requests.get(id) ?? null; }
   async consumeAuthRequest(id: string, now: Date) {
     const r = this.requests.get(id);
