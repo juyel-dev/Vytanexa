@@ -89,7 +89,6 @@
   "sortByPrefix": "Sort: ",
   "noResultsTitle": "No doctors found right now",
   "noResultsHint": "Try changing the filters, or no doctors have been added in this area yet",
-  "noMoreDoctors": "No more doctors",
   "specialtyLabel": "Specialty",
   "maxFeeLabel": "Max visit fee: ₹{feeMax}",
   "ratingLabel": "Rating",
@@ -121,5 +120,15 @@
     "not1": "It does not guarantee quality of care, treatment outcomes or availability.",
     "not2": "It is not medical advice. In an emergency call your local emergency number.",
     "report": "See something wrong on a listing? Use “Report” on the doctor’s page and we will review it."
+  },
+  "pagination": {
+    "navLabel": "Doctor list pages",
+    "prev": "Previous",
+    "next": "Next",
+    "prevAria": "Go to previous page",
+    "nextAria": "Go to next page",
+    "pageOf": "Page {page} of {total}",
+    "pageAria": "Go to page {page}",
+    "currentAria": "Page {page}, current page"
   }
 }
