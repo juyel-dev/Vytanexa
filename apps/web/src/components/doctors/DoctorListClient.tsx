@@ -1,10 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { SlidersHorizontal } from 'lucide-react';
 import { DoctorCard, type DoctorCardData } from '@/components/shared/DoctorCard';
 import { FilterSheet } from '@/components/doctors/FilterSheet';
+import { DoctorPagination } from '@/components/doctors/DoctorPagination';
+import { PAGE_SIZE } from '@/lib/doctor-list-constants';
+import { withPageReset } from '@/lib/doctor-pagination';
 import { useLocalizedField } from '@/lib/i18n-client';
 import { useT } from '@vytanexa/i18n/client';
 import type { Json } from '@vytanexa/database';
@@ -15,17 +18,21 @@ type DoctorRow = DoctorCardData & { categories: { name_translations: Json; slug:
 /**
  * Doctor List Client — VYTANEXA-BLUEPRINT.md § S06. Hydrates on top of
  * the SSR-rendered first page (passed as `initialDoctors`/`initialCount`
- * from the Server Component page), then takes over pagination via
- * IntersectionObserver + /api/doctors for subsequent pages.
+ * from the Server Component page). Pagination is explicit and URL-based
+ * (`?page=`, 1-based, 12 per page; #205): every page is a real link the
+ * server renders, so refresh, sharing and back/forward all keep the page.
  */
 export function DoctorListClient({
   initialDoctors,
   initialCount,
+  page,
   loadError = false,
   categories,
 }: {
   initialDoctors: DoctorRow[];
   initialCount: number;
+  /** Current 1-based page, as resolved by the server. */
+  page: number;
   loadError?: boolean;
   categories: Category[];
 }) {
@@ -42,73 +49,10 @@ export function DoctorListClient({
     ['fee_asc', t('sort.feeAsc')],
     ['experience', t('sort.experience')],
   ];
-  const [doctors, setDoctors] = useState(initialDoctors);
-  const [count, setCount] = useState(initialCount);
-  const [page, setPage] = useState(0);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(initialDoctors.length < initialCount);
+  const doctors = initialDoctors;
+  const count = initialCount;
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
-  const [moreFailed, setMoreFailed] = useState(false);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  // Query string the currently-displayed list belongs to. A slow
-  // load-more response for an *old* filter must not append into the
-  // list of a *new* filter.
-  const queryKeyRef = useRef(searchParams.toString());
-  queryKeyRef.current = searchParams.toString();
-
-  useEffect(() => {
-    setDoctors(initialDoctors);
-    setCount(initialCount);
-    setPage(0);
-    setHasMore(initialDoctors.length < initialCount);
-    setMoreFailed(false);
-  }, [initialDoctors, initialCount]);
-
-  // useCallback with real deps — the observer always calls the latest
-  // closure, so a slow in-flight page can't append with a stale `page`.
-  const loadMore = useCallback(async () => {
-    setLoadingMore(true);
-    setMoreFailed(false);
-    const nextPage = page + 1;
-    const params = new URLSearchParams(searchParams.toString());
-    const requestKey = params.toString();
-    params.set('page', String(nextPage));
-    try {
-      const res = await fetch(`/api/doctors?${params.toString()}`);
-      if (!res.ok) throw new Error(`status ${res.status}`);
-      const json = await res.json();
-      if (queryKeyRef.current !== requestKey) return; // filters changed meanwhile
-      // De-dupe by id as a second line of defense against overlapping pages.
-      setDoctors((prev) => {
-        const seen = new Set(prev.map((d) => d.id));
-        return [...prev, ...(json.doctors ?? []).filter((d: DoctorRow) => !seen.has(d.id))];
-      });
-      setHasMore(json.hasMore);
-      setPage(nextPage);
-    } catch {
-      // Keep hasMore=true (the list did NOT end) and surface a retry
-      // control instead of silently pretending there are no more doctors.
-      if (queryKeyRef.current === requestKey) setMoreFailed(true);
-    } finally {
-      setLoadingMore(false);
-    }
-  }, [page, searchParams]);
-
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el || !hasMore || moreFailed) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting && !loadingMore) {
-          loadMore();
-        }
-      },
-      { rootMargin: '400px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasMore, loadingMore, loadMore, moreFailed]);
 
   const specialtySlugs = (searchParams.get('specialty') ?? '').split(',').filter(Boolean);
   // Chips are single-select, but links (e.g. symptom pages) can carry
@@ -118,13 +62,13 @@ export function DoctorListClient({
   const activeSort = searchParams.get('sort') ?? 'rating';
 
   const setSpecialtyChip = (slug: string | null) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = withPageReset(searchParams);
     slug ? params.set('specialty', slug) : params.delete('specialty');
     router.push(`${pathname}?${params.toString()}`);
   };
 
   const setSort = (sort: string) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = withPageReset(searchParams);
     params.set('sort', sort);
     router.push(`${pathname}?${params.toString()}`);
     setSortOpen(false);
@@ -212,25 +156,13 @@ export function DoctorListClient({
           {doctors.map((doctor) => (
             <DoctorCard key={doctor.id} doctor={doctor} />
           ))}
-          {hasMore && (
-            <div ref={sentinelRef} className="py-4 text-center text-[13px] text-neutral-400">
-              {moreFailed ? (
-                <button
-                  onClick={loadMore}
-                  className="h-10 rounded-md border border-neutral-300 px-5 font-semibold text-neutral-700"
-                >
-                  {tCommon('retry')}
-                </button>
-              ) : loadingMore ? (
-                tCommon('loading')
-              ) : (
-                ''
-              )}
-            </div>
-          )}
-          {!hasMore && !moreFailed && (
-            <p className="py-6 text-center text-[13px] text-neutral-400">{t('noMoreDoctors')}</p>
-          )}
+          <DoctorPagination
+            page={page}
+            count={count}
+            pageSize={PAGE_SIZE}
+            pathname={pathname}
+            params={new URLSearchParams(searchParams.toString())}
+          />
         </>
       )}
 

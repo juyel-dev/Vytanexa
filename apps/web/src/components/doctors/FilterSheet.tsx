@@ -49,6 +49,7 @@ export function FilterSheet({
 
   const applyFilters = () => {
     const params = new URLSearchParams(currentParams);
+    params.delete('page'); // a new result set starts on page 1
     specialties.length > 0
       ? params.set('specialty', specialties.join(','))
       : params.delete('specialty');

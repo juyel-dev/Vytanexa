@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
+import { doctorOrder } from '../doctor-sort.ts';
+import { PAGE_SIZE } from '../doctor-list-constants.ts';
 
 export type DoctorListParams = {
   specialty?: string; // comma-separated category slugs
@@ -9,10 +11,11 @@ export type DoctorListParams = {
   rating?: string; // '4.5' | '4.0' | 'any'
   languages?: string; // comma-separated
   sort?: 'rating' | 'reviews' | 'fee_asc' | 'experience';
+  /** Zero-based offset page; the URL uses 1-based pages (see doctor-pagination.ts). */
   page?: number;
 };
 
-const PAGE_SIZE = 12;
+export { PAGE_SIZE };
 
 /**
  * Shared query builder for the Doctor List — VYTANEXA-BLUEPRINT.md §
@@ -79,28 +82,9 @@ export async function queryDoctorList(
   // deferred alongside availableToday for the same reason — no
   // meaningful chamber data exists yet to filter against.
 
-  switch (params.sort) {
-    case 'reviews':
-      query = query.order('rating_count', { ascending: false });
-      break;
-    case 'fee_asc':
-      query = query.order('consultation_fee_min', { ascending: true, nullsFirst: false });
-      break;
-    case 'experience':
-      query = query.order('experience_years', { ascending: false });
-      break;
-    case 'rating':
-    default:
-      query = query
-        .order('is_featured', { ascending: false })
-        .order('featured_priority', { ascending: false })
-        .order('rating_avg', { ascending: false });
+  for (const k of doctorOrder(params.sort)) {
+    query = query.order(k.column, k.nullsFirst === undefined ? { ascending: k.ascending } : { ascending: k.ascending, nullsFirst: k.nullsFirst });
   }
-
-  // Unique tiebreaker: without it, rows tied on the sort key (e.g. many
-  // doctors with rating 0) can reorder between page requests, so
-  // infinite scroll shows duplicates and silently skips other doctors.
-  query = query.order('id', { ascending: true });
 
   query = query.range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
 
