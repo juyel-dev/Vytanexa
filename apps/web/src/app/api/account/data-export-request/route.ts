@@ -5,20 +5,14 @@ import { consumeRateLimit } from '@/lib/rate-limit';
 
 /**
  * POST /api/account/data-export-request — VYTANEXA-BLUEPRINT.md § S18
- * "আমার ডেটা ডাউনলোড করুন": "GDPR/data-portability-style export
- * request (queues a job, emails/WhatsApps a data export link;
- * lightweight compliance feature, low priority but included for
- * completeness)."
+ * "আমার ডেটা ডাউনলোড করুন".
  *
- * Honest scope note: there's no job queue or email/WhatsApp delivery
- * system in this codebase (that's real infrastructure work, not a
- * page-scoped feature). This logs the request as an `analytics_events`
- * row (`event_type: 'data_export_request'`) rather than a dedicated
- * table — cheap, queryable by an admin who wants to see pending
- * requests, and avoids adding a single-purpose table for what the
- * spec itself calls "low priority." When real fulfillment (an actual
- * export job + delivery) becomes a priority, that's new infrastructure
- * work, not a fix to this route.
+ * Honest scope: this only QUEUES a request (public.data_export_requests, one
+ * pending request per account, via the `request_data_export` RPC). There is no
+ * automated export job: the team prepares the file and sends it manually, so the
+ * privacy policy promises a response window, not instant download.
+ * (It used to log an analytics_events row; that table no longer accepts public
+ * inserts, see #211.)
  */
 export async function POST() {
   const tCommon = await getT('common');
@@ -42,16 +36,13 @@ export async function POST() {
     return NextResponse.json({ success: true, alreadyRequested: true });
   }
 
-  const { error } = await supabase.from('analytics_events').insert({
-    event_type: 'data_export_request',
-    user_id: user.id,
-    metadata: { requested_at: new Date().toISOString() },
-  });
+  const { data: status, error } = await supabase.rpc('request_data_export');
 
-  if (error) {
-    console.error('data export request logging failed:', error.message);
+  if (error || (status !== 'created' && status !== 'already_pending')) {
+    console.error('data export request failed:', error?.message ?? status);
     return NextResponse.json({ error: t('account.exportRequestFailed') }, { status: 500 });
   }
+  if (status === 'already_pending') return NextResponse.json({ success: true, alreadyRequested: true });
 
   return NextResponse.json({ success: true });
 }
