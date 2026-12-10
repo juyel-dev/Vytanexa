@@ -175,7 +175,7 @@ Pill, below topbar on Home/List/Search pages. Shows
 
 ### Complete Route Map (Next.js App Router)
 ```
-(main)/          → search, doctors, doctors/[slug], hospitals,
+(main)/          → search, doctors, doctors/[slug], specialties, hospitals,
                     hospitals/[slug], symptoms, symptoms/[slug],
                     health/lab-tests, health/blood-services, emergency,
                     community/{articles,qa,polls}, more, notifications,
@@ -284,8 +284,10 @@ empty shells shown to users).
    count), count-up animation on viewport entry, cached 1hr
 4. **Quick Actions Row** — 4 equal buttons: Doctors/Hospitals/Lab
    Tests/Emergency, colored icon circles
-5. **Category Grid** — 3-col specialty grid w/ doctor-count badges,
-   expandable "সব দেখুন", admin controls visible categories+order
+5. **Category Grid** — 3-col specialty grid capped at 9 cards w/
+   doctor-count badges; admin controls visible categories+order via
+   `is_visible_home` / `display_order`. "সব দেখুন" opens `/specialties`
+   (full directory, below), not the expanded grid.
 6. **Popular Doctors** — full-width cards, location-filtered,
    verified/popular/available-today badges computed client-side from
    chamber schedule, 3-button action row (call/whatsapp/detail)
@@ -314,6 +316,19 @@ viewport-entry · SEC 10+: lazy-loaded via IntersectionObserver.
 ISR revalidate: home=5min, stats=1hr, doctor-lists=30min.
 
 ---
+
+
+### All Specialties directory — `/specialties` (#203)
+Lists **every active, non-deleted** category in `display_order`
+(`is_visible_home` only affects the homepage grid). Mobile-first card grid
+(2 cols, 3 at ≥480px, 4 at ≥768px) with the category icon, localized name and
+a live verified-doctor count ("No doctors yet" at zero; same
+`verification_status = 'verified'` rule as the homepage grid and the doctor
+list, via `fetchVerifiedDoctorCounts`). A search field filters by the
+localized name. A card opens the existing `/doctors?specialty=<slug>`; there
+are no per-specialty routes. States: loading skeleton, error with retry,
+no categories, no search match. Strings live in the `specialties` namespace
+(en/bn/hi). Revalidates every 5 minutes.
 
 ## S05 — UNIVERSAL SEARCH
 
