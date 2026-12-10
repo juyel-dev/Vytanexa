@@ -23,6 +23,7 @@ test('tab highlighting: dashboard is exact, others match their own path', () => 
   assert.equal(isDoctorTabActive('/doctor/chambers', '/doctor'), false);
   assert.equal(isDoctorTabActive('/doctor/chambers', '/doctor/chambers'), true);
   assert.equal(isDoctorTabActive('/doctor/profile', '/doctor/chambers'), false);
+  assert.equal(isDoctorTabActive('/doctor/profile/edit', '/doctor/profile'), true);
   assert.equal(isDoctorTabActive('/doctor/requests', '/doctor/requests'), true);
   assert.equal(isDoctorTabActive('/doctor/requests/123', '/doctor/requests'), true);
 });
