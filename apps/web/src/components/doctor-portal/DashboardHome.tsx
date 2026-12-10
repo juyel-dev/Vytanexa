@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Eye, MapPin } from 'lucide-react';
+import { Bell, Eye, MapPin } from 'lucide-react';
+import { NotificationBadge } from '@/components/notifications/NotificationBadge';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
 import { Notice } from '@/components/auth/ui';
@@ -52,8 +53,17 @@ export function DashboardHome({ name, slug, status, hidden, registrationUnverifi
 
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 py-4">
-      <div>
-        <h1 className="text-[20px] font-bold text-neutral-900">{t('home.greeting', { name })}</h1>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="min-w-0 flex-1 text-[20px] font-bold text-neutral-900">{t('home.greeting', { name })}</h1>
+        <Link
+          href="/doctor/notifications"
+          aria-label={t('nav.notifications')}
+          title={t('nav.notifications')}
+          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-600 active:bg-neutral-50"
+        >
+          <Bell className="h-5 w-5" aria-hidden />
+          <NotificationBadge className="absolute right-0.5 top-0.5" />
+        </Link>
         <div className="mt-2 flex flex-wrap gap-2">
           <span className={`rounded-full px-3 py-1 text-[12px] font-semibold ${STATUS_STYLE[status] ?? STATUS_STYLE.pending}`}>
             {status === 'verified' && registrationUnverified ? t('home.status.registrationReview') : t(`home.status.${status}`)}
