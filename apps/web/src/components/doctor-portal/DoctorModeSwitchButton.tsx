@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { RefreshCw } from 'lucide-react';
+import { ChevronRight, RefreshCw, Stethoscope } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { UserAvatar } from '@/components/shared/UserAvatar';
 
 type Props =
-  | { variant: 'menu' }
+  | { variant: 'sheet' }
   | { variant: 'avatar'; photoUrl: string | null; name: string | null };
 
 /** Shared entry point for the User → Doctor mode switch. */
@@ -49,32 +49,38 @@ export function DoctorModeSwitchButton(props: Props) {
     }, 2000);
   };
 
-  const rotatingIcon = (
+  const sheetIcon = switching ? (
     <RefreshCw
       aria-hidden="true"
-      className={switching ? 'h-5 w-5 animate-spin' : 'h-5 w-5'}
-      style={switching ? { animationDuration: '2s', animationIterationCount: 1 } : undefined}
+      className="h-[18px] w-[18px] animate-spin"
+      style={{ animationDuration: '2s', animationIterationCount: 1 }}
     />
+  ) : (
+    <Stethoscope aria-hidden="true" className="h-[18px] w-[18px]" />
   );
 
   return (
-    <div className={props.variant === 'menu' ? 'w-full' : 'flex shrink-0 flex-col items-center'}>
-      {props.variant === 'menu' ? (
+    <div className={props.variant === 'sheet' ? 'w-full' : 'flex shrink-0 flex-col items-center'}>
+      {props.variant === 'sheet' ? (
         <button
           type="button"
-          role="menuitem"
           disabled={switching}
           onClick={startSwitch}
-          className="flex min-h-[52px] w-full items-center gap-3 px-3 text-left text-[14px] text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:bg-neutral-50 focus-visible:outline-none disabled:cursor-wait disabled:opacity-70"
+          className="flex min-h-[56px] w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px] disabled:cursor-wait disabled:opacity-70"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center text-neutral-500">{rotatingIcon}</span>
-          <span>{switching ? t('mode.switching') : t('mode.switchProfile')}</span>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+            {sheetIcon}
+          </span>
+          <span className="min-w-0 flex-1 text-[15px] font-medium text-neutral-900">
+            {switching ? t('mode.switching') : t('mode.switchDoctor')}
+          </span>
+          {!switching && <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />}
         </button>
       ) : (
         <button
           type="button"
-          aria-label={t('mode.switchProfile')}
-          title={t('mode.switchProfile')}
+          aria-label={t('mode.switchDoctor')}
+          title={t('mode.switchDoctor')}
           disabled={switching}
           onClick={startSwitch}
           className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
@@ -93,7 +99,7 @@ export function DoctorModeSwitchButton(props: Props) {
         </button>
       )}
       {failed && (
-        <p role="alert" className={props.variant === 'menu' ? 'px-3 pb-2 text-xs leading-5 text-emergency-700' : 'mt-1 max-w-32 text-center text-[10px] leading-4 text-emergency-700'}>
+        <p role="alert" className={props.variant === 'sheet' ? 'px-4 pb-3 text-xs leading-5 text-emergency-700' : 'mt-1 max-w-32 text-center text-[10px] leading-4 text-emergency-700'}>
           {t('mode.switchFailed')}
         </p>
       )}
