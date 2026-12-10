@@ -148,7 +148,6 @@ export function DoctorProfileOverview({
     { label: t('profile.manageChambers'), href: '/doctor/chambers', Icon: MapPin },
     {
       label: t('profile.reviews'),
-      href: '/doctors/' + encodeURIComponent(slug),
       href: publicVisible ? '/doctors/' + encodeURIComponent(slug) : undefined,
       hint: publicVisible ? t('profile.reviewsHint') : t('profile.publicUnavailable'),
       disabled: !publicVisible,
