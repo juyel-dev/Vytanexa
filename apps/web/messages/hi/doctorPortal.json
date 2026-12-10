@@ -240,8 +240,9 @@
     "patientApp": "मरीज़ ऐप"
   },
   "mode": {
-    "switchProfile": "प्रोफ़ाइल बदलें",
-    "switching": "स्विच हो रहा है…",
+    "manageAccount": "खाता प्रबंधित करें",
+    "switchDoctor": "डॉक्टर मोड पर जाएँ",
+    "switching": "डॉक्टर मोड खोला जा रहा है…",
     "switchFailed": "डॉक्टर मोड पर नहीं जा सके। कृपया फिर कोशिश करें।",
     "comingSoon": "Coming Soon",
     "backToUser": "यूज़र मोड पर लौटें",
