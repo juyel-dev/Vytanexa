@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { CategoryIcon } from '@/lib/category-icons';
-import { getLocalizedField } from '@/lib/i18n';
+import { useLocalizedField } from '@/lib/i18n-client';
 import { filterByName, type SpecialtyRow } from '@/lib/specialties';
 
 /**
@@ -26,12 +26,13 @@ export function SpecialtyDirectoryClient({
 }) {
   const t = useT('specialties');
   const router = useRouter();
+  const localize = useLocalizedField();
   const [query, setQuery] = useState('');
 
   // Localized name is resolved here (client) so it follows the current locale.
   const items = useMemo(
-    () => specialties.map((s) => ({ ...s, name: getLocalizedField(s.name_translations as never) })),
-    [specialties]
+    () => specialties.map((s) => ({ ...s, name: localize(s.name_translations as never) })),
+    [specialties, localize]
   );
   const visible = useMemo(() => filterByName(items, query), [items, query]);
   const searching = query.trim().length > 0;
