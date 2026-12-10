@@ -54,9 +54,9 @@ export default async function MainLayout({
   return (
     <DoctorAccessProvider isDoctor={isDoctor}>
       <LogoProvider logoUrl={logoUrl}>
-      <FirstRunGate />
-      <MainChrome>{children}</MainChrome>
-      <EmergencyFAB />
+        <FirstRunGate />
+        <MainChrome>{children}</MainChrome>
+        <EmergencyFAB />
       </LogoProvider>
     </DoctorAccessProvider>
   );
