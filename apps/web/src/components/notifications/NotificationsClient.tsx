@@ -61,11 +61,13 @@ export function NotificationsClient({
   initialHasMore,
   initialReadIds,
   isSignedIn,
+  showPushToggle = true,
 }: {
   notifications: Notification[];
   initialHasMore: boolean;
   initialReadIds: string[];
   isSignedIn: boolean;
+  showPushToggle?: boolean;
 }) {
   const router = useRouter();
   const t = useT('notifications');
@@ -162,7 +164,7 @@ export function NotificationsClient({
 
   return (
     <div className="pb-8">
-      <PushToggle />
+      {showPushToggle && <PushToggle />}
 
       {failed && (
         <div role="alert" className="flex items-center justify-between gap-3 bg-emergency-50 px-4 py-2.5 text-[13px] text-emergency-600">
