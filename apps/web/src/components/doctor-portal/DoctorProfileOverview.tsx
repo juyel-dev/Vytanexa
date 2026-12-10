@@ -13,6 +13,7 @@ import {
   Share2,
   Star,
   Stethoscope,
+  type LucideIcon,
 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { UserAvatar } from '@/components/shared/UserAvatar';
@@ -21,10 +22,10 @@ import { BackToUserModeButton } from '@/components/doctor-portal/BackToUserModeB
 type VerificationStatus = 'pending' | 'verified' | 'rejected' | 'suspended';
 
 type ToolItem = {
-  key: 'notifications' | 'chambers' | 'reviews' | 'community' | 'insights' | 'settings' | 'help';
+  label: string;
   href?: string;
   hint?: string;
-  Icon: typeof Bell;
+  Icon: LucideIcon;
   comingSoon?: boolean;
 };
 
@@ -50,14 +51,14 @@ const STATUS_STYLE: Record<VerificationStatus, string> = {
   suspended: 'bg-neutral-100 text-neutral-700',
 };
 
-function ToolRow({ item, label, comingSoonLabel }: { item: ToolItem; label: string; comingSoonLabel: string }) {
+function ToolRow({ item, comingSoonLabel }: { item: ToolItem; comingSoonLabel: string }) {
   const content = (
     <>
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-600">
         <item.Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-semibold text-neutral-900">{label}</span>
+        <span className="block text-[14px] font-semibold text-neutral-900">{item.label}</span>
         {item.hint && <span className="mt-0.5 block text-[11px] leading-4 text-neutral-500">{item.hint}</span>}
       </span>
       {item.comingSoon ? (
@@ -142,18 +143,18 @@ export function DoctorProfileOverview({
   };
 
   const tools: ToolItem[] = [
-    { key: 'notifications', href: '/doctor/notifications', Icon: Bell },
-    { key: 'chambers', href: '/doctor/chambers', Icon: MapPin },
+    { label: t('profile.notifications'), href: '/doctor/notifications', Icon: Bell },
+    { label: t('profile.manageChambers'), href: '/doctor/chambers', Icon: MapPin },
     {
-      key: 'reviews',
+      label: t('profile.reviews'),
       href: '/doctors/' + encodeURIComponent(slug),
       hint: t('profile.reviewsHint'),
       Icon: Star,
     },
-    { key: 'community', Icon: MessageCircle, comingSoon: true },
-    { key: 'insights', Icon: BarChart3, comingSoon: true },
-    { key: 'settings', Icon: Settings, comingSoon: true },
-    { key: 'help', Icon: CircleHelp, comingSoon: true },
+    { label: t('profile.community'), Icon: MessageCircle, comingSoon: true },
+    { label: t('profile.insights'), Icon: BarChart3, comingSoon: true },
+    { label: t('profile.settings'), Icon: Settings, comingSoon: true },
+    { label: t('profile.help'), Icon: CircleHelp, comingSoon: true },
   ];
 
   return (
@@ -242,9 +243,8 @@ export function DoctorProfileOverview({
         <div className="divide-y divide-neutral-100">
           {tools.map((item) => (
             <ToolRow
-              key={item.key}
+              key={item.label}
               item={item}
-              label={t(('profile.' + item.key) as never)}
               comingSoonLabel={t('profile.comingSoon')}
             />
           ))}
