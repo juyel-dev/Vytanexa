@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { ACTIVE_MODE_COOKIE } from '@/lib/doctor-mode';
 
 /**
  * POST /api/auth/signout — VYTANEXA-BLUEPRINT.md § S16 "Sign Out
@@ -20,5 +21,7 @@ export async function POST() {
     console.error('signout failed:', error.message);
     return NextResponse.json({ error: 'signout_failed' }, { status: 500 });
   }
-  return NextResponse.json({ success: true });
+  const response = NextResponse.json({ success: true });
+  response.cookies.delete(ACTIVE_MODE_COOKIE);
+  return response;
 }
