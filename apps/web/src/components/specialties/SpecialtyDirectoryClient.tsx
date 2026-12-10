@@ -103,19 +103,19 @@ export function SpecialtyDirectoryClient({
           <p className="mt-1 text-sm text-neutral-500">{t('noMatchBody')}</p>
         </div>
       ) : (
-        <ul className="mt-3 grid grid-cols-2 gap-3 min-[480px]:grid-cols-3 md:grid-cols-4">
+        <ul className="mt-3 grid grid-cols-3 gap-3">
           {visible.map((s) => {
             const count = counts[s.id] ?? 0;
             return (
-              <li key={s.id}>
+              <li key={s.id} className="min-w-0">
                 <Link
                   href={`/doctors?specialty=${encodeURIComponent(s.slug)}`}
-                  className="flex min-h-[132px] flex-col items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white p-3 text-center shadow-sm transition-transform active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                  className="flex h-full min-h-[132px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white p-2 text-center shadow-sm transition-transform active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                 >
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-xl text-brand-600">
                     <CategoryIcon iconKey={s.icon_key} />
                   </span>
-                  <span className="line-clamp-2 font-bengali-body text-[14px] font-semibold text-neutral-800">{s.name}</span>
+                  <span className="line-clamp-2 max-w-full font-bengali-body text-[13px] font-semibold leading-tight text-neutral-800 [overflow-wrap:anywhere]">{s.name}</span>
                   <span className={`text-[12px] ${count > 0 ? 'text-neutral-600' : 'text-neutral-400'}`}>
                     {count > 0 ? t('doctorCount', { count }) : t('noDoctors')}
                   </span>
