@@ -1,10 +1,24 @@
 /**
- * Doctor mode (#doctor-shell). A doctor uses the same app and login; the doctor console pages
- * get their own bottom navigation instead of the patient one. Only these exact paths are the
- * console: /doctor/join, /doctor/claim and /doctor/request happen *before* someone is a doctor
- * and keep the patient navigation.
+ * Doctor mode routing and the signed-in user's preferred starting mode.
+ * The preference cookie is bound to the auth user ID so it cannot carry over
+ * when a different person signs in on the same device.
  */
-export const DOCTOR_CONSOLE_PATHS = [/^\/doctor$/, /^\/doctor\/chambers$/, /^\/doctor\/profile$/];
+export const DOCTOR_CONSOLE_PATHS = [/^\\/doctor$/, /^\\/doctor\\/chambers$/, /^\\/doctor\\/profile$/];
+export const ACTIVE_MODE_COOKIE = 'vytanexa-active-mode';
+
+export type AppMode = 'user' | 'doctor';
+
+export function modeCookieValue(userId: string, mode: AppMode): string {
+  return `${userId}:${mode}`;
+}
+
+export function shouldDefaultToDoctorMode(
+  isDoctor: boolean,
+  userId: string,
+  cookieValue: string | null | undefined,
+): boolean {
+  return isDoctor && cookieValue !== modeCookieValue(userId, 'user');
+}
 
 export function isDoctorConsolePath(pathname: string): boolean {
   return DOCTOR_CONSOLE_PATHS.some((p) => p.test(pathname));
