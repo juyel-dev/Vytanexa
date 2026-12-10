@@ -240,8 +240,9 @@
     "patientApp": "Patient app"
   },
   "mode": {
-    "switchProfile": "Switch profile",
-    "switching": "Switching…",
+    "manageAccount": "Manage account",
+    "switchDoctor": "Go to Doctor Mode",
+    "switching": "Opening Doctor Mode…",
     "switchFailed": "Could not switch to Doctor Mode. Please try again.",
     "comingSoon": "Coming Soon",
     "backToUser": "Back to User Mode",
