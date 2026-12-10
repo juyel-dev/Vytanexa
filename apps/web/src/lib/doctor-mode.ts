@@ -3,7 +3,7 @@
  * The preference cookie is bound to the auth user ID so it cannot carry over
  * when a different person signs in on the same device.
  */
-export const DOCTOR_CONSOLE_PATHS = [/^\\/doctor$/, /^\\/doctor\\/chambers$/, /^\\/doctor\\/profile$/];
+export const DOCTOR_CONSOLE_PATHS = [/^\/doctor$/, /^\/doctor\/chambers$/, /^\/doctor\/profile$/];
 export const ACTIVE_MODE_COOKIE = 'vytanexa-active-mode';
 
 export type AppMode = 'user' | 'doctor';
