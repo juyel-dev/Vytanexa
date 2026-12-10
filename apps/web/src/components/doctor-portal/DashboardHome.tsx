@@ -116,7 +116,7 @@ export function DashboardHome({ name, slug, status, hidden, registrationUnverifi
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <Link href="/doctor/profile" className="flex h-12 items-center justify-center rounded-lg bg-brand-600 text-[15px] font-semibold text-white active:scale-[0.99]">
+        <Link href="/doctor/profile/edit" className="flex h-12 items-center justify-center rounded-lg bg-brand-600 text-[15px] font-semibold text-white active:scale-[0.99]">
           {t('home.editProfile')}
         </Link>
         <Link href="/doctor/chambers" className="flex h-12 items-center justify-center rounded-lg bg-brand-600 text-[15px] font-semibold text-white active:scale-[0.99]">
