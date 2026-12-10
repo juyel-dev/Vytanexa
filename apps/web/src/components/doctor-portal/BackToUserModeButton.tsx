@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useT } from '@vytanexa/i18n/client';
 
@@ -9,9 +9,11 @@ export function BackToUserModeButton() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const busyRef = useRef(false);
 
   const returnToUserMode = async () => {
-    if (busy) return;
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setFailed(false);
     try {
@@ -24,6 +26,7 @@ export function BackToUserModeButton() {
       router.replace('/');
       router.refresh();
     } catch {
+      busyRef.current = false;
       setBusy(false);
       setFailed(true);
     }
