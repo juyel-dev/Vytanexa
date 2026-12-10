@@ -27,6 +27,11 @@ export function DoctorNav() {
     >
       {TABS.map(({ href, key, icon: Icon }) => {
         const active = isDoctorTabActive(pathname, href);
+        const label =
+          key === 'home' ? t('nav.home') :
+          key === 'requests' ? t('nav.requests') :
+          key === 'chambers' ? t('nav.chambers') :
+          t('nav.profile');
         return (
           <Link
             key={key}
@@ -37,7 +42,7 @@ export function DoctorNav() {
             <span className={'flex h-8 w-14 items-center justify-center rounded-full ' + (active ? 'bg-brand-50' : '')}>
               <Icon className={'h-6 w-6 ' + (active ? 'text-brand-600' : 'text-neutral-400')} aria-hidden />
             </span>
-            <span className={'text-[11px] font-semibold ' + (active ? 'text-brand-600' : 'text-neutral-500')}>{t('nav.' + key)}</span>
+            <span className={'text-[11px] font-semibold ' + (active ? 'text-brand-600' : 'text-neutral-500')}>{label}</span>
           </Link>
         );
       })}
