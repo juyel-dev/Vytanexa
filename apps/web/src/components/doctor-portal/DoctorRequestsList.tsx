@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Clock3, MapPin, MessageSquareText, Phone } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
+import { useResolvedLocale } from '@/lib/i18n-client';
 import type { DoctorLead } from '@/lib/queries/doctor-portal';
 
 type Filter = 'all' | 'new' | 'contacted' | 'completed';
@@ -24,6 +25,8 @@ const STATUS_STYLE = {
 
 export function DoctorRequestsList({ requests, chamberNames }: Props) {
   const t = useT('doctorPortal');
+  const locale = useResolvedLocale();
+  const dateLocale = locale === 'bn' ? 'bn-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN';
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>('all');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -158,7 +161,7 @@ export function DoctorRequestsList({ requests, chamberNames }: Props) {
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[12px] text-neutral-500">
                   <span className="inline-flex items-center gap-1.5">
                     <Clock3 className="h-3.5 w-3.5" aria-hidden />
-                    {new Date(item.created_at).toLocaleString()}
+                    {new Intl.DateTimeFormat(dateLocale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(item.created_at))}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5" aria-hidden />
