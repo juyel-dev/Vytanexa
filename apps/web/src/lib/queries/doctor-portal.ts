@@ -49,3 +49,27 @@ export async function getIsDoctor(supabase: Client): Promise<boolean> {
   if (error) return false;
   return Array.isArray(data) ? data.length > 0 : Boolean(data);
 }
+
+
+export type DoctorLead = Pick<
+  Database['public']['Tables']['leads']['Row'],
+  'id' | 'chamber_id' | 'patient_name' | 'patient_phone' | 'preferred_time' | 'message' | 'status' | 'created_at'
+>;
+
+/**
+ * Latest patient contact requests for the given doctor profile.
+ * The profile ID comes from get_my_doctor_home(); RLS independently checks
+ * ownership of every returned lead row.
+ */
+export async function getMyDoctorLeads(supabase: Client, doctorId: string): Promise<DoctorLead[]> {
+  const { data, error } = await supabase
+    .from('leads')
+    .select('id, chamber_id, patient_name, patient_phone, preferred_time, message, status, created_at')
+    .eq('doctor_id', doctorId)
+    .neq('status', 'spam')
+    .order('created_at', { ascending: false })
+    .limit(100);
+
+  if (error) throw new Error('getMyDoctorLeads failed: ' + error.message);
+  return (data ?? []) as DoctorLead[];
+}
