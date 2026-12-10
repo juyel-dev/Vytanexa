@@ -240,10 +240,12 @@
     "patientApp": "Patient app"
   },
   "mode": {
-    "cardTitle": "Your doctor dashboard",
-    "cardBody": "Manage your profile and chambers.",
-    "open": "Open dashboard",
-    "accountRow": "Switch to doctor dashboard",
-    "accountHint": "Manage your profile and chambers"
+    "switchProfile": "Switch profile",
+    "switching": "Switching…",
+    "switchFailed": "Could not switch to Doctor Mode. Please try again.",
+    "comingSoon": "Coming Soon",
+    "backToUser": "Back to User Mode",
+    "returning": "Returning…",
+    "returnFailed": "Could not return to User Mode. Please try again."
   }
 }
