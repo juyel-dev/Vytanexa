@@ -9,6 +9,7 @@ import { AccountButton } from './AccountButton';
 import { LocationChip } from './LocationChip';
 import { LanguageToggle } from './LanguageToggle';
 import { NotificationBadge } from '@/components/notifications/NotificationBadge';
+import { useDoctorAccess } from '@/components/doctor-portal/DoctorAccessProvider';
 
 /**
  * Top App Bar — VYTANEXA-BLUEPRINT.md § S02 § 2.2
@@ -18,8 +19,9 @@ import { NotificationBadge } from '@/components/notifications/NotificationBadge'
  * (S07 Doctor Profile, S05 Search) rather than speculatively now.
  */
 
-export function TopBarHome({ isDoctor = false }: { isDoctor?: boolean }) {
+export function TopBarHome() {
   const logoUrl = useLogoUrl();
+  const isDoctor = useDoctorAccess();
   const t = useT();
   return (
     <header className="sticky top-0 z-topbar flex h-topbar items-center gap-2 border-b border-neutral-100 bg-white pl-4 pr-1 shadow-sm">
