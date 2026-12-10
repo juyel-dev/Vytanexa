@@ -8,7 +8,7 @@ import {
 } from './doctor-mode.ts';
 
 test('console paths include Home, Requests, Chambers and Profile', () => {
-  for (const p of ['/doctor', '/doctor/requests', '/doctor/chambers', '/doctor/profile']) assert.equal(isDoctorConsolePath(p), true, p);
+  for (const p of ['/doctor', '/doctor/requests', '/doctor/notifications', '/doctor/chambers', '/doctor/profile']) assert.equal(isDoctorConsolePath(p), true, p);
   assert.equal(isDoctorConsolePath('/doctor/requests/123'), true);
 });
 

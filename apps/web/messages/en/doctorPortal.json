@@ -237,7 +237,8 @@
     "home": "Home",
     "requests": "Requests",
     "chambers": "Chambers",
-    "profile": "Profile"
+    "profile": "Profile",
+    "notifications": "Notifications"
   },
   "mode": {
     "manageAccount": "Manage account",
