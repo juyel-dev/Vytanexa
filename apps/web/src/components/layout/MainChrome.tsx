@@ -25,7 +25,7 @@ const DETAIL_PAGE_PATTERNS = [
 
 export function MainChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // The doctor console renders its own bar and padding (app/(main)/doctor/(console)/layout.tsx).
+  // The doctor console renders its own bar and padding (app/(doctor)/doctor/layout.tsx).
   const isDetailPage = DETAIL_PAGE_PATTERNS.some((pattern) => pattern.test(pathname)) || isDoctorConsolePath(pathname);
 
   return (

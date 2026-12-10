@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { TopBarSection } from '@/components/layout/TopBar';
 import { PendingClaim } from '@/components/doctor-portal/PendingClaim';
 import { PendingListing } from '@/components/doctor-portal/PendingListing';
+import { DashboardHome } from '@/components/doctor-portal/DashboardHome';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getMyDoctorHome, getMyOpenClaim, getMyOpenListing } from '@/lib/queries/doctor-portal';
 import { getLocalizedField } from '@/lib/i18n';
+import { profileCompleteness } from '@/lib/doctor-portal';
 import { getT } from '@vytanexa/i18n/server';
 import { BTN_PRIMARY } from '@/components/auth/ui';
 
@@ -17,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Doctor dashboard (`/doctor`). The doctor role is data, not a second login: a user is a doctor
+ * Doctor Home (`/doctor`). The doctor role is data, not a second login: a user is a doctor
  * when `doctor_accounts` links their account to a profile. Everyone else sees either their open
  * claim or an explanation of how to claim.
  */
@@ -29,7 +31,30 @@ export default async function DoctorDashboardPage() {
   const t = await getT('doctorPortal');
   const home = await getMyDoctorHome(supabase);
 
-  if (home) redirect('/doctor-mode');
+  if (home) {
+    const completeness = profileCompleteness({
+      photo_url: home.photo_url,
+      bio_translations: home.bio_translations,
+      degree: home.degree,
+      expertise_tags: home.expertise_tags,
+      languages: home.languages,
+      experience_years: home.experience_years,
+      chamber_count: home.chamber_count,
+    });
+
+    return (
+      <DashboardHome
+        name={getLocalizedField(home.name_translations) || t('title')}
+        slug={home.slug}
+        status={home.verification_status}
+        hidden={home.hidden_by_doctor}
+        registrationUnverified={home.registration_unverified}
+        views={home.view_count}
+        chambers={home.chamber_count}
+        {...completeness}
+      />
+    );
+  }
 
   const claim = await getMyOpenClaim(supabase, currentUser.authUser.id);
   if (claim) {

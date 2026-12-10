@@ -4,14 +4,14 @@ import { createClient } from '@/lib/supabase/server';
 import { getIsDoctor } from '@/lib/queries/doctor-portal';
 
 /**
- * The doctor console (/doctor, /doctor/chambers, /doctor/profile). Owners get the doctor
- * navigation; anyone else who lands here (not a doctor yet, claim pending) keeps the patient
- * navigation so they are never stranded without a way back. MainChrome skips its own bar for
- * these paths (see lib/doctor-mode.ts), so exactly one bar is rendered.
+ * Doctor console layout, intentionally outside the patient (main) layout.
+ * This keeps the existing /doctor URLs stable while allowing Doctor Mode's
+ * default-entry redirect to send users into the console instead of a loop.
  */
 export default async function DoctorConsoleLayout({ children }: { children: React.ReactNode }) {
   const supabase = createClient();
   const isDoctor = await getIsDoctor(supabase);
+
   return (
     <>
       <div className="pb-[calc(theme(spacing.navbar)+env(safe-area-inset-bottom))]">{children}</div>
