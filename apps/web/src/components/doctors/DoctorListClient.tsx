@@ -80,7 +80,7 @@ export function DoctorListClient({
       <div className="sticky top-topbar z-sticky flex gap-2 overflow-x-auto border-b border-neutral-100 bg-white pl-4 pr-8 py-2.5 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]">
         <button
           onClick={() => setSpecialtyChip(null)}
-          className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] ${
+          className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3.5 text-[13px] ${
             specialtySlugs.length === 0 ? 'bg-brand-600 text-white' : 'bg-neutral-100 text-neutral-700'
           }`}
         >
@@ -90,7 +90,7 @@ export function DoctorListClient({
           <button
             key={c.id}
             onClick={() => setSpecialtyChip(c.slug)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] ${
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3.5 text-[13px] ${
               activeSpecialty === c.slug
                 ? 'bg-brand-600 text-white'
                 : 'border border-neutral-200 text-neutral-700'
@@ -101,7 +101,7 @@ export function DoctorListClient({
         ))}
         <button
           onClick={() => setFilterOpen(true)}
-          className="ml-1 flex shrink-0 items-center gap-1 rounded-full border border-neutral-200 px-3 py-1.5 text-[13px] text-neutral-700"
+          className="ml-1 flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-neutral-200 px-3.5 text-[13px] text-neutral-700"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" /> {t('filterLabel')}
         </button>
@@ -110,11 +110,11 @@ export function DoctorListClient({
       {/* Result count + sort */}
       <div className="relative flex items-center justify-between px-4 py-2.5 text-[13px]">
         <span className="text-neutral-600">{t('resultsCount', { count })}</span>
-        <button onClick={() => setSortOpen((v) => !v)} className="font-semibold text-brand-600">
+        <button onClick={() => setSortOpen((v) => !v)} className="-my-2 inline-flex min-h-11 items-center px-1 font-semibold text-brand-600">
           {t('sortByPrefix')}{SORT_OPTIONS.find(([v]) => v === activeSort)?.[1]} ▾
         </button>
         {sortOpen && (
-          <div className="absolute right-4 top-9 z-dropdown w-56 rounded-md bg-white py-1 shadow-lg">
+          <div className="absolute right-4 top-11 z-dropdown w-56 rounded-md bg-white py-1 shadow-lg">
             {SORT_OPTIONS.map(([value, label]) => (
               <button
                 key={value}

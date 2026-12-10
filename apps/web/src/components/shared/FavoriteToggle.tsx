@@ -53,16 +53,16 @@ export function FavoriteToggle({
       <button
         onClick={handleClick}
         aria-label={favorited ? t('remove') : t('add')}
-        className={
-          className ??
-          'flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-sm'
-        }
+        className={className ?? 'flex h-11 w-11 items-center justify-center'}
       >
-        <Heart
-          className={`h-4 w-4 transition-colors ${
-            favorited ? 'fill-emergency-600 text-emergency-600' : 'text-neutral-400'
-          }`}
-        />
+        {/* The visible disc stays 32px; the button around it is the 44px touch target. */}
+        <span className={className ? 'contents' : 'flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-sm'}>
+          <Heart
+            className={`h-4 w-4 transition-colors ${
+              favorited ? 'fill-emergency-600 text-emergency-600' : 'text-neutral-400'
+            }`}
+          />
+        </span>
       </button>
       {showPrompt && (
         <div className="absolute right-0 top-9 z-dropdown w-max max-w-[200px] rounded-md bg-neutral-900 px-3 py-2 text-[12px] text-white shadow-lg">

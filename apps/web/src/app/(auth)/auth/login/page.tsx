@@ -155,8 +155,8 @@ function LoginPageContent() {
             </Link>
             <p className="mx-auto mt-2 max-w-[34ch] text-[12px] leading-5 text-neutral-500">
               {t.rich("legalNote", {
-                terms: (c) => <Link href="/page/terms" className="underline underline-offset-2">{c}</Link>,
-                privacy: (c) => <Link href="/page/privacy" className="underline underline-offset-2">{c}</Link>,
+                terms: (c) => <Link href="/page/terms" className="-my-3 inline-block py-3 underline underline-offset-2">{c}</Link>,
+                privacy: (c) => <Link href="/page/privacy" className="-my-3 inline-block py-3 underline underline-offset-2">{c}</Link>,
               })}
             </p>
           </div>

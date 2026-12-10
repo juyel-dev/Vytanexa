@@ -27,7 +27,7 @@ export function ProfileTopBar({
   moreLabel?: string;
 }) {
   const solid = useScrolled(120);
-  const btn = `flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+  const btn = `flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
     solid ? 'text-neutral-700 hover:bg-neutral-100' : 'bg-black/25 text-white'
   }`;
 
