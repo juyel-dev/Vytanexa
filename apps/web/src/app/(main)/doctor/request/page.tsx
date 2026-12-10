@@ -25,7 +25,8 @@ export default async function DoctorListingRequestPage() {
     getMyOpenClaim(supabase, uid),
     getMyOpenListing(supabase, uid),
   ]);
-  if (home || claim || listing) redirect('/doctor');
+  if (home) redirect('/doctor-mode');
+  if (claim || listing) redirect('/doctor');
 
   return (
     <>
