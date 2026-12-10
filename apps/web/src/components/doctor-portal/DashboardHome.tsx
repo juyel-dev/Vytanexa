@@ -54,7 +54,19 @@ export function DashboardHome({ name, slug, status, hidden, registrationUnverifi
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 py-4">
       <div className="flex items-start justify-between gap-3">
-        <h1 className="min-w-0 flex-1 text-[20px] font-bold text-neutral-900">{t('home.greeting', { name })}</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[20px] font-bold text-neutral-900">{t('home.greeting', { name })}</h1>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <span className={`rounded-full px-3 py-1 text-[12px] font-semibold ${STATUS_STYLE[status] ?? STATUS_STYLE.pending}`}>
+              {status === 'verified' && registrationUnverified ? t('home.status.registrationReview') : t(`home.status.${status}`)}
+            </span>
+            {hidden && (
+              <span className="rounded-full bg-neutral-100 px-3 py-1 text-[12px] font-semibold text-neutral-700">
+                {t('home.status.hidden')}
+              </span>
+            )}
+          </div>
+        </div>
         <Link
           href="/doctor/notifications"
           aria-label={t('nav.notifications')}
@@ -64,16 +76,6 @@ export function DashboardHome({ name, slug, status, hidden, registrationUnverifi
           <Bell className="h-5 w-5" aria-hidden />
           <NotificationBadge className="absolute right-0.5 top-0.5" />
         </Link>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <span className={`rounded-full px-3 py-1 text-[12px] font-semibold ${STATUS_STYLE[status] ?? STATUS_STYLE.pending}`}>
-            {status === 'verified' && registrationUnverified ? t('home.status.registrationReview') : t(`home.status.${status}`)}
-          </span>
-          {hidden && (
-            <span className="rounded-full bg-neutral-100 px-3 py-1 text-[12px] font-semibold text-neutral-700">
-              {t('home.status.hidden')}
-            </span>
-          )}
-        </div>
       </div>
 
       <section className="rounded-2xl border border-neutral-200 bg-white p-4">
@@ -116,7 +118,7 @@ export function DashboardHome({ name, slug, status, hidden, registrationUnverifi
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <Link href="/doctor/profile" className="flex h-12 items-center justify-center rounded-lg bg-brand-600 text-[15px] font-semibold text-white active:scale-[0.99]">
+        <Link href="/doctor/profile/edit" className="flex h-12 items-center justify-center rounded-lg bg-brand-600 text-[15px] font-semibold text-white active:scale-[0.99]">
           {t('home.editProfile')}
         </Link>
         <Link href="/doctor/chambers" className="flex h-12 items-center justify-center rounded-lg bg-brand-600 text-[15px] font-semibold text-white active:scale-[0.99]">

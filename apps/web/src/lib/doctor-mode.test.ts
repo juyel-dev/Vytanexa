@@ -8,7 +8,7 @@ import {
 } from './doctor-mode.ts';
 
 test('console paths include Home, Requests, Chambers and Profile', () => {
-  for (const p of ['/doctor', '/doctor/requests', '/doctor/notifications', '/doctor/chambers', '/doctor/profile']) assert.equal(isDoctorConsolePath(p), true, p);
+  for (const p of ['/doctor', '/doctor/requests', '/doctor/notifications', '/doctor/chambers', '/doctor/profile', '/doctor/profile/edit']) assert.equal(isDoctorConsolePath(p), true, p);
   assert.equal(isDoctorConsolePath('/doctor/requests/123'), true);
 });
 
@@ -23,6 +23,7 @@ test('tab highlighting: dashboard is exact, others match their own path', () => 
   assert.equal(isDoctorTabActive('/doctor/chambers', '/doctor'), false);
   assert.equal(isDoctorTabActive('/doctor/chambers', '/doctor/chambers'), true);
   assert.equal(isDoctorTabActive('/doctor/profile', '/doctor/chambers'), false);
+  assert.equal(isDoctorTabActive('/doctor/profile/edit', '/doctor/profile'), true);
   assert.equal(isDoctorTabActive('/doctor/requests', '/doctor/requests'), true);
   assert.equal(isDoctorTabActive('/doctor/requests/123', '/doctor/requests'), true);
 });
