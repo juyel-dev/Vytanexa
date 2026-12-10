@@ -333,8 +333,8 @@ For now, `/doctor-mode` is a standalone, black, full-screen **Coming Soon** plac
 "Back to User Mode" action. The return action saves an explicit User Mode preference. The
 preference is an HTTP-only, SameSite=Lax cookie scoped to the signed-in auth user ID, so a
 different person signing in on the same device does not inherit it. Signing out clears it.
-Opening `/` defaults an approved Doctor to `/doctor-mode`, unless that Doctor explicitly
-selected User Mode. The mode API independently verifies Doctor access; hiding a switch in
+All routes inside the User App's `(main)` route group default an approved Doctor to
+`/doctor-mode`, unless that Doctor explicitly selected User Mode. The mode API independently verifies Doctor access; hiding a switch in
 the UI is not treated as authorization.
 
 The existing Doctor portal routes (`/doctor`, `/doctor/chambers`, `/doctor/profile`) and
