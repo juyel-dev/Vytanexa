@@ -16,14 +16,16 @@ export function DoctorModeSwitchButton(props: Props) {
   const router = useRouter();
   const [switching, setSwitching] = useState(false);
   const [failed, setFailed] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timer = useRef<number | null>(null);
+  const switchingRef = useRef(false);
 
   useEffect(() => () => {
-    if (timer.current) window.clearTimeout(timer.current);
+    if (timer.current !== null) window.clearTimeout(timer.current);
   }, []);
 
   const startSwitch = () => {
-    if (switching) return;
+    if (switchingRef.current) return;
+    switchingRef.current = true;
     setSwitching(true);
     setFailed(false);
 
@@ -40,6 +42,7 @@ export function DoctorModeSwitchButton(props: Props) {
         router.replace('/doctor-mode');
         router.refresh();
       } catch {
+        switchingRef.current = false;
         setSwitching(false);
         setFailed(true);
       }
