@@ -234,10 +234,10 @@
   },
   "nav": {
     "ariaLabel": "Doctor navigation",
-    "dashboard": "Dashboard",
+    "home": "Home",
+    "requests": "Requests",
     "chambers": "Chambers",
-    "profile": "Profile",
-    "patientApp": "Patient app"
+    "profile": "Profile"
   },
   "mode": {
     "manageAccount": "Manage account",
@@ -248,5 +248,9 @@
     "backToUser": "Back to User Mode",
     "returning": "Returning…",
     "returnFailed": "Could not return to User Mode. Please try again."
+  },
+  "requests": {
+    "title": "Requests",
+    "notReady": "Patient enquiries will appear here once the secure doctor inbox is enabled. Until then, this screen does not show or expose patient details."
   }
 }

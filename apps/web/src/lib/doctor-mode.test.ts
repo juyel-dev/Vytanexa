@@ -7,8 +7,9 @@ import {
   shouldDefaultToDoctorMode,
 } from './doctor-mode.ts';
 
-test('console paths are exactly the dashboard, chambers and profile', () => {
-  for (const p of ['/doctor', '/doctor/chambers', '/doctor/profile']) assert.equal(isDoctorConsolePath(p), true, p);
+test('console paths include Home, Requests, Chambers and Profile', () => {
+  for (const p of ['/doctor', '/doctor/requests', '/doctor/chambers', '/doctor/profile']) assert.equal(isDoctorConsolePath(p), true, p);
+  assert.equal(isDoctorConsolePath('/doctor/requests/123'), true);
 });
 
 test('pre-doctor pages and look-alike routes keep the patient navigation', () => {
@@ -22,6 +23,8 @@ test('tab highlighting: dashboard is exact, others match their own path', () => 
   assert.equal(isDoctorTabActive('/doctor/chambers', '/doctor'), false);
   assert.equal(isDoctorTabActive('/doctor/chambers', '/doctor/chambers'), true);
   assert.equal(isDoctorTabActive('/doctor/profile', '/doctor/chambers'), false);
+  assert.equal(isDoctorTabActive('/doctor/requests', '/doctor/requests'), true);
+  assert.equal(isDoctorTabActive('/doctor/requests/123', '/doctor/requests'), true);
 });
 
 test('a doctor defaults to Doctor Mode without an explicit User Mode choice', () => {
