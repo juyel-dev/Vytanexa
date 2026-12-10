@@ -21,13 +21,12 @@ export default async function DoctorProfilePage() {
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=%2Fdoctor%2Fprofile');
 
-  const home = await getMyDoctorHome(supabase);
-  if (!home) redirect('/doctor');
-
-  const [mine, specialtyRows] = await Promise.all([
+  const [home, mine, specialtyRows] = await Promise.all([
+    getMyDoctorHome(supabase),
     getMyDoctorProfile(supabase),
     getSpecialtyOptions(supabase),
   ]);
+  if (!home) redirect('/doctor');
   if (!mine) redirect('/doctor');
 
   const t = await getT('doctorPortal');
