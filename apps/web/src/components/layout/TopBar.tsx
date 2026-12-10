@@ -18,7 +18,7 @@ import { NotificationBadge } from '@/components/notifications/NotificationBadge'
  * (S07 Doctor Profile, S05 Search) rather than speculatively now.
  */
 
-export function TopBarHome() {
+export function TopBarHome({ isDoctor = false }: { isDoctor?: boolean }) {
   const logoUrl = useLogoUrl();
   const t = useT();
   return (
@@ -48,7 +48,7 @@ export function TopBarHome() {
           <Bell className="h-6 w-6" />
           <NotificationBadge className="absolute right-1 top-1.5" />
         </Link>
-        <AccountButton />
+        <AccountButton isDoctor={isDoctor} />
       </div>
     </header>
   );
