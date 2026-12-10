@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
-import { getMyDoctorHome } from '@/lib/queries/doctor-portal';
+import { getIsDoctor } from '@/lib/queries/doctor-portal';
 import { ACTIVE_MODE_COOKIE, shouldDefaultToDoctorMode } from '@/lib/doctor-mode';
 import { DoctorAccessProvider } from '@/components/doctor-portal/DoctorAccessProvider';
 import { FirstRunGate } from '@/components/layout/FirstRunGate';
@@ -41,9 +41,8 @@ export default async function MainLayout({
     getPublicAppSettings(),
     getCurrentUser(supabase),
   ]);
-  const doctorHome = currentUser ? await getMyDoctorHome(supabase).catch(() => null) : null;
+  const isDoctor = currentUser ? await getIsDoctor(supabase) : false;
   const selectedMode = cookies().get(ACTIVE_MODE_COOKIE)?.value ?? null;
-  const isDoctor = Boolean(doctorHome);
 
   if (shouldDefaultToDoctorMode(isDoctor, currentUser?.authUser.id ?? '', selectedMode)) {
     redirect('/doctor-mode');
