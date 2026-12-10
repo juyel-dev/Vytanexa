@@ -2926,6 +2926,7 @@ export type Database = {
       doctor_update_profile: { Args: { p_changes: Json }; Returns: Json }
       doctor_save_chamber: { Args: { p_chamber_id: string | null; p_data: Json }; Returns: string }
       doctor_delete_chamber: { Args: { p_chamber_id: string }; Returns: undefined }
+      doctor_update_lead_status: { Args: { p_lead_id: string; p_next_status: Database["public"]["Enums"]["lead_status"] }; Returns: boolean }
       get_my_doctor_account: {
         Args: never
         Returns: {

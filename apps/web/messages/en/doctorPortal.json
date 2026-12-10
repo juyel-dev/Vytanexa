@@ -251,6 +251,40 @@
   },
   "requests": {
     "title": "Requests",
-    "notReady": "Patient enquiries will appear here once the secure doctor inbox is enabled. Until then, this screen does not show or expose patient details."
+    "notReady": "Patient enquiries will appear here once the secure doctor inbox is enabled. Until then, this screen does not show or expose patient details.",
+    "intro": "These are patient contact requests, not confirmed appointments.",
+    "privacyNote": "Only requests sent to your own doctor profile appear here.",
+    "filters": {
+      "ariaLabel": "Filter patient requests",
+      "all": "All",
+      "new": "New",
+      "contacted": "Contacted",
+      "completed": "Handled"
+    },
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "completed": "Handled",
+      "cancelled": "Cancelled",
+      "spam": "Hidden"
+    },
+    "preferredTime": {
+      "any": "Any time",
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "preferredLabel": "Preferred time",
+    "messageLabel": "Patient message",
+    "anyChamber": "Any chamber",
+    "chamberUnavailable": "Chamber unavailable",
+    "markContacted": "Mark as contacted",
+    "markCompleted": "Mark as handled",
+    "updating": "Updating…",
+    "updateFailed": "Could not update this request. Refresh the page and try again.",
+    "emptyTitle": "No requests yet",
+    "emptyBody": "Patient contact requests will appear here.",
+    "noFilteredRequests": "There are no requests in this group.",
+    "latestLimit": "Showing the latest 100 requests."
   }
 }
