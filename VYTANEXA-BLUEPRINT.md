@@ -321,7 +321,7 @@ ISR revalidate: home=5min, stats=1hr, doctor-lists=30min.
 ### All Specialties directory — `/specialties` (#203)
 Lists **every active, non-deleted** category in `display_order`
 (`is_visible_home` only affects the homepage grid). Mobile-first card grid
-(2 cols, 3 at ≥480px, 4 at ≥768px) with the category icon, localized name and
+(always 3 columns, like the homepage grid: the app column is capped at 480px, so viewport breakpoints would add columns to a column that cannot fit them) with the category icon, localized name and
 a live verified-doctor count ("No doctors yet" at zero; same
 `verification_status = 'verified'` rule as the homepage grid and the doctor
 list, via `fetchVerifiedDoctorCounts`). A search field filters by the
