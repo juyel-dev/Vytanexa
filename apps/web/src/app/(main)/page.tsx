@@ -3,12 +3,6 @@ import { HomeHero } from '@/components/home/HomeHero';
 import { Footer } from '@/components/layout/Footer';
 import { NativeAd } from '@/components/home/NativeAd';
 import { Fragment, Suspense } from 'react';
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
-import { getCurrentUser } from '@/lib/current-user';
-import { getMyDoctorHome } from '@/lib/queries/doctor-portal';
-import { ACTIVE_MODE_COOKIE, shouldDefaultToDoctorMode } from '@/lib/doctor-mode';
 import { getPublicAppSettings } from '@/lib/app-settings';
 import {
   SECTION_COMPONENTS,
@@ -23,17 +17,7 @@ import {
 // so the shell paints without waiting for the slowest query.
 
 export default async function Home() {
-  const supabase = createClient();
-  const [settings, currentUser] = await Promise.all([
-    getPublicAppSettings(),
-    getCurrentUser(supabase),
-  ]);
-  const doctorHome = currentUser ? await getMyDoctorHome(supabase).catch(() => null) : null;
-  const selectedMode = cookies().get(ACTIVE_MODE_COOKIE)?.value ?? null;
-
-  if (shouldDefaultToDoctorMode(Boolean(doctorHome), currentUser?.authUser.id ?? '', selectedMode)) {
-    redirect('/doctor-mode');
-  }
+  const settings = await getPublicAppSettings();
 
   const storedSections = (
     settings?.homepage_settings as { sections?: HomepageSectionConfig[] } | null
@@ -42,7 +26,7 @@ export default async function Home() {
 
   return (
     <>
-      <TopBarHome isDoctor={Boolean(doctorHome)} />
+      <TopBarHome />
       <main>
         <HomeHero />
 
