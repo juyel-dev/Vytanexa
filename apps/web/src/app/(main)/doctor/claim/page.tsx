@@ -28,7 +28,8 @@ export default async function DoctorClaimPage({ searchParams }: { searchParams: 
 
   // Already a doctor, or a claim is open: the dashboard shows the right state.
   const [home, openClaim] = await Promise.all([getMyDoctorHome(supabase), getMyOpenClaim(supabase, currentUser.authUser.id)]);
-  if (home || openClaim) redirect('/doctor');
+  if (home) redirect('/doctor-mode');
+  if (openClaim) redirect('/doctor');
 
   const doctor = slug ? await getDoctorForClaim(supabase, slug) : null;
 
