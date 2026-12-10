@@ -57,14 +57,14 @@ export function DashboardHome({ name, slug, status, hidden, registrationUnverifi
         <div className="min-w-0 flex-1">
           <h1 className="text-[20px] font-bold text-neutral-900">{t('home.greeting', { name })}</h1>
           <div className="mt-2 flex flex-wrap gap-2">
-          <span className={`rounded-full px-3 py-1 text-[12px] font-semibold ${STATUS_STYLE[status] ?? STATUS_STYLE.pending}`}>
-            {status === 'verified' && registrationUnverified ? t('home.status.registrationReview') : t(`home.status.${status}`)}
-          </span>
-          {hidden && (
-            <span className="rounded-full bg-neutral-100 px-3 py-1 text-[12px] font-semibold text-neutral-700">
-              {t('home.status.hidden')}
+            <span className={`rounded-full px-3 py-1 text-[12px] font-semibold ${STATUS_STYLE[status] ?? STATUS_STYLE.pending}`}>
+              {status === 'verified' && registrationUnverified ? t('home.status.registrationReview') : t(`home.status.${status}`)}
             </span>
-          )}
+            {hidden && (
+              <span className="rounded-full bg-neutral-100 px-3 py-1 text-[12px] font-semibold text-neutral-700">
+                {t('home.status.hidden')}
+              </span>
+            )}
           </div>
         </div>
         <Link
