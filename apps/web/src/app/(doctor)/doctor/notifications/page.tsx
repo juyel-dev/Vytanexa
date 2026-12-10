@@ -37,6 +37,7 @@ export default async function DoctorNotificationsPage() {
         initialHasMore={hasMore}
         initialReadIds={readIds}
         isSignedIn
+        showPushToggle={false}
       />
     </>
   );
