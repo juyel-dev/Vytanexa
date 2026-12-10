@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { UserAvatar } from '@/components/shared/UserAvatar';
+import { DoctorModeSwitchButton } from '@/components/doctor-portal/DoctorModeSwitchButton';
 import { InstallStepsSheet } from '@/components/pwa/InstallStepsSheet';
 import { useInstall } from '@/components/pwa/useInstall';
 import { useT } from '@vytanexa/i18n/client';
@@ -115,6 +116,8 @@ export function MorePageClient({
   showQA,
   showPolls,
   isDoctor,
+  doctorPhotoUrl,
+  doctorName,
 }: {
   currentUser: CurrentUserView;
   customPages: CustomPageLink[];
@@ -122,13 +125,14 @@ export function MorePageClient({
   showQA: boolean;
   showPolls: boolean;
   isDoctor: boolean;
+  doctorPhotoUrl: string | null;
+  doctorName: string | null;
 }) {
   const router = useRouter();
   const t = useT('more');
   const tc = useT('common');
   const tAccount = useT('account');
   const tSettings = useT('settings');
-  const tPortal = useT('doctorPortal');
   const { canInstall, install, stepsOpen, closeSteps } = useInstall();
   const authMethods = useAuthMethods();
   const signInAvailable = !!authMethods && (authMethods.phone || authMethods.google);
@@ -231,20 +235,23 @@ export function MorePageClient({
 
       {currentUser && (
         <div className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
-          <Link
-            href="/account"
-            className="flex min-h-[72px] items-center gap-3.5 px-4 py-3 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
-          >
-            <UserAvatar src={currentUser.avatarUrl} name={currentUser.name} className="h-11 w-11 text-[18px]" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[16px] font-semibold text-neutral-900">
+          <div className="flex min-h-[72px] items-center gap-2">
+            <Link
+              href="/account"
+              className="flex min-h-[72px] min-w-0 flex-1 items-center gap-3.5 px-4 py-3 transition-colors hover:bg-neutral-50 active:bg-neutral-100 focus-visible:outline-offset-[-2px]"
+            >
+              <UserAvatar src={currentUser.avatarUrl} name={currentUser.name} className="h-11 w-11 text-[18px]" />
+              <span className="min-w-0 flex-1 truncate text-[16px] font-semibold text-neutral-900">
                 {currentUser.name ?? tAccount('defaultUserName')}
               </span>
-              <span className="mt-0.5 block text-[13px] text-neutral-500">{t('accountOverview')}</span>
-            </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
-          </Link>
-          {isDoctor && <MenuRow href="/doctor" icon={Stethoscope} label={tPortal('cta.dashboard')} />}
+              {!isDoctor && <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />}
+            </Link>
+            {isDoctor && (
+              <div className="shrink-0 pr-3">
+                <DoctorModeSwitchButton variant="avatar" photoUrl={doctorPhotoUrl} name={doctorName} />
+              </div>
+            )}
+          </div>
           <MenuRow href="/account/profile" icon={UserRound} label={t('editProfile')} />
         </div>
       )}
