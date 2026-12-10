@@ -5,6 +5,7 @@ import { AccountHomeClient } from '@/components/account/AccountHomeClient';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { providerProfile } from '@/lib/auth-profile';
+import { getIsDoctor } from '@/lib/queries/doctor-portal';
 import { getFavorites, getLeadsHistory, getMyQuestions, getMyReviews } from '@/lib/queries/account';
 import { getT } from '@vytanexa/i18n/server';
 
@@ -32,11 +33,12 @@ export default async function AccountPage() {
   const provider = providerProfile(currentUser.authUser);
   const t = await getT('account');
   const userId = currentUser.authUser.id;
-  const [{ doctors, hospitals }, history, questions, reviews] = await Promise.all([
+  const [{ doctors, hospitals }, history, questions, reviews, isDoctor] = await Promise.all([
     getFavorites(supabase, userId),
     getLeadsHistory(supabase, userId),
     getMyQuestions(supabase),
     getMyReviews(supabase),
+    getIsDoctor(supabase),
   ]);
 
   return (
@@ -47,6 +49,7 @@ export default async function AccountPage() {
         avatarUrl={provider.avatarUrl}
         email={currentUser.profile.email ?? currentUser.authUser.email ?? null}
         phone={currentUser.profile.phone}
+        isDoctor={isDoctor}
         counts={{
           favorites: doctors.length + hospitals.length,
           history: history.length,

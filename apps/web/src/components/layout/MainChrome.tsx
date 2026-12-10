@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { BottomNav } from './BottomNav';
+import { isDoctorConsolePath } from '@/lib/doctor-mode';
 
 /**
  * Conditional Main Chrome — VYTANEXA-BLUEPRINT.md § S07 "Sticky Bottom
@@ -24,7 +25,8 @@ const DETAIL_PAGE_PATTERNS = [
 
 export function MainChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isDetailPage = DETAIL_PAGE_PATTERNS.some((pattern) => pattern.test(pathname));
+  // The doctor console renders its own bar and padding (app/(main)/doctor/(console)/layout.tsx).
+  const isDetailPage = DETAIL_PAGE_PATTERNS.some((pattern) => pattern.test(pathname)) || isDoctorConsolePath(pathname);
 
   return (
     <>
