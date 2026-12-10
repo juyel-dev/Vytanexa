@@ -27,6 +27,7 @@ type ToolItem = {
   hint?: string;
   Icon: LucideIcon;
   comingSoon?: boolean;
+  disabled?: boolean;
 };
 
 type Props = {
@@ -65,13 +66,13 @@ function ToolRow({ item, comingSoonLabel }: { item: ToolItem; comingSoonLabel: s
         <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-1 text-[10px] font-semibold text-neutral-500">
           {comingSoonLabel}
         </span>
-      ) : (
+      ) : item.disabled ? null : (
         <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden />
       )}
     </>
   );
 
-  if (item.href && !item.comingSoon) {
+  if (item.href && !item.comingSoon && !item.disabled) {
     return (
       <Link href={item.href} className="flex min-h-[60px] items-center gap-3 px-4 py-3 transition-colors hover:bg-neutral-50 active:bg-neutral-100">
         {content}
@@ -148,7 +149,9 @@ export function DoctorProfileOverview({
     {
       label: t('profile.reviews'),
       href: '/doctors/' + encodeURIComponent(slug),
-      hint: t('profile.reviewsHint'),
+      href: publicVisible ? '/doctors/' + encodeURIComponent(slug) : undefined,
+      hint: publicVisible ? t('profile.reviewsHint') : t('profile.publicUnavailable'),
+      disabled: !publicVisible,
       Icon: Star,
     },
     { label: t('profile.community'), Icon: MessageCircle, comingSoon: true },
