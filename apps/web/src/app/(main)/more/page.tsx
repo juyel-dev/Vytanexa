@@ -4,7 +4,7 @@ import { MorePageClient } from '@/components/more/MorePageClient';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { providerProfile } from '@/lib/auth-profile';
-import { getMyDoctorHome } from '@/lib/queries/doctor-portal';
+import { getIsDoctor, getMyDoctorHome } from '@/lib/queries/doctor-portal';
 import { getLocalizedField } from '@/lib/i18n';
 import { getInformationSupportPages, getMenuCustomPages } from '@/lib/queries/more-page';
 import { isFeatureEnabled } from '@/lib/feature-flags';
@@ -33,7 +33,9 @@ export default async function MorePage() {
     isFeatureEnabled(supabase, 'polls'),
   ]);
 
-  const doctorHome = currentUser ? await getMyDoctorHome(supabase).catch(() => null) : null;
+  const [doctorHome, isDoctor] = currentUser
+    ? await Promise.all([getMyDoctorHome(supabase).catch(() => null), getIsDoctor(supabase)])
+    : [null, false] as const;
   const provider = currentUser ? providerProfile(currentUser.authUser) : null;
 
   return (
@@ -54,7 +56,7 @@ export default async function MorePage() {
         infoSupportPages={infoSupportPages}
         showQA={showQA}
         showPolls={showPolls}
-        isDoctor={Boolean(doctorHome)}
+        isDoctor={isDoctor}
         doctorPhotoUrl={doctorHome?.photo_url ?? null}
         doctorName={doctorHome?.name_translations ? getLocalizedField(doctorHome.name_translations) : null}
       />
