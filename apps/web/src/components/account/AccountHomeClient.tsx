@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Heart, ClipboardList, HelpCircle, Star, ChevronRight, Pencil, LogOut, Trash2 } from 'lucide-react';
+import { Heart, ClipboardList, HelpCircle, Star, ChevronRight, Pencil, LogOut, Stethoscope, Trash2 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import { UserAvatar } from '@/components/shared/UserAvatar';
@@ -21,16 +21,19 @@ export function AccountHomeClient({
   avatarUrl,
   email,
   phone,
+  isDoctor = false,
   counts,
 }: {
   name: string | null;
   avatarUrl: string | null;
   email: string | null;
   phone: string | null;
+  isDoctor?: boolean;
   counts: { favorites: number; history: number; questions: number; reviews: number };
 }) {
   const t = useT('account');
   const tc = useT('common');
+  const tPortal = useT('doctorPortal');
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
@@ -103,6 +106,22 @@ export function AccountHomeClient({
           </Link>
         </div>
       </section>
+
+      {isDoctor && (
+        <Link
+          href="/doctor"
+          className="mx-4 mb-3 flex min-h-[64px] items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50 px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-brand-600">
+            <Stethoscope className="h-[18px] w-[18px]" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold text-neutral-900">{tPortal('mode.accountRow')}</span>
+            <span className="block text-[12px] text-neutral-600">{tPortal('mode.accountHint')}</span>
+          </span>
+          <ChevronRight className="h-4 w-4 text-brand-600" aria-hidden />
+        </Link>
+      )}
 
       <nav aria-label={t('pageTitle')} className="mx-4 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-card">
         <AccountRow href="/account/favorites" icon={Heart} label={t('rows.favorites')} count={counts.favorites} />

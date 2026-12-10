@@ -42,3 +42,10 @@ export async function getDoctorForClaim(supabase: Client, slug: string) {
   const { data } = await supabase.from('doctors').select('id, slug, name_translations').eq('slug', slug).maybeSingle();
   return data;
 }
+
+/** True when the signed-in user manages a doctor profile (the same check the More page uses). */
+export async function getIsDoctor(supabase: Client): Promise<boolean> {
+  const { data, error } = await supabase.rpc('get_my_doctor_account');
+  if (error) return false;
+  return Array.isArray(data) ? data.length > 0 : Boolean(data);
+}

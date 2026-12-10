@@ -231,5 +231,19 @@
     "pendingName": "Name: {name}",
     "withdraw": "Withdraw request",
     "withdrawing": "Withdrawing..."
+  },
+  "nav": {
+    "ariaLabel": "Doctor navigation",
+    "dashboard": "Dashboard",
+    "chambers": "Chambers",
+    "profile": "Profile",
+    "patientApp": "Patient app"
+  },
+  "mode": {
+    "cardTitle": "Your doctor dashboard",
+    "cardBody": "Manage your profile and chambers.",
+    "open": "Open dashboard",
+    "accountRow": "Switch to doctor dashboard",
+    "accountHint": "Manage your profile and chambers"
   }
 }

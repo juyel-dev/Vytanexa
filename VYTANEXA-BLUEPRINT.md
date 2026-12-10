@@ -318,6 +318,15 @@ ISR revalidate: home=5min, stats=1hr, doctor-lists=30min.
 ---
 
 
+### Doctor mode (same app, same login)
+A user who manages a doctor profile (`doctor_accounts`) can switch between the patient
+app and the doctor console. The console is exactly `/doctor`, `/doctor/chambers` and
+`/doctor/profile` (route group `app/(main)/doctor/(console)`); it replaces the patient
+bottom bar with **Dashboard · Chambers · Profile · Patient app**. Pre-doctor pages
+(`/doctor/join`, `/doctor/claim`, `/doctor/request`) and non-doctors keep the patient bar.
+Switches: a card on Home and a row on Account (patient → doctor), the "Patient app" tab and
+the More-menu row. Planned next: Enquiries tab (leads inbox) and notifications.
+
 ### All Specialties directory — `/specialties` (#203)
 Lists **every active, non-deleted** category in `display_order`
 (`is_visible_home` only affects the homepage grid). Mobile-first card grid
