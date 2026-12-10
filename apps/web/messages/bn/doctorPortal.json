@@ -240,8 +240,9 @@
     "patientApp": "রোগীর অ্যাপ"
   },
   "mode": {
-    "switchProfile": "প্রোফাইল বদলান",
-    "switching": "সুইচ হচ্ছে…",
+    "manageAccount": "অ্যাকাউন্ট পরিচালনা করুন",
+    "switchDoctor": "ডাক্তার মোডে যান",
+    "switching": "ডাক্তার মোড খোলা হচ্ছে…",
     "switchFailed": "ডাক্তার মোড চালু করা যায়নি। আবার চেষ্টা করুন।",
     "comingSoon": "Coming Soon",
     "backToUser": "User Mode-এ ফিরে যান",
