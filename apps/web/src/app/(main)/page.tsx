@@ -1,6 +1,5 @@
 import { TopBarHome } from '@/components/layout/TopBar';
 import { HomeHero } from '@/components/home/HomeHero';
-import { DoctorModeCard } from '@/components/home/DoctorModeCard';
 import { Footer } from '@/components/layout/Footer';
 import { NativeAd } from '@/components/home/NativeAd';
 import { Fragment, Suspense } from 'react';
@@ -30,9 +29,6 @@ export default async function Home() {
       <TopBarHome />
       <main>
         <HomeHero />
-        <Suspense fallback={null}>
-          <DoctorModeCard />
-        </Suspense>
 
         {sections.map((section) => {
           const SectionComponent = SECTION_COMPONENTS[section.id]!;

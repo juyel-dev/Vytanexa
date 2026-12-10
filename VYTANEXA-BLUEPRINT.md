@@ -318,14 +318,29 @@ ISR revalidate: home=5min, stats=1hr, doctor-lists=30min.
 ---
 
 
-### Doctor mode (same app, same login)
-A user who manages a doctor profile (`doctor_accounts`) can switch between the patient
-app and the doctor console. The console is exactly `/doctor`, `/doctor/chambers` and
-`/doctor/profile` (route group `app/(main)/doctor/(console)`); it replaces the patient
-bottom bar with **Dashboard · Chambers · Profile · Patient app**. Pre-doctor pages
-(`/doctor/join`, `/doctor/claim`, `/doctor/request`) and non-doctors keep the patient bar.
-Switches: a card on Home and a row on Account (patient → doctor), the "Patient app" tab and
-the More-menu row. Planned next: Enquiries tab (leads inbox) and notifications.
+### User / Doctor mode switching (same app, same login)
+Vytanexa has two app modes for an account that owns a Doctor profile: **User Mode** and
+**Doctor Mode**. There is no separate app or sign-in. Before Doctor access is approved, the
+account remains in User Mode and no Doctor switch control is shown. Once access is granted,
+Doctor Mode becomes the account's default entry mode.
+
+The User Mode → Doctor Mode switch is available in the Home avatar menu ("প্রোফাইল বদলান")
+and as a Doctor-photo sync control at the right of the More-page account card. Both use the
+same component and API. The Doctor photo is the currently active profile photo. The circular
+arrows animate for exactly 2 seconds before navigation.
+
+For now, `/doctor-mode` is a standalone, black, full-screen **Coming Soon** placeholder with a
+"Back to User Mode" action. The return action saves an explicit User Mode preference. The
+preference is an HTTP-only, SameSite=Lax cookie scoped to the signed-in auth user ID, so a
+different person signing in on the same device does not inherit it. Signing out clears it.
+All routes inside the User App's `(main)` route group default an approved Doctor to
+`/doctor-mode`, unless that Doctor explicitly selected User Mode. The mode API independently verifies Doctor access; hiding a switch in
+the UI is not treated as authorization.
+
+The existing Doctor portal routes (`/doctor`, `/doctor/chambers`, `/doctor/profile`) and
+their current components are retained for the next planning phase, but they are not the
+placeholder screen used by the new mode switch. Doctor Mode's actual navigation, screens,
+and the location of its eventual return-to-User control remain intentionally unplanned.
 
 ### All Specialties directory — `/specialties` (#203)
 Lists **every active, non-deleted** category in `display_order`

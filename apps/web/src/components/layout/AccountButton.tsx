@@ -1,13 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { LogOut, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
 import { providerProfile } from '@/lib/auth-profile';
 import { UserAvatar } from '@/components/shared/UserAvatar';
+import { DoctorModeSwitchButton } from '@/components/doctor-portal/DoctorModeSwitchButton';
 
 type Auth = { state: 'loading' } | { state: 'guest' } | { state: 'user'; name: string | null; avatarUrl: string | null };
 
@@ -15,12 +15,10 @@ type Auth = { state: 'loading' } | { state: 'guest' } | { state: 'user'; name: s
  * Top-bar account entry (top right). Guests get a "Sign in" pill; signed-in users get an avatar
  * that opens /account. Auth state is read client-side so the cached home page stays static.
  */
-export function AccountButton() {
+export function AccountButton({ isDoctor = false }: { isDoctor?: boolean }) {
   const t = useT('common');
-  const router = useRouter();
   const [auth, setAuth] = useState<Auth>({ state: 'loading' });
   const [menu, setMenu] = useState(false);
-  const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,21 +34,7 @@ export function AccountButton() {
     };
   }, [menu]);
 
-  async function signOut() {
-    setBusy(true);
-    try {
-      const res = await fetch('/api/auth/signout', { method: 'POST' });
-      if (!res.ok) throw new Error('signout');
-      await createClient().auth.signOut({ scope: 'local' }).catch(() => {});
-      setMenu(false);
-      setAuth({ state: 'guest' });
-      router.refresh();
-    } catch {
-      /* stay signed in; the menu remains so the user can retry */
-    } finally {
-      setBusy(false);
-    }
-  }
+
 
   useEffect(() => {
     let cancelled = false;
@@ -101,10 +85,7 @@ export function AccountButton() {
             <UserRound className="h-4 w-4 text-neutral-500" aria-hidden />
             {t('account')}
           </Link>
-          <button type="button" role="menuitem" disabled={busy} onClick={() => void signOut()} className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-[14px] text-emergency-700 hover:bg-neutral-50 disabled:opacity-50">
-            <LogOut className="h-4 w-4" aria-hidden />
-            {t('signOut')}
-          </button>
+          {isDoctor && <DoctorModeSwitchButton variant="menu" />}
         </div>
       )}
     </div>

@@ -1,4 +1,11 @@
 import { MainChrome } from '@/components/layout/MainChrome';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/current-user';
+import { getIsDoctor } from '@/lib/queries/doctor-portal';
+import { ACTIVE_MODE_COOKIE, shouldDefaultToDoctorMode } from '@/lib/doctor-mode';
+import { DoctorAccessProvider } from '@/components/doctor-portal/DoctorAccessProvider';
 import { FirstRunGate } from '@/components/layout/FirstRunGate';
 import { LogoProvider } from '@/components/layout/LogoContext';
 import { getPublicAppSettings } from '@/lib/app-settings';
@@ -29,14 +36,27 @@ export default async function MainLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const settings = await getPublicAppSettings();
+  const supabase = createClient();
+  const [settings, currentUser] = await Promise.all([
+    getPublicAppSettings(),
+    getCurrentUser(supabase),
+  ]);
+  const isDoctor = currentUser ? await getIsDoctor(supabase) : false;
+  const selectedMode = cookies().get(ACTIVE_MODE_COOKIE)?.value ?? null;
+
+  if (shouldDefaultToDoctorMode(isDoctor, currentUser?.authUser.id ?? '', selectedMode)) {
+    redirect('/doctor-mode');
+  }
+
   const logoUrl = settings?.logo_url ?? null;
 
   return (
-    <LogoProvider logoUrl={logoUrl}>
-      <FirstRunGate />
-      <MainChrome>{children}</MainChrome>
-      <EmergencyFAB />
-    </LogoProvider>
+    <DoctorAccessProvider isDoctor={isDoctor}>
+      <LogoProvider logoUrl={logoUrl}>
+        <FirstRunGate />
+        <MainChrome>{children}</MainChrome>
+        <EmergencyFAB />
+      </LogoProvider>
+    </DoctorAccessProvider>
   );
 }

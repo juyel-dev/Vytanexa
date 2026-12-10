@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isDoctorConsolePath, isDoctorTabActive } from './doctor-mode.ts';
+import {
+  isDoctorConsolePath,
+  isDoctorTabActive,
+  modeCookieValue,
+  shouldDefaultToDoctorMode,
+} from './doctor-mode.ts';
 
 test('console paths are exactly the dashboard, chambers and profile', () => {
   for (const p of ['/doctor', '/doctor/chambers', '/doctor/profile']) assert.equal(isDoctorConsolePath(p), true, p);
@@ -17,4 +22,21 @@ test('tab highlighting: dashboard is exact, others match their own path', () => 
   assert.equal(isDoctorTabActive('/doctor/chambers', '/doctor'), false);
   assert.equal(isDoctorTabActive('/doctor/chambers', '/doctor/chambers'), true);
   assert.equal(isDoctorTabActive('/doctor/profile', '/doctor/chambers'), false);
+});
+
+test('a doctor defaults to Doctor Mode without an explicit User Mode choice', () => {
+  assert.equal(shouldDefaultToDoctorMode(true, 'user-1', null), true);
+  assert.equal(shouldDefaultToDoctorMode(true, 'user-1', modeCookieValue('user-1', 'doctor')), true);
+});
+
+test('a doctor who chose User Mode stays in User Mode', () => {
+  assert.equal(shouldDefaultToDoctorMode(true, 'user-1', modeCookieValue('user-1', 'user')), false);
+});
+
+test('mode preference from another account cannot override this account', () => {
+  assert.equal(shouldDefaultToDoctorMode(true, 'user-2', modeCookieValue('user-1', 'user')), true);
+});
+
+test('a non-doctor never defaults to Doctor Mode', () => {
+  assert.equal(shouldDefaultToDoctorMode(false, 'user-1', null), false);
 });

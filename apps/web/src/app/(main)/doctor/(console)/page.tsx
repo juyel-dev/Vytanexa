@@ -2,13 +2,11 @@ import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TopBarSection } from '@/components/layout/TopBar';
-import { DashboardHome } from '@/components/doctor-portal/DashboardHome';
 import { PendingClaim } from '@/components/doctor-portal/PendingClaim';
 import { PendingListing } from '@/components/doctor-portal/PendingListing';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getMyDoctorHome, getMyOpenClaim, getMyOpenListing } from '@/lib/queries/doctor-portal';
-import { profileCompleteness } from '@/lib/doctor-portal';
 import { getLocalizedField } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 import { BTN_PRIMARY } from '@/components/auth/ui';
@@ -31,25 +29,7 @@ export default async function DoctorDashboardPage() {
   const t = await getT('doctorPortal');
   const home = await getMyDoctorHome(supabase);
 
-  if (home) {
-    const { percent, missing } = profileCompleteness(home);
-    return (
-      <>
-        <TopBarSection title={t('title')} backHref="/more" />
-        <DashboardHome
-          name={getLocalizedField(home.name_translations)}
-          slug={home.slug}
-          status={home.verification_status}
-          hidden={home.hidden_by_doctor}
-          registrationUnverified={home.registration_unverified}
-          views={home.view_count}
-          chambers={home.chamber_count}
-          percent={percent}
-          missing={missing}
-        />
-      </>
-    );
-  }
+  if (home) redirect('/doctor-mode');
 
   const claim = await getMyOpenClaim(supabase, currentUser.authUser.id);
   if (claim) {
