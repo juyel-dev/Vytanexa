@@ -1,0 +1,99 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { RefreshCw } from 'lucide-react';
+import { useT } from '@vytanexa/i18n/client';
+import { UserAvatar } from '@/components/shared/UserAvatar';
+
+type Props =
+  | { variant: 'menu' }
+  | { variant: 'avatar'; photoUrl: string | null; name: string | null };
+
+/** Shared entry point for the User → Doctor mode switch. */
+export function DoctorModeSwitchButton(props: Props) {
+  const t = useT('doctorPortal');
+  const router = useRouter();
+  const [switching, setSwitching] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current) window.clearTimeout(timer.current);
+  }, []);
+
+  const startSwitch = () => {
+    if (switching) return;
+    setSwitching(true);
+    setFailed(false);
+
+    // The visible rotation is deliberately two seconds before navigation.
+    timer.current = window.setTimeout(async () => {
+      timer.current = null;
+      try {
+        const response = await fetch('/api/account/mode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'doctor' }),
+        });
+        if (!response.ok) throw new Error('mode_switch_failed');
+        router.replace('/doctor-mode');
+        router.refresh();
+      } catch {
+        setSwitching(false);
+        setFailed(true);
+      }
+    }, 2000);
+  };
+
+  const rotatingIcon = (
+    <RefreshCw
+      aria-hidden="true"
+      className={switching ? 'h-5 w-5 animate-spin' : 'h-5 w-5'}
+      style={switching ? { animationDuration: '2s', animationIterationCount: 1 } : undefined}
+    />
+  );
+
+  return (
+    <div className={props.variant === 'menu' ? 'w-full' : 'flex shrink-0 flex-col items-center'}>
+      {props.variant === 'menu' ? (
+        <button
+          type="button"
+          role="menuitem"
+          disabled={switching}
+          onClick={startSwitch}
+          className="flex min-h-[52px] w-full items-center gap-3 px-3 text-left text-[14px] text-neutral-800 transition-colors hover:bg-neutral-50 focus-visible:bg-neutral-50 focus-visible:outline-none disabled:cursor-wait disabled:opacity-70"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center text-neutral-500">{rotatingIcon}</span>
+          <span>{switching ? t('mode.switching') : t('mode.switchProfile')}</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          aria-label={t('mode.switchProfile')}
+          title={t('mode.switchProfile')}
+          disabled={switching}
+          onClick={startSwitch}
+          className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+        >
+          <UserAvatar
+            src={props.photoUrl}
+            name={props.name}
+            className="relative z-[1] h-[27px] w-[27px] border-2 border-white text-[10px] shadow-sm"
+          />
+          <RefreshCw
+            aria-hidden="true"
+            className={switching ? 'absolute inset-0 h-12 w-12 animate-spin text-brand-600' : 'absolute inset-0 h-12 w-12 text-neutral-500'}
+            strokeWidth={1.65}
+            style={switching ? { animationDuration: '2s', animationIterationCount: 1 } : undefined}
+          />
+        </button>
+      )}
+      {failed && (
+        <p role="alert" className={props.variant === 'menu' ? 'px-3 pb-2 text-xs leading-5 text-emergency-700' : 'mt-1 max-w-32 text-center text-[10px] leading-4 text-emergency-700'}>
+          {t('mode.switchFailed')}
+        </p>
+      )}
+    </div>
+  );
+}
