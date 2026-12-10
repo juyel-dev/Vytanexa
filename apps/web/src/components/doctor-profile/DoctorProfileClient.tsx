@@ -141,7 +141,7 @@ export function DoctorProfileClient({
             <span className="text-[16px] font-bold text-white">{doctor.rating_avg}</span>
             <button
               onClick={() => setActiveTab('reviews')}
-              className="text-[13px] text-white/80 underline"
+              className="inline-flex min-h-11 items-center px-1 text-[13px] text-white/80 underline"
             >
               {t('seeReviewsCount', { count: doctor.rating_count })}
             </button>
@@ -163,7 +163,7 @@ export function DoctorProfileClient({
             {t('experience', { years: doctor.experience_years })}
           </span>
         </div>
-        <Link href="/verification" className="mt-2.5 inline-block text-[12px] text-white/80 underline underline-offset-2">
+        <Link href="/verification" className="mt-1 inline-flex min-h-11 items-center text-[12px] text-white/80 underline underline-offset-2">
           {t('verifiedInfoLink')}
         </Link>
       </div>
@@ -224,7 +224,7 @@ export function DoctorProfileClient({
       )}
 
       <p className="px-4 pb-28 pt-2 text-center text-[13px]">
-        <Link href={`/doctor/claim?doctor=${doctor.slug}`} className="text-brand-700 underline underline-offset-2" rel="nofollow">
+        <Link href={`/doctor/claim?doctor=${doctor.slug}`} className="inline-flex min-h-11 items-center px-3 text-brand-700 underline underline-offset-2" rel="nofollow">
           {tPortal('cta.isThisYou')}
         </Link>
       </p>

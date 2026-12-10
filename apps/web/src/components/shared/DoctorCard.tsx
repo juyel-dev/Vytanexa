@@ -64,7 +64,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
           PRO
         </span>
       )}
-      <div className="absolute right-3 top-3 z-dropdown">
+      <div className="absolute right-1.5 top-1.5 z-dropdown">
         <FavoriteToggle entityType="doctor" entityId={doctor.id} />
       </div>
       <div className="flex gap-3">
@@ -126,7 +126,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-life-50 text-life-600"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-life-50 text-life-600"
             >
               <WhatsAppIcon className="h-5 w-5" />
             </a>
@@ -134,7 +134,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
             <a
               href={`tel:${doctor.whatsapp_number}`}
               aria-label={tc('call')}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-600"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-600"
             >
               <Phone className="h-[18px] w-[18px]" />
             </a>
@@ -142,7 +142,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
         )}
         <Link
           href={`/doctors/${doctor.slug}`}
-          className="flex h-10 items-center justify-center rounded-full bg-brand-600 px-5 text-[13px] font-semibold text-white shadow-brand"
+          className="flex h-11 items-center justify-center rounded-full bg-brand-600 px-5 text-[13px] font-semibold text-white shadow-brand"
         >
           {tc('details')}
         </Link>

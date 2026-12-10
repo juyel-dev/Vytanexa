@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
@@ -27,9 +27,35 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
   const router = useRouter();
   const [editing, setEditing] = useState<Editing | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  // A successful save/delete is only shown as done once the refreshed list has arrived
+  // (router.refresh() is asynchronous), so the screen never contradicts what was just saved.
+  const [awaiting, setAwaiting] = useState<'saved' | 'deleted' | null>(null);
+  const busy = saving || awaiting !== null;
   const [errorKey, setErrorKey] = useState<EditErrorKey | null>(null);
   const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!awaiting) return;
+    // New props arrived: the list now reflects the server state.
+    setEditing(null);
+    setConfirmId(null);
+    setNote(t(awaiting === 'saved' ? 'chambers.saved' : 'chambers.deleted'));
+    setAwaiting(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chambers]);
+
+  // Safety net: if the refresh never delivers (offline), stop waiting instead of freezing the form.
+  useEffect(() => {
+    if (!awaiting) return;
+    const timer = setTimeout(() => {
+      setEditing(null);
+      setConfirmId(null);
+      setAwaiting(null);
+      setErrorKey('generic');
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [awaiting]);
 
   const areaLabel = (id: string) => areas.find((a) => a.id === id)?.label ?? '';
 
@@ -44,33 +70,32 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
       setErrorKey(invalid);
       return;
     }
-    setBusy(true);
+    setSaving(true);
     setErrorKey(null);
     const { error } = await createClient().rpc('doctor_save_chamber', {
       p_chamber_id: editing.id,
       p_data: chamberPayload(editing.draft) as unknown as Json,
     });
-    setBusy(false);
+    setSaving(false);
     if (error) {
       setErrorKey(editErrorKey(error.message));
       return;
     }
-    setEditing(null);
-    setNote(t('chambers.saved'));
+    setAwaiting('saved');
     router.refresh();
   };
 
   const remove = async (id: string) => {
-    setBusy(true);
+    setSaving(true);
     setErrorKey(null);
     const { error } = await createClient().rpc('doctor_delete_chamber', { p_chamber_id: id });
-    setBusy(false);
-    setConfirmId(null);
+    setSaving(false);
     if (error) {
+      setConfirmId(null);
       setErrorKey(editErrorKey(error.message));
       return;
     }
-    setNote(t('chambers.deleted'));
+    setAwaiting('deleted');
     router.refresh();
   };
 
