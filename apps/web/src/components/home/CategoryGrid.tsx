@@ -4,6 +4,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { getLocalizedField } from '@/lib/i18n';
 import { CategoryIcon } from '@/lib/category-icons';
 import { getT } from '@vytanexa/i18n/server';
+import { fetchVerifiedDoctorCounts } from '@/lib/queries/verified-doctor-counts';
 
 /**
  * Category / Specialty Grid — VYTANEXA-BLUEPRINT.md § S04 SEC-05
@@ -11,7 +12,7 @@ import { getT } from '@vytanexa/i18n/server';
  * read, is_active=true, deleted_at IS NULL — DATABASE-SCHEMA.md § 2.6)
  * plus a per-category doctor count via Supabase's embedded-resource
  * count syntax. Admin controls visibility (`is_visible_home`) and
- * order (`display_order`) — this section is empty-state-hidden
+ * order (`display_order`) — "See all" opens the full /specialties directory (#203) — this section is empty-state-hidden
  * entirely if no categories exist yet, per the section's own design
  * intent (S04: "Empty-data sections auto-hide").
  */
@@ -40,29 +41,18 @@ export async function CategoryGrid() {
     return null;
   }
 
-  // Doctor counts per category: fetched as a single lightweight query
-  // (one column, verified doctors only) and grouped client-side rather
-  // than a PostgREST embedded reverse-relationship count. The reverse
-  // embed (`doctors(count)` from the `categories` side) works fine at
-  // the database/PostgREST level, but supabase-js's generated types
-  // can't statically infer it here — `categories` carries no FK column
-  // itself, so its `Relationships` array doesn't describe the reverse
-  // link. This approach is simpler and fully type-safe; if the doctors
-  // table grows very large, this can later move to a dedicated counts
-  // view or RPC without changing this component's contract.
-  const { data: doctorRows } = await supabase
-    .from('doctors')
-    .select('category_id')
-    .eq('verification_status', 'verified');
-
-  const countByCategory = new Map<string, number>();
-  for (const row of doctorRows ?? []) {
-    countByCategory.set(row.category_id, (countByCategory.get(row.category_id) ?? 0) + 1);
+  // Same verified-doctor counting rule as the /specialties directory (shared helper).
+  // A failed count query only hides the badges; it must not take the section down.
+  let countByCategory = new Map<string, number>();
+  try {
+    countByCategory = await fetchVerifiedDoctorCounts(supabase);
+  } catch (e) {
+    console.error('CategoryGrid counts failed:', (e as Error).message);
   }
 
   return (
     <section className="px-4 py-3">
-      <SectionHeader title={t('heading')} href="/doctors" seeAll={tCommon('seeAll')} className="" />
+      <SectionHeader title={t('heading')} href="/specialties" seeAll={tCommon('seeAll')} className="" />
 
       <div className="grid grid-cols-3 gap-3">
         {categories.map((cat) => {

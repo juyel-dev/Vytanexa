@@ -34,6 +34,7 @@ import type search from '../../messages/bn/search.json';
 import type auth from '../../messages/bn/auth.json';
 import type symptoms from '../../messages/bn/symptoms.json';
 import type labTests from '../../messages/bn/labTests.json';
+import type specialties from '../../messages/bn/specialties.json';
 import type customPage from '../../messages/bn/customPage.json';
 import type footer from '../../messages/bn/footer.json';
 import type notifications from '../../messages/bn/notifications.json';
@@ -64,6 +65,7 @@ type Messages = {
   auth: typeof auth;
   symptoms: typeof symptoms;
   labTests: typeof labTests;
+  specialties: typeof specialties;
   customPage: typeof customPage;
   footer: typeof footer;
   notifications: typeof notifications;

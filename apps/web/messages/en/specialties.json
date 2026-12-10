@@ -1,0 +1,15 @@
+{
+  "pageTitle": "All specialties",
+  "searchLabel": "Search specialties",
+  "searchPlaceholder": "Search specialties",
+  "clearSearch": "Clear search",
+  "noDoctors": "No doctors yet",
+  "doctorCount": "{count, plural, one {# doctor} other {# doctors}}",
+  "resultsCount": "{count, plural, one {# specialty} other {# specialties}}",
+  "emptyTitle": "No specialties yet",
+  "emptyBody": "Specialties will appear here once they are added.",
+  "noMatchTitle": "No specialty matches \"{query}\"",
+  "noMatchBody": "Check the spelling or try a shorter word.",
+  "errorTitle": "Couldn't load specialties",
+  "errorBody": "Check your connection and try again."
+}
