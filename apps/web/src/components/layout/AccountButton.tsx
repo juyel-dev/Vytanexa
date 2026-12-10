@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { UserRound } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
