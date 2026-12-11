@@ -363,7 +363,8 @@
     "communityHint": "রোগীদের প্রশ্নের উত্তর দিন।",
     "settingsHint": "আপনার পেশাগত পছন্দ পরিচালনা করুন।",
     "unavailable": "এখন উপলভ্য নয়",
-    "patientRequests": "রোগীর অনুরোধ"
+    "patientRequests": "রোগীর অনুরোধ",
+    "moreMenu": "আরও"
   },
   "ref": {
     "myProfile": "আমার প্রোফাইল",
