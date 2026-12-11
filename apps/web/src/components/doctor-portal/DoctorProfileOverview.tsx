@@ -49,7 +49,6 @@ export function DoctorProfileOverview(p: Props) {
   const chamberRows = (activeRows.length ? activeRows : p.chambers).slice(0, 2);
   const publicHref = '/doctors/' + encodeURIComponent(p.slug);
 
-
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-5 pt-2">
       <OverviewHeader />
@@ -84,7 +83,6 @@ export function DoctorProfileOverview(p: Props) {
           <span className="flex items-center gap-1.5"><Eye className="h-5 w-5 text-dp-body" aria-hidden />{t('ref.profileViewsK', { views: compactNumber(p.views) })}</span>
         </div>
       </section>
-
 
       <section className={CARD + ' p-4'}>
         <div className="flex items-center justify-between gap-3">
