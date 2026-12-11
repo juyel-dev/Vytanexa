@@ -134,7 +134,8 @@ export function DoctorProfileOverview({
   const minimumFee = fees.length ? Math.min(...fees) : null;
   const maximumFee = fees.length ? Math.max(...fees) : null;
   const feeLabel = minimumFee === null ? t('profile.notAdded')
-    : minimumFee === maximumFee ? rupees(minimumFee) + ' ' + t('profile.perConsultation')
+    : maximumFee === null || minimumFee === maximumFee
+      ? rupees(minimumFee) + ' ' + t('profile.perConsultation')
       : rupees(minimumFee) + ' – ' + rupees(maximumFee);
 
   const dayLabels: Record<Day, string> = {
