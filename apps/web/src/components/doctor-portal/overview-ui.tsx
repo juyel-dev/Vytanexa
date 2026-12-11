@@ -71,14 +71,14 @@ export function OverviewHeader({ extra }: { extra?: React.ReactNode }) {
 
   return (
     <>
-      <header className="flex items-center justify-between gap-3 rounded-b-[26px] bg-gradient-to-r from-dp-tint via-white to-dp-wash px-1 pb-3 pt-2">
+      <header className="flex items-center justify-between gap-3 px-0 pb-1 pt-2">
         <Link href="/doctor" aria-label="Vytanexa" className="flex min-h-11 min-w-0 items-center gap-2">
           <Image src="/brand/vytanexa-symbol.svg" alt="" width={38} height={38} priority />
           <span className="text-[20px] font-extrabold tracking-tight text-dp-primary">Vytanexa</span>
         </Link>
         <div className="flex shrink-0 items-center gap-2.5">
           {extra}
-          <Link href="/doctor/notifications" aria-label={t('profile.notifications')} className="relative flex h-11 w-11 items-center justify-center rounded-full border border-dp-line bg-white text-dp-ink shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary">
+          <Link href="/doctor/notifications" aria-label={t('profile.notifications')} className="relative flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary">
             <Bell className="h-[22px] w-[22px]" aria-hidden />
             <NotificationBadge className="absolute right-0 top-0" />
           </Link>
@@ -88,7 +88,7 @@ export function OverviewHeader({ extra }: { extra?: React.ReactNode }) {
             aria-haspopup="dialog"
             aria-expanded={moreOpen}
             onClick={() => setMoreOpen(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-dp-line bg-white text-dp-ink shadow-sm transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
           >
             <Menu className="h-[22px] w-[22px]" strokeWidth={2} aria-hidden />
           </button>
