@@ -49,9 +49,6 @@ export function DoctorProfileOverview(p: Props) {
   const chamberRows = (activeRows.length ? activeRows : p.chambers).slice(0, 2);
   const publicHref = '/doctors/' + encodeURIComponent(p.slug);
 
-  const word = publicVisible ? t('ref.liveWord') : p.hidden ? t('ref.hiddenWord') : t('ref.pendingWord');
-  const sub = publicVisible ? t('ref.liveSub') : p.hidden ? t('ref.hiddenSub') : t('ref.pendingSub');
-  const live = publicVisible;
 
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-5 pt-2">
@@ -88,15 +85,6 @@ export function DoctorProfileOverview(p: Props) {
         </div>
       </section>
 
-      <section className={'flex items-center gap-3 rounded-2xl border p-4 ' + (live ? 'border-emerald-100 bg-gradient-to-r from-emerald-50 to-white' : 'border-dp-line bg-gradient-to-r from-dp-wash to-white')}>
-        <span className={'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ' + (live ? 'text-emerald-600' : 'text-dp-primary')}><ShieldCheck className="h-12 w-12" strokeWidth={1.6} aria-hidden /></span>
-        <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-[15px] text-dp-ink"><span aria-hidden className={'h-2.5 w-2.5 rounded-full ' + (live ? 'bg-emerald-600' : 'bg-slate-400')} />{t('ref.statusLabel')}</p>
-          <p className="text-[22px] font-extrabold leading-7 text-dp-ink">{t('ref.liveLead')} <span className={live ? 'text-emerald-600' : 'text-dp-primary'}>{word}</span></p>
-          <p className="text-[14px] leading-5 text-dp-body">{sub}</p>
-        </div>
-        <span className={'shrink-0 rounded-full px-3 py-2 text-[14px] font-semibold ' + (live ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700')}>{live ? t('ref.active') : t('ref.notLive')}</span>
-      </section>
 
       <section className={CARD + ' p-4'}>
         <div className="flex items-center justify-between gap-3">
