@@ -150,12 +150,7 @@ export function DoctorProfileOverview(p: Props) {
       </section>
 
       <section className="space-y-3">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700">
-            <Stethoscope className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden />
-          </span>
-          <h2 className="text-[18px] font-semibold tracking-tight text-neutral-950">{t('ref.profInfo')}</h2>
-        </div>
+        <h2 className="text-[18px] font-semibold tracking-tight text-neutral-950">{t('ref.profInfo')}</h2>
         <div className={CARD}>
           <Row Icon={Stethoscope} label={t('ref.speciality')} value={p.specialty || t('ref.notAdded')} href="/doctor/profile/edit" />
           <Row Icon={Languages} label={t('ref.languages')} value={p.languages.length ? p.languages.join(', ') : t('ref.notAdded')} href="/doctor/profile/edit" />
