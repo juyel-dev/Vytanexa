@@ -363,7 +363,8 @@
     "communityHint": "Answer questions from patients.",
     "settingsHint": "Manage your professional preferences.",
     "unavailable": "Unavailable",
-    "patientRequests": "Patient requests"
+    "patientRequests": "Patient requests",
+    "moreMenu": "More"
   },
   "ref": {
     "myProfile": "My Profile",

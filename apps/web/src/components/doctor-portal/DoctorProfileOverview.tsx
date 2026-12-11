@@ -55,7 +55,7 @@ export function DoctorProfileOverview(p: Props) {
 
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-5 pt-2">
-      <OverviewHeader photoUrl={p.photoUrl} name={p.name} online />
+      <OverviewHeader />
 
       <section>
         <h1 className="text-[30px] font-extrabold leading-9 tracking-tight text-dp-ink">{t('ref.myProfile')}</h1>

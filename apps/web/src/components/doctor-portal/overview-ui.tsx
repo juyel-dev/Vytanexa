@@ -3,10 +3,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { BadgeCheck, Bell, Building2, CheckCircle2, Clock3, Eye, MapPin, Phone, Share2, Star, Users, ChevronRight } from 'lucide-react';
+import { BadgeCheck, Bell, Building2, CheckCircle2, Clock3, Eye, MapPin, Phone, Share2, Star, Users, ChevronRight, Menu, Home, MessageSquareText, Pencil } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { NotificationBadge } from '@/components/notifications/NotificationBadge';
-import { UserAvatar } from '@/components/shared/UserAvatar';
+import { BottomSheet } from '@/components/ui/BottomSheet';
+import { BackToUserModeButton } from '@/components/doctor-portal/BackToUserModeButton';
 import type { ChamberEditData, Day } from '@/lib/doctor-edit';
 
 /** Shared building blocks for Doctor Home and Doctor Profile so the two screens cannot drift apart. */
@@ -56,27 +57,66 @@ export function useDayLabels(): Record<Day, string> {
   return { mon: t('days.mon'), tue: t('days.tue'), wed: t('days.wed'), thu: t('days.thu'), fri: t('days.fri'), sat: t('days.sat'), sun: t('days.sun') };
 }
 
-/** Logo on the left; notifications and the doctor's avatar on the right. */
-export function OverviewHeader({ photoUrl, name, extra, online = false }: { photoUrl: string | null; name: string; extra?: React.ReactNode; online?: boolean }) {
+/** Doctor Profile header: notifications plus a hamburger More menu. */
+export function OverviewHeader({ extra }: { extra?: React.ReactNode }) {
   const t = useT('doctorPortal');
+  const [moreOpen, setMoreOpen] = useState(false);
+  const menuItems = [
+    { href: '/doctor', label: t('nav.home'), Icon: Home },
+    { href: '/doctor/requests', label: t('nav.requests'), Icon: MessageSquareText },
+    { href: '/doctor/chambers', label: t('profile.manageChambers'), Icon: Building2 },
+    { href: '/doctor/profile/edit', label: t('profile.edit'), Icon: Pencil },
+    { href: '/doctor/notifications', label: t('profile.notifications'), Icon: Bell },
+  ];
+
   return (
-    <header className="flex items-center justify-between gap-3 rounded-b-[26px] bg-gradient-to-r from-dp-tint via-white to-dp-wash px-1 pb-3 pt-2">
-      <Link href="/doctor" aria-label="Vytanexa" className="flex min-h-11 min-w-0 items-center gap-2">
-        <Image src="/brand/vytanexa-symbol.svg" alt="" width={38} height={38} priority />
-        <span className="text-[20px] font-extrabold tracking-tight text-dp-primary">Vytanexa</span>
-      </Link>
-      <div className="flex shrink-0 items-center gap-2.5">
-        {extra}
-        <Link href="/doctor/notifications" aria-label={t('profile.notifications')} className="relative flex h-11 w-11 items-center justify-center rounded-full border border-dp-line bg-white text-dp-ink shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary">
-          <Bell className="h-[22px] w-[22px]" aria-hidden />
-          <NotificationBadge className="absolute right-0 top-0" />
+    <>
+      <header className="flex items-center justify-between gap-3 rounded-b-[26px] bg-gradient-to-r from-dp-tint via-white to-dp-wash px-1 pb-3 pt-2">
+        <Link href="/doctor" aria-label="Vytanexa" className="flex min-h-11 min-w-0 items-center gap-2">
+          <Image src="/brand/vytanexa-symbol.svg" alt="" width={38} height={38} priority />
+          <span className="text-[20px] font-extrabold tracking-tight text-dp-primary">Vytanexa</span>
         </Link>
-        <span className="relative">
-          <UserAvatar src={photoUrl} name={name} className="h-12 w-12 text-[15px] ring-2 ring-white shadow-sm" />
-          {online && <span aria-hidden className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500" />}
-        </span>
-      </div>
-    </header>
+        <div className="flex shrink-0 items-center gap-2.5">
+          {extra}
+          <Link href="/doctor/notifications" aria-label={t('profile.notifications')} className="relative flex h-11 w-11 items-center justify-center rounded-full border border-dp-line bg-white text-dp-ink shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary">
+            <Bell className="h-[22px] w-[22px]" aria-hidden />
+            <NotificationBadge className="absolute right-0 top-0" />
+          </Link>
+          <button
+            type="button"
+            aria-label={t('profile.moreMenu')}
+            aria-haspopup="dialog"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen(true)}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-dp-line bg-white text-dp-ink shadow-sm transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
+          >
+            <Menu className="h-[22px] w-[22px]" strokeWidth={2} aria-hidden />
+          </button>
+        </div>
+      </header>
+
+      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title={t('profile.moreMenu')}>
+        <div className="divide-y divide-dp-line overflow-hidden rounded-2xl border border-dp-line bg-white">
+          {menuItems.map(({ href, label, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setMoreOpen(false)}
+              className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-primary"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-dp-wash text-dp-primary">
+                <Icon className="h-[19px] w-[19px]" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold text-dp-ink">{label}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-dp-muted" aria-hidden />
+            </Link>
+          ))}
+        </div>
+        <div className="mt-4 rounded-2xl bg-dp-ink px-4 py-4">
+          <BackToUserModeButton />
+        </div>
+      </BottomSheet>
+    </>
   );
 }
 

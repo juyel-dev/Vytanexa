@@ -363,7 +363,8 @@
     "communityHint": "मरीज़ों के सवालों के जवाब दें।",
     "settingsHint": "अपनी पेशेवर प्राथमिकताएँ प्रबंधित करें।",
     "unavailable": "अभी उपलब्ध नहीं",
-    "patientRequests": "मरीज़ों के अनुरोध"
+    "patientRequests": "मरीज़ों के अनुरोध",
+    "moreMenu": "और"
   },
   "ref": {
     "myProfile": "मेरी प्रोफ़ाइल",
