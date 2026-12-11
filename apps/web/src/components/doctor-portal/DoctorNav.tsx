@@ -2,16 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ClipboardList, LayoutDashboard, MapPin, UserRound, type LucideIcon } from 'lucide-react';
+import { Building2, House, MessageSquareText, UserRound, type LucideIcon } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { isDoctorTabActive } from '@/lib/doctor-mode';
 
 type Tab = { href: string; key: 'home' | 'requests' | 'chambers' | 'profile'; icon: LucideIcon };
 
 const TABS: Tab[] = [
-  { href: '/doctor', key: 'home', icon: LayoutDashboard },
-  { href: '/doctor/requests', key: 'requests', icon: ClipboardList },
-  { href: '/doctor/chambers', key: 'chambers', icon: MapPin },
+  { href: '/doctor', key: 'home', icon: House },
+  { href: '/doctor/requests', key: 'requests', icon: MessageSquareText },
+  { href: '/doctor/chambers', key: 'chambers', icon: Building2 },
   { href: '/doctor/profile', key: 'profile', icon: UserRound },
 ];
 
@@ -37,12 +37,11 @@ export function DoctorNav() {
             key={key}
             href={href}
             aria-current={active ? 'page' : undefined}
-            className="flex flex-1 flex-col items-center justify-center gap-0.5 transition-transform duration-100 active:scale-90"
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 pt-1 transition-transform duration-100 active:scale-90"
           >
-            <span className={'flex h-8 w-14 items-center justify-center rounded-full ' + (active ? 'bg-brand-50' : '')}>
-              <Icon className={'h-6 w-6 ' + (active ? 'text-brand-600' : 'text-neutral-400')} aria-hidden />
-            </span>
-            <span className={'text-[11px] font-semibold ' + (active ? 'text-brand-600' : 'text-neutral-500')}>{label}</span>
+            <Icon className={'h-7 w-7 ' + (active ? 'text-dp-action' : 'text-dp-muted')} strokeWidth={active ? 2.4 : 1.8} aria-hidden />
+            <span className={'text-[13px] ' + (active ? 'font-semibold text-dp-action' : 'text-dp-muted')}>{label}</span>
+            <span aria-hidden className={'mt-0.5 h-[3px] w-14 rounded-full ' + (active ? 'bg-dp-action' : 'bg-transparent')} />
           </Link>
         );
       })}
