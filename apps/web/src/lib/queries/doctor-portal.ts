@@ -73,3 +73,16 @@ export async function getMyDoctorLeads(supabase: Client, doctorId: string): Prom
   if (error) throw new Error('getMyDoctorLeads failed: ' + error.message);
   return (data ?? []) as DoctorLead[];
 }
+
+/** One of the signed-in doctor's own requests (RLS and the doctor filter both apply). Spam is never returned. */
+export async function getMyDoctorLead(supabase: Client, doctorId: string, leadId: string): Promise<DoctorLead | null> {
+  const { data, error } = await supabase
+    .from('leads')
+    .select('id, chamber_id, patient_name, patient_phone, preferred_time, message, status, created_at')
+    .eq('id', leadId)
+    .eq('doctor_id', doctorId)
+    .neq('status', 'spam')
+    .maybeSingle();
+  if (error) throw new Error('getMyDoctorLead failed: ' + error.message);
+  return (data ?? null) as DoctorLead | null;
+}
