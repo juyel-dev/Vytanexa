@@ -51,7 +51,10 @@
       "failed": "Could not change visibility"
     },
     "editProfile": "Edit profile",
-    "manageChambers": "Manage chambers"
+    "manageChambers": "Manage chambers",
+    "completeTitle": "Your profile is 100% complete",
+    "completeBody": "Your profile is fully set up.",
+    "callChamber": "Call {name}"
   },
   "join": {
     "title": "Take over your profile",
@@ -359,6 +362,7 @@
     "insightsHint": "See profile views and engagement trends.",
     "communityHint": "Answer questions from patients.",
     "settingsHint": "Manage your professional preferences.",
-    "unavailable": "Unavailable"
+    "unavailable": "Unavailable",
+    "patientRequests": "Patient requests"
   }
 }
