@@ -88,7 +88,7 @@ export function OverviewHeader({ extra }: { extra?: React.ReactNode }) {
             aria-haspopup="dialog"
             aria-expanded={moreOpen}
             onClick={() => setMoreOpen(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:bg-neutral-50 transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
           >
             <Menu className="h-[22px] w-[22px]" strokeWidth={2} aria-hidden />
           </button>
@@ -161,7 +161,7 @@ export function ShareButton({ slug, name, enabled }: { slug: string; name: strin
         disabled={!enabled || busy}
         aria-label={t('profile.share')}
         title={enabled ? t('profile.share') : t('profile.publicUnavailable')}
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary disabled:cursor-not-allowed disabled:opacity-45"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-dp-line bg-white text-dp-ink shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary disabled:cursor-not-allowed disabled:opacity-45"
       >
         <Share2 className="h-5 w-5" aria-hidden />
       </button>
