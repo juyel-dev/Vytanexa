@@ -419,5 +419,29 @@
     "noBio": "Add a short introduction about yourself",
     "soon": "Coming soon",
     "profileNav": "Profile"
+  },
+  "dash": {
+    "waitingLabel": "Waiting for your call",
+    "newOne": "new patient request",
+    "newMany": "new patient requests",
+    "oldest": "Oldest arrived {time}",
+    "open": "Open requests",
+    "patientsWaiting": "Patients are waiting to hear from you.",
+    "caughtUpTitle": "You are all caught up",
+    "caughtUpBody": "New patient requests will appear here and in your notifications.",
+    "statViews": "Profile views",
+    "statRating": "Rating",
+    "statRequests": "All requests",
+    "ratingNone": "No reviews yet",
+    "attentionTitle": "Needs your attention",
+    "attHiddenTitle": "Your profile is hidden",
+    "attHiddenSub": "Patients cannot find you until you show it again",
+    "attPendingTitle": "Your profile is under review",
+    "attPendingSub": "It goes live once our team approves it",
+    "attRejectedTitle": "Your profile was not approved",
+    "attRejectedSub": "Fix your details and we will review again",
+    "attCompleteTitle": "Profile is {percent}% complete",
+    "attNoChamberTitle": "Add your first chamber",
+    "attNoChamberSub": "Patients need to know where to find you"
   }
 }

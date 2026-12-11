@@ -7,7 +7,7 @@ import { PendingListing } from '@/components/doctor-portal/PendingListing';
 import { DashboardHome } from '@/components/doctor-portal/DashboardHome';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
-import { getMyDoctorHome, getMyOpenClaim, getMyOpenListing } from '@/lib/queries/doctor-portal';
+import { getDoctorHomeStats, getMyDoctorHome, getMyOpenClaim, getMyOpenListing } from '@/lib/queries/doctor-portal';
 import { getLocalizedField } from '@/lib/i18n';
 import { profileCompleteness } from '@/lib/doctor-portal';
 import { getT } from '@vytanexa/i18n/server';
@@ -42,8 +42,12 @@ export default async function DoctorDashboardPage() {
       chamber_count: home.chamber_count,
     });
 
+    const publicVisible = home.verification_status === 'verified' && !home.hidden_by_doctor;
+    const stats = await getDoctorHomeStats(supabase, home.doctor_id, publicVisible);
+
     return (
       <DashboardHome
+        stats={stats}
         name={getLocalizedField(home.name_translations) || t('title')}
         slug={home.slug}
         status={home.verification_status}

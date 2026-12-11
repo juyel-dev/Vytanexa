@@ -2,13 +2,15 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { Bell, Eye, MapPin } from 'lucide-react';
-import { NotificationBadge } from '@/components/notifications/NotificationBadge';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, ChevronRight, Clock3, EyeOff, MapPin, UserRound, type LucideIcon } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
+import { useResolvedLocale } from '@/lib/i18n-client';
 import { Notice } from '@/components/auth/ui';
 import { COMPLETENESS_KEYS } from '@/lib/doctor-portal';
+import type { DoctorHomeStats } from '@/lib/queries/doctor-portal';
+import { CARD, OverviewHeader, compactNumber } from '@/components/doctor-portal/overview-ui';
 
 type Props = {
   name: string;
@@ -20,21 +22,33 @@ type Props = {
   chambers: number;
   percent: number;
   missing: string[];
+  stats: DoctorHomeStats;
 };
 
-const STATUS_STYLE: Record<string, string> = {
-  verified: 'bg-life-50 text-life-700',
-  pending: 'bg-amber-50 text-amber-700',
-  rejected: 'bg-emergency-50 text-emergency-700',
-  suspended: 'bg-neutral-100 text-neutral-700',
-};
+type Attention = { key: string; Icon: LucideIcon; tone: string; title: string; sub: string; href: string };
 
-export function DashboardHome({ name, slug, status, hidden, registrationUnverified, views, chambers, percent, missing }: Props) {
+/** "42 minutes ago" in the viewer's language. Computed after mount so server and client markup match. */
+function relativeAgo(iso: string, locale: string): string {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  if (minutes < 60) return rtf.format(-minutes, 'minute');
+  if (minutes < 1440) return rtf.format(-Math.round(minutes / 60), 'hour');
+  return rtf.format(-Math.round(minutes / 1440), 'day');
+}
+
+export function DashboardHome({ name, slug, status, hidden, views, chambers, percent, missing, stats }: Props) {
   const t = useT('doctorPortal');
+  const locale = useResolvedLocale();
+  const dateLocale = locale === 'bn' ? 'bn-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN';
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [oldestAgo, setOldestAgo] = useState<string | null>(null);
+
+  useEffect(() => {
+    setOldestAgo(stats.oldestNewAt ? relativeAgo(stats.oldestNewAt, dateLocale) : null);
+  }, [stats.oldestNewAt, dateLocale]);
 
   const setHidden = async (next: boolean) => {
     setBusy(true);
@@ -50,83 +64,106 @@ export function DashboardHome({ name, slug, status, hidden, registrationUnverifi
   };
 
   const publicVisible = status === 'verified' && !hidden;
+  const firstMissing = COMPLETENESS_KEYS.find((k) => missing.includes(k));
+
+  const attention: Attention[] = [];
+  if (hidden) attention.push({ key: 'hidden', Icon: EyeOff, tone: 'bg-neutral-100 text-neutral-700', title: t('dash.attHiddenTitle'), sub: t('dash.attHiddenSub'), href: '/doctor/profile' });
+  if (status === 'pending') attention.push({ key: 'pending', Icon: Clock3, tone: 'bg-amber-50 text-amber-700', title: t('dash.attPendingTitle'), sub: t('dash.attPendingSub'), href: '/doctor/profile' });
+  if (status === 'rejected') attention.push({ key: 'rejected', Icon: AlertTriangle, tone: 'bg-rose-50 text-rose-700', title: t('dash.attRejectedTitle'), sub: t('dash.attRejectedSub'), href: '/doctor/profile/edit' });
+  if (chambers === 0) attention.push({ key: 'chamber', Icon: MapPin, tone: 'bg-brand-50 text-dp-primary', title: t('dash.attNoChamberTitle'), sub: t('dash.attNoChamberSub'), href: '/doctor/chambers' });
+  if (percent < 100 && firstMissing && !(chambers === 0 && firstMissing === 'chamber')) {
+    attention.push({ key: 'complete', Icon: UserRound, tone: 'bg-emerald-50 text-emerald-700', title: t('dash.attCompleteTitle', { percent }), sub: t(`home.missing.${firstMissing}`), href: '/doctor/profile/edit' });
+  }
+
+  const rating = stats.ratingCount > 0 && stats.ratingAvg !== null ? stats.ratingAvg.toFixed(1) : '—';
 
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 py-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-[20px] font-bold text-neutral-900">{t('home.greeting', { name })}</h1>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <span className={`rounded-full px-3 py-1 text-[12px] font-semibold ${STATUS_STYLE[status] ?? STATUS_STYLE.pending}`}>
-              {status === 'verified' && registrationUnverified ? t('home.status.registrationReview') : t(`home.status.${status}`)}
-            </span>
-            {hidden && (
-              <span className="rounded-full bg-neutral-100 px-3 py-1 text-[12px] font-semibold text-neutral-700">
-                {t('home.status.hidden')}
-              </span>
-            )}
-          </div>
-        </div>
-        <Link
-          href="/doctor/notifications"
-          aria-label={t('nav.notifications')}
-          title={t('nav.notifications')}
-          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-600 active:bg-neutral-50"
-        >
-          <Bell className="h-5 w-5" aria-hidden />
-          <NotificationBadge className="absolute right-0.5 top-0.5" />
-        </Link>
-      </div>
+    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-6 px-4 pb-8 pt-1 sm:px-5">
+      <OverviewHeader />
 
-      <section className="rounded-2xl border border-neutral-200 bg-white p-4">
-        <p className="text-[14px] font-semibold text-neutral-900">{t('home.completeness', { percent })}</p>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-neutral-100" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full rounded-full bg-brand-600" style={{ width: `${percent}%` }} />
-        </div>
-        {missing.length > 0 && (
-          <div className="mt-3">
-            <p className="text-[13px] font-semibold text-neutral-700">{t('home.missingTitle')}</p>
-            <ul className="mt-1 list-disc pl-5 text-[13px] text-neutral-600">
-              {COMPLETENESS_KEYS.filter((k) => missing.includes(k)).map((k) => (
-                <li key={k}>{t(`home.missing.${k}`)}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+      <section className="space-y-1">
+        <h1 className="text-[28px] font-semibold leading-8 tracking-[-0.035em] text-neutral-950">{t('home.greeting', { name })}</h1>
       </section>
 
-      <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-neutral-200 bg-white p-4">
-          <Eye className="h-5 w-5 text-brand-600" aria-hidden />
-          <p className="mt-2 text-[22px] font-bold text-neutral-900">{views}</p>
-          <p className="text-[12px] text-neutral-500">{t('home.views')}</p>
+      {stats.newCount > 0 ? (
+        <section className="rounded-[28px] border border-neutral-200/80 bg-white p-5 shadow-[0_4px_24px_rgba(15,23,42,0.045)]">
+          <p className="text-[13px] font-semibold text-neutral-600">{t('dash.waitingLabel')}</p>
+          <div className="mt-2 flex items-center gap-4">
+            <span className="text-[64px] font-extrabold leading-[64px] tracking-[-0.04em] tabular-nums text-neutral-950">{stats.newCount}</span>
+            <div className="min-w-0">
+              <p className="text-[16px] font-semibold leading-[22px] text-neutral-900">{stats.newCount === 1 ? t('dash.newOne') : t('dash.newMany')}</p>
+              {oldestAgo && <p className="mt-0.5 text-[13px] leading-[18px] text-neutral-600">{t('dash.oldest', { time: oldestAgo })}</p>}
+            </div>
+          </div>
+          <Link
+            href="/doctor/requests"
+            className="mt-4 flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-dp-action text-[15px] font-semibold text-white transition-colors hover:bg-dp-action-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary focus-visible:ring-offset-2"
+          >
+            {t('dash.open')} <ChevronRight className="h-[18px] w-[18px]" aria-hidden />
+          </Link>
+          <p className="mt-3 text-[12px] leading-[17px] text-neutral-600">{t('dash.patientsWaiting')}</p>
+        </section>
+      ) : (
+        <section className="rounded-[28px] border border-neutral-200/80 bg-white p-5">
+          <p className="text-[16px] font-semibold text-neutral-900">{t('dash.caughtUpTitle')}</p>
+          <p className="mt-1 text-[13px] leading-5 text-neutral-600">{t('dash.caughtUpBody')}</p>
+          <Link href="/doctor/requests" className="mt-3 inline-flex min-h-11 items-center text-[14px] font-semibold text-dp-primary">
+            {t('dash.open')} →
+          </Link>
+        </section>
+      )}
+
+      <section className="grid grid-cols-3 gap-2.5" aria-label={t('dash.statViews')}>
+        <div className={CARD + ' p-3'}>
+          <p className="text-[22px] font-semibold leading-7 tabular-nums text-neutral-950">{compactNumber(views)}</p>
+          <p className="mt-0.5 text-[11px] font-semibold leading-[15px] text-neutral-600">{t('dash.statViews')}</p>
         </div>
-        <div className="rounded-2xl border border-neutral-200 bg-white p-4">
-          <MapPin className="h-5 w-5 text-brand-600" aria-hidden />
-          <p className="mt-2 text-[22px] font-bold text-neutral-900">{chambers}</p>
-          <p className="text-[12px] text-neutral-500">{t('home.chambers')}</p>
+        <div className={CARD + ' p-3'}>
+          <p className="text-[22px] font-semibold leading-7 tabular-nums text-neutral-950">{rating}</p>
+          <p className="mt-0.5 text-[11px] font-semibold leading-[15px] text-neutral-600">
+            {stats.ratingCount > 0 ? `${t('dash.statRating')} · ${stats.ratingCount}` : t('dash.ratingNone')}
+          </p>
+        </div>
+        <div className={CARD + ' p-3'}>
+          <p className="text-[22px] font-semibold leading-7 tabular-nums text-neutral-950">{stats.totalRequests}</p>
+          <p className="mt-0.5 text-[11px] font-semibold leading-[15px] text-neutral-600">{t('dash.statRequests')}</p>
         </div>
       </section>
+
+      {attention.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-[18px] font-semibold tracking-tight text-neutral-950">{t('dash.attentionTitle')}</h2>
+          <div className={CARD + ' divide-y divide-neutral-100 overflow-hidden'}>
+            {attention.map(({ key, Icon, tone, title, sub, href }) => (
+              <Link
+                key={key}
+                href={href}
+                className="flex min-h-[68px] items-center gap-3 px-4 py-3 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-primary"
+              >
+                <span className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-full ' + tone}>
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-semibold leading-5 text-neutral-900">{title}</span>
+                  <span className="block text-[12px] leading-[17px] text-neutral-600">{sub}</span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {publicVisible && (
         <Link
           href={`/doctors/${slug}`}
-          className="flex h-12 items-center justify-center rounded-lg border border-neutral-200 bg-white text-[15px] font-semibold text-neutral-800 active:bg-neutral-50"
+          className="flex h-12 items-center justify-center rounded-2xl border border-neutral-200 bg-white text-[15px] font-semibold text-neutral-800 transition-colors hover:bg-neutral-50"
         >
           {t('home.viewPublic')}
         </Link>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <Link href="/doctor/profile/edit" className="flex h-12 items-center justify-center rounded-lg bg-brand-600 text-[15px] font-semibold text-white active:scale-[0.99]">
-          {t('home.editProfile')}
-        </Link>
-        <Link href="/doctor/chambers" className="flex h-12 items-center justify-center rounded-lg bg-brand-600 text-[15px] font-semibold text-white active:scale-[0.99]">
-          {t('home.manageChambers')}
-        </Link>
-      </div>
-
-      <section className="rounded-2xl border border-neutral-200 bg-white p-4">
+      <section className={CARD + ' p-4'}>
         <p className="text-[14px] font-semibold text-neutral-900">{t('home.visibility.title')}</p>
         <p className="mt-1 text-[13px] text-neutral-600">{hidden ? t('home.visibility.hiddenBody') : t('home.visibility.visibleBody')}</p>
         {failed && (
@@ -139,7 +176,7 @@ export function DashboardHome({ name, slug, status, hidden, registrationUnverifi
             type="button"
             disabled={busy}
             onClick={() => setHidden(false)}
-            className="mt-3 flex h-12 w-full items-center justify-center rounded-lg bg-brand-600 text-[15px] font-semibold text-white disabled:opacity-40"
+            className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl bg-dp-action text-[15px] font-semibold text-white disabled:opacity-40"
           >
             {t('home.visibility.show')}
           </button>
@@ -148,34 +185,20 @@ export function DashboardHome({ name, slug, status, hidden, registrationUnverifi
             <p className="text-[14px] font-semibold text-neutral-900">{t('home.visibility.hideConfirmTitle')}</p>
             <p className="mt-1 text-[13px] text-neutral-600">{t('home.visibility.hideConfirmBody')}</p>
             <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setHidden(true)}
-                className="h-11 flex-1 rounded-lg bg-emergency-600 text-[14px] font-semibold text-white disabled:opacity-40"
-              >
+              <button type="button" disabled={busy} onClick={() => setHidden(true)} className="h-11 flex-1 rounded-xl bg-emergency-600 text-[14px] font-semibold text-white disabled:opacity-40">
                 {t('home.visibility.confirmHide')}
               </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setConfirming(false)}
-                className="h-11 flex-1 rounded-lg border border-neutral-300 bg-white text-[14px] font-semibold text-neutral-800"
-              >
+              <button type="button" disabled={busy} onClick={() => setConfirming(false)} className="h-11 flex-1 rounded-xl border border-neutral-300 bg-white text-[14px] font-semibold text-neutral-800">
                 {t('home.visibility.cancel')}
               </button>
             </div>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => setConfirming(true)}
-            className="mt-3 flex h-12 w-full items-center justify-center rounded-lg border border-neutral-300 bg-white text-[15px] font-semibold text-neutral-800 active:bg-neutral-50"
-          >
+          <button type="button" onClick={() => setConfirming(true)} className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border border-neutral-300 bg-white text-[15px] font-semibold text-neutral-800 active:bg-neutral-50">
             {t('home.visibility.hide')}
           </button>
         )}
       </section>
-    </div>
+    </main>
   );
 }
