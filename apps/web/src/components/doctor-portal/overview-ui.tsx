@@ -57,7 +57,7 @@ export function useDayLabels(): Record<Day, string> {
 }
 
 /** Logo on the left; notifications and the doctor's avatar on the right. */
-export function OverviewHeader({ photoUrl, name, extra }: { photoUrl: string | null; name: string; extra?: React.ReactNode }) {
+export function OverviewHeader({ photoUrl, name, extra, online = false }: { photoUrl: string | null; name: string; extra?: React.ReactNode; online?: boolean }) {
   const t = useT('doctorPortal');
   return (
     <header className="flex items-center justify-between gap-3 rounded-b-[26px] bg-gradient-to-r from-dp-tint via-white to-dp-wash px-1 pb-3 pt-2">
@@ -71,7 +71,10 @@ export function OverviewHeader({ photoUrl, name, extra }: { photoUrl: string | n
           <Bell className="h-[22px] w-[22px]" aria-hidden />
           <NotificationBadge className="absolute right-0 top-0" />
         </Link>
-        <UserAvatar src={photoUrl} name={name} className="h-10 w-10 text-[14px] ring-2 ring-white shadow-sm" />
+        <span className="relative">
+          <UserAvatar src={photoUrl} name={name} className="h-12 w-12 text-[15px] ring-2 ring-white shadow-sm" />
+          {online && <span aria-hidden className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500" />}
+        </span>
       </div>
     </header>
   );
@@ -212,6 +215,69 @@ export function ChamberCard({ chamber, callable = false }: { chamber: ChamberEdi
           aria-label={t('home.callChamber', { name: chamber.chamber_name })}
           className="flex h-12 w-12 shrink-0 items-center justify-center self-center rounded-full bg-dp-tint text-dp-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary active:bg-dp-line"
         >
+          <Phone className="h-5 w-5" aria-hidden />
+        </a>
+      )}
+    </div>
+  );
+}
+
+/* ───────── helpers used by the reference-matched screens ───────── */
+
+/** 1200 → "1.2K", 12500 → "12.5K", 999 → "999". */
+export function compactNumber(n: number): string {
+  if (n < 1000) return String(n);
+  const k = n / 1000;
+  return (k >= 100 || Number.isInteger(k) ? Math.round(k) : Math.round(k * 10) / 10) + 'K';
+}
+
+/** "Mon – Sat, 9:00 AM – 7:00 PM": consecutive days with the same hours are merged. */
+export function groupedSchedule(schedule: ChamberEditData['schedule'], labels: Record<Day, string>): string | null {
+  if (!schedule?.length) return null;
+  const order: Day[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const sorted = [...schedule].sort((a, b) => order.indexOf(a.day) - order.indexOf(b.day));
+  const groups: { from: Day; to: Day; open: string; close: string }[] = [];
+  for (const s of sorted) {
+    const last = groups[groups.length - 1];
+    if (last && last.open === s.open && last.close === s.close && order.indexOf(last.to) + 1 === order.indexOf(s.day)) last.to = s.day;
+    else groups.push({ from: s.day, to: s.day, open: s.open, close: s.close });
+  }
+  return groups
+    .map((g) => (g.from === g.to ? labels[g.from] : labels[g.from] + ' – ' + labels[g.to]) + ', ' + formatTime(g.open) + ' – ' + formatTime(g.close))
+    .join(' · ');
+}
+
+/** "Dr." in teal, rest in navy, as in the reference. */
+export function DrName({ name }: { name: string }) {
+  const m = /^(Dr\.?)\s+(.*)$/i.exec(name.trim());
+  if (!m) return <>{name}</>;
+  return <><span className="text-[#0E7C86]">{m[1]}</span> {m[2]}</>;
+}
+
+/** Chamber card exactly as drawn: thumbnail, name + Active pill, address, hours, then chevron or call button. */
+export function ChamberRow({ chamber, variant }: { chamber: ChamberEditData; variant: 'chevron' | 'call' }) {
+  const t = useT('doctorPortal');
+  const labels = useDayLabels();
+  const hours = groupedSchedule(chamber.schedule, labels);
+  const phone = chamber.phone?.replace(/[^\d+]/g, '') || null;
+  return (
+    <div className="flex items-center gap-3 px-3 py-3">
+      <Link href="/doctor/chambers" className="flex min-w-0 flex-1 items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary">
+        <span className="flex h-[74px] w-[84px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-dp-tint to-dp-wash text-dp-primary">
+          <Building2 className="h-9 w-9" strokeWidth={1.6} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="text-[16px] font-bold leading-5 text-dp-ink">{chamber.chamber_name}</span>
+            <span className={'rounded-full px-2.5 py-0.5 text-[12px] font-semibold ' + (chamber.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700')}>{chamber.is_active ? t('ref.active') : t('profile.inactive')}</span>
+          </span>
+          <span className="mt-1 flex items-center gap-1.5 text-[13px] text-dp-body"><MapPin className="h-4 w-4 shrink-0" aria-hidden /><span className="truncate">{chamber.address_line}</span></span>
+          <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-dp-body"><Clock3 className="h-4 w-4 shrink-0" aria-hidden /><span className="truncate">{hours || t('ref.noTiming')}</span></span>
+        </span>
+        {variant === 'chevron' && <ChevronRight className="h-5 w-5 shrink-0 text-dp-primary" aria-hidden />}
+      </Link>
+      {variant === 'call' && phone && (
+        <a href={'tel:' + phone} aria-label={t('ref.call', { name: chamber.chamber_name })} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-dp-tint text-dp-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary active:bg-dp-line">
           <Phone className="h-5 w-5" aria-hidden />
         </a>
       )}
