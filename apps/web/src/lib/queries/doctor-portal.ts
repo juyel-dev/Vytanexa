@@ -73,3 +73,42 @@ export async function getMyDoctorLeads(supabase: Client, doctorId: string): Prom
   if (error) throw new Error('getMyDoctorLeads failed: ' + error.message);
   return (data ?? []) as DoctorLead[];
 }
+
+export type DoctorHomeStats = {
+  newCount: number;
+  oldestNewAt: string | null;
+  totalRequests: number;
+  ratingAvg: number | null;
+  ratingCount: number;
+};
+
+/**
+ * Real numbers for Doctor Home. Requests are counted the same way as the inbox (spam excluded),
+ * and RLS limits every row to the signed-in owner. Ratings are only readable while the profile is public.
+ */
+export async function getDoctorHomeStats(supabase: Client, doctorId: string, publicVisible: boolean): Promise<DoctorHomeStats> {
+  const [fresh, total, rating] = await Promise.all([
+    supabase
+      .from('leads')
+      .select('created_at', { count: 'exact' })
+      .eq('doctor_id', doctorId)
+      .eq('status', 'new')
+      .order('created_at', { ascending: true })
+      .limit(1),
+    supabase.from('leads').select('id', { count: 'exact', head: true }).eq('doctor_id', doctorId).neq('status', 'spam'),
+    publicVisible
+      ? supabase.from('doctors').select('rating_avg, rating_count').eq('id', doctorId).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+  if (fresh.error) throw new Error('getDoctorHomeStats failed: ' + fresh.error.message);
+  if (total.error) throw new Error('getDoctorHomeStats failed: ' + total.error.message);
+  if (rating.error) throw new Error('getDoctorHomeStats failed: ' + rating.error.message);
+
+  return {
+    newCount: fresh.count ?? 0,
+    oldestNewAt: fresh.data?.[0]?.created_at ?? null,
+    totalRequests: total.count ?? 0,
+    ratingAvg: rating.data?.rating_avg == null ? null : Number(rating.data.rating_avg),
+    ratingCount: rating.data?.rating_count ?? 0,
+  };
+}
