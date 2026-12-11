@@ -17,6 +17,19 @@ const config: Config = {
         // issue #82). Cards sit on it in plain white; kept out of the shared
         // brand preset because only app-surface layouts use it.
         paper: '#F7F5F0',
+        // Doctor Mode surface palette (blue-tinted, from the approved Doctor Home/Profile references).
+        // Replaces ~40 one-off hex values that were scattered through the doctor-portal components.
+        dp: {
+          ink: '#10234C',        // headings, key numbers
+          body: '#425477',       // paragraph text
+          muted: '#536789',      // labels, helper text (>= 4.5:1 on white)
+          line: '#DCE7FF',       // card borders, dividers
+          tint: '#EAF2FF',       // icon chips, soft fills
+          wash: '#F5F9FF',       // hover / gradient wash
+          primary: '#1763D1',    // icons, links
+          action: '#155EEF',     // filled buttons
+          'action-dark': '#124CC2', // pressed state
+        },
       },
       // User-app-specific layout constants, S01 § 9
       spacing: {
