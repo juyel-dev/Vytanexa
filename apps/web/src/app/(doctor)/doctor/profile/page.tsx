@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { TopBarSection } from '@/components/layout/TopBar';
 import { DoctorProfileOverview } from '@/components/doctor-portal/DoctorProfileOverview';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
@@ -26,10 +25,8 @@ export default async function DoctorProfilePage() {
     getMyDoctorProfile(supabase),
     getSpecialtyOptions(supabase),
   ]);
-  if (!home) redirect('/doctor');
-  if (!mine) redirect('/doctor');
+  if (!home || !mine) redirect('/doctor');
 
-  const t = await getT('doctorPortal');
   const specialty = specialtyRows.find((row) => row.id === mine.doctor.category_id);
   const completeness = profileCompleteness({
     photo_url: home.photo_url,
@@ -41,23 +38,42 @@ export default async function DoctorProfilePage() {
     chamber_count: home.chamber_count,
   });
 
+  // Public doctor rows are readable only while verified and visible.
+  // Do not bypass RLS for a private profile or fabricate review metrics.
+  let ratingAvg: number | null = null;
+  let ratingCount = 0;
+  if (home.verification_status === 'verified' && !home.hidden_by_doctor) {
+    const { data, error } = await supabase
+      .from('doctors')
+      .select('rating_avg, rating_count')
+      .eq('id', mine.doctor.id)
+      .maybeSingle();
+    if (error) throw new Error('Doctor profile rating query failed: ' + error.message);
+    if (data) {
+      ratingAvg = data.rating_avg === null ? null : Number(data.rating_avg);
+      ratingCount = data.rating_count ?? 0;
+    }
+  }
+
   return (
-    <>
-      <TopBarSection title={t('profile.title')} backHref="/doctor" />
-      <DoctorProfileOverview
-        name={getLocalizedField(mine.doctor.name_translations) || t('title')}
-        slug={home.slug}
-        photoUrl={mine.doctor.photo_url}
-        specialty={specialty ? getLocalizedField(specialty.name_translations) : null}
-        degrees={mine.doctor.degree}
-        experienceYears={mine.doctor.experience_years ?? 0}
-        status={home.verification_status}
-        hidden={home.hidden_by_doctor}
-        registrationUnverified={home.registration_unverified}
-        views={home.view_count}
-        chambers={home.chamber_count}
-        completeness={completeness.percent}
-      />
-    </>
+    <DoctorProfileOverview
+      name={getLocalizedField(mine.doctor.name_translations) || 'Doctor'}
+      slug={home.slug}
+      photoUrl={mine.doctor.photo_url}
+      bio={getLocalizedField(mine.doctor.bio_translations) || null}
+      specialty={specialty ? getLocalizedField(specialty.name_translations) : null}
+      degrees={mine.doctor.degree}
+      languages={mine.doctor.languages}
+      experienceYears={mine.doctor.experience_years ?? 0}
+      status={home.verification_status}
+      hidden={home.hidden_by_doctor}
+      registrationUnverified={home.registration_unverified}
+      views={home.view_count}
+      activeChambers={home.chamber_count}
+      completeness={completeness.percent}
+      ratingAvg={ratingAvg}
+      ratingCount={ratingCount}
+      chambers={mine.chambers}
+    />
   );
 }
