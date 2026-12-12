@@ -1444,6 +1444,7 @@ export type Database = {
           languages: string[]
           name_translations: Json
           photo_url: string | null
+          photo_frame: string
           rating_avg: number
           rating_count: number
           registration_council: string | null
@@ -1475,6 +1476,7 @@ export type Database = {
           languages?: string[]
           name_translations?: Json
           photo_url?: string | null
+          photo_frame?: string
           rating_avg?: number
           rating_count?: number
           registration_council?: string | null
@@ -1506,6 +1508,7 @@ export type Database = {
           languages?: string[]
           name_translations?: Json
           photo_url?: string | null
+          photo_frame?: string
           rating_avg?: number
           rating_count?: number
           registration_council?: string | null
@@ -2918,6 +2921,8 @@ export type Database = {
         Returns: string
       }
       doctor_submit_photo: { Args: { p_path: string }; Returns: string }
+      doctor_delete_photo: { Args: Record<PropertyKey, never>; Returns: string | null }
+      doctor_set_photo_frame: { Args: { p_frame: string }; Returns: undefined }
       admin_decide_doctor_photo: {
         Args: { p_id: string; p_decision: string; p_admin_id: string; p_photo_url?: string; p_note?: string }
         Returns: string

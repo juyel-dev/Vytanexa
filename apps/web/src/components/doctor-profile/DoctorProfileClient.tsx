@@ -1,5 +1,6 @@
 'use client';
 
+import { FRAME_RING, asPhotoFrame } from '@/lib/photo-frames';
 import { useEffect, useState } from 'react';
 import { ProfileTopBar } from '@/components/layout/ProfileTopBar';
 import { initialsOf } from '@/lib/text-format';
@@ -78,6 +79,7 @@ export function DoctorProfileClient({
     ? localize(doctor.categories.name_translations)
     : '';
   const initials = initialsOf(name);
+  const frame = asPhotoFrame((doctor as { photo_frame?: string }).photo_frame);
   const primaryChamber = doctor.chambers.find((c) => c.is_primary) ?? doctor.chambers[0];
   // One source of truth: derive from the chambers so the sticky bar never contradicts a chamber card.
   const chamberFees = doctor.chambers
@@ -106,17 +108,20 @@ export function DoctorProfileClient({
 
       {/* Hero */}
       <div className="-mt-topbar bg-gradient-to-br from-brand-600 to-brand-700 px-6 pb-6 pt-16 text-center">
-        <div className="relative mx-auto flex h-28 w-28 items-center justify-center rounded-full border-4 border-white bg-brand-500 text-3xl font-bold text-white shadow-lg">
-          {doctor.photo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={doctor.photo_url}
-              alt={name}
-              className="h-full w-full rounded-full object-cover"
-            />
-          ) : (
-            initials
-          )}
+        <div
+          className={
+            'relative mx-auto flex h-28 w-28 items-center justify-center rounded-full text-3xl font-bold text-white shadow-lg ' +
+            (frame === 'none' ? 'border-4 border-white bg-brand-500' : 'p-1 ' + FRAME_RING[frame])
+          }
+        >
+          <span className={'flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-brand-500 ' + (frame === 'none' ? '' : 'border-[3px] border-white')}>
+            {doctor.photo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={doctor.photo_url} alt={name} className="h-full w-full object-cover" />
+            ) : (
+              initials
+            )}
+          </span>
           {showsVerifiedBadge(doctor) && (
             <span
               role="img"

@@ -16,6 +16,7 @@ export type DoctorEditData = {
   name_translations: Record<string, string>;
   bio_translations: Record<string, string>;
   photo_url: string | null;
+  photo_frame?: string;
   category_id: string | null;
   degree: string[];
   expertise_tags: string[];

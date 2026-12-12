@@ -259,7 +259,37 @@
       "tooLarge": "The photo is too large. Try another one.",
       "upload": "The photo could not be uploaded. Please try again.",
       "tooMany": "Too many uploads today. Please try again tomorrow."
-    }
+    },
+    "cropTitle": "Crop photo",
+    "cropHint": "Drag to move. Pinch or use the slider to zoom.",
+    "zoom": "Zoom",
+    "cropSave": "Crop and submit",
+    "cropSubmitNote": "Patients see the new photo once it is approved. Your current photo stays until then.",
+    "cropArea": "Photo crop area. Use the arrow keys to move and plus or minus to zoom.",
+    "choose": "Choose a photo",
+    "chooseHint": "Pick a clear, front-facing photo. You can crop it next.",
+    "framesTitle": "Frames",
+    "framesHint": "Pick a colour ring for your photo. No approval needed.",
+    "frame": {
+      "none": "No frame",
+      "sky": "Sky",
+      "mint": "Mint",
+      "sunrise": "Sunrise",
+      "aurora": "Aurora"
+    },
+    "frameSaved": "Frame saved.",
+    "frameFailed": "The frame could not be saved. Please try again.",
+    "deleteTitle": "Delete this photo?",
+    "deleteBody": "Your profile photo will be removed and any photo waiting for approval is withdrawn. A new photo needs approval again.",
+    "deleteConfirm": "Delete photo",
+    "deleteFailed": "The photo could not be deleted. Please try again.",
+    "loadFailed": "This photo could not be opened. Please try again.",
+    "sentForApproval": "Sent for approval.",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "nothingToCrop": "Add a photo first.",
+    "pendingShort": "Waiting for approval",
+    "deleteDone": "Photo deleted."
   },
   "listing": {
     "title": "Add my profile",

@@ -4,6 +4,7 @@ import { getMyDoctorHome } from '@/lib/queries/doctor-portal';
 import { getLatestPhotoSubmission, getMyDoctorProfile, getSpecialtyOptions } from '@/lib/queries/doctor-edit';
 import { profileCompleteness } from '@/lib/doctor-portal';
 import { getLocalizedField } from '@/lib/i18n';
+import { asPhotoFrame } from '@/lib/photo-frames';
 
 type Client = SupabaseClient<Database>;
 
@@ -65,6 +66,7 @@ export async function loadDoctorOverview(supabase: Client) {
     name: getLocalizedField(mine.doctor.name_translations) || null,
     slug: home.slug,
     photoUrl: mine.doctor.photo_url,
+    photoFrame: asPhotoFrame(mine.doctor.photo_frame),
     bio: getLocalizedField(mine.doctor.bio_translations) || null,
     specialty: specialty ? getLocalizedField(specialty.name_translations) : null,
     degrees: mine.doctor.degree,
