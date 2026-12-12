@@ -445,8 +445,9 @@
     "noTiming": "No schedule added",
     "call": "Call {name}",
     "noBio": "Add a short introduction about yourself",
-    "soon": "Coming soon",
-    "profileNav": "Profile"
+    "soon": "Soon",
+    "profileNav": "Profile",
+    "moreTools": "More tools"
   },
   "dash": {
     "waitingLabel": "Waiting for your call",
@@ -470,6 +471,8 @@
     "attRejectedSub": "Fix your details and we will review again",
     "attCompleteTitle": "Profile is {percent}% complete",
     "attNoChamberTitle": "Add your first chamber",
-    "attNoChamberSub": "Patients need to know where to find you"
+    "attNoChamberSub": "Patients need to know where to find you",
+    "noNewTitle": "No new requests",
+    "attFinishTitle": "Finish your profile"
   }
 }
