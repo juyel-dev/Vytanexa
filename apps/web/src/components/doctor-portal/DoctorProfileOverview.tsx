@@ -1,22 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
-  ArrowLeft,
   BadgeCheck,
   Briefcase,
   Building2,
-  Camera,
   ChevronDown,
   ChevronRight,
   ClipboardList,
   Clock3,
-  Crop,
   Eye,
   EyeOff,
   GraduationCap,
-  Image as ImageIcon,
   IndianRupee,
   Languages,
   MapPin,
@@ -25,13 +21,12 @@ import {
   ShieldCheck,
   Star,
   Stethoscope,
-  Trash2,
-  X,
   type LucideIcon,
 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
-import { UserAvatar } from '@/components/shared/UserAvatar';
-import { PhotoUploader } from '@/components/doctor-portal/PhotoUploader';
+import { FramedAvatar } from '@/components/shared/FramedAvatar';
+import { ElasticCover } from '@/components/doctor-portal/ElasticCover';
+import { ProfilePhotoSheet } from '@/components/doctor-portal/ProfilePhotoSheet';
 import type { ChamberEditData, Day } from '@/lib/doctor-edit';
 import type { DoctorOverview } from '@/lib/queries/doctor-overview';
 import { DrName, OverviewHeader, ShareButton, compactNumber, feeSummary, rupees } from '@/components/doctor-portal/overview-ui';
@@ -144,75 +139,7 @@ export function DoctorProfileOverview(p: Props) {
   const t = useT('doctorPortal');
   const [bioOpen, setBioOpen] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
-  const [photoMode, setPhotoMode] = useState<'view' | 'update'>('view');
-  // Elastic cover pull (neumorphic extrusion): dragging the blue cover at the
-  // top bulges the surface down with resistance; releasing springs it back.
-  const [pull, setPull] = useState(0);
-  const [pulling, setPulling] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const pullStart = useRef<number | null>(null);
 
-  useEffect(() => {
-    setReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }, []);
-
-  // Scroll-linked deformation: scrolling away from the top morphs the cover
-  // surface (the pin video's elastic effect), scrolling back springs it flat.
-  const [scrollPull, setScrollPull] = useState(0);
-  useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => setScrollPull(Math.min(160, window.scrollY) * 0.3));
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, []);
-  const effectivePull = Math.max(pull, reducedMotion ? 0 : scrollPull);
-
-  const onCoverPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reducedMotion) return;
-    pullStart.current = e.clientY;
-    setPulling(true);
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Pointer capture is a progressive enhancement for the drag.
-    }
-  };
-  const onCoverPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (pullStart.current === null) return;
-    const dy = e.clientY - pullStart.current;
-    setPull(dy <= 0 ? 0 : Math.min(56, dy * 0.45));
-  };
-  const endCoverPull = () => {
-    pullStart.current = null;
-    setPulling(false);
-    setPull(0);
-  };
-
-  useEffect(() => {
-    if (!photoOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPhotoOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [photoOpen]);
-
-  const closePhoto = () => {
-    setPhotoOpen(false);
-    setPhotoMode('view');
-  };
   const publicVisible = p.status === 'verified' && !p.hidden;
   const showVerified = p.status === 'verified' && !p.registrationUnverified;
   const fee = feeSummary(p.chambers);
@@ -263,20 +190,7 @@ export function DoctorProfileOverview(p: Props) {
       <OverviewHeader slug={p.slug} hidden={p.hidden} publicVisible={publicVisible} />
 
       <section aria-label={t('ref.myProfile')} className="-mt-4">
-        <div
-          aria-hidden
-          onPointerDown={onCoverPointerDown}
-          onPointerMove={onCoverPointerMove}
-          onPointerUp={endCoverPull}
-          onPointerCancel={endCoverPull}
-          style={{
-            transform: `scaleY(${1 + effectivePull / 260})`,
-            transformOrigin: 'top center',
-            borderRadius: `24px 24px ${24 + effectivePull * 0.7}px ${24 + effectivePull * 0.7}px`,
-            transition: pulling ? 'none' : 'transform 0.45s cubic-bezier(0.2, 1.45, 0.4, 1), border-radius 0.45s cubic-bezier(0.2, 1.45, 0.4, 1)',
-          }}
-          className="relative h-[104px] cursor-grab touch-pan-y overflow-hidden rounded-[24px] bg-gradient-to-br from-[#0A3D91] via-dp-primary to-[#0E7C86] shadow-[0_8px_24px_rgba(23,99,209,0.25)] active:cursor-grabbing"
-        >
+        <ElasticCover className="relative h-[104px] cursor-grab touch-pan-y overflow-hidden rounded-[24px] bg-gradient-to-br from-[#0A3D91] via-dp-primary to-[#0E7C86] shadow-[0_8px_24px_rgba(23,99,209,0.25)] active:cursor-grabbing">
           <span aria-hidden className="absolute -left-12 -top-20 h-44 w-44 rounded-full bg-white/10" />
           <span aria-hidden className="absolute -bottom-24 right-16 h-44 w-44 rounded-full bg-white/10" />
           <svg
@@ -287,20 +201,17 @@ export function DoctorProfileOverview(p: Props) {
           >
             <path d="M0 40h52l10-26 14 52 10-26h34l8-14 12 28 8-14h72" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </div>
+        </ElasticCover>
 
         <div className="relative z-10 flex justify-center px-4">
           <button
             type="button"
-            onClick={() => {
-              setPhotoMode('view');
-              setPhotoOpen(true);
-            }}
+            onClick={() => setPhotoOpen(true)}
             aria-label={p.photoUrl ? t('photo.change') : t('photo.add')}
             title={p.photoUrl ? t('photo.change') : t('photo.add')}
             className="relative -mt-[52px] block h-[104px] w-[104px] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary focus-visible:ring-offset-2"
           >
-            <UserAvatar src={p.photoUrl} name={p.name} className="h-[104px] w-[104px] text-[36px] ring-4 ring-white shadow-[0_8px_24px_rgba(15,23,42,0.18)]" />
+            <FramedAvatar src={p.photoUrl} name={p.name} frame={p.photoFrame} size={104} />
             {showVerified && (
               <span className="absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-white bg-emerald-500 text-white shadow-sm">
                 <BadgeCheck className="h-[17px] w-[17px]" aria-hidden />
@@ -502,96 +413,16 @@ export function DoctorProfileOverview(p: Props) {
         )}
       </section>
 
-      {photoOpen && (
-        <div role="dialog" aria-modal="true" aria-label={t('photo.title')} className="fixed inset-0 z-modal flex justify-center">
-          <button type="button" aria-label={t('photo.close')} onClick={closePhoto} className="absolute inset-0 cursor-default bg-neutral-950/70" />
-          <div className="relative flex h-full w-full max-w-[480px] flex-col bg-neutral-950 text-white shadow-2xl">
-            <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-2">
-              <h2 className="text-[17px] font-semibold">{t('photo.title')}</h2>
-              <button
-                type="button"
-                aria-label={t('photo.close')}
-                onClick={closePhoto}
-                className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <X className="h-6 w-6" aria-hidden />
-              </button>
-            </div>
-
-            {photoMode === 'view' ? (
-              <>
-                <div className="flex min-h-0 flex-1 items-center justify-center px-6 py-8">
-                  <div className="aspect-square w-[min(320px,80vw)] overflow-hidden rounded-full bg-neutral-800 shadow-2xl">
-                    <UserAvatar src={p.photoUrl} name={p.name} className="h-full w-full text-[110px]" />
-                  </div>
-                </div>
-                <div className="shrink-0 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/40 px-3 py-1.5 text-[13px] font-medium text-white/90">
-                      {publicVisible ? <Eye className="h-4 w-4" aria-hidden /> : <EyeOff className="h-4 w-4" aria-hidden />}
-                      {publicVisible ? t('photo.visibleToPatients') : t('photo.onlyYou')}
-                    </span>
-                  </div>
-                  <div className="mt-5 flex items-end justify-between">
-                    <div className="flex items-end gap-6">
-                      <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
-                        title={t('profile.comingSoon')}
-                        className="flex min-w-14 cursor-not-allowed flex-col items-center gap-1.5 text-white/35"
-                      >
-                        <Crop className="h-7 w-7" strokeWidth={1.7} aria-hidden />
-                        <span className="text-[13px] font-medium">{t('photo.crop')}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPhotoMode('update')}
-                        className="flex min-w-14 flex-col items-center gap-1.5 rounded-lg text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                      >
-                        <Camera className="h-7 w-7" strokeWidth={1.7} aria-hidden />
-                        <span className="text-[13px] font-medium">{t('photo.update')}</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
-                        title={t('profile.comingSoon')}
-                        className="flex min-w-14 cursor-not-allowed flex-col items-center gap-1.5 text-white/35"
-                      >
-                        <ImageIcon className="h-7 w-7" strokeWidth={1.7} aria-hidden />
-                        <span className="text-[13px] font-medium">{t('photo.frames')}</span>
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      disabled
-                      aria-disabled="true"
-                      title={t('profile.comingSoon')}
-                      className="flex min-w-14 cursor-not-allowed flex-col items-center gap-1.5 text-white/35"
-                    >
-                      <Trash2 className="h-7 w-7" strokeWidth={1.7} aria-hidden />
-                      <span className="text-[13px] font-medium">{t('chambers.delete')}</span>
-                    </button>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-                <button
-                  type="button"
-                  onClick={() => setPhotoMode('view')}
-                  className="mb-3 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[14px] font-semibold text-white/85 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden />
-                  {t('ref.back')}
-                </button>
-                <PhotoUploader doctorId={p.doctorId} photoUrl={p.photoUrl} name={p.name} latest={p.latestPhoto} />
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      <ProfilePhotoSheet
+        open={photoOpen}
+        onClose={() => setPhotoOpen(false)}
+        doctorId={p.doctorId}
+        name={p.name}
+        photoUrl={p.photoUrl}
+        frame={p.photoFrame}
+        latest={p.latestPhoto}
+        publicVisible={publicVisible}
+      />
     </main>
   );
 }

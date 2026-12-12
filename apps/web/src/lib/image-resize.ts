@@ -10,39 +10,45 @@ export function photoErrorOf(e: unknown): PhotoError | null {
   return e instanceof Error && (PHOTO_ERRORS as readonly string[]).includes(e.message) ? (e.message as PhotoError) : null;
 }
 
+/** Draws the square (sx, sy, side) of `bitmap` onto a canvas and encodes it as WebP under `maxBytes`. */
+async function encodeSquare(bitmap: ImageBitmap, rect: { sx: number; sy: number; side: number }, size: number, maxBytes: number): Promise<Blob> {
+  try {
+    const side = Math.max(1, Math.min(Math.floor(rect.side), bitmap.width, bitmap.height));
+    const sx = Math.min(Math.max(0, Math.floor(rect.sx)), bitmap.width - side);
+    const sy = Math.min(Math.max(0, Math.floor(rect.sy)), bitmap.height - side);
+
+    let edge = Math.min(size, side);
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const canvas = document.createElement('canvas');
+      canvas.width = edge;
+      canvas.height = edge;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('unreadable');
+      ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, edge, edge);
+      for (const quality of [0.85, 0.72, 0.6]) {
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+        if (!blob || blob.type !== 'image/webp') throw new Error('noWebp');
+        if (blob.size <= maxBytes) return blob;
+      }
+      edge = Math.max(160, Math.round(edge * 0.8));
+    }
+    throw new Error('tooLarge');
+  } finally {
+    bitmap.close();
+  }
+}
+
 export async function squareWebp(file: File, size = 640, maxBytes = 250 * 1024): Promise<Blob> {
   if (!file.type.startsWith('image/')) throw new Error('notImage');
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
   if (!bitmap) throw new Error('unreadable');
-
   const side = Math.min(bitmap.width, bitmap.height);
-  const sx = Math.floor((bitmap.width - side) / 2);
-  const sy = Math.floor((bitmap.height - side) / 2);
+  return encodeSquare(bitmap, { sx: (bitmap.width - side) / 2, sy: (bitmap.height - side) / 2, side }, size, maxBytes);
+}
 
-  let edge = Math.min(size, side);
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const canvas = document.createElement('canvas');
-    canvas.width = edge;
-    canvas.height = edge;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      bitmap.close();
-      throw new Error('unreadable');
-    }
-    ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, edge, edge);
-    for (const quality of [0.85, 0.72, 0.6]) {
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
-      if (!blob || blob.type !== 'image/webp') {
-        bitmap.close();
-        throw new Error('noWebp');
-      }
-      if (blob.size <= maxBytes) {
-        bitmap.close();
-        return blob;
-      }
-    }
-    edge = Math.max(160, Math.round(edge * 0.8));
-  }
-  bitmap.close();
-  throw new Error('tooLarge');
+/** Crops the chosen square (in the image's own pixels, after EXIF rotation) out of `source`. */
+export async function regionToWebp(source: Blob, rect: { sx: number; sy: number; side: number }, size = 640, maxBytes = 250 * 1024): Promise<Blob> {
+  const bitmap = await createImageBitmap(source, { imageOrientation: 'from-image' }).catch(() => null);
+  if (!bitmap) throw new Error('unreadable');
+  return encodeSquare(bitmap, rect, size, maxBytes);
 }

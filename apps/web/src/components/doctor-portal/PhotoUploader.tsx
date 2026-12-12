@@ -6,8 +6,7 @@ import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
 import { Notice } from '@/components/auth/ui';
 import { photoErrorOf, squareWebp } from '@/lib/image-resize';
-import type { EditErrorKey } from '@/lib/doctor-edit';
-import { editErrorKey } from '@/lib/doctor-edit';
+import { submitPhotoBlob } from '@/lib/photo-actions';
 import type { PhotoSubmission } from '@/lib/queries/doctor-edit';
 
 type Props = { doctorId: string; photoUrl: string | null; name: string; latest: PhotoSubmission | null };
@@ -47,13 +46,9 @@ export function PhotoUploader({ doctorId, photoUrl, name, latest }: Props) {
     setErrorText(null);
     try {
       const blob = await squareWebp(file);
-      const supabase = createClient();
-      const path = `${doctorId}/${crypto.randomUUID()}.webp`;
-      const up = await supabase.storage.from('doctor-photo-submissions').upload(path, blob, { contentType: 'image/webp', upsert: false });
-      if (up.error) throw new Error('upload');
-      const { error } = await supabase.rpc('doctor_submit_photo', { p_path: path });
-      if (error) {
-        setErrorText(t(photoRpcKey(editErrorKey(error.message), error.message)));
+      const result = await submitPhotoBlob(doctorId, blob);
+      if (!result.ok) {
+        setErrorText(t(result.error === 'tooMany' ? 'photo.errors.tooMany' : 'photo.errors.upload'));
         return;
       }
       router.refresh();
@@ -108,8 +103,4 @@ export function PhotoUploader({ doctorId, photoUrl, name, latest }: Props) {
       </label>
     </section>
   );
-}
-
-function photoRpcKey(key: EditErrorKey, raw: string): 'photo.errors.tooMany' | 'photo.errors.upload' {
-  return raw.trim() === 'too_many_photos' || key === 'tooManyChambers' ? 'photo.errors.tooMany' : 'photo.errors.upload';
 }
