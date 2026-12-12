@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { Clock, MapPin, Plus, Star, Wallet } from 'lucide-react';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
@@ -18,6 +19,8 @@ import {
   type Day,
   type EditErrorKey,
 } from '@/lib/doctor-edit';
+import { dayRuns, formatClock, scheduleRows } from '@/lib/doctor-chamber-schedule';
+import { CARD, OverviewHeader, rupees } from '@/components/doctor-portal/overview-ui';
 
 type Option = { id: string; label: string };
 type Editing = { id: string | null; draft: ChamberDraft };
@@ -85,6 +88,30 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
     router.refresh();
   };
 
+  // Re-saves the chamber through the same RPC as the editor; the database moves the Main flag.
+  const makeMain = async (c: ChamberEditData) => {
+    setSaving(true);
+    setErrorKey(null);
+    setNote(null);
+    const { error } = await createClient().rpc('doctor_save_chamber', {
+      p_chamber_id: c.id,
+      p_data: chamberPayload({ ...draftFromChamber(c), isPrimary: true }) as unknown as Json,
+    });
+    setSaving(false);
+    if (error) {
+      setErrorKey(editErrorKey(error.message));
+      return;
+    }
+    setAwaiting('saved');
+    router.refresh();
+  };
+
+  const dayName = (d: Day) => t(`days.${d}`);
+  const daysLabel = (days: Day[]) =>
+    dayRuns(days)
+      .map((run) => (run.length >= 3 && run[0] && run[run.length - 1] ? t('chambers.daysRange', { from: dayName(run[0]), to: dayName(run[run.length - 1] as Day) }) : run.map(dayName).join(', ')))
+      .join(', ');
+
   const remove = async (id: string) => {
     setSaving(true);
     setErrorKey(null);
@@ -102,7 +129,9 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
   if (editing) {
     const d = editing.draft;
     return (
-      <form onSubmit={save} className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 py-4">
+      <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-8 pt-1 sm:px-5">
+        <OverviewHeader />
+      <form onSubmit={save} className="flex flex-col gap-4">
         <h1 className="text-[20px] font-bold text-neutral-900">{editing.id ? t('chambers.edit') : t('chambers.add')}</h1>
         <Field label={t('chambers.name')} htmlFor="ch-name">
           <input id="ch-name" value={d.name} maxLength={120} onChange={(e) => setField('name', e.target.value)} className={FIELD} />
@@ -207,80 +236,132 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
           {t('chambers.cancel')}
         </button>
       </form>
+      </main>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 py-4">
-      <h1 className="text-[20px] font-bold text-neutral-900">{t('chambers.title')}</h1>
+    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-8 pt-1 sm:px-5">
+      <OverviewHeader />
+
+      <section className="space-y-1">
+        <h1 className="text-[28px] font-semibold leading-8 tracking-[-0.035em] text-neutral-950">{t('chambers.title')}</h1>
+        <p className="text-[14px] leading-5 text-neutral-600">{t('chambers.intro')}</p>
+      </section>
+
       {note && <Notice tone="info">{note}</Notice>}
       {errorKey && <Notice>{t(`editErrors.${errorKey}`)}</Notice>}
-      {chambers.length === 0 && <p className="text-[14px] leading-6 text-neutral-600">{t('chambers.empty')}</p>}
+      {chambers.length === 0 && (
+        <div className={`${CARD} p-5 text-center`}>
+          <p className="text-[15px] font-semibold text-neutral-900">{t('chambers.emptyTitle')}</p>
+          <p className="mt-1 text-[14px] leading-6 text-neutral-600">{t('chambers.empty')}</p>
+        </div>
+      )}
 
-      {chambers.map((c) => (
-        <section key={c.id} className="rounded-2xl border border-neutral-200 bg-white p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[15px] font-semibold text-neutral-900">{c.chamber_name}</p>
-            {c.is_primary && <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700">{t('chambers.mainTag')}</span>}
-            {!c.is_active && <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-700">{t('chambers.hiddenTag')}</span>}
-          </div>
-          <p className="mt-1 text-[13px] text-neutral-600">
-            {c.address_line}
-            {areaLabel(c.location_id) ? `, ${areaLabel(c.location_id)}` : ''}
-          </p>
-          <p className="mt-1 text-[13px] text-neutral-500">
-            {c.consultation_fee !== null ? t('chambers.fee_short', { fee: c.consultation_fee }) : null}
-            {c.consultation_fee !== null && ' · '}
-            {c.schedule && c.schedule.length > 0
-              ? c.schedule.map((s) => `${t(`days.${s.day}`).slice(0, 3)} ${s.open}-${s.close}`).join(', ')
-              : t('chambers.noTiming')}
-          </p>
+      {chambers.map((c) => {
+        const rows = scheduleRows(c.schedule);
+        return (
+          <section key={c.id} className={`${CARD} p-4 ${c.is_active ? '' : 'opacity-90'}`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[17px] font-semibold leading-6 text-neutral-950">{c.chamber_name}</h2>
+              {c.is_primary && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-dp-wash px-2.5 py-0.5 text-[12px] font-semibold text-dp-action-dark">
+                  <Star className="h-3 w-3" aria-hidden />
+                  {t('chambers.mainTag')}
+                </span>
+              )}
+              {!c.is_active && <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[12px] font-semibold text-neutral-700">{t('chambers.hiddenTag')}</span>}
+            </div>
 
-          {confirmId === c.id ? (
-            <div className="mt-3 rounded-xl bg-neutral-50 p-3">
-              <p className="text-[14px] font-semibold text-neutral-900">{t('chambers.deleteTitle')}</p>
-              <p className="mt-1 text-[13px] text-neutral-600">{t('chambers.deleteBody')}</p>
-              <div className="mt-3 flex gap-2">
-                <button type="button" disabled={busy} onClick={() => remove(c.id)} className="h-11 flex-1 rounded-lg bg-emergency-600 text-[14px] font-semibold text-white disabled:opacity-40">
-                  {t('chambers.confirmDelete')}
+            <p className="mt-2 flex items-start gap-2 text-[14px] leading-5 text-neutral-700">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500" aria-hidden />
+              <span>
+                {c.address_line}
+                {areaLabel(c.location_id) ? `, ${areaLabel(c.location_id)}` : ''}
+              </span>
+            </p>
+            {c.consultation_fee !== null && (
+              <p className="mt-1.5 flex items-center gap-2 text-[14px] leading-5 text-neutral-700">
+                <Wallet className="h-4 w-4 shrink-0 text-neutral-500" aria-hidden />
+                {t('chambers.fee_short', { fee: rupees(c.consultation_fee).replace('\u20b9', '').trim() })}
+              </p>
+            )}
+
+            <div className="mt-3 rounded-xl bg-dp-wash/60 px-3 py-2.5">
+              <p className="flex items-center gap-2 text-[13px] font-semibold text-neutral-800">
+                <Clock className="h-4 w-4 text-neutral-500" aria-hidden />
+                {t('chambers.timing')}
+              </p>
+              {rows.length === 0 ? (
+                <p className="mt-1 text-[14px] text-neutral-600">{t('chambers.noTiming')}</p>
+              ) : (
+                <ul className="mt-1.5 space-y-1">
+                  {rows.map((row) => (
+                    <li key={row.days.join('-') + (row.open ?? 'closed')} className="flex items-baseline justify-between gap-3 text-[14px] leading-5">
+                      <span className="text-neutral-700">{daysLabel(row.days)}</span>
+                      <span className={row.open ? 'shrink-0 font-semibold text-neutral-900' : 'shrink-0 text-neutral-500'}>
+                        {row.open && row.close ? t('chambers.timeRange', { open: formatClock(row.open), close: formatClock(row.close) }) : t('chambers.closed')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {confirmId === c.id ? (
+              <div className="mt-3 rounded-xl bg-neutral-50 p-3">
+                <p className="text-[14px] font-semibold text-neutral-900">{t('chambers.deleteTitle')}</p>
+                <p className="mt-1 text-[13px] text-neutral-600">{t('chambers.deleteBody')}</p>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" disabled={busy} onClick={() => remove(c.id)} className="h-11 flex-1 rounded-xl bg-emergency-600 text-[14px] font-semibold text-white disabled:opacity-40">
+                    {t('chambers.confirmDelete')}
+                  </button>
+                  <button type="button" disabled={busy} onClick={() => setConfirmId(null)} className="h-11 flex-1 rounded-xl border border-neutral-300 bg-white text-[14px] font-semibold text-neutral-800">
+                    {t('chambers.cancel')}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setNote(null);
+                    setErrorKey(null);
+                    setEditing({ id: c.id, draft: draftFromChamber(c) });
+                  }}
+                  className="h-11 min-w-[88px] flex-1 rounded-xl border border-dp-action bg-white text-[14px] font-semibold text-dp-action-dark hover:bg-dp-wash disabled:opacity-40"
+                >
+                  {t('chambers.edit')}
                 </button>
-                <button type="button" disabled={busy} onClick={() => setConfirmId(null)} className="h-11 flex-1 rounded-lg border border-neutral-300 bg-white text-[14px] font-semibold text-neutral-800">
-                  {t('chambers.cancel')}
+                {!c.is_primary && c.is_active && (
+                  <button type="button" disabled={busy} onClick={() => makeMain(c)} className="h-11 min-w-[88px] flex-1 rounded-xl border border-neutral-300 bg-white text-[14px] font-semibold text-neutral-800 hover:bg-neutral-50 disabled:opacity-40">
+                    {t('chambers.makeMain')}
+                  </button>
+                )}
+                <button type="button" disabled={busy} onClick={() => setConfirmId(c.id)} className="h-11 min-w-[88px] flex-1 rounded-xl border border-neutral-300 bg-white text-[14px] font-semibold text-emergency-600 hover:bg-neutral-50 disabled:opacity-40">
+                  {t('chambers.delete')}
                 </button>
               </div>
-            </div>
-          ) : (
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setNote(null);
-                  setErrorKey(null);
-                  setEditing({ id: c.id, draft: draftFromChamber(c) });
-                }}
-                className="h-11 flex-1 rounded-lg border border-neutral-300 bg-white text-[14px] font-semibold text-neutral-800"
-              >
-                {t('chambers.edit')}
-              </button>
-              <button type="button" onClick={() => setConfirmId(c.id)} className="h-11 flex-1 rounded-lg border border-neutral-300 bg-white text-[14px] font-semibold text-emergency-600">
-                {t('chambers.delete')}
-              </button>
-            </div>
-          )}
-        </section>
-      ))}
+            )}
+          </section>
+        );
+      })}
 
       <button
         type="button"
+        disabled={busy}
         onClick={() => {
           setNote(null);
           setErrorKey(null);
           setEditing({ id: null, draft: emptyChamberDraft(chambers.length === 0) });
         }}
-        className={BTN_PRIMARY}
+        className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-dp-action/50 bg-white text-[15px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary disabled:opacity-40"
       >
+        <Plus className="h-5 w-5" aria-hidden />
         {t('chambers.add')}
       </button>
-    </div>
+    </main>
   );
 }

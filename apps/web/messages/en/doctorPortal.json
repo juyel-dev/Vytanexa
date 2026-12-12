@@ -162,7 +162,13 @@
     "hiddenTag": "Not shown",
     "mainTag": "Main",
     "fee_short": "Fee ₹{fee}",
-    "noTiming": "No timing added"
+    "noTiming": "No timing added",
+    "intro": "Where patients can meet you. Your main chamber shows first on your profile.",
+    "emptyTitle": "No chamber yet",
+    "makeMain": "Make main",
+    "closed": "Closed",
+    "daysRange": "{from} to {to}",
+    "timeRange": "{open} – {close}"
   },
   "days": {
     "mon": "Monday",
