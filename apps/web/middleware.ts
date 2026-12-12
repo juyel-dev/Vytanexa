@@ -15,7 +15,11 @@ import { NextResponse, type NextRequest } from 'next/server';
 export async function middleware(request: NextRequest) {
   // No first-run redirect here: deep links (shared doctor/hospital URLs) and crawlers must reach
   // their page. The welcome screen is only offered on the home page (see FirstRunGate).
-  let supabaseResponse = NextResponse.next({ request });
+  // Expose the pathname so server layouts can make mode-routing decisions per path
+  // (the public doctor profile must stay reachable from Doctor Mode for previews).
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-vytanexa-pathname', request.nextUrl.pathname);
+  let supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -27,7 +31,7 @@ export async function middleware(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          supabaseResponse = NextResponse.next({ request });
+          supabaseResponse = NextResponse.next({ request: { headers: requestHeaders } });
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
           );

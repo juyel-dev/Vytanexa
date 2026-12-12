@@ -12,11 +12,18 @@ export function modeCookieValue(userId: string, mode: AppMode): string {
   return `${userId}:${mode}`;
 }
 
+/** A doctor's own public profile (`/doctors/<slug>`) stays reachable in Doctor Mode so "Preview Public" works; every other patient page still sends doctors to the console. */
+export function isPublicDoctorProfilePath(pathname: string | null | undefined): boolean {
+  return /^\/doctors\/[^/]+$/.test(pathname ?? '');
+}
+
 export function shouldDefaultToDoctorMode(
   isDoctor: boolean,
   userId: string,
   cookieValue: string | null | undefined,
+  pathname?: string | null,
 ): boolean {
+  if (isPublicDoctorProfilePath(pathname)) return false;
   return isDoctor && cookieValue !== modeCookieValue(userId, 'user');
 }
 

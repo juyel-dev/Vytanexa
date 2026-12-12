@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
 import { getMyDoctorHome } from '@/lib/queries/doctor-portal';
-import { getMyDoctorProfile, getSpecialtyOptions } from '@/lib/queries/doctor-edit';
+import { getLatestPhotoSubmission, getMyDoctorProfile, getSpecialtyOptions } from '@/lib/queries/doctor-edit';
 import { profileCompleteness } from '@/lib/doctor-portal';
 import { getLocalizedField } from '@/lib/i18n';
 
@@ -57,7 +57,11 @@ export async function loadDoctorOverview(supabase: Client) {
     .neq('status', 'spam');
   if (leadError) throw new Error('Doctor request count failed: ' + leadError.message);
 
+  const latestPhoto = await getLatestPhotoSubmission(supabase);
+
   return {
+    doctorId: mine.doctor.id,
+    latestPhoto,
     name: getLocalizedField(mine.doctor.name_translations) || null,
     slug: home.slug,
     photoUrl: mine.doctor.photo_url,
@@ -69,6 +73,8 @@ export async function loadDoctorOverview(supabase: Client) {
     status: home.verification_status,
     hidden: home.hidden_by_doctor,
     registrationUnverified: home.registration_unverified,
+    registrationNo: mine.doctor.registration_no,
+    registrationCouncil: mine.doctor.registration_council,
     views: home.view_count,
     activeChambers: home.chamber_count,
     completeness: completeness.percent,

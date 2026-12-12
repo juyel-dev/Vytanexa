@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   isDoctorConsolePath,
   isDoctorTabActive,
+  isPublicDoctorProfilePath,
   modeCookieValue,
   shouldDefaultToDoctorMode,
 } from './doctor-mode.ts';
@@ -43,4 +44,16 @@ test('mode preference from another account cannot override this account', () => 
 
 test('a non-doctor never defaults to Doctor Mode', () => {
   assert.equal(shouldDefaultToDoctorMode(false, 'user-1', null), false);
+});
+
+test('own public profile stays reachable in Doctor Mode (Preview Public)', () => {
+  assert.equal(isPublicDoctorProfilePath('/doctors/ananya-sen'), true);
+  assert.equal(isPublicDoctorProfilePath('/doctors'), false);
+  assert.equal(isPublicDoctorProfilePath('/doctors/a/b'), false);
+  assert.equal(isPublicDoctorProfilePath(undefined), false);
+  assert.equal(shouldDefaultToDoctorMode(true, 'user-1', null, '/doctors/ananya-sen'), false);
+  assert.equal(shouldDefaultToDoctorMode(true, 'user-1', modeCookieValue('user-1', 'doctor'), '/doctors/ananya-sen'), false);
+  // Other patient pages still default a doctor to the console.
+  assert.equal(shouldDefaultToDoctorMode(true, 'user-1', null, '/account'), true);
+  assert.equal(shouldDefaultToDoctorMode(true, 'user-1', null, '/'), true);
 });

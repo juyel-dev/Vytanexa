@@ -2,8 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { BadgeCheck, Bell, Building2, CheckCircle2, Clock3, Eye, MapPin, Phone, Share2, Star, Users, ChevronRight, Menu, Home, MessageSquareText, Pencil } from 'lucide-react';
+import { BadgeCheck, Bell, Building2, CheckCircle2, Clock3, Eye, EyeOff, MapPin, Phone, Share2, Star, Users, ChevronRight, Menu, Home, MessageSquareText, Pencil, type LucideIcon } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
 import { useT } from '@vytanexa/i18n/client';
 import { NotificationBadge } from '@/components/notifications/NotificationBadge';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -57,10 +59,114 @@ export function useDayLabels(): Record<Day, string> {
   return { mon: t('days.mon'), tue: t('days.tue'), wed: t('days.wed'), thu: t('days.thu'), fri: t('days.fri'), sat: t('days.sat'), sun: t('days.sun') };
 }
 
+function MenuLinkRow({ href, label, Icon, onClick }: { href: string; label: string; Icon: LucideIcon; onClick: () => void }) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5 transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-primary"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-dp-wash text-dp-primary">
+        <Icon className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 text-[15px] font-semibold text-dp-ink">{label}</span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden />
+    </Link>
+  );
+}
+
+/**
+ * Profile visibility switch for the hamburger menu, reusing the same
+ * `doctor_set_hidden` RPC as Doctor Home's visibility card. Hiding asks
+ * for confirmation inline; showing again applies immediately.
+ */
+export function MenuVisibilityToggle({ hidden }: { hidden: boolean }) {
+  const t = useT('doctorPortal');
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const apply = async (next: boolean) => {
+    setBusy(true);
+    setFailed(false);
+    const { error } = await createClient().rpc('doctor_set_hidden', { p_hidden: next });
+    setBusy(false);
+    if (error) {
+      setFailed(true);
+      return;
+    }
+    setConfirming(false);
+    router.refresh();
+  };
+
+  return (
+    <div className="px-4 py-3.5">
+      <div className="flex items-center gap-3.5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-dp-wash text-dp-primary">
+          {hidden ? <EyeOff className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden /> : <Eye className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold text-dp-ink">{t('home.visibility.title')}</span>
+          <span className="mt-0.5 block text-[12px] leading-4 text-neutral-600">{hidden ? t('home.visibility.hiddenBody') : t('home.visibility.visibleBody')}</span>
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={!hidden}
+          aria-label={t('home.visibility.title')}
+          disabled={busy || confirming}
+          onClick={() => (hidden ? void apply(false) : setConfirming(true))}
+          className={
+            'relative h-7 w-12 shrink-0 rounded-full p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary focus-visible:ring-offset-2 disabled:opacity-50 ' +
+            (!hidden ? 'bg-emerald-500' : 'bg-neutral-300')
+          }
+        >
+          <span aria-hidden className={'block h-5 w-5 rounded-full bg-white shadow transition-transform ' + (!hidden ? 'translate-x-5' : 'translate-x-0')} />
+        </button>
+      </div>
+      {failed && (
+        <p role="alert" className="mt-2 text-[12px] font-medium text-emergency-600">
+          {t('home.visibility.failed')}
+        </p>
+      )}
+      {confirming && !hidden && (
+        <div className="mt-3 rounded-xl bg-neutral-50 p-3">
+          <p className="text-[14px] font-semibold text-neutral-900">{t('home.visibility.hideConfirmTitle')}</p>
+          <p className="mt-1 text-[13px] leading-5 text-neutral-600">{t('home.visibility.hideConfirmBody')}</p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void apply(true)}
+              className="h-11 flex-1 rounded-xl bg-emergency-600 text-[14px] font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emergency-600 disabled:opacity-40"
+            >
+              {t('home.visibility.confirmHide')}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setConfirming(false)}
+              className="h-11 flex-1 rounded-xl border border-neutral-300 bg-white text-[14px] font-semibold text-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary disabled:opacity-40"
+            >
+              {t('home.visibility.cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Doctor Profile header: notifications plus a hamburger More menu. */
-export function OverviewHeader({ extra }: { extra?: React.ReactNode }) {
+export function OverviewHeader({ extra, slug, hidden, publicVisible }: { extra?: React.ReactNode; slug?: string; hidden?: boolean; publicVisible?: boolean }) {
   const t = useT('doctorPortal');
   const [moreOpen, setMoreOpen] = useState(false);
+  const closeMenu = () => setMoreOpen(false);
+  // Pages that pass slug/hidden get the settings menu (Edit, Chambers, Notifications,
+  // Preview Public, Visibility, then mode switch below). Other console pages keep the
+  // plain navigation list until they pass the same data.
+  const hasSettingsMenu = slug !== undefined && hidden !== undefined;
   const menuItems = [
     { href: '/doctor', label: t('nav.home'), Icon: Home },
     { href: '/doctor/requests', label: t('nav.requests'), Icon: MessageSquareText },
@@ -95,23 +201,34 @@ export function OverviewHeader({ extra }: { extra?: React.ReactNode }) {
         </div>
       </header>
 
-      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title={t('profile.moreMenu')}>
-        <div className="divide-y divide-dp-line overflow-hidden rounded-2xl border border-dp-line bg-white">
-          {menuItems.map(({ href, label, Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setMoreOpen(false)}
-              className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-primary"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-dp-wash text-dp-primary">
-                <Icon className="h-[19px] w-[19px]" aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1 text-[15px] font-semibold text-dp-ink">{label}</span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-dp-muted" aria-hidden />
-            </Link>
-          ))}
-        </div>
+      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title={hasSettingsMenu ? t('ref.settings') : t('profile.moreMenu')}>
+        {hasSettingsMenu ? (
+          <div className="divide-y divide-dp-line overflow-hidden rounded-2xl border border-dp-line bg-white">
+            <MenuLinkRow href="/doctor/profile/edit" label={t('ref.editProfile')} Icon={Pencil} onClick={closeMenu} />
+            <MenuLinkRow href="/doctor/chambers" label={t('profile.manageChambers')} Icon={Building2} onClick={closeMenu} />
+            <MenuLinkRow href="/doctor/notifications" label={t('profile.notifications')} Icon={Bell} onClick={closeMenu} />
+            {publicVisible ? (
+              <MenuLinkRow href={`/doctors/${encodeURIComponent(slug)}`} label={t('ref.previewPublic')} Icon={Eye} onClick={closeMenu} />
+            ) : (
+              <div aria-disabled="true" className="flex min-h-[56px] items-center gap-3.5 px-4 py-2.5 opacity-70">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-dp-wash text-dp-primary">
+                  <EyeOff className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-semibold text-dp-ink">{t('ref.previewPublic')}</span>
+                  <span className="mt-0.5 block text-[12px] leading-4 text-neutral-600">{t('profile.publicUnavailable')}</span>
+                </span>
+              </div>
+            )}
+            <MenuVisibilityToggle hidden={hidden} />
+          </div>
+        ) : (
+          <div className="divide-y divide-dp-line overflow-hidden rounded-2xl border border-dp-line bg-white">
+            {menuItems.map(({ href, label, Icon }) => (
+              <MenuLinkRow key={href} href={href} label={label} Icon={Icon} onClick={closeMenu} />
+            ))}
+          </div>
+        )}
         <div className="mt-4 rounded-2xl bg-dp-ink px-4 py-4">
           <BackToUserModeButton />
         </div>
@@ -120,8 +237,8 @@ export function OverviewHeader({ extra }: { extra?: React.ReactNode }) {
   );
 }
 
-/** Round share button; disabled until the public profile exists. */
-export function ShareButton({ slug, name, enabled }: { slug: string; name: string; enabled: boolean }) {
+/** Share button (round, or square to sit beside the profile CTA row); disabled until the public profile exists. */
+export function ShareButton({ slug, name, enabled, variant = 'round' }: { slug: string; name: string; enabled: boolean; variant?: 'round' | 'square' }) {
   const t = useT('doctorPortal');
   const [state, setState] = useState<'copied' | 'failed' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -161,7 +278,11 @@ export function ShareButton({ slug, name, enabled }: { slug: string; name: strin
         disabled={!enabled || busy}
         aria-label={t('profile.share')}
         title={enabled ? t('profile.share') : t('profile.publicUnavailable')}
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-dp-line bg-white text-dp-ink shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary disabled:cursor-not-allowed disabled:opacity-45"
+        className={
+          variant === 'square'
+            ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-sm transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary disabled:cursor-not-allowed disabled:opacity-45'
+            : 'flex h-11 w-11 items-center justify-center rounded-full border border-dp-line bg-white text-dp-ink shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary disabled:cursor-not-allowed disabled:opacity-45'
+        }
       >
         <Share2 className="h-5 w-5" aria-hidden />
       </button>

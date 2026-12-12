@@ -246,6 +246,12 @@
     "change": "Change photo",
     "replace": "Replace the photo waiting for approval",
     "uploading": "Uploading...",
+    "update": "Update",
+    "crop": "Crop",
+    "frames": "Frames",
+    "close": "Close",
+    "visibleToPatients": "Visible to patients",
+    "onlyYou": "Only you",
     "errors": {
       "notImage": "Choose an image file.",
       "unreadable": "This image could not be read. Try another one.",
@@ -481,6 +487,8 @@
     "noBio": "Add a short introduction about yourself",
     "soon": "Soon",
     "profileNav": "Profile",
+    "previewPublic": "Preview Public",
+    "primaryChamber": "Primary",
     "moreTools": "More tools"
   },
   "dash": {
