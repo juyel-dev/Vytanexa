@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { TopBarSection } from '@/components/layout/TopBar';
 import { ChambersEditor } from '@/components/doctor-portal/ChambersEditor';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
@@ -22,10 +21,5 @@ export default async function DoctorChambersPage() {
 
   const t = await getT('doctorPortal');
   const areas = (await getAreaOptions(supabase)).map((l) => ({ id: l.id, label: getLocalizedField(l.name_translations) }));
-  return (
-    <>
-      <TopBarSection title={t('chambers.title')} backHref="/doctor" />
-      <ChambersEditor chambers={mine.chambers} areas={areas} />
-    </>
-  );
+  return <ChambersEditor chambers={mine.chambers} areas={areas} />;
 }

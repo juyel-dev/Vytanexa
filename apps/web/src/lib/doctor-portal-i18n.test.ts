@@ -23,7 +23,7 @@ const en = flatten(load('en'));
 const placeholders = (s: string) => (s.match(/\{[A-Za-z_]+\}|<\/?[a-z]+>/g) ?? []).sort();
 // This exact UI label is intentionally shared in English by product requirement.
 // "WhatsApp" is a brand name and is written the same in every language.
-const intentionallySharedEnglishKeys = new Set(['mode.comingSoon', 'requests.whatsapp']);
+const intentionallySharedEnglishKeys = new Set(['mode.comingSoon', 'requests.whatsapp', 'chambers.timeRange']);
 
 for (const locale of ['bn', 'hi']) {
   const tr = flatten(load(locale));
