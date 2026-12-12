@@ -20,6 +20,9 @@ export function DoctorNav() {
   const pathname = usePathname();
   const t = useT('doctorPortal');
 
+  // Focused editing screens have their own sticky save bar, so the tab bar steps aside.
+  if (pathname.startsWith('/doctor/profile/edit')) return null;
+
   return (
     <nav
       aria-label={t('nav.ariaLabel')}
