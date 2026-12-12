@@ -5,7 +5,8 @@ import { useMemo, useState } from 'react';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
-import { BTN_PRIMARY, FIELD, Field, Notice } from '@/components/auth/ui';
+import { FIELD, Field, Notice } from '@/components/auth/ui';
+import { FormGroup, StickyActionBar } from '@/components/doctor-portal/form-ui';
 import {
   changesRegistration,
   diffProfile,
@@ -81,7 +82,7 @@ export function ProfileEditor({ profile, specialties }: { profile: DoctorEditDat
         ))}
       </div>
 
-      <Group title={t('edit.sectionBasics')}>
+      <FormGroup title={t('edit.sectionBasics')}>
         <Field label={t('edit.nameIn', { language: t(`edit.langs.${lang}`) })} hint={nameHint} htmlFor="name">
           <input id="name" value={draft.names[lang]} maxLength={120} onChange={(e) => set('names', { ...draft.names, [lang]: e.target.value })} className={FIELD} />
         </Field>
@@ -95,9 +96,9 @@ export function ProfileEditor({ profile, specialties }: { profile: DoctorEditDat
             ))}
           </select>
         </Field>
-      </Group>
+      </FormGroup>
 
-      <Group title={t('edit.sectionAbout')}>
+      <FormGroup title={t('edit.sectionAbout')}>
         <Field label={t('edit.bioIn', { language: t(`edit.langs.${lang}`) })} hint={bioHint} htmlFor="bio">
           <textarea
             id="bio"
@@ -108,9 +109,9 @@ export function ProfileEditor({ profile, specialties }: { profile: DoctorEditDat
             className={`${FIELD} h-auto py-3`}
           />
         </Field>
-      </Group>
+      </FormGroup>
 
-      <Group title={t('edit.sectionPractice')}>
+      <FormGroup title={t('edit.sectionPractice')}>
         <Field label={t('edit.degree')} hint={t('edit.degreeHint')} htmlFor="degree">
           <input id="degree" value={draft.degree} onChange={(e) => set('degree', e.target.value)} className={FIELD} />
         </Field>
@@ -126,9 +127,9 @@ export function ProfileEditor({ profile, specialties }: { profile: DoctorEditDat
         <Field label={t('edit.conditions')} hint={t('edit.listHint')} htmlFor="conditions">
           <input id="conditions" value={draft.conditions} onChange={(e) => set('conditions', e.target.value)} className={FIELD} />
         </Field>
-      </Group>
+      </FormGroup>
 
-      <Group title={t('edit.sectionContact')}>
+      <FormGroup title={t('edit.sectionContact')}>
         <Field label={t('edit.whatsapp')} htmlFor="whatsapp">
           <input id="whatsapp" inputMode="tel" value={draft.whatsapp} maxLength={20} onChange={(e) => set('whatsapp', e.target.value)} className={FIELD} />
         </Field>
@@ -139,30 +140,18 @@ export function ProfileEditor({ profile, specialties }: { profile: DoctorEditDat
           <input id="reg-council" value={draft.registrationCouncil} maxLength={120} onChange={(e) => set('registrationCouncil', e.target.value)} className={FIELD} />
         </Field>
         {warnsBadge && <Notice tone="info">{t('edit.registrationWarning')}</Notice>}
-      </Group>
+      </FormGroup>
 
       {errorKey && <Notice>{t(`editErrors.${errorKey}`)}</Notice>}
       {saved && <Notice tone="info">{saved === 'review' ? t('edit.savedReview') : t('edit.saved')}</Notice>}
 
-      <div className="fixed bottom-0 left-1/2 z-navbar flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-neutral-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-        <p className="min-w-0 flex-1 text-[13px] leading-5 text-neutral-600" aria-live="polite">
-          {dirty ? t('edit.unsaved') : t('edit.nothingToSave')}
-        </p>
+      <StickyActionBar status={dirty ? t('edit.unsaved') : t('edit.nothingToSave')}>
         <button type="submit" disabled={busy || !dirty} className="h-12 shrink-0 rounded-xl bg-dp-action px-6 text-[15px] font-semibold text-white transition-colors hover:bg-dp-action-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary focus-visible:ring-offset-2 disabled:opacity-40">
           {busy ? t('edit.saving') : t('edit.save')}
         </button>
-      </div>
+      </StickyActionBar>
     </form>
   );
 }
 
 const LANG_NAMES = { en: 'English', bn: 'বাংলা', hi: 'हिन्दी' } as const;
-
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4">
-      <h2 className="border-b border-neutral-200 pb-2 text-[18px] font-semibold tracking-tight text-neutral-950">{title}</h2>
-      {children}
-    </section>
-  );
-}
