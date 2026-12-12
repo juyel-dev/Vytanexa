@@ -72,7 +72,7 @@ export function DashboardHome({ name, slug, status, hidden, views, chambers, per
   if (status === 'rejected') attention.push({ key: 'rejected', Icon: AlertTriangle, tone: 'bg-rose-50 text-rose-700', title: t('dash.attRejectedTitle'), sub: t('dash.attRejectedSub'), href: '/doctor/profile/edit' });
   if (chambers === 0) attention.push({ key: 'chamber', Icon: MapPin, tone: 'bg-brand-50 text-dp-primary', title: t('dash.attNoChamberTitle'), sub: t('dash.attNoChamberSub'), href: '/doctor/chambers' });
   if (percent < 100 && firstMissing && !(chambers === 0 && firstMissing === 'chamber')) {
-    attention.push({ key: 'complete', Icon: UserRound, tone: 'bg-emerald-50 text-emerald-700', title: t('dash.attCompleteTitle', { percent }), sub: t(`home.missing.${firstMissing}`), href: '/doctor/profile/edit' });
+    attention.push({ key: 'complete', Icon: UserRound, tone: 'bg-emerald-50 text-emerald-700', title: t('dash.attFinishTitle'), sub: t(`home.missing.${firstMissing}`), href: '/doctor/profile/edit' });
   }
 
   const rating = stats.ratingCount > 0 && stats.ratingAvg !== null ? stats.ratingAvg.toFixed(1) : '—';
@@ -105,7 +105,7 @@ export function DashboardHome({ name, slug, status, hidden, views, chambers, per
         </section>
       ) : (
         <section className="rounded-[28px] border border-neutral-200/80 bg-white p-5">
-          <p className="text-[16px] font-semibold text-neutral-900">{t('dash.caughtUpTitle')}</p>
+          <p className="text-[16px] font-semibold text-neutral-900">{attention.length > 0 ? t('dash.noNewTitle') : t('dash.caughtUpTitle')}</p>
           <p className="mt-1 text-[13px] leading-5 text-neutral-600">{t('dash.caughtUpBody')}</p>
           <Link href="/doctor/requests" className="mt-3 inline-flex min-h-11 items-center text-[14px] font-semibold text-dp-primary">
             {t('dash.open')} →
@@ -113,21 +113,17 @@ export function DashboardHome({ name, slug, status, hidden, views, chambers, per
         </section>
       )}
 
-      <section className="grid grid-cols-3 gap-2.5" aria-label={t('dash.statViews')}>
-        <div className={CARD + ' p-3'}>
-          <p className="text-[22px] font-semibold leading-7 tabular-nums text-neutral-950">{compactNumber(views)}</p>
-          <p className="mt-0.5 text-[11px] font-semibold leading-[15px] text-neutral-600">{t('dash.statViews')}</p>
-        </div>
-        <div className={CARD + ' p-3'}>
-          <p className="text-[22px] font-semibold leading-7 tabular-nums text-neutral-950">{rating}</p>
-          <p className="mt-0.5 text-[11px] font-semibold leading-[15px] text-neutral-600">
-            {stats.ratingCount > 0 ? `${t('dash.statRating')} · ${stats.ratingCount}` : t('dash.ratingNone')}
-          </p>
-        </div>
-        <div className={CARD + ' p-3'}>
-          <p className="text-[22px] font-semibold leading-7 tabular-nums text-neutral-950">{stats.totalRequests}</p>
-          <p className="mt-0.5 text-[11px] font-semibold leading-[15px] text-neutral-600">{t('dash.statRequests')}</p>
-        </div>
+      <section className={CARD + ' grid grid-cols-3 divide-x divide-neutral-100'} aria-label={t('dash.statViews')}>
+        {[
+          { value: compactNumber(views), label: t('dash.statViews') },
+          { value: rating, label: stats.ratingCount > 0 ? `${t('dash.statRating')} · ${stats.ratingCount}` : t('dash.ratingNone') },
+          { value: String(stats.totalRequests), label: t('dash.statRequests') },
+        ].map((stat) => (
+          <div key={stat.label} className="px-3 py-3.5">
+            <p className="text-[22px] font-semibold leading-7 tabular-nums text-neutral-950">{stat.value}</p>
+            <p className="mt-0.5 text-[11px] font-semibold leading-[15px] text-neutral-600">{stat.label}</p>
+          </div>
+        ))}
       </section>
 
       {attention.length > 0 && (
@@ -154,18 +150,14 @@ export function DashboardHome({ name, slug, status, hidden, views, chambers, per
         </section>
       )}
 
-      {publicVisible && (
-        <Link
-          href={`/doctors/${slug}`}
-          className="flex h-12 items-center justify-center rounded-2xl border border-neutral-200 bg-white text-[15px] font-semibold text-neutral-800 transition-colors hover:bg-neutral-50"
-        >
-          {t('home.viewPublic')}
-        </Link>
-      )}
-
       <section className={CARD + ' p-4'}>
         <p className="text-[14px] font-semibold text-neutral-900">{t('home.visibility.title')}</p>
         <p className="mt-1 text-[13px] text-neutral-600">{hidden ? t('home.visibility.hiddenBody') : t('home.visibility.visibleBody')}</p>
+        {publicVisible && (
+          <Link href={`/doctors/${slug}`} className="mt-2 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-dp-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary">
+            {t('home.viewPublic')} <ChevronRight className="h-4 w-4" aria-hidden />
+          </Link>
+        )}
         {failed && (
           <div className="mt-3">
             <Notice>{t('home.visibility.failed')}</Notice>

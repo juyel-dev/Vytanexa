@@ -29,7 +29,8 @@ function Row({ Icon, label, value, href, last }: { Icon: LucideIcon; label: stri
   );
 }
 
-function Shortcut({ Icon, iconClass, title, sub, href }: { Icon: LucideIcon; iconClass: string; title: string; sub: string; href?: string }) {
+function ToolRow({ Icon, iconClass, title, sub, href, soon, last }: { Icon: LucideIcon; iconClass: string; title: string; sub: string; href?: string; soon: string; last?: boolean }) {
+  const border = last ? '' : ' border-b border-neutral-100';
   const inner = (
     <>
       <span className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 ' + iconClass}>
@@ -37,15 +38,25 @@ function Shortcut({ Icon, iconClass, title, sub, href }: { Icon: LucideIcon; ico
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[14px] font-semibold leading-5 text-neutral-900">{title}</span>
-        <span className="mt-0.5 block text-[12px] leading-4 text-neutral-500">{sub}</span>
+        <span className="mt-0.5 block text-[12px] leading-4 text-neutral-600">{sub}</span>
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden />
+      {href ? (
+        <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden />
+      ) : (
+        <span className="shrink-0 rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-600">{soon}</span>
+      )}
     </>
   );
-  const cls = CARD + ' flex min-h-[76px] items-center gap-2.5 p-3 transition-colors hover:border-neutral-300 hover:bg-neutral-50';
-  return href
-    ? <Link href={href} className={cls + ' focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary'}>{inner}</Link>
-    : <div className={cls} aria-disabled="true">{inner}</div>;
+  const cls = 'flex min-h-[68px] items-center gap-3.5 px-4 py-3' + border;
+  return href ? (
+    <Link href={href} className={cls + ' transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-primary'}>
+      {inner}
+    </Link>
+  ) : (
+    <div className={cls + ' opacity-80'} aria-disabled="true">
+      {inner}
+    </div>
+  );
 }
 
 /** Doctor-facing profile overview: calm hierarchy, clear identity, and concise management surfaces. */
@@ -185,11 +196,14 @@ export function DoctorProfileOverview(p: Props) {
         )}
       </section>
 
-      <section className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2">
-        <Shortcut Icon={BarChart3} iconClass="text-dp-primary" title={t('ref.insights')} sub={t('ref.insightsSub')} />
-        <Shortcut Icon={Star} iconClass="text-amber-500" title={t('ref.reviews')} sub={t('ref.reviewsSub')} href={publicVisible ? publicHref : undefined} />
-        <Shortcut Icon={MessageSquareText} iconClass="text-emerald-600" title={t('ref.qa')} sub={t('ref.qaSub')} />
-        <Shortcut Icon={Settings} iconClass="text-neutral-600" title={t('ref.settings')} sub={t('ref.settingsSub')} />
+      <section className="space-y-3">
+        <h2 className="text-[18px] font-semibold tracking-tight text-neutral-950">{t('ref.moreTools')}</h2>
+        <div className={CARD}>
+          <ToolRow Icon={Star} iconClass="text-amber-500" title={t('ref.reviews')} sub={t('ref.reviewsSub')} href={publicVisible ? publicHref : undefined} soon={t('ref.soon')} />
+          <ToolRow Icon={BarChart3} iconClass="text-dp-primary" title={t('ref.insights')} sub={t('ref.insightsSub')} soon={t('ref.soon')} />
+          <ToolRow Icon={MessageSquareText} iconClass="text-emerald-600" title={t('ref.qa')} sub={t('ref.qaSub')} soon={t('ref.soon')} />
+          <ToolRow Icon={Settings} iconClass="text-neutral-600" title={t('ref.settings')} sub={t('ref.settingsSub')} soon={t('ref.soon')} last />
+        </div>
       </section>
     </main>
   );
