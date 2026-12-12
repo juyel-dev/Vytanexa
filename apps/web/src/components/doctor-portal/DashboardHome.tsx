@@ -79,7 +79,7 @@ export function DashboardHome({ name, slug, status, hidden, views, chambers, per
 
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-col gap-6 px-4 pb-8 pt-1 sm:px-5">
-      <OverviewHeader />
+      <OverviewHeader slug={slug} hidden={hidden} publicVisible={publicVisible} />
 
       <section className="space-y-1">
         <h1 className="text-[28px] font-semibold leading-8 tracking-[-0.035em] text-neutral-950">{t('home.greeting', { name })}</h1>

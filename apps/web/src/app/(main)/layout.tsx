@@ -1,5 +1,5 @@
 import { MainChrome } from '@/components/layout/MainChrome';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
@@ -43,8 +43,9 @@ export default async function MainLayout({
   ]);
   const isDoctor = currentUser ? await getIsDoctor(supabase) : false;
   const selectedMode = cookies().get(ACTIVE_MODE_COOKIE)?.value ?? null;
+  const pathname = headers().get('x-vytanexa-pathname');
 
-  if (shouldDefaultToDoctorMode(isDoctor, currentUser?.authUser.id ?? '', selectedMode)) {
+  if (shouldDefaultToDoctorMode(isDoctor, currentUser?.authUser.id ?? '', selectedMode, pathname)) {
     redirect('/doctor-mode');
   }
 
