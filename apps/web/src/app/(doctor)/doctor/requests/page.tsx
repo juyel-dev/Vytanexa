@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { TopBarSection } from '@/components/layout/TopBar';
 import { DoctorRequestsList } from '@/components/doctor-portal/DoctorRequestsList';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
@@ -27,15 +26,7 @@ export default async function DoctorRequestsPage() {
     getMyDoctorProfile(supabase),
   ]);
 
-  const chamberNames = Object.fromEntries(
-    (profile?.chambers ?? []).map((chamber) => [chamber.id, chamber.chamber_name])
-  );
-  const t = await getT('doctorPortal');
+  const chamberNames = Object.fromEntries((profile?.chambers ?? []).map((chamber) => [chamber.id, chamber.chamber_name]));
 
-  return (
-    <>
-      <TopBarSection title={t('requests.title')} backHref="/doctor" />
-      <DoctorRequestsList requests={requests} chamberNames={chamberNames} />
-    </>
-  );
+  return <DoctorRequestsList requests={requests} chamberNames={chamberNames} />;
 }

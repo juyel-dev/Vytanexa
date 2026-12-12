@@ -1,0 +1,34 @@
+import { notFound, redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import { DoctorRequestDetail } from '@/components/doctor-portal/DoctorRequestDetail';
+import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/current-user';
+import { getMyDoctorHome, getMyDoctorLead } from '@/lib/queries/doctor-portal';
+import { getMyDoctorProfile } from '@/lib/queries/doctor-edit';
+import { getT } from '@vytanexa/i18n/server';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT('doctorPortal');
+  return { title: t('requests.detailTitle') + ' | Vytanexa', robots: { index: false, follow: false } };
+}
+
+export default async function DoctorRequestDetailPage({ params }: { params: { id: string } }) {
+  if (!UUID.test(params.id)) notFound();
+
+  const supabase = createClient();
+  const currentUser = await getCurrentUser(supabase);
+  if (!currentUser) redirect('/auth/login?returnUrl=' + encodeURIComponent('/doctor/requests/' + params.id));
+
+  const home = await getMyDoctorHome(supabase);
+  if (!home) redirect('/doctor');
+
+  const lead = await getMyDoctorLead(supabase, home.doctor_id, params.id);
+  if (!lead) notFound();
+
+  const profile = await getMyDoctorProfile(supabase);
+  const chamberName = lead.chamber_id ? (profile?.chambers ?? []).find((chamber) => chamber.id === lead.chamber_id)?.chamber_name ?? null : null;
+
+  return <DoctorRequestDetail lead={lead} chamberName={chamberName} />;
+}

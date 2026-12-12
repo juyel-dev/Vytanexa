@@ -1,12 +1,16 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Clock3, MapPin, MessageSquareText, Phone } from 'lucide-react';
+import { Check, MessageCircle, MessageSquareText, Phone } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
-import { createClient } from '@/lib/supabase/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import type { DoctorLead } from '@/lib/queries/doctor-portal';
+import { displayPhone, rememberCall, telHref, whatsappHref } from '@/lib/doctor-requests';
+import { updateLeadStatus } from '@/lib/doctor-requests-client';
+import { CallFollowUp } from '@/components/doctor-portal/CallFollowUp';
+import { OverviewHeader } from '@/components/doctor-portal/overview-ui';
 
 type Filter = 'all' | 'new' | 'contacted' | 'completed';
 
@@ -15,13 +19,16 @@ type Props = {
   chamberNames: Record<string, string>;
 };
 
-const STATUS_STYLE = {
-  new: 'bg-blue-50 text-blue-700',
-  contacted: 'bg-amber-50 text-amber-700',
-  completed: 'bg-life-50 text-life-700',
+export const REQUEST_STATUS_STYLE = {
+  new: 'bg-blue-50 text-blue-800',
+  contacted: 'bg-amber-100 text-amber-900',
+  completed: 'bg-emerald-50 text-emerald-800',
   cancelled: 'bg-neutral-100 text-neutral-700',
-  spam: 'bg-neutral-100 text-neutral-500',
+  spam: 'bg-neutral-100 text-neutral-600',
 } as const;
+
+const BTN_PRIMARY = 'flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dp-action px-3 text-[14px] font-semibold text-white transition-colors hover:bg-dp-action-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary focus-visible:ring-offset-2';
+const BTN_OUTLINE = 'flex min-h-11 items-center justify-center gap-2 rounded-xl border border-dp-action bg-white px-3 text-[14px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary';
 
 export function DoctorRequestsList({ requests, chamberNames }: Props) {
   const t = useT('doctorPortal');
@@ -71,33 +78,29 @@ export function DoctorRequestsList({ requests, chamberNames }: Props) {
     }
   };
 
-  const updateStatus = async (id: string, nextStatus: 'contacted' | 'completed') => {
+  const markHandled = async (id: string) => {
     if (updatingId) return;
     setUpdatingId(id);
     setFailedId(null);
-
-    try {
-      const { data, error } = await createClient().rpc('doctor_update_lead_status', {
-        p_lead_id: id,
-        p_next_status: nextStatus,
-      });
-      if (error || data !== true) throw new Error('update_failed');
-      router.refresh();
-    } catch {
+    const ok = await updateLeadStatus(id, 'completed');
+    setUpdatingId(null);
+    if (!ok) {
       setFailedId(id);
-    } finally {
-      setUpdatingId(null);
+      return;
     }
+    router.refresh();
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 py-4">
-      <div>
-        <p className="text-[13px] leading-5 text-neutral-600">{t('requests.intro')}</p>
-        <p className="mt-1 text-[12px] leading-5 text-neutral-500">{t('requests.privacyNote')}</p>
-      </div>
+    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-8 pt-1 sm:px-5">
+      <OverviewHeader />
 
-      <div className="grid grid-cols-4 gap-2" aria-label={t('requests.filters.ariaLabel')}>
+      <section className="space-y-1">
+        <h1 className="text-[28px] font-semibold leading-8 tracking-[-0.035em] text-neutral-950">{t('requests.title')}</h1>
+        <p className="text-[14px] leading-5 text-neutral-600">{t('requests.intro')}</p>
+      </section>
+
+      <div className="grid grid-cols-4 gap-2" role="group" aria-label={t('requests.filters.ariaLabel')}>
         {filters.map(({ key, label }) => (
           <button
             key={key}
@@ -105,95 +108,74 @@ export function DoctorRequestsList({ requests, chamberNames }: Props) {
             onClick={() => setFilter(key)}
             aria-pressed={filter === key}
             className={
-              'flex min-h-[58px] flex-col items-center justify-center rounded-xl border px-1 py-2 text-center transition-colors ' +
-              (filter === key
-                ? 'border-brand-600 bg-brand-50 text-brand-700'
-                : 'border-neutral-200 bg-white text-neutral-600')
+              'flex min-h-[58px] flex-col items-center justify-center rounded-xl border px-1 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary ' +
+              (filter === key ? 'border-dp-primary bg-dp-wash text-dp-action-dark' : 'border-neutral-200 bg-white text-neutral-700')
             }
           >
             <span className="text-[18px] font-bold tabular-nums">{counts[key]}</span>
-            <span className="text-[10px] font-semibold leading-4">{label}</span>
+            <span className="text-[11px] font-semibold leading-4">{label}</span>
           </button>
         ))}
       </div>
 
-      {requests.length === 100 && (
-        <p className="text-[12px] text-neutral-500">{t('requests.latestLimit')}</p>
-      )}
+      <CallFollowUp requests={requests.map((item) => ({ id: item.id, name: item.patient_name, status: item.status }))} />
+
+      {requests.length === 100 && <p className="text-[12px] text-neutral-600">{t('requests.latestLimit')}</p>}
 
       {requests.length === 0 ? (
         <section className="rounded-2xl border border-dashed border-neutral-300 bg-white px-5 py-10 text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 text-neutral-500">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 text-neutral-600">
             <MessageSquareText className="h-5 w-5" aria-hidden />
           </div>
           <h2 className="mt-3 text-[15px] font-semibold text-neutral-900">{t('requests.emptyTitle')}</h2>
-          <p className="mt-1 text-[13px] leading-5 text-neutral-500">{t('requests.emptyBody')}</p>
+          <p className="mt-1 text-[13px] leading-5 text-neutral-600">{t('requests.emptyBody')}</p>
         </section>
       ) : visible.length === 0 ? (
-        <p className="rounded-2xl border border-neutral-200 bg-white p-5 text-center text-[13px] text-neutral-500">
-          {t('requests.noFilteredRequests')}
-        </p>
+        <p className="rounded-2xl border border-neutral-200 bg-white p-5 text-center text-[13px] text-neutral-600">{t('requests.noFilteredRequests')}</p>
       ) : (
         <div className="flex flex-col gap-3">
           {visible.map((item) => {
-            const nextStatus = item.status === 'new' ? 'contacted' : item.status === 'contacted' ? 'completed' : null;
-            const busy = updatingId === item.id;
             const preferredTime = preferredTimeLabel(item.preferred_time);
+            const wa = whatsappHref(item.patient_phone);
+            const chamber = item.chamber_id ? chamberNames[item.chamber_id] ?? t('requests.chamberUnavailable') : t('requests.anyChamber');
+            const when = new Intl.DateTimeFormat(dateLocale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(item.created_at));
+            const busy = updatingId === item.id;
 
             return (
-              <article key={item.id} className="rounded-2xl border border-neutral-200 bg-white p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h2 className="break-words text-[15px] font-semibold text-neutral-900">{item.patient_name}</h2>
-                    <a
-                      href={'tel:' + item.patient_phone}
-                      className="mt-1 inline-flex min-h-8 items-center gap-1.5 text-[14px] font-semibold text-brand-700 underline-offset-2 hover:underline"
-                    >
-                      <Phone className="h-4 w-4" aria-hidden />
-                      {item.patient_phone}
+              <article key={item.id} className="rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-[0_2px_10px_rgba(29,78,216,0.05)]">
+                <Link href={`/doctor/requests/${item.id}`} className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary">
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 break-words text-[16px] font-semibold leading-[22px] text-neutral-950">{item.patient_name}</span>
+                    <span className={'shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ' + REQUEST_STATUS_STYLE[item.status]}>{statusLabel(item.status)}</span>
+                  </span>
+                  <span className="mt-1.5 block text-[13px] leading-[18px] text-neutral-600">
+                    {[when, preferredTime, chamber].filter(Boolean).join(' · ')}
+                  </span>
+                  {item.message && <span className="mt-2 line-clamp-2 block whitespace-pre-wrap break-words text-[14px] leading-[22px] text-neutral-800">{item.message}</span>}
+                </Link>
+
+                {failedId === item.id && <p role="alert" className="mt-3 text-[12px] text-emergency-700">{t('requests.updateFailed')}</p>}
+
+                {item.status !== 'completed' && (
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <a href={telHref(item.patient_phone)} onClick={() => rememberCall(item.id)} className={BTN_PRIMARY} aria-label={t('requests.callName', { name: item.patient_name }) + ' · ' + displayPhone(item.patient_phone)}>
+                      <Phone className="h-[18px] w-[18px]" aria-hidden />
+                      {item.status === 'new' ? t('requests.call') : t('requests.callAgain')}
                     </a>
+                    {item.status === 'contacted' ? (
+                      <button type="button" onClick={() => void markHandled(item.id)} disabled={Boolean(updatingId)} className={BTN_OUTLINE + ' disabled:cursor-wait disabled:opacity-50'}>
+                        <Check className="h-[18px] w-[18px]" aria-hidden />
+                        {busy ? t('requests.updating') : t('requests.markHandledShort')}
+                      </button>
+                    ) : wa ? (
+                      <a href={wa} target="_blank" rel="noopener noreferrer" className={BTN_OUTLINE}>
+                        <MessageCircle className="h-[18px] w-[18px]" aria-hidden />
+                        {t('requests.whatsapp')}
+                      </a>
+                    ) : (
+                      <Link href={`/doctor/requests/${item.id}`} className={BTN_OUTLINE}>{t('requests.detailTitle')}</Link>
+                    )}
                   </div>
-                  <span className={'shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ' + STATUS_STYLE[item.status]}>
-                    {statusLabel(item.status)}
-                  </span>
-                </div>
-
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[12px] text-neutral-500">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock3 className="h-3.5 w-3.5" aria-hidden />
-                    {new Intl.DateTimeFormat(dateLocale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(item.created_at))}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5" aria-hidden />
-                    {item.chamber_id ? chamberNames[item.chamber_id] ?? t('requests.chamberUnavailable') : t('requests.anyChamber')}
-                  </span>
-                  {preferredTime && <span>{t('requests.preferredLabel')}: {preferredTime}</span>}
-                </div>
-
-                {item.message && (
-                  <div className="mt-3 rounded-xl bg-neutral-50 p-3">
-                    <p className="text-[11px] font-semibold text-neutral-500">{t('requests.messageLabel')}</p>
-                    <p className="mt-1 whitespace-pre-wrap break-words text-[13px] leading-5 text-neutral-700">{item.message}</p>
-                  </div>
-                )}
-
-                {failedId === item.id && (
-                  <p role="alert" className="mt-3 text-[12px] text-emergency-700">{t('requests.updateFailed')}</p>
-                )}
-
-                {nextStatus && (
-                  <button
-                    type="button"
-                    onClick={() => void updateStatus(item.id, nextStatus)}
-                    disabled={Boolean(updatingId)}
-                    className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-600 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-wait disabled:opacity-50"
-                  >
-                    {busy
-                      ? t('requests.updating')
-                      : item.status === 'new'
-                        ? t('requests.markContacted')
-                        : t('requests.markCompleted')}
-                  </button>
                 )}
               </article>
             );
