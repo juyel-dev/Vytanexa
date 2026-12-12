@@ -6,21 +6,21 @@ import { Clock, MapPin, Plus, Star, Wallet } from 'lucide-react';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
-import { BTN_PRIMARY, FIELD, Field, Notice } from '@/components/auth/ui';
+import { FIELD, Field, Notice } from '@/components/auth/ui';
 import {
   chamberPayload,
-  DAYS,
   draftFromChamber,
   editErrorKey,
   emptyChamberDraft,
   validateChamber,
   type ChamberDraft,
   type ChamberEditData,
-  type Day,
   type EditErrorKey,
 } from '@/lib/doctor-edit';
-import { dayRuns, formatClock, scheduleRows } from '@/lib/doctor-chamber-schedule';
+import { formatClock, scheduleRows } from '@/lib/doctor-chamber-schedule';
 import { CARD, OverviewHeader, rupees } from '@/components/doctor-portal/overview-ui';
+import { FormGroup, StickyActionBar, ToggleCard } from '@/components/doctor-portal/form-ui';
+import { ScheduleEditor, useDaysLabel } from '@/components/doctor-portal/ScheduleEditor';
 
 type Option = { id: string; label: string };
 type Editing = { id: string | null; draft: ChamberDraft };
@@ -106,11 +106,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
     router.refresh();
   };
 
-  const dayName = (d: Day) => t(`days.${d}`);
-  const daysLabel = (days: Day[]) =>
-    dayRuns(days)
-      .map((run) => (run.length >= 3 && run[0] && run[run.length - 1] ? t('chambers.daysRange', { from: dayName(run[0]), to: dayName(run[run.length - 1] as Day) }) : run.map(dayName).join(', ')))
-      .join(', ');
+  const daysLabel = useDaysLabel();
 
   const remove = async (id: string) => {
     setSaving(true);
@@ -129,113 +125,73 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
   if (editing) {
     const d = editing.draft;
     return (
-      <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-8 pt-1 sm:px-5">
+      <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-32 pt-1 sm:px-5">
         <OverviewHeader />
-      <form onSubmit={save} className="flex flex-col gap-4">
-        <h1 className="text-[20px] font-bold text-neutral-900">{editing.id ? t('chambers.edit') : t('chambers.add')}</h1>
-        <Field label={t('chambers.name')} htmlFor="ch-name">
-          <input id="ch-name" value={d.name} maxLength={120} onChange={(e) => setField('name', e.target.value)} className={FIELD} />
-        </Field>
-        <Field label={t('chambers.location')} htmlFor="ch-location">
-          <select id="ch-location" value={d.locationId} onChange={(e) => setField('locationId', e.target.value)} className={FIELD}>
-            <option value="">{t('edit.choose')}</option>
-            {areas.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t('chambers.address')} htmlFor="ch-address">
-          <textarea id="ch-address" rows={2} maxLength={300} value={d.address} onChange={(e) => setField('address', e.target.value)} className={`${FIELD} h-auto py-3`} />
-        </Field>
-        <Field label={t('chambers.phone')} htmlFor="ch-phone">
-          <input id="ch-phone" inputMode="tel" value={d.phone} maxLength={20} onChange={(e) => setField('phone', e.target.value)} className={FIELD} />
-        </Field>
-        <Field label={t('chambers.whatsapp')} htmlFor="ch-wa">
-          <input id="ch-wa" inputMode="tel" value={d.whatsapp} maxLength={20} onChange={(e) => setField('whatsapp', e.target.value)} className={FIELD} />
-        </Field>
-        <Field label={t('chambers.fee')} htmlFor="ch-fee">
-          <input id="ch-fee" inputMode="decimal" value={d.fee} maxLength={9} onChange={(e) => setField('fee', e.target.value)} className={FIELD} />
-        </Field>
-        <Field label={t('chambers.mapLink')} hint={t('chambers.mapLinkHint')} htmlFor="ch-map">
-          <input id="ch-map" inputMode="url" value={d.mapLink} maxLength={500} onChange={(e) => setField('mapLink', e.target.value)} className={FIELD} />
-        </Field>
+        <form onSubmit={save} className="flex flex-col gap-7">
+          <h1 className="text-[28px] font-semibold leading-8 tracking-[-0.035em] text-neutral-950">{editing.id ? t('chambers.edit') : t('chambers.add')}</h1>
 
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1.5 text-[13px] font-semibold text-neutral-700">{t('chambers.timing')}</legend>
-          {d.slots.map((s, i) => (
-            <div key={i} className="grid grid-cols-[1fr_1fr_1fr_auto] items-end gap-2">
-              <select
-                aria-label={t('chambers.day')}
-                value={s.day}
-                onChange={(e) => setField('slots', d.slots.map((x, j) => (j === i ? { ...x, day: e.target.value as Day } : x)))}
-                className={`${FIELD} px-2`}
-              >
-                {DAYS.map((day) => (
-                  <option key={day} value={day}>
-                    {t(`days.${day}`)}
+          <FormGroup title={t('chambers.groupWhere')} note={t('chambers.requiredNote')}>
+            <Field label={t('chambers.name')} htmlFor="ch-name">
+              <input id="ch-name" value={d.name} maxLength={120} onChange={(e) => setField('name', e.target.value)} className={FIELD} />
+            </Field>
+            <Field label={t('chambers.location')} htmlFor="ch-location">
+              <select id="ch-location" value={d.locationId} onChange={(e) => setField('locationId', e.target.value)} className={FIELD}>
+                <option value="">{t('edit.choose')}</option>
+                {areas.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.label}
                   </option>
                 ))}
               </select>
-              <input
-                type="time"
-                aria-label={t('chambers.opens')}
-                value={s.open}
-                onChange={(e) => setField('slots', d.slots.map((x, j) => (j === i ? { ...x, open: e.target.value } : x)))}
-                className={`${FIELD} px-2`}
-              />
-              <input
-                type="time"
-                aria-label={t('chambers.closes')}
-                value={s.close}
-                onChange={(e) => setField('slots', d.slots.map((x, j) => (j === i ? { ...x, close: e.target.value } : x)))}
-                className={`${FIELD} px-2`}
-              />
-              <button
-                type="button"
-                onClick={() => setField('slots', d.slots.filter((_, j) => j !== i))}
-                className="h-12 rounded-lg px-2 text-[13px] font-semibold text-emergency-600"
-              >
-                {t('chambers.removeSlot')}
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            disabled={d.slots.length >= 14}
-            onClick={() => setField('slots', [...d.slots, { day: 'mon', open: '17:00', close: '20:00' }])}
-            className="flex h-11 items-center justify-center rounded-lg border border-neutral-300 bg-white text-[14px] font-semibold text-neutral-800 disabled:opacity-40"
-          >
-            {t('chambers.addSlot')}
-          </button>
-        </fieldset>
+            </Field>
+            <Field label={t('chambers.address')} htmlFor="ch-address">
+              <textarea id="ch-address" rows={2} maxLength={300} value={d.address} onChange={(e) => setField('address', e.target.value)} className={`${FIELD} h-auto py-3`} />
+            </Field>
+            <Field label={t('chambers.mapLink')} hint={t('chambers.mapLinkHint')} htmlFor="ch-map">
+              <input id="ch-map" inputMode="url" value={d.mapLink} maxLength={500} onChange={(e) => setField('mapLink', e.target.value)} className={FIELD} />
+            </Field>
+          </FormGroup>
 
-        <label className="flex items-center gap-3 text-[14px] text-neutral-800">
-          <input type="checkbox" checked={d.isPrimary} onChange={(e) => setField('isPrimary', e.target.checked)} className="h-5 w-5 accent-brand-600" />
-          {t('chambers.primary')}
-        </label>
-        <label className="flex items-center gap-3 text-[14px] text-neutral-800">
-          <input type="checkbox" checked={d.isActive} onChange={(e) => setField('isActive', e.target.checked)} className="h-5 w-5 accent-brand-600" />
-          {t('chambers.active')}
-        </label>
+          <FormGroup title={t('chambers.groupContact')}>
+            <Field label={t('chambers.phone')} htmlFor="ch-phone">
+              <input id="ch-phone" inputMode="tel" value={d.phone} maxLength={20} onChange={(e) => setField('phone', e.target.value)} className={FIELD} />
+            </Field>
+            <Field label={t('chambers.whatsapp')} htmlFor="ch-wa">
+              <input id="ch-wa" inputMode="tel" value={d.whatsapp} maxLength={20} onChange={(e) => setField('whatsapp', e.target.value)} className={FIELD} />
+            </Field>
+            <Field label={t('chambers.fee')} htmlFor="ch-fee">
+              <input id="ch-fee" inputMode="decimal" value={d.fee} maxLength={9} onChange={(e) => setField('fee', e.target.value)} className={FIELD} />
+            </Field>
+          </FormGroup>
 
-        {errorKey && <Notice>{t(`editErrors.${errorKey}`)}</Notice>}
-        <button type="submit" disabled={busy} className={BTN_PRIMARY}>
-          {busy ? t('chambers.saving') : t('chambers.save')}
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => {
-            setEditing(null);
-            setErrorKey(null);
-          }}
-          className="h-12 rounded-lg border border-neutral-300 bg-white text-[15px] font-semibold text-neutral-800"
-        >
-          {t('chambers.cancel')}
-        </button>
-      </form>
+          <FormGroup title={t('chambers.timing')} note={t('chambers.timingNote')}>
+            <ScheduleEditor slots={d.slots} onChange={(next) => setField('slots', next)} />
+          </FormGroup>
+
+          <FormGroup title={t('chambers.groupVisibility')}>
+            <ToggleCard checked={d.isPrimary} onChange={(v) => setField('isPrimary', v)} title={t('chambers.mainTitle')} body={t('chambers.mainBody')} />
+            <ToggleCard checked={d.isActive} onChange={(v) => setField('isActive', v)} title={t('chambers.activeTitle')} body={t('chambers.activeBody')} />
+          </FormGroup>
+
+          {errorKey && <Notice>{t(`editErrors.${errorKey}`)}</Notice>}
+
+          <StickyActionBar status={busy ? t('chambers.saving') : ''}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setEditing(null);
+                setErrorKey(null);
+              }}
+              className="h-12 shrink-0 rounded-xl border border-neutral-300 bg-white px-4 text-[15px] font-semibold text-neutral-800 disabled:opacity-40"
+            >
+              {t('chambers.cancel')}
+            </button>
+            <button type="submit" disabled={busy} className="h-12 shrink-0 rounded-xl bg-dp-action px-6 text-[15px] font-semibold text-white transition-colors hover:bg-dp-action-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary focus-visible:ring-offset-2 disabled:opacity-40">
+              {busy ? t('chambers.saving') : t('chambers.save')}
+            </button>
+          </StickyActionBar>
+        </form>
       </main>
     );
   }
