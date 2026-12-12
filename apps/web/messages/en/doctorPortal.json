@@ -127,7 +127,15 @@
     "saving": "Saving...",
     "nothingToSave": "No changes to save",
     "saved": "Saved.",
-    "savedReview": "Saved. Our team will check the changes to your name, qualifications, specialty or registration."
+    "savedReview": "Saved. Our team will check the changes to your name, qualifications, specialty or registration.",
+    "languageTabs": "Language",
+    "sectionBasics": "Name and specialty",
+    "sectionAbout": "About you",
+    "sectionPractice": "Practice",
+    "sectionContact": "Contact and registration",
+    "notTranslated": "Not added yet. Patients reading in this language will see the English text.",
+    "sameAsEnglish": "Same as the English name. Change it only if the spelling differs in this language.",
+    "unsaved": "You have unsaved changes"
   },
   "chambers": {
     "title": "Chambers",

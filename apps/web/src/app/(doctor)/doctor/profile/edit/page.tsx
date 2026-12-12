@@ -35,7 +35,7 @@ export default async function DoctorProfileEditPage() {
   return (
     <>
       <TopBarSection title={t('edit.title')} backHref="/doctor/profile" />
-      <div className="mx-auto w-full max-w-[640px] px-4 pt-4">
+      <div className="mx-auto w-full max-w-[480px] px-4 pt-4">
         <PhotoUploader
           doctorId={mine.doctor.id}
           photoUrl={mine.doctor.photo_url}
