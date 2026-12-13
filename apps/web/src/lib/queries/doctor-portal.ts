@@ -149,3 +149,14 @@ export async function getMyScheduleData(supabase: Client, doctorId: string, from
   if (exceptions.error) throw new Error('getMyScheduleData exceptions failed: ' + exceptions.error.message);
   return { sessions: sessions.data ?? [], exceptions: exceptions.data ?? [] };
 }
+
+/** The signed-in doctor's active weekly sessions. Filtered by doctor_id for the same reason as getMyScheduleData. */
+export async function getMyWeeklySessions(supabase: Client, doctorId: string) {
+  const { data, error } = await supabase
+    .from('chamber_sessions')
+    .select('id, chamber_id, weekday, start_min, end_min')
+    .eq('doctor_id', doctorId)
+    .eq('is_active', true);
+  if (error) throw new Error('getMyWeeklySessions failed: ' + error.message);
+  return data ?? [];
+}

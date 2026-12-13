@@ -235,7 +235,8 @@
     "missingRequired": "Chamber name, area and address are required.",
     "nameRequired": "The English name is required.",
     "experienceInvalid": "Years of experience must be a whole number from 0 to 80.",
-    "registrationInvalid": "Enter a registration number of 3 to 60 characters."
+    "registrationInvalid": "Enter a registration number of 3 to 60 characters.",
+    "scheduleConflict": "These timings overlap another of your chambers. Check the schedule."
   },
   "photo": {
     "title": "Profile photo",
@@ -579,7 +580,7 @@
     "travel": "Only {minutes} min before the next session at a different chamber. Check your travel time.",
     "empty": {
       "title": "No sessions this day",
-      "body": "Your weekly chamber timings appear here. Change them from Chambers."
+      "body": "Your weekly chamber timings appear here. Add or change them in Manage sessions."
     },
     "loading": "Loading your schedule",
     "error": {
@@ -587,6 +588,42 @@
       "body": "Check your connection and try again.",
       "retry": "Try again"
     },
-    "card": "Open schedule"
+    "card": "Open schedule",
+    "manageSessions": {
+      "title": "Manage sessions",
+      "intro": "Set your weekly chamber timings. Two sessions can never overlap, even at different chambers.",
+      "back": "Back to schedule",
+      "link": "Manage weekly sessions",
+      "add": "Add session",
+      "addTitle": "Add session",
+      "editTitle": "Edit session",
+      "days": "Days",
+      "weekdays": "Mon–Sat",
+      "start": "Start",
+      "end": "End",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "edit": "Edit {day}, {time}",
+      "remove": "Delete {day}, {time}",
+      "confirmDelete": "Delete this session?",
+      "confirmYes": "Yes, delete",
+      "noSessions": "No sessions yet for this chamber.",
+      "noChambers": {
+        "title": "Add a chamber first",
+        "body": "Every session belongs to a chamber.",
+        "cta": "Go to Chambers"
+      },
+      "onDay": "{day}: {message}",
+      "err": {
+        "noDays": "Choose at least one day.",
+        "timeRange": "The end time must be after the start time.",
+        "overlap": "This overlaps {chamber}, {start} – {end}, on that day. Change the time or remove that session.",
+        "overlapUnknown": "This time overlaps another session of yours on that day.",
+        "tooMany": "You have reached the limit of 300 sessions.",
+        "gone": "This chamber or session no longer exists. Go back and try again."
+      },
+      "emptyCta": "Add sessions"
+    }
   }
 }

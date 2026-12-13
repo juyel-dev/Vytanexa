@@ -59,6 +59,7 @@ export type EditErrorKey =
   | 'invalidChamber'
   | 'invalidLocation'
   | 'invalidSchedule'
+  | 'scheduleConflict'
   | 'invalidFee'
   | 'invalidMapLink'
   | 'invalidCoordinates'
@@ -88,6 +89,7 @@ const ERROR_MAP: Record<string, EditErrorKey> = {
   invalid_address_line: 'invalidChamber',
   invalid_location_id: 'invalidLocation',
   invalid_schedule: 'invalidSchedule',
+  schedule_conflict: 'scheduleConflict',
   invalid_consultation_fee: 'invalidFee',
   invalid_map_link: 'invalidMapLink',
   invalid_coordinates: 'invalidCoordinates',

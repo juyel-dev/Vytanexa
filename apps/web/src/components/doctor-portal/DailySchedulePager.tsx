@@ -132,6 +132,12 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
       <section className="space-y-1">
         <h1 className="text-[28px] font-semibold leading-8 tracking-[-0.035em] text-neutral-950">{t('schedule.title')}</h1>
         <p className="text-[14px] leading-5 text-neutral-600">{t('schedule.intro')}</p>
+        <Link
+          href="/doctor/schedule/manage"
+          className="inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-dp-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
+        >
+          {t('schedule.manageSessions.link')} <ChevronRight className="h-4 w-4" aria-hidden />
+        </Link>
       </section>
 
       <div className="flex items-center gap-1.5" role="group" aria-label={t('schedule.pagerLabel')}>
@@ -228,7 +234,7 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
             className="w-full shrink-0 snap-center px-4 [scroll-snap-stop:always] sm:px-5"
           >
             {day.items.length === 0 ? (
-              <EmptyDay title={t('schedule.empty.title')} body={t('schedule.empty.body')} cta={t('schedule.manage')} />
+              <EmptyDay title={t('schedule.empty.title')} body={t('schedule.empty.body')} cta={t('schedule.manageSessions.emptyCta')} />
             ) : (
               <ol className="space-y-3">
                 {day.items.map((item) => {
@@ -273,7 +279,7 @@ function EmptyDay({ title, body, cta }: { title: string; body: string; cta: stri
       <p className="mt-3 text-[16px] font-semibold text-dp-ink">{title}</p>
       <p className="mt-1 max-w-[280px] text-[13px] leading-5 text-dp-body">{body}</p>
       <Link
-        href="/doctor/chambers"
+        href="/doctor/schedule/manage"
         className="mt-4 flex min-h-11 items-center rounded-xl border border-dp-action bg-white px-4 text-[14px] font-semibold text-dp-action-dark transition-colors hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
       >
         {cta}
