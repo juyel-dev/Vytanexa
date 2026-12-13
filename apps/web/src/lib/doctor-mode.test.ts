@@ -34,6 +34,8 @@ test('the schedule page is a console path and keeps the Chambers tab lit', () =>
   assert.equal(isDoctorTabActive('/doctor/schedule', '/doctor/chambers'), true);
   assert.equal(isDoctorTabActive('/doctor/schedule', '/doctor'), false);
   assert.equal(isDoctorTabActive('/doctor/schedule', '/doctor/profile'), false);
+  assert.equal(isDoctorConsolePath('/doctor/schedule/manage'), true);
+  assert.equal(isDoctorTabActive('/doctor/schedule/manage', '/doctor/chambers'), true);
 });
 
 test('a doctor defaults to Doctor Mode without an explicit User Mode choice', () => {
