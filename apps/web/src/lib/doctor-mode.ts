@@ -3,7 +3,7 @@
  * The preference cookie is bound to the auth user ID so it cannot carry over
  * when a different person signs in on the same device.
  */
-export const DOCTOR_CONSOLE_PATHS = [/^\/doctor$/, /^\/doctor\/requests(?:\/.*)?$/, /^\/doctor\/notifications$/, /^\/doctor\/chambers$/, /^\/doctor\/profile(?:\/.*)?$/];
+export const DOCTOR_CONSOLE_PATHS = [/^\/doctor$/, /^\/doctor\/requests(?:\/.*)?$/, /^\/doctor\/notifications$/, /^\/doctor\/chambers$/, /^\/doctor\/schedule$/, /^\/doctor\/profile(?:\/.*)?$/];
 export const ACTIVE_MODE_COOKIE = 'vytanexa-active-mode';
 
 export type AppMode = 'user' | 'doctor';
@@ -33,5 +33,8 @@ export function isDoctorConsolePath(pathname: string): boolean {
 
 /** Tab highlighting: the dashboard tab is exact, the others match their own path. */
 export function isDoctorTabActive(pathname: string, href: string): boolean {
-  return href === '/doctor' ? pathname === '/doctor' : pathname === href || pathname.startsWith(`${href}/`);
+  if (href === '/doctor') return pathname === '/doctor';
+  // The schedule is part of the chamber area, so it keeps the Chambers tab lit.
+  if (href === '/doctor/chambers' && pathname === '/doctor/schedule') return true;
+  return pathname === href || pathname.startsWith(`${href}/`);
 }

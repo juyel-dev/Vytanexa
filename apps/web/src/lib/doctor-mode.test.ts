@@ -29,6 +29,13 @@ test('tab highlighting: dashboard is exact, others match their own path', () => 
   assert.equal(isDoctorTabActive('/doctor/requests/123', '/doctor/requests'), true);
 });
 
+test('the schedule page is a console path and keeps the Chambers tab lit', () => {
+  assert.equal(isDoctorConsolePath('/doctor/schedule'), true);
+  assert.equal(isDoctorTabActive('/doctor/schedule', '/doctor/chambers'), true);
+  assert.equal(isDoctorTabActive('/doctor/schedule', '/doctor'), false);
+  assert.equal(isDoctorTabActive('/doctor/schedule', '/doctor/profile'), false);
+});
+
 test('a doctor defaults to Doctor Mode without an explicit User Mode choice', () => {
   assert.equal(shouldDefaultToDoctorMode(true, 'user-1', null), true);
   assert.equal(shouldDefaultToDoctorMode(true, 'user-1', modeCookieValue('user-1', 'doctor')), true);

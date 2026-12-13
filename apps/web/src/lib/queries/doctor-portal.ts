@@ -125,3 +125,27 @@ export async function getDoctorHomeStats(supabase: Client, doctorId: string, pub
     ratingCount: rating.data?.rating_count ?? 0,
   };
 }
+
+/**
+ * The signed-in doctor's weekly sessions plus date exceptions in a window.
+ * Both tables also have a public-read policy, so the doctor filter is required:
+ * without it a doctor would receive every other doctor's sessions too.
+ */
+export async function getMyScheduleData(supabase: Client, doctorId: string, fromKey: string, toKey: string) {
+  const [sessions, exceptions] = await Promise.all([
+    supabase
+      .from('chamber_sessions')
+      .select('id, chamber_id, weekday, start_min, end_min')
+      .eq('doctor_id', doctorId)
+      .eq('is_active', true),
+    supabase
+      .from('chamber_session_exceptions')
+      .select('id, on_date, kind, session_id, chamber_id, start_min, end_min, note')
+      .eq('doctor_id', doctorId)
+      .gte('on_date', fromKey)
+      .lte('on_date', toKey),
+  ]);
+  if (sessions.error) throw new Error('getMyScheduleData sessions failed: ' + sessions.error.message);
+  if (exceptions.error) throw new Error('getMyScheduleData exceptions failed: ' + exceptions.error.message);
+  return { sessions: sessions.data ?? [], exceptions: exceptions.data ?? [] };
+}

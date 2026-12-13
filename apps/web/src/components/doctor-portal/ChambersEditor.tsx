@@ -1,8 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Clock, MapPin, Plus, Star, Wallet } from 'lucide-react';
+import { CalendarDays, Clock, MapPin, Plus, Star, Wallet } from 'lucide-react';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
@@ -203,6 +204,12 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
       <section className="space-y-1">
         <h1 className="text-[28px] font-semibold leading-8 tracking-[-0.035em] text-neutral-950">{t('chambers.title')}</h1>
         <p className="text-[14px] leading-5 text-neutral-600">{t('chambers.intro')}</p>
+        <Link
+          href="/doctor/schedule"
+          className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-dp-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
+        >
+          <CalendarDays className="h-4 w-4" aria-hidden /> {t('schedule.card')}
+        </Link>
       </section>
 
       {note && <Notice tone="info">{note}</Notice>}
