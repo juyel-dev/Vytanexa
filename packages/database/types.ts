@@ -1192,6 +1192,39 @@ export type Database = {
           },
         ]
       }
+      chamber_sessions: {
+        Row: {
+          id: string
+          doctor_id: string
+          chamber_id: string
+          weekday: number
+          start_min: number
+          end_min: number
+          is_active: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      chamber_session_exceptions: {
+        Row: {
+          id: string
+          doctor_id: string
+          on_date: string
+          kind: 'cancel' | 'add' | 'change'
+          session_id: string | null
+          chamber_id: string | null
+          start_min: number | null
+          end_min: number | null
+          note: string | null
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       chambers: {
         Row: {
           address_line: string
@@ -2922,6 +2955,24 @@ export type Database = {
       }
       doctor_submit_photo: { Args: { p_path: string }; Returns: string }
       doctor_delete_photo: { Args: Record<PropertyKey, never>; Returns: string | null }
+      doctor_save_session: {
+        Args: { p_session_id: string | null; p_chamber_id: string; p_weekday: number; p_start: string; p_end: string }
+        Returns: string
+      }
+      doctor_delete_session: { Args: { p_session_id: string }; Returns: undefined }
+      doctor_set_schedule_exception: {
+        Args: {
+          p_kind: string
+          p_date: string
+          p_session_id: string | null
+          p_chamber_id: string | null
+          p_start: string | null
+          p_end: string | null
+          p_note: string | null
+        }
+        Returns: string
+      }
+      doctor_delete_schedule_exception: { Args: { p_id: string }; Returns: undefined }
       doctor_set_photo_frame: { Args: { p_frame: string }; Returns: undefined }
       admin_decide_doctor_photo: {
         Args: { p_id: string; p_decision: string; p_admin_id: string; p_photo_url?: string; p_note?: string }
