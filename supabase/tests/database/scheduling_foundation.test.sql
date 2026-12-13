@@ -4,7 +4,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 BEGIN;
-SELECT plan(15);
+SELECT plan(17);
 
 INSERT INTO auth.users (id, instance_id, aud, role, email) VALUES
   ('00000000-0000-0000-0000-0000000008a1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'pgtap-sf-a@example.com'),
@@ -69,6 +69,13 @@ SELECT lives_ok(
 SELECT throws_ok(
   $$SELECT public.doctor_set_schedule_exception('add', (SELECT monday FROM _d), NULL, '00000000-0000-4000-8000-0000000008e1', '11:00', '12:30', NULL)$$,
   'session_overlap', NULL, 'exception overlap on the effective day is rejected');
+
+SELECT throws_ok(
+  $$SELECT note FROM public.chamber_session_exceptions$$,
+  '42501', NULL, 'the note column is not readable through the table');
+SELECT is(
+  (SELECT note FROM public.get_my_schedule_exceptions((SELECT monday FROM _d), (SELECT monday FROM _d)) WHERE kind = 'cancel'),
+  'leave', 'the owner reads the note through the RPC');
 
 RESET ROLE;
 SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000008a1', true);
