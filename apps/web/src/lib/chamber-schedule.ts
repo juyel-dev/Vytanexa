@@ -11,6 +11,8 @@
  * any caller that hasn't been updated yet keeps working unchanged.
  */
 
+import { istNow, parseHHMM, weekdayKey } from './ist-time.ts';
+
 export type ScheduleEntry = { day: string; open: string; close: string };
 
 const DAY_ORDER = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
@@ -25,32 +27,50 @@ const DEFAULT_DAY_LABELS: Record<string, string> = {
 };
 const DEFAULT_CLOSED_SUFFIX = 'বন্ধ';
 
-export type GroupedSchedule = { days: string[]; daysLabel: string; open: string; close: string };
+export type TimeRange = { open: string; close: string };
+export type GroupedSchedule = {
+  days: string[];
+  daysLabel: string;
+  /** All sessions of these days, earliest first. */
+  ranges: TimeRange[];
+  /** First session's open / last session's close (kept for older callers). */
+  open: string;
+  close: string;
+};
 
-/** Groups consecutive/matching days with identical open+close times. */
+/** "10:00 – 13:00, 17:00 – 20:00" */
+export function formatRanges(ranges: TimeRange[]): string {
+  return ranges.map((r) => `${r.open} – ${r.close}`).join(', ');
+}
+
+/**
+ * Groups days whose sessions are identical. A day can hold several sessions
+ * (a morning and an evening chamber); none are dropped.
+ */
 export function groupSchedule(
   schedule: ScheduleEntry[],
   dayLabels: Record<string, string> = DEFAULT_DAY_LABELS
 ): GroupedSchedule[] {
-  const byTime = new Map<string, string[]>();
+  const byRanges = new Map<string, { days: string[]; ranges: TimeRange[] }>();
   for (const day of DAY_ORDER) {
-    const entry = schedule.find((s) => s.day === day);
-    if (!entry) continue;
-    const key = `${entry.open}-${entry.close}`;
-    const days = byTime.get(key) ?? [];
-    days.push(day);
-    byTime.set(key, days);
+    const ranges = schedule
+      .filter((s) => s.day === day)
+      .map((s) => ({ open: s.open, close: s.close }))
+      .sort((a, b) => a.open.localeCompare(b.open));
+    if (ranges.length === 0) continue;
+    const key = ranges.map((r) => `${r.open}-${r.close}`).join('|');
+    const g = byRanges.get(key) ?? { days: [], ranges };
+    g.days.push(day);
+    byRanges.set(key, g);
   }
 
-  return Array.from(byTime.entries()).map(([key, days]) => {
-    const [open, close] = key.split('-') as [string, string];
-    return {
-      days,
-      daysLabel: days.map((d) => dayLabels[d]).join(', '),
-      open,
-      close,
-    };
-  });
+  return Array.from(byRanges.values()).map(({ days, ranges }) => ({
+    days,
+    daysLabel: days.map((d) => dayLabels[d]).join(', '),
+    ranges,
+    open: ranges[0]!.open,
+    close: ranges[ranges.length - 1]!.close,
+  }));
 }
 
 export function getClosedDaysLabel(
@@ -69,39 +89,32 @@ export type ChamberStatus =
   | { status: 'opens_later'; opensAt: string }
   | { status: 'closed'; nextOpenDay: string | null };
 
-const JS_DAY_TO_KEY = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-
-/** Live open/closed status computed against the current time. */
+/** Live open/closed status, evaluated in IST and across every session of the day. */
 export function getChamberStatus(
   schedule: ScheduleEntry[],
   now: Date = new Date(),
   dayLabels: Record<string, string> = DEFAULT_DAY_LABELS
 ): ChamberStatus {
-  const todayKey = JS_DAY_TO_KEY[now.getDay()]!;
-  const todayEntry = schedule.find((s) => s.day === todayKey);
-  const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const cur = istNow(now);
+  const todayKey = weekdayKey(cur.weekday);
 
-  if (!todayEntry) {
-    for (let i = 1; i <= 7; i++) {
-      const key = JS_DAY_TO_KEY[(now.getDay() + i) % 7]!;
-      if (schedule.some((s) => s.day === key)) {
-        return { status: 'closed', nextOpenDay: dayLabels[key]! };
-      }
-    }
-    return { status: 'closed', nextOpenDay: null };
-  }
+  const today = schedule
+    .filter((s) => s.day === todayKey)
+    .map((s) => ({ open: parseHHMM(s.open), close: parseHHMM(s.close), openText: s.open, closeText: s.close }))
+    .filter((s): s is { open: number; close: number; openText: string; closeText: string } => s.open != null && s.close != null)
+    .sort((a, b) => a.open - b.open);
 
-  if (nowTime < todayEntry.open) {
-    return { status: 'opens_later', opensAt: todayEntry.open };
-  }
-  if (nowTime > todayEntry.close) {
-    for (let i = 1; i <= 7; i++) {
-      const key = JS_DAY_TO_KEY[(now.getDay() + i) % 7]!;
-      if (schedule.some((s) => s.day === key)) {
-        return { status: 'closed', nextOpenDay: dayLabels[key]! };
-      }
+  const running = today.find((s) => cur.minutes >= s.open && cur.minutes < s.close);
+  if (running) return { status: 'open_now', closesAt: running.closeText };
+
+  const later = today.find((s) => s.open > cur.minutes);
+  if (later) return { status: 'opens_later', opensAt: later.openText };
+
+  for (let i = 1; i <= 7; i++) {
+    const key = weekdayKey(((cur.weekday - 1 + i) % 7) + 1);
+    if (schedule.some((s) => s.day === key)) {
+      return { status: 'closed', nextOpenDay: dayLabels[key]! };
     }
-    return { status: 'closed', nextOpenDay: null };
   }
-  return { status: 'open_now', closesAt: todayEntry.close };
+  return { status: 'closed', nextOpenDay: null };
 }

@@ -11,6 +11,7 @@ import {
   groupSchedule,
   getClosedDaysLabel,
   getChamberStatus,
+  formatRanges,
   type ScheduleEntry,
 } from '@/lib/chamber-schedule';
 
@@ -95,7 +96,7 @@ export function ChambersTab({ chambers, doctorId }: { chambers: Chamber[]; docto
                 <p className="text-[13px] font-semibold text-neutral-800">{t('scheduleLabel')}</p>
                 {grouped.map((g) => (
                   <p key={g.days.join()} className="mt-0.5 text-[13px] text-neutral-700">
-                    {g.daysLabel}: {g.open} – {g.close}
+                    {g.daysLabel}: {formatRanges(g.ranges)}
                   </p>
                 ))}
                 {closedLabel && <p className="mt-0.5 text-[12px] text-neutral-400">{closedLabel}</p>}

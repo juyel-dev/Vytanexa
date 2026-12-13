@@ -5,7 +5,7 @@ import { humanizeKey } from '@/lib/text-format';
 import { MapPin } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField } from '@/lib/i18n-client';
-import { groupSchedule, getClosedDaysLabel, type ScheduleEntry } from '@/lib/chamber-schedule';
+import { groupSchedule, getClosedDaysLabel, formatRanges, type ScheduleEntry } from '@/lib/chamber-schedule';
 import type { HospitalDetail } from '@/lib/queries/hospital-detail';
 
 /**
@@ -80,7 +80,7 @@ export function InfoTab({ hospital }: { hospital: HospitalDetail }) {
           <div className="space-y-1">
             {groupSchedule(operatingHours.schedule, dayLabels).map((g, i) => (
               <p key={i} className="text-[13px] text-neutral-700">
-                {g.daysLabel}: {g.open} - {g.close}
+                {g.daysLabel}: {formatRanges(g.ranges)}
               </p>
             ))}
             {getClosedDaysLabel(operatingHours.schedule, dayLabels, closedSuffix) && (
