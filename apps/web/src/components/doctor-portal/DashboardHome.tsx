@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { AlertTriangle, ChevronRight, Clock3, EyeOff, MapPin, UserRound, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, CalendarDays, ChevronRight, Clock3, EyeOff, MapPin, UserRound, type LucideIcon } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
@@ -149,6 +149,20 @@ export function DashboardHome({ name, slug, status, hidden, views, chambers, per
           </div>
         </section>
       )}
+
+      <Link
+        href="/doctor/schedule"
+        className={CARD + ' flex min-h-[68px] items-center gap-3 px-4 py-3 transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary'}
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-dp-tint text-dp-primary">
+          <CalendarDays className="h-5 w-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14px] font-semibold leading-5 text-neutral-900">{t('dash.scheduleTitle')}</span>
+          <span className="block text-[12px] leading-[17px] text-neutral-600">{t('dash.scheduleBody')}</span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden />
+      </Link>
 
       <section className={CARD + ' p-4'}>
         <p className="text-[14px] font-semibold text-neutral-900">{t('home.visibility.title')}</p>

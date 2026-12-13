@@ -545,6 +545,48 @@
     "attNoChamberTitle": "Add your first chamber",
     "attNoChamberSub": "Patients need to know where to find you",
     "noNewTitle": "No new requests",
-    "attFinishTitle": "Finish your profile"
+    "attFinishTitle": "Finish your profile",
+    "scheduleTitle": "Daily schedule",
+    "scheduleBody": "See today and upcoming sessions across all your chambers."
+  },
+  "schedule": {
+    "title": "Schedule",
+    "intro": "Your chamber sessions, one day at a time. Swipe to move between days.",
+    "today": "Today",
+    "jumpToday": "Back to today",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "pagerLabel": "Daily schedule, swipe left or right to change the day",
+    "dayLabel": "{date}, {count} sessions",
+    "sessionsOne": "1 session",
+    "sessionsMany": "{count} sessions",
+    "sessionsNone": "No sessions",
+    "status": {
+      "upcoming": "Upcoming",
+      "active": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "startsIn": "Starts in {time}",
+    "timeLeft": "{time} left",
+    "durH": "{h} h",
+    "durM": "{m} min",
+    "durHm": "{h} h {m} min",
+    "usually": "Usually {time}",
+    "changed": "Time changed",
+    "extra": "Extra session",
+    "manage": "Manage chambers",
+    "travel": "Only {minutes} min before the next session at a different chamber. Check your travel time.",
+    "empty": {
+      "title": "No sessions this day",
+      "body": "Your weekly chamber timings appear here. Change them from Chambers."
+    },
+    "loading": "Loading your schedule",
+    "error": {
+      "title": "Could not load your schedule",
+      "body": "Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "card": "Open schedule"
   }
 }
