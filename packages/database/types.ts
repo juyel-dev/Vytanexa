@@ -1218,7 +1218,6 @@ export type Database = {
           chamber_id: string | null
           start_min: number | null
           end_min: number | null
-          note: string | null
           created_at: string
         }
         Insert: never
@@ -2971,6 +2970,19 @@ export type Database = {
           p_note: string | null
         }
         Returns: string
+      }
+      get_my_schedule_exceptions: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          id: string
+          on_date: string
+          kind: string
+          session_id: string | null
+          chamber_id: string | null
+          start_min: number | null
+          end_min: number | null
+          note: string | null
+        }[]
       }
       doctor_delete_schedule_exception: { Args: { p_id: string }; Returns: undefined }
       doctor_set_photo_frame: { Args: { p_frame: string }; Returns: undefined }
