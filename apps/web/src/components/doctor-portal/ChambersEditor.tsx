@@ -333,7 +333,7 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <h2 className="text-[16px] font-bold leading-5 text-[#142B4B]">{c.chamber_name}</h2>
+                  <h2 className="min-w-0 text-[16px] font-bold leading-5 text-[#142B4B] [overflow-wrap:anywhere]">{c.chamber_name}</h2>
                   {c.is_primary && <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF4D9] px-2 py-1 text-[10px] font-bold text-[#95610A]"><Star className="h-3 w-3" />{t('chambers.defaultBadge')}</span>}
                 </div>
                 <span className={'mt-1.5 inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold ' + (c.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600')}>
@@ -341,7 +341,7 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
                 </span>
                 <p className="mt-2 flex items-start gap-1.5 text-[12px] leading-5 text-[#647894]">
                   <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3B70BF]" />
-                  <span>{c.address_line}{areaLabel(c.location_id) ? ', ' + areaLabel(c.location_id) : ''}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{c.address_line}{areaLabel(c.location_id) ? ', ' + areaLabel(c.location_id) : ''}</span>
                 </p>
               </div>
               {confirmId !== c.id && (
