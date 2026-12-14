@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { Activity, Building2, CalendarDays, Check, ChevronLeft, Clock3, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Building2, CalendarDays, Check, ChevronLeft, Clock3, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
 import { Notice } from '@/components/auth/ui';
@@ -153,7 +153,7 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
           </div>
 
           <div className="flex flex-col gap-3">
-            {dayGroups.map((group, index) => (
+            {dayGroups.map((group) => (
               <section key={group.key} className="overflow-hidden rounded-[23px] border border-[#DCE7FA] bg-white shadow-[0_5px_18px_rgba(31,80,150,0.045)]">
                 <div className="flex items-center justify-between gap-3 border-b border-[#EDF1F7] bg-gradient-to-r from-[#F8FAFF] to-white px-4 py-3">
                   <div className="flex items-center gap-3">
