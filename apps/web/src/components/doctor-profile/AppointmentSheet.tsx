@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useT } from '@vytanexa/i18n/client';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import { formatMinutes } from '@/lib/ist-time';
+import { formatMinutes, istNow } from '@/lib/ist-time';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import type { PublicEffectiveScheduleRow } from '@/lib/queries/doctor-schedule-public';
@@ -58,8 +58,12 @@ export function AppointmentSheet({
   const dateFormatter = new Intl.DateTimeFormat(dateLocale, {
     weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
   });
+  const currentIst = istNow();
   const selectedChamberSchedule = (effectiveSchedule ?? [])
-    .filter((row) => row.chamber_id === chamberId)
+    .filter((row) =>
+      row.chamber_id === chamberId &&
+      (row.on_date > currentIst.dateKey || (row.on_date === currentIst.dateKey && row.end_min > currentIst.minutes))
+    )
     .sort((a, b) => a.on_date.localeCompare(b.on_date) || a.start_min - b.start_min);
   const upcomingDays = Array.from(new Set(selectedChamberSchedule.map((row) => row.on_date))).slice(0, 7);
 
