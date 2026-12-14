@@ -2,14 +2,12 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, MapPin, Plus, TriangleAlert } from 'lucide-react';
+import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, MapPin, TriangleAlert } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import { OverviewHeader } from '@/components/doctor-portal/overview-ui';
-import { DayChangeSheet, type DaySheetState } from '@/components/doctor-portal/DayChangeSheet';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
-import { addDays, formatMinutes, istNow } from '@/lib/ist-time';
+import { addDays, formatMinutes, istNow, parseHHMM, weekdayOf } from '@/lib/ist-time';
 import {
   resolveDay,
   statusOf,
@@ -39,8 +37,8 @@ const TICK_MS = 30_000;
  */
 export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exceptions, chambers }: Props) {
   const t = useT('doctorPortal');
-  const router = useRouter();
-  const [sheet, setSheet] = useState<DaySheetState | null>(null);
+  const [chamberFilter, setChamberFilter] = useState('all');
+  const [timeFilter, setTimeFilter] = useState('');
   const locale = useResolvedLocale();
   const dateLocale = locale === 'bn' ? 'bn-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN';
 
@@ -71,11 +69,8 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
   );
   const at = (key: string) => new Date(`${key}T00:00:00Z`);
   const chamberOptions = useMemo(
-    () => Object.entries(chambers).map(([id, c]) => ({
-      id,
-      name: c.active ? c.name : `${c.name} · ${t('chambers.hiddenTag')}`,
-    })),
-    [chambers, t]
+    () => Object.entries(chambers).map(([id, c]) => ({ id, name: c.name, active: c.active })),
+    [chambers]
   );
 
   const goTo = useCallback((i: number, smooth = true) => {
@@ -123,10 +118,19 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
     if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1); }
   };
 
-  const strip = Array.from({ length: 7 }, (_, i) => index - 3 + i).filter((i) => i >= 0 && i < dayCount);
   const current = days[index] ?? days[todayIndex]!;
   const isToday = current.key === liveToday;
+  const weekStartIndex = index - (weekdayOf(current.key) - 1);
+  const strip = Array.from({ length: 7 }, (_, i) => weekStartIndex + i).filter((i) => i >= 0 && i < dayCount);
   const liveCount = current.items.filter((i) => !i.cancelled).length;
+  const selectedMinutes = timeFilter ? parseHHMM(timeFilter) : null;
+  const chamberFiltered = current.items.filter((item) => chamberFilter === 'all' || item.chamberId === chamberFilter);
+  const activeAtTime = selectedMinutes === null ? null : chamberFiltered.find((item) => !item.cancelled && item.startMin <= selectedMinutes && selectedMinutes < item.endMin) ?? null;
+  const visibleItems = selectedMinutes === null
+    ? chamberFiltered
+    : activeAtTime
+      ? [activeAtTime]
+      : chamberFiltered.filter((item) => !item.cancelled && item.startMin > selectedMinutes);
 
   const dur = (min: number) => {
     const h = Math.floor(min / 60);
@@ -151,79 +155,95 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
         </Link>
       </section>
 
-      <div className="flex items-center gap-1.5" role="group" aria-label={t('schedule.pagerLabel')}>
-        <button
-          type="button"
-          onClick={() => goTo(index - 1)}
-          disabled={index === 0}
-          aria-label={t('schedule.prevDay')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-dp-primary transition-colors hover:bg-dp-wash disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
-        >
-          <ChevronLeft className="h-5 w-5" aria-hidden />
+      <div className="flex items-center justify-between gap-2 rounded-[22px] border border-[#DFE8F5] bg-white p-2 shadow-[0_4px_14px_rgba(30,72,130,0.045)]">
+        <button type="button" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label={t('schedule.prevDay')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#315E9E] transition hover:bg-[#EEF4FF] disabled:opacity-30">
+          <ChevronLeft className="h-5 w-5" />
         </button>
-        <div className="flex min-w-0 flex-1 justify-center gap-1">
+        <div className="grid min-w-0 flex-1 grid-cols-7 gap-1" role="group" aria-label={t('schedule.pagerLabel')}>
           {strip.map((i) => {
             const d = days[i]!;
             const selected = i === index;
             const hasSessions = d.items.some((x) => !x.cancelled);
             return (
-              <button
-                key={d.key}
-                type="button"
-                onClick={() => goTo(i)}
-                aria-current={selected ? 'date' : undefined}
+              <button key={d.key} type="button" onClick={() => goTo(i)} aria-current={selected ? 'date' : undefined}
                 aria-label={t('schedule.dayLabel', { date: fmt.full.format(at(d.key)), count: d.items.filter((x) => !x.cancelled).length })}
-                className={
-                  (Math.abs(i - index) === 3 ? 'hidden min-[360px]:flex ' : 'flex ') +
-                  'min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center rounded-2xl border text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary ' +
-                  (selected
-                    ? 'border-dp-action bg-dp-action text-white'
-                    : d.key === liveToday
-                      ? 'border-emerald-400 bg-white text-dp-ink hover:bg-dp-wash'
-                      : 'border-dp-line bg-white text-dp-ink hover:bg-dp-wash')
-                }
-              >
-                <span className={'text-[11px] font-semibold leading-3 ' + (selected ? 'text-white/90' : 'text-dp-muted')}>{fmt.short.format(at(d.key))}</span>
-                <span className="mt-0.5 text-[17px] font-semibold leading-5 tabular-nums">{fmt.num.format(at(d.key))}</span>
-                <span
-                  aria-hidden
-                  className={'mt-1 h-1.5 w-1.5 rounded-full ' + (hasSessions ? (selected ? 'bg-white' : 'bg-dp-action') : 'bg-transparent')}
-                />
+                className={'flex min-h-[58px] min-w-0 flex-col items-center justify-center rounded-[14px] border text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1558C8] ' +
+                  (selected ? 'border-[#1558C8] bg-[#1558C8] text-white shadow-[0_5px_12px_rgba(21,88,200,0.22)]'
+                    : d.key === liveToday ? 'border-emerald-200 bg-[#F0FBF6] text-[#1A7251]'
+                    : 'border-transparent bg-[#F6F8FC] text-[#536985] hover:border-[#D7E4F6] hover:bg-[#EFF5FF]')}>
+                <span className={'text-[10px] font-semibold leading-3 ' + (selected ? 'text-white/85' : 'text-[#8190A6]')}>{fmt.short.format(at(d.key))}</span>
+                <span className="mt-0.5 text-[16px] font-bold leading-5 tabular-nums">{fmt.num.format(at(d.key))}</span>
+                <span aria-hidden className={'mt-1 h-1 w-1 rounded-full ' + (hasSessions ? (selected ? 'bg-white' : 'bg-[#3476CF]') : 'bg-transparent')} />
               </button>
             );
           })}
         </div>
-        <button
-          type="button"
-          onClick={() => goTo(index + 1)}
-          disabled={index === dayCount - 1}
-          aria-label={t('schedule.nextDay')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-dp-primary transition-colors hover:bg-dp-wash disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
-        >
-          <ChevronRight className="h-5 w-5" aria-hidden />
+        <button type="button" onClick={() => goTo(index + 1)} disabled={index === dayCount - 1} aria-label={t('schedule.nextDay')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#315E9E] transition hover:bg-[#EEF4FF] disabled:opacity-30">
+          <ChevronRight className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="flex min-h-11 items-center justify-between gap-3" aria-live="polite">
+      <div className="flex items-center justify-between gap-3 px-1" aria-live="polite">
         <div className="min-w-0">
-          <p className="truncate text-[18px] font-semibold tracking-tight text-dp-ink">
-            {isToday ? `${t('schedule.today')} · ` : ''}{fmt.full.format(at(current.key))}
-          </p>
-          <p className="text-[13px] text-dp-muted">
+          <p className="truncate text-[19px] font-bold tracking-tight text-[#142B4B]">{isToday ? t('schedule.today') + ' · ' : ''}{fmt.full.format(at(current.key))}</p>
+          <p className="mt-0.5 text-[12px] text-[#7889A2]">
             {liveCount === 0 ? t('schedule.sessionsNone') : liveCount === 1 ? t('schedule.sessionsOne') : t('schedule.sessionsMany', { count: liveCount })}
           </p>
         </div>
-        {index !== todayIndex && (
-          <button
-            type="button"
-            onClick={() => goTo(todayIndex)}
-            className="min-h-11 shrink-0 rounded-xl border border-dp-line bg-white px-3 text-[13px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
-          >
-            {t('schedule.jumpToday')}
-          </button>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          <label className="relative flex h-10 items-center gap-1.5 rounded-xl border border-[#D9E4F2] bg-white px-2.5 text-[#315E9E] shadow-sm">
+            <CalendarDays className="h-4 w-4" />
+            <span className="text-[11px] font-semibold">{t('schedule.chooseDate')}</span>
+            <input type="date" aria-label={t('schedule.chooseDate')} value={current.key} min={startKey} max={addDays(startKey, dayCount - 1)}
+              onChange={(e) => {
+                if (!e.target.value) return;
+                const next = daysBetween(startKey, e.target.value);
+                setIndex(next);
+                goTo(next, false);
+              }}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+          </label>
+          {index !== todayIndex && (
+            <button type="button" onClick={() => { setIndex(todayIndex); goTo(todayIndex, false); }} className="min-h-10 shrink-0 rounded-xl border border-[#D9E4F2] bg-[#F7FAFF] px-3 text-[11px] font-bold text-[#315E9E] transition hover:bg-[#EEF4FF]">
+              {t('schedule.jumpToday')}
+            </button>
+          )}
+        </div>
       </div>
 
+      <section className="rounded-[22px] border border-[#DFE8F5] bg-white p-3.5 shadow-[0_4px_14px_rgba(30,72,130,0.045)]">
+        <div className="mb-2 flex items-center gap-2 text-[12px] font-bold text-[#314B6D]">
+          <Clock3 className="h-4 w-4 text-[#2868C2]" />
+          {t('schedule.findAvailability')}
+          {(chamberFilter !== 'all' || timeFilter) && (
+            <button type="button" onClick={() => { setChamberFilter('all'); setTimeFilter(''); }} className="ml-auto text-[11px] font-semibold text-[#2868C2]">{t('schedule.clearFilters')}</button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block min-w-0">
+            <span className="mb-1 block text-[10px] font-semibold text-[#8795A9]">{t('schedule.filterChamber')}</span>
+            <select value={chamberFilter} onChange={(e) => setChamberFilter(e.target.value)} className="h-11 w-full min-w-0 rounded-xl border border-[#D9E4F2] bg-[#FBFCFE] px-2.5 text-[12px] font-medium text-[#304A6C]">
+              <option value="all">{t('schedule.allChambers')}</option>
+              {chamberOptions.map((chamber) => <option key={chamber.id} value={chamber.id}>{chamber.name}{chamber.active ? '' : ' · ' + t('chambers.hiddenTag')}</option>)}
+            </select>
+          </label>
+          <label className="block min-w-0">
+            <span className="mb-1 block text-[10px] font-semibold text-[#8795A9]">{t('schedule.filterTime')}</span>
+            <input type="time" value={timeFilter} onChange={(e) => setTimeFilter(e.target.value)} className="h-11 w-full min-w-0 rounded-xl border border-[#D9E4F2] bg-[#FBFCFE] px-2.5 text-[12px] font-medium text-[#304A6C]" />
+          </label>
+        </div>
+        {timeFilter && (
+          <p className="mt-2 rounded-xl bg-[#EFF5FF] px-3 py-2 text-[11px] leading-5 text-[#43658F]">
+            {activeAtTime ? t('schedule.activeAtTime', { time: timeFilter }) : t('schedule.upcomingAfterTime', { time: timeFilter })}
+          </p>
+        )}
+      </section>
+
+      <div className="flex items-center gap-2 rounded-xl border border-[#E6EAF2] bg-[#F8FAFC] px-3 py-2.5">
+        <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
+        <p className="min-w-0 flex-1 text-[11px] leading-5 text-[#6D7E95]">{t('schedule.dayChangesComingSoon')}</p>
+        <span className="shrink-0 rounded-full border border-[#E5D9B4] bg-[#FFF8E5] px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#98702A]">{t('schedule.comingSoon')}</span>
+      </div>
       <div
         ref={scroller}
         onScroll={onScroll}
@@ -244,30 +264,16 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
             aria-hidden={i !== index}
             className="w-full shrink-0 snap-center px-4 [scroll-snap-stop:always] sm:px-5"
           >
-            {day.items.length === 0 ? (
-              <EmptyDay title={t('schedule.empty.title')} body={t('schedule.empty.body')} cta={t('schedule.manageSessions.emptyCta')} />
+            {visibleItems.length === 0 ? (
+              <EmptyDay title={timeFilter ? t('schedule.noSessionsAfterTime') : t('schedule.empty.title')} body={timeFilter ? t('schedule.noSessionsAfterTimeBody') : t('schedule.empty.body')} cta={t('schedule.manageSessions.emptyCta')} />
             ) : (
-              <ol className="space-y-3">
-                {day.items.map((item) => {
+              <ol className="relative space-y-3 pl-4 before:absolute before:bottom-5 before:left-[7px] before:top-5 before:w-px before:bg-gradient-to-b before:from-[#9DBBE7] before:via-[#D8E4F5] before:to-transparent">
+                {visibleItems.map((item) => {
                   const warn = day.warnings.find((w) => w.fromKey === item.key);
                   return (
-                    <li key={item.key}>
-                      <SessionCard
-                        item={item}
-                        chamber={chambers[item.chamberId]}
-                        status={now ? statusOf(item, day.key, now) : null}
-                        dur={dur}
-                        t={t}
-                        onChange={
-                          now && day.key >= liveToday && statusOf(item, day.key, now).kind !== 'completed'
-                            ? () => setSheet({ kind: 'item', item, dateKey: day.key, dateLabel: fmt.full.format(at(day.key)) })
-                            : undefined
-                        }
-                        changeLabel={t('schedule.day.editAria', {
-                          time: `${formatClock(formatMinutes(item.startMin))} – ${formatClock(formatMinutes(item.endMin))}`,
-                          date: fmt.full.format(at(day.key)),
-                        })}
-                      />
+                    <li key={item.key} className="relative">
+                      <span aria-hidden className="absolute -left-[19px] top-5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#4D83CB] shadow-[0_0_0_2px_#D9E7FA]" />
+                      <SessionCard item={item} chamber={chambers[item.chamberId]} status={now ? statusOf(item, day.key, now) : null} dur={dur} t={t} changeLabel="" />
                       {warn && (
                         <p className="mt-2 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[12px] leading-4 text-amber-900">
                           <TriangleAlert className="mt-px h-4 w-4 shrink-0" aria-hidden />
@@ -279,25 +285,10 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
                 })}
               </ol>
             )}
-            {now && day.key >= liveToday && chamberOptions.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setSheet({ kind: 'add', dateKey: day.key, dateLabel: fmt.full.format(at(day.key)) })}
-                className="mt-3 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-dp-action/50 bg-white text-[14px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
-              >
-                <Plus className="h-[18px] w-[18px]" aria-hidden /> {t('schedule.day.addExtra')}
-              </button>
-            )}
           </section>
         ))}
       </div>
 
-      <DayChangeSheet
-        state={sheet}
-        chambers={chamberOptions}
-        onClose={() => setSheet(null)}
-        onDone={() => { setSheet(null); router.refresh(); }}
-      />
     </main>
   );
 }
