@@ -106,7 +106,7 @@ test('chamber details validation and payload do not manage timing', () => {
 
 test('editing a chamber with more than 14 legacy timing rows leaves timing untouched', () => {
   const legacySchedule = Array.from({ length: 21 }, (_, i) => ({
-    day: (['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const)[i % 7],
+    day: (['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const)[i % 7]!,
     open: '09:00', close: '10:00',
   }));
   const draft = draftFromChamber({
