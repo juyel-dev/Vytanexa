@@ -448,4 +448,4 @@ function ComingSoonPill({ label }: { label: string }) {
 function ImagePlaceholderIcon() {
   return <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#7890B2] shadow-sm"><Camera className="h-4 w-4" aria-hidden /></span>;
 }
-}
+
