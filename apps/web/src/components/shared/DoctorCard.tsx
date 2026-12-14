@@ -5,6 +5,9 @@ import { initialsOf } from '@/lib/text-format';
 import { Star, Phone } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import type { Json } from '@vytanexa/database';
+import { istNow, formatMinutes } from '@/lib/ist-time';
+import { formatClock } from '@/lib/doctor-chamber-schedule';
+import type { PublicEffectiveScheduleRow } from '@/lib/queries/doctor-schedule-public';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField } from '@/lib/i18n-client';
 import { FavoriteToggle } from './FavoriteToggle';
@@ -25,6 +28,8 @@ export type DoctorCardData = {
   registration_unverified: boolean;
   whatsapp_number: string | null;
   categories: { name_translations: Json } | null;
+  /** null means the availability lookup failed; [] means no public visit is scheduled today. */
+  todaySchedule?: PublicEffectiveScheduleRow[] | null;
 };
 
 /**
@@ -53,6 +58,17 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
         ? `₹${doctor.consultation_fee_min}-${doctor.consultation_fee_max}`
         : `₹${doctor.consultation_fee_min}`
       : null;
+  const now = istNow();
+  const todayVisits = doctor.todaySchedule?.filter((row) => row.on_date === now.dateKey && row.is_available) ?? [];
+  const activeVisit = todayVisits.find((row) => row.start_min <= now.minutes && now.minutes < row.end_min);
+  const nextVisit = todayVisits.find((row) => row.start_min > now.minutes);
+  const availabilityLabel = doctor.todaySchedule == null
+    ? null
+    : activeVisit
+      ? t('availability.openNow', { time: formatClock(formatMinutes(activeVisit.end_min)) })
+      : nextVisit
+        ? t('availability.opensLater', { time: formatClock(formatMinutes(nextVisit.start_min)) })
+        : t('availability.closedToday');
 
   return (
     <div className="relative mx-4 mb-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-card">
@@ -96,6 +112,11 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
             <p className="text-[14px] font-medium text-brand-600">{specialty}</p>
           )}
           <p className="text-[13px] text-neutral-500">{t('experience', { years: doctor.experience_years })}</p>
+          {availabilityLabel && (
+            <p className="mt-1 inline-flex min-h-6 items-center rounded-full bg-[#EAF8F1] px-2.5 text-[11px] font-semibold text-[#16734D]">
+              {availabilityLabel}
+            </p>
+          )}
           {doctor.rating_count > 0 && (
             <div className="mt-1 flex items-center gap-1">
               <Star className="h-3.5 w-3.5 fill-accent-500 text-accent-500" />
