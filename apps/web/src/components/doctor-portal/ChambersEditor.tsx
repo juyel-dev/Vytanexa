@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { Building2, CalendarDays, Camera, Check, Clock3, Compass, MapPin, MapPinned, Phone, Plus, Search, Sparkles, Star, Wallet } from 'lucide-react';
+import { Building2, CalendarDays, Check, Clock3, Compass, MapPin, MapPinned, Phone, Plus, Search, Sparkles, Star, Wallet } from 'lucide-react';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
@@ -214,7 +214,6 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
                 <div className="flex items-center gap-2">
                   <MapPinned className="h-4 w-4 text-[#346CC0]" />
                   <span className="flex-1 text-[13px] font-semibold text-[#263D5D]">{t('chambers.pinLocation')}</span>
-                  <ComingSoonPill label={t('chambers.comingSoon')} />
                 </div>
                 <p className="mt-1.5 text-[12px] leading-5 text-[#72819A]">{t('chambers.pinLocationHelp')}</p>
                 <Field label={t('chambers.mapLink')} hint={t('chambers.mapLinkHint')} htmlFor="ch-map">
@@ -245,25 +244,6 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
                   <input id="ch-fee" inputMode="decimal" value={d.fee} maxLength={9} onChange={(e) => setField('fee', e.target.value)} placeholder="500" className={FIELD + ' rounded-xl border-[#D8E2F1] pl-9'} />
                 </div>
               </Field>
-            </div>
-          </section>
-
-          <section className="rounded-[24px] border border-[#DCE7FA] bg-white p-4 shadow-[0_4px_18px_rgba(31,80,150,0.05)]">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FFF3E7] text-[#C66A1D]"><Camera className="h-5 w-5" /></span>
-              <div className="min-w-0 flex-1">
-                <h2 className="text-[16px] font-bold text-[#12294B]">{t('chambers.photosTitle')}</h2>
-                <p className="mt-0.5 text-[12px] text-[#6B7C96]">{t('chambers.photosIntro')}</p>
-              </div>
-              <ComingSoonPill label={t('chambers.comingSoon')} />
-            </div>
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              {(['signboard', 'entrance', 'inside'] as const).map((kind, i) => (
-                <div key={kind} className="flex aspect-[1.05] flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD8EB] bg-gradient-to-br from-[#F7FAFF] to-[#EEF4FD] px-1 text-center">
-                  <ImagePlaceholderIcon />
-                  <span className="mt-2 text-[11px] font-semibold leading-4 text-[#526985]">{t(`chambers.photoKind.${kind}`)}</span>
-                </div>
-              ))}
             </div>
           </section>
 
@@ -362,7 +342,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             <h2 className="text-[17px] font-bold text-[#142B4B]">{t('chambers.yourLocations')}</h2>
             <p className="mt-0.5 text-[12px] text-[#7788A1]">{t('chambers.locationsHint')}</p>
           </div>
-          <span className="flex flex-wrap items-center justify-end gap-2"><ComingSoonPill label={t('chambers.reorderComingSoon')} /><span className="rounded-full bg-[#EFF5FF] px-3 py-1.5 text-[11px] font-bold text-[#245EB3]">{chambers.length} / 10</span></span>
+          <span className="rounded-full bg-[#EFF5FF] px-3 py-1.5 text-[11px] font-bold text-[#245EB3]">{chambers.length} / 10</span>
         </div>
       )}
 
@@ -398,10 +378,11 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
                 <p className="mt-1 line-clamp-2 text-[12px] font-semibold leading-4 text-[#263D5D]">{scheduleText || t('chambers.hoursNotSet')}</p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-              {c.phone && <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#647894]"><Phone className="h-3.5 w-3.5" />{c.phone}</span>}
-              <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-semibold text-[#7F8FA6]"><Camera className="h-3.5 w-3.5" />{t('chambers.photosNotAdded')} <ComingSoonPill label={t('chambers.comingSoon')} /></span>
-            </div>
+            {c.phone && (
+              <div className="px-4 py-3">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#647894]"><Phone className="h-3.5 w-3.5" />{c.phone}</span>
+              </div>
+            )}
             {confirmId === c.id ? (
               <div className="border-t border-rose-100 bg-rose-50/70 p-4">
                 <p className="text-[14px] font-bold text-rose-900">{t('chambers.deleteTitle')}</p>
@@ -448,11 +429,5 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
   );
 }
 
-function ComingSoonPill({ label }: { label: string }) {
-  return <span className="inline-flex shrink-0 items-center rounded-full border border-[#E5D9B4] bg-[#FFF8E5] px-2 py-1 text-[9px] font-bold uppercase tracking-[0.06em] text-[#98702A]">{label}</span>;
-}
 
-function ImagePlaceholderIcon() {
-  return <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#7890B2] shadow-sm"><Camera className="h-4 w-4" aria-hidden /></span>;
-}
 

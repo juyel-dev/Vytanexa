@@ -214,13 +214,6 @@
     "pinLocation": "Choose a map pin",
     "pinLocationHelp": "Map pin selection will make directions more precise.",
     "contactIntro": "Add the number patients should use and your consultation fee.",
-    "photosTitle": "Help patients recognise this place",
-    "photosIntro": "Signboard, entrance and waiting area photos",
-    "photoKind": {
-      "signboard": "Signboard",
-      "entrance": "Entrance",
-      "inside": "Inside"
-    },
     "profileSettings": "Patient visibility",
     "profileSettingsIntro": "Choose how this location appears on your public profile.",
     "defaultTitle": "Default chamber",
@@ -243,17 +236,14 @@
     "feeNotSet": "Not added",
     "hoursLabel": "WEEKLY HOURS",
     "hoursNotSet": "Add hours in Schedule",
-    "photosNotAdded": "Photos",
     "deleteImpact": "This chamber and its saved recurring hours will be removed from your active list. This cannot be undone from this screen.",
     "editDetails": "Edit details",
     "manageHours": "Manage hours",
     "workflowTipTitle": "One place, one saved record",
     "workflowTipBody": "Save each clinic once, then manage all days and sessions from the Schedule tab.",
-    "comingSoon": "Coming soon",
     "namePlaceholder": "e.g. Niramoy Clinic",
     "addressPlaceholder": "Street, building, landmark and floor",
-    "defaultMustMoveFirst": "Set another active chamber as default before hiding this one.",
-    "reorderComingSoon": "Reorder · Coming soon"
+    "defaultMustMoveFirst": "Set another active chamber as default before hiding this one."
   },
   "days": {
     "mon": "Monday",
