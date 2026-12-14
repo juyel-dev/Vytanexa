@@ -233,7 +233,7 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
         aria-roledescription="carousel"
         aria-label={t('schedule.pagerLabel')}
         className={
-          '-mx-4 flex w-full min-w-0 max-w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-none sm:-mx-5 [&::-webkit-scrollbar]:hidden ' +
+          '-mx-4 flex w-[calc(100%+2rem)] min-w-0 max-w-none snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-none sm:-mx-5 sm:w-[calc(100%+2.5rem)] [&::-webkit-scrollbar]:hidden ' +
           (ready ? 'opacity-100' : 'opacity-0')
         }
         style={{ scrollBehavior: 'auto' }}
