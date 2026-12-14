@@ -61,7 +61,7 @@ SELECT is(
   'legacy schedule cache follows the sessions');
 
 SELECT lives_ok(
-  $SELECT public.doctor_set_schedule_exception('cancel', (SELECT monday FROM _d), (SELECT id FROM public.chamber_sessions WHERE doctor_id = '00000000-0000-4000-8000-0000000008d1' AND chamber_id = '00000000-0000-4000-8000-0000000008e1' AND weekday = 1 AND start_min = 600 AND end_min = 780 AND is_active), NULL, NULL, NULL, 'leave')$,
+  $cancel$SELECT public.doctor_set_schedule_exception('cancel', (SELECT monday FROM _d), (SELECT id FROM public.chamber_sessions WHERE doctor_id = '00000000-0000-4000-8000-0000000008d1' AND chamber_id = '00000000-0000-4000-8000-0000000008e1' AND weekday = 1 AND start_min = 600 AND end_min = 780 AND is_active), NULL, NULL, NULL, 'leave')$cancel$,
   'cancel one date');
 SELECT lives_ok(
   $$SELECT public.doctor_set_schedule_exception('add', (SELECT monday FROM _d), NULL, '00000000-0000-4000-8000-0000000008e2', '10:00', '12:00', NULL)$$,
