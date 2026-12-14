@@ -250,7 +250,8 @@
     "workflowTipTitle": "One place, one saved record",
     "workflowTipBody": "Save each clinic once, then manage all days and sessions from the Schedule tab.",
     "comingSoon": "Coming soon",
-    "namePlaceholder": "e.g. Niramoy Clinic"
+    "namePlaceholder": "e.g. Niramoy Clinic",
+    "addressPlaceholder": "Street, building, landmark and floor"
   },
   "days": {
     "mon": "Monday",
