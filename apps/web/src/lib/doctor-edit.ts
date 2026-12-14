@@ -282,3 +282,4 @@ export function chamberPayload(
   // allowing a later details edit to overwrite the normalized session table.
   if (options.initializeSchedule) payload.schedule = [];
   return payload;
+}
