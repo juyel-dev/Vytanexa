@@ -194,6 +194,7 @@ AS $function$
        AND original.doctor_id = vd.id
        AND original.is_active
        AND original.weekday = extract(isodow FROM day.on_date)::int
+       AND x.chamber_id IS DISTINCT FROM original.chamber_id
       JOIN public.chambers original_c
         ON original_c.id = original.chamber_id
        AND original_c.doctor_id = vd.id
