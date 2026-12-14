@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
 import { doctorOrder } from '../doctor-sort.ts';
 import { PAGE_SIZE } from '../doctor-list-constants.ts';
+import { istNow } from '../ist-time.ts';
+import { getPublicDoctorEffectiveSchedule } from './doctor-schedule-public.ts';
 
 export type DoctorListParams = {
   specialty?: string; // comma-separated category slugs
@@ -89,5 +91,34 @@ export async function queryDoctorList(
   query = query.range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
 
   const { data, error, count } = await query;
-  return { data: data ?? [], error, count: count ?? 0, pageSize: PAGE_SIZE };
+  const doctors = data ?? [];
+  let todayRows: Awaited<ReturnType<typeof getPublicDoctorEffectiveSchedule>> = [];
+  if (doctors.length > 0) {
+    const todayKey = istNow().dateKey;
+    todayRows = await getPublicDoctorEffectiveSchedule(
+      supabase,
+      doctors.map((doctor) => doctor.id),
+      todayKey,
+      todayKey
+    );
+  }
+
+  const byDoctor = new Map<string, NonNullable<typeof todayRows>>();
+  if (todayRows) {
+    for (const row of todayRows) {
+      const bucket = byDoctor.get(row.doctor_id) ?? [];
+      bucket.push(row);
+      byDoctor.set(row.doctor_id, bucket);
+    }
+  }
+
+  return {
+    data: doctors.map((doctor) => ({
+      ...doctor,
+      todaySchedule: todayRows === null ? null : byDoctor.get(doctor.id) ?? [],
+    })),
+    error,
+    count: count ?? 0,
+    pageSize: PAGE_SIZE,
+  };
 }
