@@ -251,7 +251,9 @@
     "workflowTipBody": "हर क्लिनिक को एक बार सेव करें, फिर Schedule से सभी दिनों के समय और सत्र संभालें।",
     "comingSoon": "जल्द आ रहा है",
     "namePlaceholder": "जैसे: निरामय क्लिनिक",
-    "addressPlaceholder": "सड़क, भवन, पहचानने की जगह और मंज़िल लिखें"
+    "addressPlaceholder": "सड़क, भवन, पहचानने की जगह और मंज़िल लिखें",
+    "defaultMustMoveFirst": "इसे छिपाने से पहले किसी दूसरे सक्रिय चेंबर को डिफ़ॉल्ट बनाएँ।",
+    "reorderComingSoon": "क्रम बदलें · जल्द"
   },
   "days": {
     "mon": "सोमवार",
