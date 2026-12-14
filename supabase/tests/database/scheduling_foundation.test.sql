@@ -79,7 +79,7 @@ SELECT is(
 
 SELECT ok(NOT has_function_privilege('anon', 'public.doctor_save_sessions_bulk(uuid, integer[], text, text)', 'EXECUTE'), 'anon cannot bulk-save sessions');
 SELECT lives_ok(
-  $SELECT public.doctor_save_sessions_bulk('00000000-0000-4000-8000-0000000008e1', ARRAY[3,4,5], '09:00', '10:00')$,
+  $bulk$SELECT public.doctor_save_sessions_bulk('00000000-0000-4000-8000-0000000008e1', ARRAY[3,4,5], '09:00', '10:00')$bulk$,
   'bulk create the same session on several weekdays');
 SELECT is(
   (SELECT count(*)::int FROM public.chamber_sessions
@@ -87,7 +87,7 @@ SELECT is(
       AND weekday IN (3,4,5) AND start_min = 540 AND end_min = 600 AND is_active),
   3, 'bulk create inserts every selected weekday');
 SELECT throws_ok(
-  $SELECT public.doctor_save_sessions_bulk('00000000-0000-4000-8000-0000000008e1', ARRAY[1,2], '11:00', '12:00')$,
+  $bulk$SELECT public.doctor_save_sessions_bulk('00000000-0000-4000-8000-0000000008e1', ARRAY[1,2], '11:00', '12:00')$bulk$,
   'session_overlap', NULL, 'bulk create rejects the whole operation when one selected weekday overlaps');
 SELECT is(
   (SELECT count(*)::int FROM public.chamber_sessions
@@ -95,7 +95,7 @@ SELECT is(
       AND weekday = 2 AND start_min = 660 AND end_min = 720 AND is_active),
   0, 'bulk create does not partially insert a non-conflicting weekday');
 SELECT throws_ok(
-  $SELECT public.doctor_save_sessions_bulk('00000000-0000-4000-8000-0000000008e1', ARRAY[2,2], '09:00', '10:00')$,
+  $bulk$SELECT public.doctor_save_sessions_bulk('00000000-0000-4000-8000-0000000008e1', ARRAY[2,2], '09:00', '10:00')$bulk$,
   'invalid_weekdays', NULL, 'bulk create rejects duplicate weekdays');
 
 RESET ROLE;
