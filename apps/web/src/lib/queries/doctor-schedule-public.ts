@@ -8,7 +8,7 @@ export type PublicEffectiveScheduleRow = {
   chamber_name: string;
   start_min: number;
   end_min: number;
-  source: 'weekly' | 'added' | 'changed' | 'cancelled';
+  source: 'weekly' | 'added' | 'changed' | 'cancelled' | 'moved';
   is_available: boolean;
   related_chamber_name: string | null;
   related_start_min: number | null;
