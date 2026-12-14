@@ -37,7 +37,7 @@ export default async function DoctorSchedulePage() {
     <DailySchedulePager
       todayKey={todayKey}
       startKey={startKey}
-      dayCount={DAYS_BACK + DAYS_AHEAD + 1}
+      dayCount={dayCount}
       sessions={sessions}
       exceptions={exceptions as never}
       chambers={chambers}
