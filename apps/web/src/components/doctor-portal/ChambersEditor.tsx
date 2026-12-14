@@ -277,11 +277,11 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             </div>
             {chambers.length > 1 && (
               <div className="border-b border-[#EDF1F7] py-3">
-                <ToggleCard checked={d.isPrimary} disabled={!d.isActive} onChange={(v) => setField('isPrimary', v)} title={t('chambers.defaultTitle')} body={t('chambers.defaultBody')} />
+                <ToggleCard checked={d.isPrimary} disabled={d.isPrimary || !d.isActive} onChange={(v) => setField('isPrimary', v)} title={t('chambers.defaultTitle')} body={t('chambers.defaultBody')} />
               </div>
             )}
             <div className="pt-3">
-              <ToggleCard checked={d.isActive} onChange={(v) => { setField('isActive', v); if (!v) setField('isPrimary', false); }} title={t('chambers.publicTitle')} body={t('chambers.publicBody')} />
+              <ToggleCard checked={d.isActive} disabled={d.isPrimary && chambers.length > 1} onChange={(v) => { setField('isActive', v); if (!v) setField('isPrimary', false); else if (chambers.length === 1) setField('isPrimary', true); }} title={t('chambers.publicTitle')} body={d.isPrimary && chambers.length > 1 ? t('chambers.defaultMustMoveFirst') : t('chambers.publicBody')} />
             </div>
           </section>
 
@@ -362,7 +362,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             <h2 className="text-[17px] font-bold text-[#142B4B]">{t('chambers.yourLocations')}</h2>
             <p className="mt-0.5 text-[12px] text-[#7788A1]">{t('chambers.locationsHint')}</p>
           </div>
-          <span className="rounded-full bg-[#EFF5FF] px-3 py-1.5 text-[11px] font-bold text-[#245EB3]">{chambers.length} / 10</span>
+          <span className="flex flex-wrap items-center justify-end gap-2"><ComingSoonPill label={t('chambers.reorderComingSoon')} /><span className="rounded-full bg-[#EFF5FF] px-3 py-1.5 text-[11px] font-bold text-[#245EB3]">{chambers.length} / 10</span></span>
         </div>
       )}
 
@@ -422,6 +422,12 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
                 <button type="button" disabled={busy} onClick={() => setConfirmId(c.id)} aria-label={t('chambers.delete')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-white text-rose-600 hover:bg-rose-50 disabled:opacity-40">
                   <span className="text-[18px] leading-none">×</span>
                 </button>
+              </div>
+              {!c.is_primary && c.is_active && (
+                <button type="button" disabled={busy} onClick={() => makeMain(c)} className="flex min-h-10 w-full items-center justify-center gap-1.5 border-t border-[#F1E7CA] bg-[#FFFBF1] text-[11px] font-bold text-[#91671B] disabled:opacity-40">
+                  <Star className="h-3.5 w-3.5" />{t('chambers.makeMain')}
+                </button>
+              )}
               </div>
             )}
           </section>
