@@ -1,30 +1,33 @@
-# Doctor Practice & Schedule UI — Preview 1
+# Doctor Practice & Schedule — Preview 2
 
-Status: UI-first preview. This PR changes the Doctor Mode presentation and keeps working database actions wired where they already exist. It does not claim that every planned capability is implemented.
+Status: scheduling workflow hardening. This PR builds on the first UI review and makes multi-day recurring-session creation a real, atomic action.
 
-## Screens in this preview
+## Working in this PR
 
-- Chamber home: location-first cards, visibility/default labels, fee and weekly-hours summaries, clearer empty state and entry points.
-- Add/Edit chamber: grouped location/contact/profile sections, searchable area selection, map-link field, persistent save actions and clearer default/public visibility.
-- Weekly sessions: day-first planner; every weekday shows all sessions in time order, with add/edit/delete actions.
-- Daily schedule: Monday-first stable week strip, direct date selection, one-day horizontal snap viewport, chamber filter and time-based availability filtering.
+- Add one recurring chamber session to one or more weekdays from the same sheet.
+- Save all selected weekdays through one database RPC and one transaction.
+- Validate the doctor-owned chamber, selected weekdays, time range and 300-session limit on the server.
+- Check overlaps across every selected weekday before insertion. If any one day conflicts, the complete operation is rejected; no partial sessions are written.
+- Keep edit and delete operations on the existing single-session RPCs.
+- Record one audit revision for the bulk operation, including selected weekdays and created session IDs.
+- Provide matching English, Bengali and Hindi labels and error messages.
 
 ## Explicitly Coming Soon
 
-These controls are visible but non-interactive in this preview:
+These controls remain non-interactive until their complete data and security flows are ready:
 
 - Doctor-side chamber photo upload (existing storage workflow is Admin-only).
 - Interactive map pin picker (the existing manual Google Maps link remains available).
 - Reordering practice locations.
-- Bulk apply a session to multiple weekdays in one action.
 
 ## Product rules retained
 
-- A single chamber is automatically the default; the default selector is only shown when there are multiple chambers.
-- Public visibility is separate from the doctor profile's overall visibility.
-- Each saved chamber remains independent; weekly sessions reference a saved chamber.
-- A date-only daily view shows the day's full itinerary. A chamber filter narrows it to one location. A time filter shows the active session at that time, or only later sessions when none is active.
+- Each chamber is saved independently; recurring sessions reference a saved chamber.
+- One doctor cannot have overlapping recurring sessions across any of their chambers.
+- Date-only schedule view shows the day's full itinerary. Chamber and time filters narrow the visible result.
+- A time filter shows the active session at that time, or only later sessions when none is active.
 - Past sessions remain visible in a subdued completed style.
+- A single chamber remains the default automatically; with multiple chambers, the doctor chooses the default explicitly.
 
 ## Functional schedule follow-up
 
@@ -42,7 +45,6 @@ The public resolver runs as SECURITY INVOKER, relies on the existing doctor/cham
 
 ## Remaining follow-up
 
-- PR 2: atomic multi-day weekly-session entry and related workflow hardening.
 - Later: doctor-owned chamber photo upload and interactive map/location picking. These remain explicitly out of scope until storage and location contracts are ready.
 
 ## Verification

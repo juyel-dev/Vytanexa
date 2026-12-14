@@ -27,6 +27,7 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
   const router = useRouter();
   const [sheet, setSheet] = useState<Sheet>(null);
   const [weekday, setWeekday] = useState(1);
+  const [selectedDays, setSelectedDays] = useState<number[]>([1]);
   const [start, setStart] = useState('10:00');
   const [end, setEnd] = useState('13:00');
   const [busy, setBusy] = useState(false);
@@ -49,6 +50,7 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
             })
           : t('schedule.manageSessions.err.overlapUnknown');
       case 'timeRange': return t('schedule.manageSessions.err.timeRange');
+      case 'invalidWeekdays': return t('schedule.manageSessions.err.invalidWeekdays');
       case 'tooMany': return t('schedule.manageSessions.err.tooMany');
       case 'gone': return t('schedule.manageSessions.err.gone');
       case 'signedOut': return t('editErrors.signedOut');
@@ -57,8 +59,10 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
   };
 
   const openSheet = (chamberId: string, session: SessionRow | null, selectedDay?: number) => {
-    setSheet({ chamberId, session, weekday: session?.weekday ?? selectedDay ?? 1 });
-    setWeekday(session?.weekday ?? selectedDay ?? 1);
+    const initialDay = session?.weekday ?? selectedDay ?? 1;
+    setSheet({ chamberId, session, weekday: initialDay });
+    setWeekday(initialDay);
+    setSelectedDays([initialDay]);
     setStart(session ? formatMinutes(session.start_min) : '10:00');
     setEnd(session ? formatMinutes(session.end_min) : '13:00');
     setError(null);
@@ -67,17 +71,26 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
 
   const save = async () => {
     if (!sheet || busy) return;
-    const problem = validateSessionForm([weekday], start, end);
+    const weekdays = sheet.session ? [weekday] : selectedDays;
+    const problem = validateSessionForm(weekdays, start, end);
     if (problem) { setError(t(`schedule.manageSessions.err.${problem}`)); return; }
     setBusy(true);
     setError(null);
-    const { error: rpcError } = await createClient().rpc('doctor_save_session', {
-      p_session_id: sheet.session?.id ?? null,
-      p_chamber_id: sheet.chamberId,
-      p_weekday: weekday,
-      p_start: start,
-      p_end: end,
-    });
+    const client = createClient();
+    const { error: rpcError } = sheet.session
+      ? await client.rpc('doctor_save_session', {
+          p_session_id: sheet.session.id,
+          p_chamber_id: sheet.chamberId,
+          p_weekday: weekday,
+          p_start: start,
+          p_end: end,
+        })
+      : await client.rpc('doctor_save_sessions_bulk', {
+          p_chamber_id: sheet.chamberId,
+          p_weekdays: weekdays,
+          p_start: start,
+          p_end: end,
+        });
     setBusy(false);
     if (rpcError) { setError(wording(sessionRpcError(rpcError))); return; }
     setSheet(null);
@@ -149,7 +162,9 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
               <h2 className="text-[17px] font-bold text-[#142B4B]">{t('schedule.manageSessions.weekAtGlance')}</h2>
               <p className="mt-0.5 text-[12px] leading-5 text-[#7889A2]">{t('schedule.manageSessions.weekAtGlanceBody')}</p>
             </div>
-            <span className="mt-0.5 rounded-full border border-[#E5D9B4] bg-[#FFF8E5] px-2.5 py-1 text-[10px] font-bold text-[#98702A]">{t('schedule.manageSessions.bulkComingSoon')}</span>
+            <button type="button" onClick={() => { openSheet(chambers[0]!.id, null, 1); setSelectedDays([]); }} className="mt-0.5 min-h-10 shrink-0 rounded-xl border border-[#C9D9F2] bg-[#F1F6FF] px-3 text-[11px] font-bold text-[#245EB3] transition hover:bg-[#E5EFFF]">
+              {t('schedule.manageSessions.bulkApply')}
+            </button>
           </div>
 
           <div className="flex flex-col gap-3">
@@ -224,14 +239,35 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
       >
         <div className="flex flex-col gap-4 px-4 pb-5">
           <div className="rounded-2xl bg-gradient-to-r from-[#EFF5FF] to-[#F8FAFF] p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-[#7890B2]">{t('schedule.manageSessions.selectedDay')}</p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-[#7890B2]">{t(sheet?.session ? 'schedule.manageSessions.selectedDay' : 'schedule.manageSessions.selectDays')}</p>
             <div className="mt-1 flex gap-1.5">
-              {DAYS.map((d, i) => (
-                <button key={d} type="button" aria-pressed={weekday === i + 1} onClick={() => setWeekday(i + 1)} className={'min-h-10 flex-1 rounded-xl text-[11px] font-bold ' + (weekday === i + 1 ? 'bg-[#1558C8] text-white shadow-sm' : 'bg-white text-[#526985]')}>
-                  {t(`chambers.dayShort.${d}`)}
-                </button>
-              ))}
+              {DAYS.map((d, i) => {
+                const day = i + 1;
+                const selected = sheet?.session ? weekday === day : selectedDays.includes(day);
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      if (sheet?.session) setWeekday(day);
+                      else setSelectedDays((current) => current.includes(day)
+                        ? current.filter((value) => value !== day)
+                        : [...current, day].sort((a, b) => a - b));
+                    }}
+                    className={'min-h-10 flex-1 rounded-xl text-[11px] font-bold ' + (selected ? 'bg-[#1558C8] text-white shadow-sm' : 'bg-white text-[#526985]')}
+                  >
+                    {t(`chambers.dayShort.${d}`)}
+                  </button>
+                );
+              })}
             </div>
+            {!sheet?.session && (
+              <div className="mt-2 rounded-xl bg-[#F1F6FF] px-3 py-2">
+                <p className="text-[10px] font-semibold text-[#527097]">{t('schedule.manageSessions.selectedDaysCount', { count: selectedDays.length })}</p>
+                <p className="mt-1 text-[10px] leading-4 text-[#71839C]">{t('schedule.manageSessions.bulkAtomicHint')}</p>
+              </div>
+            )}
           </div>
 
           <label className="block">
@@ -261,7 +297,7 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
 
           <div className="grid grid-cols-2 gap-2 pt-1">
             <button type="button" onClick={closeSheet} disabled={busy} className="min-h-12 rounded-2xl border border-[#D8E2F1] bg-white text-[14px] font-bold text-[#526985] disabled:opacity-50">{t('schedule.manageSessions.cancel')}</button>
-            <button type="button" onClick={save} disabled={busy} className="min-h-12 rounded-2xl bg-[#1558C8] text-[14px] font-bold text-white shadow-[0_5px_14px_rgba(21,88,200,0.2)] disabled:opacity-60">{busy ? t('schedule.manageSessions.saving') : t('schedule.manageSessions.save')}</button>
+            <button type="button" onClick={save} disabled={busy || (!sheet?.session && selectedDays.length === 0)} className="min-h-12 rounded-2xl bg-[#1558C8] text-[14px] font-bold text-white shadow-[0_5px_14px_rgba(21,88,200,0.2)] disabled:opacity-60">{busy ? t('schedule.manageSessions.saving') : sheet?.session ? t('schedule.manageSessions.save') : t('schedule.manageSessions.saveDays', { count: selectedDays.length })}</button>
           </div>
         </div>
       </BottomSheet>

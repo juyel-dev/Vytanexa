@@ -25,6 +25,7 @@ export type SessionErrorKind =
   | 'notOnDate'
   | 'gone'
   | 'signedOut'
+  | 'invalidWeekdays'
   | 'generic';
 
 export type SessionRpcError = {
@@ -50,6 +51,8 @@ export function sessionRpcError(error: { message?: string | null; details?: stri
     }
     case 'invalid_time_range':
       return { kind: 'timeRange' };
+    case 'invalid_weekdays':
+      return { kind: 'invalidWeekdays' };
     case 'too_many_sessions':
       return { kind: 'tooMany' };
     case 'too_many_exceptions':

@@ -2958,6 +2958,10 @@ export type Database = {
         Args: { p_session_id: string | null; p_chamber_id: string; p_weekday: number; p_start: string; p_end: string }
         Returns: string
       }
+      doctor_save_sessions_bulk: {
+        Args: { p_chamber_id: string; p_weekdays: number[]; p_start: string; p_end: string }
+        Returns: string[]
+      }
       doctor_delete_session: { Args: { p_session_id: string }; Returns: undefined }
       doctor_set_schedule_exception: {
         Args: {
