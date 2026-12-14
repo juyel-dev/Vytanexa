@@ -71,8 +71,11 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
   );
   const at = (key: string) => new Date(`${key}T00:00:00Z`);
   const chamberOptions = useMemo(
-    () => Object.entries(chambers).filter(([, c]) => c.active).map(([id, c]) => ({ id, name: c.name })),
-    [chambers]
+    () => Object.entries(chambers).map(([id, c]) => ({
+      id,
+      name: c.active ? c.name : `${c.name} · ${t('chambers.hiddenTag')}`,
+    })),
+    [chambers, t]
   );
 
   const goTo = useCallback((i: number, smooth = true) => {
@@ -134,7 +137,7 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-8 pt-1 sm:px-5">
+    <main className="mx-auto flex w-full min-w-0 max-w-[480px] flex-col gap-4 overflow-x-clip px-4 pb-8 pt-1 sm:px-5">
       <OverviewHeader />
 
       <section className="space-y-1">
@@ -230,7 +233,7 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
         aria-roledescription="carousel"
         aria-label={t('schedule.pagerLabel')}
         className={
-          '-mx-4 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-none sm:-mx-5 [&::-webkit-scrollbar]:hidden ' +
+          '-mx-4 flex w-[calc(100%+2rem)] min-w-0 max-w-none snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-none sm:-mx-5 sm:w-[calc(100%+2.5rem)] [&::-webkit-scrollbar]:hidden ' +
           (ready ? 'opacity-100' : 'opacity-0')
         }
         style={{ scrollBehavior: 'auto' }}
@@ -333,7 +336,7 @@ function SessionCard({
   changeLabel,
 }: {
   item: DayItem;
-  chamber: { name: string; address: string } | undefined;
+  chamber: { name: string; address: string; active: boolean } | undefined;
   status: SessionStatus | null;
   dur: (min: number) => string;
   t: TFn;
@@ -364,7 +367,10 @@ function SessionCard({
         {status && <StatusChip status={status} t={t} dur={dur} />}
       </div>
 
-      <h3 className="mt-1 text-[15px] font-semibold text-dp-ink">{chamber?.name ?? '—'}</h3>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        <h3 className="text-[15px] font-semibold text-dp-ink">{chamber?.name ?? '—'}</h3>
+        {chamber && !chamber.active && <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-600">{t('chambers.hiddenTag')}</span>}
+      </div>
       {chamber?.address && (
         <p className="mt-0.5 flex items-start gap-1.5 text-[13px] leading-5 text-dp-body">
           <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-dp-muted" aria-hidden />

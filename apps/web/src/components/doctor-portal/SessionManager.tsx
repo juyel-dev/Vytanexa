@@ -15,7 +15,7 @@ import { formatMinutes } from '@/lib/ist-time';
 import type { SessionRow } from '@/lib/doctor-schedule';
 import { sessionRpcError, sessionsForChamber, validateSessionForm, WORKDAYS } from '@/lib/session-manage';
 
-type ChamberInfo = { id: string; name: string; address: string };
+type ChamberInfo = { id: string; name: string; address: string; active: boolean };
 type Sheet = { chamberId: string; session: SessionRow | null } | null;
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary';
@@ -142,7 +142,10 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
           return (
             <section key={chamber.id} className={CARD + ' overflow-hidden'}>
               <div className="px-4 pb-2 pt-4">
-                <h2 className="text-[16px] font-semibold text-dp-ink">{chamber.name}</h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-[16px] font-semibold text-dp-ink">{chamber.name}</h2>
+                  {!chamber.active && <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-600">{t('chambers.hiddenTag')}</span>}
+                </div>
                 <p className="line-clamp-1 text-[13px] text-dp-body">{chamber.address}</p>
               </div>
 
@@ -209,7 +212,12 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
         title={sheet?.session ? t('schedule.manageSessions.editTitle') : t('schedule.manageSessions.addTitle')}
       >
         <div className="flex flex-col gap-4 px-4 pb-5">
-          {activeChamber && <p className="text-[14px] font-semibold text-dp-ink">{activeChamber.name}</p>}
+          {activeChamber && (
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-[14px] font-semibold text-dp-ink">{activeChamber.name}</p>
+              {!activeChamber.active && <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-600">{t('chambers.hiddenTag')}</span>}
+            </div>
+          )}
           {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2.5 text-[13px] leading-5 text-rose-800">{error}</p>}
 
           <div>

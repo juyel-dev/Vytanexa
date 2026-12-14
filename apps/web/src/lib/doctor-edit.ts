@@ -224,7 +224,6 @@ export type ChamberDraft = {
   mapLink: string;
   isPrimary: boolean;
   isActive: boolean;
-  slots: Slot[];
 };
 
 export function emptyChamberDraft(isFirst: boolean): ChamberDraft {
@@ -238,7 +237,6 @@ export function emptyChamberDraft(isFirst: boolean): ChamberDraft {
     mapLink: '',
     isPrimary: isFirst,
     isActive: true,
-    slots: [],
   };
 }
 
@@ -253,7 +251,6 @@ export function draftFromChamber(c: ChamberEditData): ChamberDraft {
     mapLink: c.map_link ?? '',
     isPrimary: c.is_primary,
     isActive: c.is_active,
-    slots: (c.schedule ?? []).map((s) => ({ day: s.day, open: s.open, close: s.close })),
   };
 }
 
@@ -261,16 +258,16 @@ export function validateChamber(d: ChamberDraft): EditErrorKey | null {
   if (!d.name.trim() || !d.locationId || !d.address.trim()) return 'missingRequired';
   const fee = d.fee.trim();
   if (fee && !/^\d{1,6}(\.\d{1,2})?$/.test(fee)) return 'invalidFee';
-  for (const s of d.slots) {
-    if (!s.open || !s.close || s.open >= s.close) return 'invalidSchedule';
-  }
   return null;
 }
 
-/** Full payload for `doctor_save_chamber` (the function ignores values that did not change). */
-export function chamberPayload(d: ChamberDraft): Record<string, unknown> {
+/** Chamber details payload. Only new records receive an empty legacy schedule for the existing RPC contract. */
+export function chamberPayload(
+  d: ChamberDraft,
+  options: { initializeSchedule?: boolean } = {}
+): Record<string, unknown> {
   const fee = d.fee.trim();
-  return {
+  const payload: Record<string, unknown> = {
     chamber_name: d.name.trim(),
     location_id: d.locationId,
     address_line: d.address.trim(),
@@ -278,8 +275,11 @@ export function chamberPayload(d: ChamberDraft): Record<string, unknown> {
     whatsapp_number: d.whatsapp.trim() || null,
     map_link: d.mapLink.trim() || null,
     consultation_fee: fee === '' ? null : Number(fee),
-    schedule: d.slots.map((s) => ({ day: s.day, open: s.open, close: s.close })),
     is_primary: d.isPrimary,
     is_active: d.isActive,
   };
+  // The existing RPC inserts schedule explicitly. Keep new chambers valid without
+  // allowing a later details edit to overwrite the normalized session table.
+  if (options.initializeSchedule) payload.schedule = [];
+  return payload;
 }
