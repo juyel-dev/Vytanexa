@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getMyScheduleData } from '@/lib/queries/doctor-portal';
 import { getMyDoctorProfile } from '@/lib/queries/doctor-edit';
-import { addDays, istNow } from '@/lib/ist-time';
+import { addDays, istNow, weekdayOf } from '@/lib/ist-time';
 import { getT } from '@vytanexa/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,7 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Days the pager can move back and forward from today. */
-const DAYS_BACK = 7;
 const DAYS_AHEAD = 60;
 
 export default async function DoctorSchedulePage() {
@@ -25,8 +24,9 @@ export default async function DoctorSchedulePage() {
   if (!mine) redirect('/doctor');
 
   const todayKey = istNow().dateKey;
-  const startKey = addDays(todayKey, -DAYS_BACK);
+  const startKey = addDays(todayKey, 1 - weekdayOf(todayKey));
   const endKey = addDays(todayKey, DAYS_AHEAD);
+  const dayCount = Math.floor((new Date(endKey + 'T00:00:00Z').getTime() - new Date(startKey + 'T00:00:00Z').getTime()) / 86_400_000) + 1;
   const { sessions, exceptions } = await getMyScheduleData(supabase, mine.doctor.id, startKey, endKey);
 
   const chambers = Object.fromEntries(
