@@ -83,38 +83,39 @@ test('validateDraft checks name, experience and registration', () => {
   assert.equal(validateDraft({ ...d, registrationNo: 'ab' }), 'registrationInvalid');
 });
 
-test('chamber validation and payload', () => {
+test('chamber details validation and payload do not manage timing', () => {
   const d = emptyChamberDraft(true);
   assert.equal(validateChamber(d), 'missingRequired');
   d.name = ' Main ';
   d.locationId = 'l1';
   d.address = '1 Road';
   d.fee = '400';
-  d.slots = [{ day: 'mon', open: '17:00', close: '20:00' }];
   assert.equal(validateChamber(d), null);
   assert.deepEqual(chamberPayload(d), {
-    chamber_name: 'Main',
-    location_id: 'l1',
-    address_line: '1 Road',
-    phone: null,
-    whatsapp_number: null,
-    map_link: null,
-    consultation_fee: 400,
-    schedule: [{ day: 'mon', open: '17:00', close: '20:00' }],
-    is_primary: true,
-    is_active: true,
+    chamber_name: 'Main', location_id: 'l1', address_line: '1 Road',
+    phone: null, whatsapp_number: null, map_link: null, consultation_fee: 400,
+    is_primary: true, is_active: true,
   });
-  assert.equal(validateChamber({ ...d, slots: [{ day: 'mon', open: '20:00', close: '17:00' }] }), 'invalidSchedule');
+  assert.deepEqual(chamberPayload(d, { initializeSchedule: true }), {
+    chamber_name: 'Main', location_id: 'l1', address_line: '1 Road',
+    phone: null, whatsapp_number: null, map_link: null, consultation_fee: 400,
+    is_primary: true, is_active: true, schedule: [],
+  });
   assert.equal(validateChamber({ ...d, fee: '-5' }), 'invalidFee');
 });
 
-test('draftFromChamber round-trips', () => {
+test('editing a chamber with more than 14 legacy timing rows leaves timing untouched', () => {
+  const legacySchedule = Array.from({ length: 21 }, (_, i) => ({
+    day: (['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const)[i % 7],
+    open: '09:00', close: '10:00',
+  }));
   const draft = draftFromChamber({
     id: 'c', chamber_name: 'A', location_id: 'l', address_line: 'x', phone: '9876543210', whatsapp_number: null,
-    map_link: null, consultation_fee: 500, schedule: [{ day: 'wed', open: '09:00', close: '12:00' }], is_primary: false, is_active: true,
+    map_link: null, consultation_fee: 500, schedule: legacySchedule, is_primary: false, is_active: true,
   });
   assert.equal(draft.fee, '500');
-  assert.equal(draft.slots.length, 1);
+  assert.equal('slots' in draft, false);
+  assert.equal('schedule' in chamberPayload(draft), false);
 });
 
 test('database errors map to keys, unknown ones to generic', () => {

@@ -20,9 +20,12 @@ export default async function ManageSessionsPage() {
   if (!mine) redirect('/doctor');
 
   const sessions = await getMyWeeklySessions(supabase, mine.doctor.id);
-  const chambers = mine.chambers
-    .filter((c) => c.is_active)
-    .map((c) => ({ id: c.id, name: c.chamber_name, address: c.address_line }));
+  const chambers = mine.chambers.map((c) => ({
+    id: c.id,
+    name: c.chamber_name,
+    address: c.address_line,
+    active: c.is_active,
+  }));
 
   return <SessionManager chambers={chambers} sessions={sessions} />;
 }

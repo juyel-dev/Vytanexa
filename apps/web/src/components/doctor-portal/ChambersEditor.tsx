@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { CalendarDays, Clock, MapPin, Plus, Star, Wallet } from 'lucide-react';
+import { CalendarDays, MapPin, Plus, Star, Wallet } from 'lucide-react';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
@@ -18,10 +18,8 @@ import {
   type ChamberEditData,
   type EditErrorKey,
 } from '@/lib/doctor-edit';
-import { formatClock, scheduleRows } from '@/lib/doctor-chamber-schedule';
 import { CARD, OverviewHeader, rupees } from '@/components/doctor-portal/overview-ui';
 import { FormGroup, StickyActionBar, ToggleCard } from '@/components/doctor-portal/form-ui';
-import { ScheduleEditor, useDaysLabel } from '@/components/doctor-portal/ScheduleEditor';
 
 type Option = { id: string; label: string };
 type Editing = { id: string | null; draft: ChamberDraft };
@@ -78,7 +76,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
     setErrorKey(null);
     const { error } = await createClient().rpc('doctor_save_chamber', {
       p_chamber_id: editing.id,
-      p_data: chamberPayload(editing.draft) as unknown as Json,
+      p_data: chamberPayload(editing.draft, { initializeSchedule: editing.id === null }) as unknown as Json,
     });
     setSaving(false);
     if (error) {
@@ -107,8 +105,6 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
     router.refresh();
   };
 
-  const daysLabel = useDaysLabel();
-
   const remove = async (id: string) => {
     setSaving(true);
     setErrorKey(null);
@@ -126,7 +122,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
   if (editing) {
     const d = editing.draft;
     return (
-      <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-32 pt-1 sm:px-5">
+      <main className="mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-[calc(12rem+env(safe-area-inset-bottom))] pt-1 sm:px-5">
         <OverviewHeader />
         <form onSubmit={save} className="flex flex-col gap-7">
           <h1 className="text-[28px] font-semibold leading-8 tracking-[-0.035em] text-neutral-950">{editing.id ? t('chambers.edit') : t('chambers.add')}</h1>
@@ -165,9 +161,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             </Field>
           </FormGroup>
 
-          <FormGroup title={t('chambers.timing')} note={t('chambers.timingNote')}>
-            <ScheduleEditor slots={d.slots} onChange={(next) => setField('slots', next)} />
-          </FormGroup>
+          <p className="rounded-xl bg-dp-wash px-3 py-2.5 text-[13px] leading-5 text-dp-body">{t('chambers.timingManagedSeparately')}</p>
 
           <FormGroup title={t('chambers.groupVisibility')}>
             <ToggleCard checked={d.isPrimary} onChange={(v) => setField('isPrimary', v)} title={t('chambers.mainTitle')} body={t('chambers.mainBody')} />
@@ -176,7 +170,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
 
           {errorKey && <Notice>{t(`editErrors.${errorKey}`)}</Notice>}
 
-          <StickyActionBar status={busy ? t('chambers.saving') : ''}>
+          <StickyActionBar aboveNavigation status={busy ? t('chambers.saving') : ''}>
             <button
               type="button"
               disabled={busy}
@@ -222,7 +216,6 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
       )}
 
       {chambers.map((c) => {
-        const rows = scheduleRows(c.schedule);
         return (
           <section key={c.id} className={`${CARD} p-4 ${c.is_active ? '' : 'opacity-90'}`}>
             <div className="flex flex-wrap items-center gap-2">
@@ -249,27 +242,6 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
                 {t('chambers.fee_short', { fee: rupees(c.consultation_fee).replace('\u20b9', '').trim() })}
               </p>
             )}
-
-            <div className="mt-3 rounded-xl bg-dp-wash/60 px-3 py-2.5">
-              <p className="flex items-center gap-2 text-[13px] font-semibold text-neutral-800">
-                <Clock className="h-4 w-4 text-neutral-500" aria-hidden />
-                {t('chambers.timing')}
-              </p>
-              {rows.length === 0 ? (
-                <p className="mt-1 text-[14px] text-neutral-600">{t('chambers.noTiming')}</p>
-              ) : (
-                <ul className="mt-1.5 space-y-1">
-                  {rows.map((row) => (
-                    <li key={row.days.join('-') + (row.open ?? 'closed')} className="flex items-baseline justify-between gap-3 text-[14px] leading-5">
-                      <span className="text-neutral-700">{daysLabel(row.days)}</span>
-                      <span className={row.open ? 'shrink-0 font-semibold text-neutral-900' : 'shrink-0 text-neutral-500'}>
-                        {row.open && row.close ? t('chambers.timeRange', { open: formatClock(row.open), close: formatClock(row.close) }) : t('chambers.closed')}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
 
             {confirmId === c.id ? (
               <div className="mt-3 rounded-xl bg-neutral-50 p-3">

@@ -41,9 +41,10 @@ export function ToggleCard({ checked, onChange, title, body, disabled }: { check
 }
 
 /** Save area pinned to the bottom of a focused form: a status line on the left, the main action on the right. */
-export function StickyActionBar({ status, children }: { status: string; children: ReactNode }) {
+export function StickyActionBar({ status, children, aboveNavigation = false }: { status: string; children: ReactNode; aboveNavigation?: boolean }) {
+  const position = aboveNavigation ? 'bottom-16 z-[310]' : 'bottom-0 z-navbar';
   return (
-    <div className="fixed bottom-0 left-1/2 z-navbar flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-neutral-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+    <div className={`fixed ${position} left-1/2 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-neutral-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur`}>
       <p className="min-w-0 flex-1 text-[13px] leading-5 text-neutral-600" aria-live="polite">
         {status}
       </p>

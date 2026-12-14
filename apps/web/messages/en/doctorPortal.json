@@ -171,7 +171,7 @@
     "mainTag": "Main",
     "fee_short": "Fee ₹{fee}",
     "noTiming": "No timing added",
-    "intro": "Where patients can meet you. Your main chamber shows first on your profile.",
+    "intro": "Save each place you practise once. Add and manage its opening hours in Schedule.",
     "emptyTitle": "No chamber yet",
     "makeMain": "Make main",
     "closed": "Closed",
@@ -202,7 +202,8 @@
       "fri": "Fri",
       "sat": "Sat",
       "sun": "Sun"
-    }
+    },
+    "timingManagedSeparately": "Save this chamber first. Then add its weekly sessions in Schedule."
   },
   "days": {
     "mon": "Monday",
