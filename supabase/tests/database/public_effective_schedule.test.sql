@@ -48,7 +48,7 @@ SELECT is(
      FROM public.get_public_doctor_effective_schedule(
        ARRAY['00000000-0000-4000-8000-0000000009d1'::uuid, '00000000-0000-4000-8000-0000000009d2'::uuid, '00000000-0000-4000-8000-0000000009d3'::uuid],
        (SELECT monday FROM _dates), (SELECT monday FROM _dates))),
-  4, 'only the verified, visible doctor''s effective visits are returned, including a cancelled marker');
+  5, 'only the verified, visible doctor''s effective visits are returned, including cancellation and move markers');
 
 SELECT is(
   (SELECT count(*)::int FROM public.get_public_doctor_effective_schedule(
