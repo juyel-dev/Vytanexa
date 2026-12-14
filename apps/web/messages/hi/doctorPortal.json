@@ -672,7 +672,18 @@
         "tooMany": "आप 300 सत्रों की सीमा तक पहुँच गए हैं।",
         "gone": "यह चैंबर या सत्र अब मौजूद नहीं है। वापस जाकर फिर कोशिश करें।"
       },
-      "emptyCta": "सत्र जोड़ें"
+      "emptyCta": "सत्र जोड़ें",
+      "eyebrow": "साप्ताहिक नियमित समय",
+      "weeklySessions": "हर सप्ताह के सत्र",
+      "plannedHours": "तय किए घंटे",
+      "weekAtGlance": "एक नज़र में आपका सप्ताह",
+      "weekAtGlanceBody": "दिन और शुरू होने के समय के अनुसार सभी चेंबर विज़िट।",
+      "bulkComingSoon": "कई दिनों पर लागू करें · जल्द",
+      "sessionsOnDay": "{count} तय समय",
+      "dayEmpty": "कोई चेंबर विज़िट नहीं",
+      "selectedDay": "दिन चुनें",
+      "chooseChamber": "आप कहाँ बैठेंगे?",
+      "overlapHint": "सेव करने से पहले दूसरे चेंबर के समय से टकराव जाँचा जाएगा।"
     },
     "day": {
       "edit": "बदलें",
@@ -713,18 +724,5 @@
     "comingSoon": "जल्द आ रहा है",
     "noSessionsAfterTime": "इसके बाद कोई चेंबर सत्र नहीं",
     "noSessionsAfterTimeBody": "चुनी गई तारीख और चेंबर के लिए इस समय के बाद कोई सत्र नहीं है।"
-  },
-  "manageSessions": {
-    "eyebrow": "साप्ताहिक नियमित समय",
-    "weeklySessions": "हर सप्ताह के सत्र",
-    "plannedHours": "तय किए घंटे",
-    "weekAtGlance": "एक नज़र में आपका सप्ताह",
-    "weekAtGlanceBody": "दिन और शुरू होने के समय के अनुसार सभी चेंबर विज़िट।",
-    "bulkComingSoon": "कई दिनों पर लागू करें · जल्द",
-    "sessionsOnDay": "{count} तय समय",
-    "dayEmpty": "कोई चेंबर विज़िट नहीं",
-    "selectedDay": "दिन चुनें",
-    "chooseChamber": "आप कहाँ बैठेंगे?",
-    "overlapHint": "सेव करने से पहले दूसरे चेंबर के समय से टकराव जाँचा जाएगा।"
   }
 }
