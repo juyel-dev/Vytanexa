@@ -251,7 +251,9 @@
     "workflowTipBody": "Save each clinic once, then manage all days and sessions from the Schedule tab.",
     "comingSoon": "Coming soon",
     "namePlaceholder": "e.g. Niramoy Clinic",
-    "addressPlaceholder": "Street, building, landmark and floor"
+    "addressPlaceholder": "Street, building, landmark and floor",
+    "defaultMustMoveFirst": "Set another active chamber as default before hiding this one.",
+    "reorderComingSoon": "Reorder · Coming soon"
   },
   "days": {
     "mon": "Monday",
