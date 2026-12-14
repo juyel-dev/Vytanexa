@@ -30,7 +30,7 @@ export default async function DoctorSchedulePage() {
   const { sessions, exceptions } = await getMyScheduleData(supabase, mine.doctor.id, startKey, endKey);
 
   const chambers = Object.fromEntries(
-    mine.chambers.map((c) => [c.id, { name: c.chamber_name, address: c.address_line }])
+    mine.chambers.map((c) => [c.id, { name: c.chamber_name, address: c.address_line, active: c.is_active }])
   );
 
   return (

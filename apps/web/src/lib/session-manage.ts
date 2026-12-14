@@ -20,6 +20,9 @@ export type SessionErrorKind =
   | 'overlap'
   | 'timeRange'
   | 'tooMany'
+  | 'tooManyChanges'
+  | 'invalidDate'
+  | 'notOnDate'
   | 'gone'
   | 'signedOut'
   | 'generic';
@@ -49,8 +52,15 @@ export function sessionRpcError(error: { message?: string | null; details?: stri
       return { kind: 'timeRange' };
     case 'too_many_sessions':
       return { kind: 'tooMany' };
+    case 'too_many_exceptions':
+      return { kind: 'tooManyChanges' };
+    case 'invalid_date':
+      return { kind: 'invalidDate' };
+    case 'session_not_on_date':
+      return { kind: 'notOnDate' };
     case 'chamber_not_found':
     case 'session_not_found':
+    case 'exception_not_found':
       return { kind: 'gone' };
     case 'not_authenticated':
     case 'no_doctor_profile':

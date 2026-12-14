@@ -624,6 +624,33 @@
         "gone": "This chamber or session no longer exists. Go back and try again."
       },
       "emptyCta": "Add sessions"
+    },
+    "day": {
+      "edit": "Change",
+      "editAria": "Change {time} on {date}",
+      "title": "Change this day",
+      "close": "Close",
+      "back": "Back",
+      "cancel": "Cancel on this date",
+      "cancelHelp": "Only {date}. Your weekly schedule stays the same.",
+      "change": "Change time or chamber",
+      "changeHelp": "Only {date}. Your weekly schedule stays the same.",
+      "restore": "Restore usual schedule",
+      "restoreHelp": "Go back to the weekly timing for {date}.",
+      "removeExtra": "Remove this extra session",
+      "addExtra": "Add extra session",
+      "addExtraTitle": "Extra session on {date}",
+      "chamber": "Chamber",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. Out of town",
+      "noteHint": "Only you can see this note.",
+      "confirmCancel": "Cancel this session",
+      "working": "Please wait…",
+      "err": {
+        "invalidDate": "You can change today or a date up to a year ahead.",
+        "notOnDate": "This session does not run on that day.",
+        "tooManyChanges": "You have too many one-day changes. Remove some old ones first."
+      }
     }
   }
 }
