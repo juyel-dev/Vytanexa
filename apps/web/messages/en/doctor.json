@@ -22,12 +22,19 @@
     "send": "Send request",
     "callDirect": "📞 Call directly",
     "whatsapp": "WhatsApp",
-    "disclaimer": "This is not a direct appointment booking. The chamber will contact you."
+    "disclaimer": "This is not a direct appointment booking. The chamber will contact you.",
+    "upcomingHours": "Upcoming chamber hours",
+    "noUpcomingHours": "No upcoming visits are listed for this chamber.",
+    "noVisitThisDay": "No visit",
+    "changed": "Changed",
+    "extra": "Extra",
+    "hoursNote": "These are the doctor's listed visiting hours, not a confirmed appointment. Contact the chamber to confirm.",
+    "changedFrom": "Changed from {chamber} · {time}"
   },
   "chambers": {
     "empty": "No chamber information added yet. Please contact directly.",
     "primaryBadge": "Primary",
-    "scheduleLabel": "⏰ Schedule:",
+    "scheduleLabel": "Usual weekly schedule",
     "status": {
       "openNow": "🟢 Open today — until {time}",
       "opensLater": "🟡 Opens today at {time}",
@@ -49,7 +56,14 @@
       "open": "View photo: {kind}",
       "alt": "{name} — {kind}",
       "close": "Close photo"
-    }
+    },
+    "oneDayUpdates": "Date-specific schedule updates",
+    "updateCancelled": "Cancelled",
+    "updateChanged": "Changed",
+    "updateAdded": "Extra visit",
+    "updateMoved": "Moved",
+    "updateMovedTo": "Moved to {chamber} · {time}",
+    "updateChangedFrom": "Changed from {chamber} · {time}"
   },
   "hospitalsTab": {
     "noHospitalLink": "This doctor is not affiliated with any hospital. Sees patients at a private chamber.",
@@ -130,5 +144,10 @@
     "pageOf": "Page {page} of {total}",
     "pageAria": "Go to page {page}",
     "currentAria": "Page {page}, current page"
+  },
+  "availability": {
+    "openNow": "Open now · until {time}",
+    "opensLater": "Opens today · {time}",
+    "closedToday": "No visit today"
   }
 }

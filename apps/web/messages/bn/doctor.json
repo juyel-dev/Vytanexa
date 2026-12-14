@@ -22,12 +22,19 @@
     "send": "অনুরোধ পাঠান",
     "callDirect": "📞 সরাসরি কল করুন",
     "whatsapp": "WhatsApp করুন",
-    "disclaimer": "এটি সরাসরি অ্যাপয়েন্টমেন্ট বুকিং নয়। চেম্বার থেকে যোগাযোগ করা হবে।"
+    "disclaimer": "এটি সরাসরি অ্যাপয়েন্টমেন্ট বুকিং নয়। চেম্বার থেকে যোগাযোগ করা হবে।",
+    "upcomingHours": "আসন্ন চেম্বারের সময়",
+    "noUpcomingHours": "এই চেম্বারে সামনে কোনো ভিজিটের সময় দেওয়া নেই।",
+    "noVisitThisDay": "আজ বসবেন না",
+    "changed": "পরিবর্তিত",
+    "extra": "অতিরিক্ত",
+    "hoursNote": "এগুলি ডাক্তারের দেওয়া ভিজিটের সময়, নিশ্চিত অ্যাপয়েন্টমেন্ট নয়। যাওয়ার আগে চেম্বারে যোগাযোগ করে নিশ্চিত করুন।",
+    "changedFrom": "আগের সময় ছিল {chamber}-এ · {time}"
   },
   "chambers": {
     "empty": "এখনো কোনো চেম্বারের তথ্য যোগ হয়নি। সরাসরি যোগাযোগ করুন।",
     "primaryBadge": "প্রধান",
-    "scheduleLabel": "⏰ সময়সূচি:",
+    "scheduleLabel": "সাপ্তাহিক নিয়মিত সময়",
     "status": {
       "openNow": "🟢 আজ খোলা — {time} পর্যন্ত",
       "opensLater": "🟡 আজ খোলা — {time}-এ শুরু",
@@ -49,7 +56,14 @@
       "open": "ছবি দেখুন: {kind}",
       "alt": "{name} — {kind}",
       "close": "ছবি বন্ধ করুন"
-    }
+    },
+    "oneDayUpdates": "নির্দিষ্ট দিনের সময়সূচির পরিবর্তন",
+    "updateCancelled": "বসবেন না",
+    "updateChanged": "সময়/চেম্বার বদলেছে",
+    "updateAdded": "অতিরিক্ত ভিজিট",
+    "updateMoved": "অন্য চেম্বারে সরানো হয়েছে",
+    "updateMovedTo": "এখন {chamber}-এ · {time}",
+    "updateChangedFrom": "আগে {chamber}-এ ছিল · {time}"
   },
   "hospitalsTab": {
     "noHospitalLink": "এই ডাক্তার কোনো হাসপাতালের সাথে যুক্ত নেই। ব্যক্তিগত চেম্বারে চিকিৎসা দেন।",
@@ -130,5 +144,10 @@
     "pageOf": "পৃষ্ঠা {page} / {total}",
     "pageAria": "পৃষ্ঠা {page}-এ যান",
     "currentAria": "পৃষ্ঠা {page}, বর্তমান পৃষ্ঠা"
+  },
+  "availability": {
+    "openNow": "এখন চেম্বার খোলা · বন্ধ {time}",
+    "opensLater": "আজ বসবেন · {time} থেকে",
+    "closedToday": "আজ চেম্বার বসা নেই"
   }
 }

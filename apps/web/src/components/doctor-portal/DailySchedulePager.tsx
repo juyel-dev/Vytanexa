@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, MapPin, TriangleAlert } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import { OverviewHeader } from '@/components/doctor-portal/overview-ui';
+import { DayChangeSheet, type DaySheetState } from '@/components/doctor-portal/DayChangeSheet';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
 import { addDays, formatMinutes, istNow, parseHHMM, weekdayOf } from '@/lib/ist-time';
 import {
@@ -37,6 +39,8 @@ const TICK_MS = 30_000;
  */
 export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exceptions, chambers }: Props) {
   const t = useT('doctorPortal');
+  const router = useRouter();
+  const [daySheet, setDaySheet] = useState<DaySheetState | null>(null);
   const [chamberFilter, setChamberFilter] = useState('all');
   const [timeFilter, setTimeFilter] = useState('');
   const locale = useResolvedLocale();
@@ -70,6 +74,11 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
   const at = (key: string) => new Date(`${key}T00:00:00Z`);
   const chamberOptions = useMemo(
     () => Object.entries(chambers).map(([id, c]) => ({ id, name: c.name, active: c.active })),
+    [chambers]
+  );
+
+  const dayEditChambers = useMemo(
+    () => Object.entries(chambers).filter(([, c]) => c.active).map(([id, c]) => ({ id, name: c.name })),
     [chambers]
   );
 
@@ -239,11 +248,22 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
         )}
       </section>
 
-      <div className="flex items-center gap-2 rounded-xl border border-[#E6EAF2] bg-[#F8FAFC] px-3 py-2.5">
-        <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
-        <p className="min-w-0 flex-1 text-[11px] leading-5 text-[#6D7E95]">{t('schedule.dayChangesComingSoon')}</p>
-        <span className="shrink-0 rounded-full border border-[#E5D9B4] bg-[#FFF8E5] px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#98702A]">{t('schedule.comingSoon')}</span>
-      </div>
+      {current.key >= liveToday && (
+        <section className="flex items-center justify-between gap-3 rounded-2xl border border-[#DCE7F5] bg-white px-3.5 py-3 shadow-[0_3px_12px_rgba(30,72,130,0.04)]">
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold text-[#203D64]">{t('schedule.day.title')}</p>
+            <p className="mt-0.5 text-[11px] leading-4 text-[#74869F]">{t('schedule.day.changeHelp', { date: fmt.full.format(at(current.key)) })}</p>
+          </div>
+          <button
+            type="button"
+            disabled={dayEditChambers.length === 0}
+            onClick={() => setDaySheet({ kind: 'add', dateKey: current.key, dateLabel: fmt.full.format(at(current.key)) })}
+            className="min-h-11 shrink-0 rounded-xl bg-[#1558C8] px-3.5 text-[12px] font-bold text-white shadow-sm transition hover:bg-[#104AA9] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {t('schedule.day.addExtra')}
+          </button>
+        </section>
+      )}
       <div
         ref={scroller}
         onScroll={onScroll}
@@ -275,7 +295,23 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
                   return (
                     <li key={item.key} className="relative">
                       <span aria-hidden className="absolute -left-[19px] top-5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#4D83CB] shadow-[0_0_0_2px_#D9E7FA]" />
-                      <SessionCard item={item} chamber={chambers[item.chamberId]} status={now ? statusOf(item, day.key, now) : null} dur={dur} t={t} changeLabel="" />
+                      <SessionCard
+                        item={item}
+                        chamber={chambers[item.chamberId]}
+                        status={now ? statusOf(item, day.key, now) : null}
+                        dur={dur}
+                        t={t}
+                        onChange={day.key >= liveToday ? () => setDaySheet({
+                          kind: 'item',
+                          item,
+                          dateKey: day.key,
+                          dateLabel: fmt.full.format(at(day.key)),
+                        }) : undefined}
+                        changeLabel={t('schedule.day.editAria', {
+                          date: fmt.full.format(at(day.key)),
+                          time: `${formatClock(formatMinutes(item.startMin))} – ${formatClock(formatMinutes(item.endMin))}`,
+                        })}
+                      />
                       {warn && (
                         <p className="mt-2 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[12px] leading-4 text-amber-900">
                           <TriangleAlert className="mt-px h-4 w-4 shrink-0" aria-hidden />
@@ -292,6 +328,15 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
         })}
       </div>
 
+      <DayChangeSheet
+        state={daySheet}
+        chambers={dayEditChambers}
+        onClose={() => setDaySheet(null)}
+        onDone={() => {
+          setDaySheet(null);
+          router.refresh();
+        }}
+      />
     </main>
   );
 }

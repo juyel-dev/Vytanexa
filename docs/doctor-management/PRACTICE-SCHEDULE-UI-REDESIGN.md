@@ -16,10 +16,9 @@ Status: scheduling workflow hardening. This PR builds on the first UI review and
 
 These controls remain non-interactive until their complete data and security flows are ready:
 
-- Doctor-side chamber photo upload (the existing upload workflow is Admin-only).
-- Interactive map pin picker (manual Google Maps link remains available).
-- Practice location reordering.
-- One-day cancellations, time changes and extra sessions in the Doctor UI. The database supports exception records and a draft sheet exists, but public/patient-facing schedule reads still use the recurring chamber schedule. Enabling doctor controls before public availability resolves those exceptions would show patients an incorrect schedule.
+- Doctor-side chamber photo upload (existing storage workflow is Admin-only).
+- Interactive map pin picker (the existing manual Google Maps link remains available).
+- Reordering practice locations.
 
 ## Product rules retained
 
@@ -30,9 +29,24 @@ These controls remain non-interactive until their complete data and security flo
 - Past sessions remain visible in a subdued completed style.
 - A single chamber remains the default automatically; with multiple chambers, the doctor chooses the default explicitly.
 
-## Next PR
+## Functional schedule follow-up
 
-- Implement one effective schedule resolver for public doctor profiles, search/availability surfaces and patient appointment requests. It must combine weekly sessions with date-specific cancel/add/change exceptions in IST.
-- Add regression tests proving that the same effective schedule is used by every patient-facing entry point.
-- Only then enable one-day cancellation/change/add controls in Doctor Mode.
-- Revisit chamber photo upload and map/location support after storage ownership and location-data contracts are verified.
+The schedule follow-up adds the missing end-to-end date-specific flow:
+
+- Daily Schedule: cancel one date, move a visit to another active chamber/time, restore the weekly slot, add an extra visit, and remove that extra visit. Past dates are read-only.
+- Public schedule resolver: one shared, read-only, RLS-respecting RPC resolves recurring sessions plus date exceptions for verified, visible doctors. Queries are capped to 50 doctors and 31 inclusive dates.
+- Patient profile: regular weekly hours are explicitly labeled as usual hours. Date-specific cancellation, extra visits, and time/chamber changes appear separately.
+- Chamber moves are visible from both sides: the previous chamber shows where the visit moved to; the new chamber shows where it moved from. This avoids leaving patients with a misleading old location.
+- Doctor cards: a live IST-based “open now / opens later / no visit today” hint is shown when the public schedule query succeeds.
+- Appointment request sheet: shows the next listed visiting hours for the selected chamber. It remains a contact request, not confirmed appointment booking; the chamber must confirm directly.
+- Bengali, Hindi, and English labels are maintained together.
+
+The public resolver runs as SECURITY INVOKER, relies on the existing doctor/chamber/session RLS visibility policies, returns no private exception notes, and is covered by pgTAP tests for hidden/unverified profiles and date overrides.
+
+## Remaining follow-up
+
+- Later: doctor-owned chamber photo upload and interactive map/location picking. These remain explicitly out of scope until storage and location contracts are ready.
+
+## Verification
+
+Run database pgTAP, app CI, typecheck, i18n validation and the Vercel preview build. Authenticated doctor and patient QA is still needed on mobile and desktop before production rollout.

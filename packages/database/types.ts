@@ -2988,6 +2988,22 @@ export type Database = {
           note: string | null
         }[]
       }
+      get_public_doctor_effective_schedule: {
+        Args: { p_doctor_ids: string[]; p_from: string; p_to: string }
+        Returns: {
+          doctor_id: string
+          on_date: string
+          chamber_id: string
+          chamber_name: string
+          start_min: number
+          end_min: number
+          source: string
+          is_available: boolean
+          related_chamber_name: string | null
+          related_start_min: number | null
+          related_end_min: number | null
+        }[]
+      }
       doctor_delete_schedule_exception: { Args: { p_id: string }; Returns: undefined }
       doctor_set_photo_frame: { Args: { p_frame: string }; Returns: undefined }
       admin_decide_doctor_photo: {

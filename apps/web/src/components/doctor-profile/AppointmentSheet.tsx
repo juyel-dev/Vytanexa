@@ -3,6 +3,10 @@
 import { useState } from 'react';
 import { useT } from '@vytanexa/i18n/client';
 import { BottomSheet } from '@/components/ui/BottomSheet';
+import { formatMinutes, istNow } from '@/lib/ist-time';
+import { formatClock } from '@/lib/doctor-chamber-schedule';
+import { useResolvedLocale } from '@/lib/i18n-client';
+import type { PublicEffectiveScheduleRow } from '@/lib/queries/doctor-schedule-public';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
 
@@ -20,6 +24,7 @@ export function AppointmentSheet({
   doctorName,
   chambers,
   whatsappNumber,
+  effectiveSchedule,
 }: {
   open: boolean;
   onClose: () => void;
@@ -27,6 +32,7 @@ export function AppointmentSheet({
   doctorName: string;
   chambers: Chamber[];
   whatsappNumber: string | null;
+  effectiveSchedule: PublicEffectiveScheduleRow[] | null;
 }) {
   const tDoctor = useT('doctor');
   const tc = useT('common');
@@ -47,6 +53,19 @@ export function AppointmentSheet({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const locale = useResolvedLocale();
+  const dateLocale = locale === 'bn' ? 'bn-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN';
+  const dateFormatter = new Intl.DateTimeFormat(dateLocale, {
+    weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
+  });
+  const currentIst = istNow();
+  const selectedChamberSchedule = (effectiveSchedule ?? [])
+    .filter((row) =>
+      row.chamber_id === chamberId &&
+      (row.on_date > currentIst.dateKey || (row.on_date === currentIst.dateKey && row.end_min > currentIst.minutes))
+    )
+    .sort((a, b) => a.on_date.localeCompare(b.on_date) || a.start_min - b.start_min);
+  const upcomingDays = Array.from(new Set(selectedChamberSchedule.map((row) => row.on_date))).slice(0, 7);
 
   // TODO.md Phase 9.1: the direct-call button below used to always
   // dial chambers[0]'s number regardless of which chamber the person
@@ -154,6 +173,48 @@ export function AppointmentSheet({
               className="flex-1 text-[14px] outline-none"
             />
           </div>
+
+          {effectiveSchedule !== null && (
+            <section className="mb-3 rounded-xl border border-[#DCE7F5] bg-[#F7FAFF] p-3">
+              <p className="text-[12px] font-bold text-[#24456F]">{t('upcomingHours')}</p>
+              <div className="mt-2 space-y-2">
+                {upcomingDays.length === 0 ? (
+                  <p className="text-[12px] text-neutral-500">{t('noUpcomingHours')}</p>
+                ) : upcomingDays.map((dateKey) => {
+                  const dayRows = selectedChamberSchedule.filter((row) => row.on_date === dateKey);
+                  const availableRows = dayRows.filter((row) => row.is_available);
+                  return (
+                    <div key={dateKey} className="flex items-start justify-between gap-3 border-t border-[#E5EDF8] pt-2 first:border-0 first:pt-0">
+                      <p className="shrink-0 text-[12px] font-semibold text-[#425B7B]">
+                        {dateFormatter.format(new Date(`${dateKey}T12:00:00Z`))}
+                      </p>
+                      <div className="min-w-0 text-right">
+                        {availableRows.length === 0 ? (
+                          <p className="text-[12px] font-semibold text-rose-700">{t('noVisitThisDay')}</p>
+                        ) : availableRows.map((row) => (
+                          <p key={`${row.source}:${row.start_min}`} className="text-[12px] font-semibold text-neutral-800">
+                            {formatClock(formatMinutes(row.start_min))} – {formatClock(formatMinutes(row.end_min))}
+                            {row.source === 'changed'
+                              ? ` · ${t('changed')}`
+                              : row.source === 'added' ? ` · ${t('extra')}` : ''}
+                            {row.source === 'changed' && row.related_chamber_name && row.related_start_min != null && row.related_end_min != null && (
+                              <span className="block text-[10px] font-medium text-[#657A96]">
+                                {t('changedFrom', {
+                                  chamber: row.related_chamber_name,
+                                  time: `${formatClock(formatMinutes(row.related_start_min))} – ${formatClock(formatMinutes(row.related_end_min))}`,
+                                })}
+                              </span>
+                            )}
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-[10px] leading-4 text-neutral-500">{t('hoursNote')}</p>
+            </section>
+          )}
 
           <label className="mb-1 block text-[13px] font-medium text-neutral-700">
             {t('preferredTime')}
