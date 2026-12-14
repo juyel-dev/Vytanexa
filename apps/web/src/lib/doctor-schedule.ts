@@ -15,7 +15,36 @@ export type SessionRow = {
   weekday: number;
   start_min: number;
   end_min: number;
+  /** Seasonal validity (YYYY-MM-DD). Missing or the sentinel bounds mean unbounded. */
+  effective_from?: string | null;
+  effective_to?: string | null;
 };
+
+/** Sentinel bounds stored in the database for an open-ended validity range. */
+export const VALIDITY_UNBOUNDED_FROM = '1900-01-01';
+export const VALIDITY_UNBOUNDED_TO = '9999-12-31';
+
+/** Whether a recurring session applies on a date, honouring its seasonal validity. */
+export function sessionAppliesOn(s: Pick<SessionRow, 'effective_from' | 'effective_to'>, dateKey: string): boolean {
+  if (s.effective_from && dateKey < s.effective_from) return false;
+  if (s.effective_to && dateKey > s.effective_to) return false;
+  return true;
+}
+
+/** Stored bound → date-input value ('' renders as unbounded). */
+export function validityFromInput(v?: string | null): string {
+  return v && v > VALIDITY_UNBOUNDED_FROM ? v : '';
+}
+export function validityToInput(v?: string | null): string {
+  return v && v < VALIDITY_UNBOUNDED_TO ? v : '';
+}
+/** Date-input value → stored bound. */
+export function validityFromDate(v: string): string {
+  return v || VALIDITY_UNBOUNDED_FROM;
+}
+export function validityToDate(v: string): string {
+  return v || VALIDITY_UNBOUNDED_TO;
+}
 
 export type ExceptionRow = {
   id: string;
@@ -57,7 +86,7 @@ export function resolveDay(
 
   const items: DayItem[] = [];
   for (const s of sessions) {
-    if (s.weekday !== weekday) continue;
+    if (s.weekday !== weekday || !sessionAppliesOn(s, dateKey)) continue;
     const ex = bySession.get(s.id);
     if (ex?.kind === 'cancel') {
       items.push({

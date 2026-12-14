@@ -1200,6 +1200,8 @@ export type Database = {
           weekday: number
           start_min: number
           end_min: number
+          effective_from: string
+          effective_to: string
           is_active: boolean
           created_at: string
           updated_at: string

@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  VALIDITY_UNBOUNDED_FROM,
   overlapsDay,
   resolveDay,
+  sessionAppliesOn,
   statusOf,
   travelWarnings,
+  validityFromDate,
+  validityFromInput,
+  validityToDate,
+  validityToInput,
   type ExceptionRow,
   type SessionRow,
 } from './doctor-schedule.ts';
@@ -103,4 +109,28 @@ test('overlapsDay ignores cancelled sessions and touching edges', () => {
   assert.equal(overlapsDay(day, 600, 780), null);
   assert.equal(overlapsDay(day, 1100, 1300)?.sessionId, 's2');
   assert.equal(overlapsDay(day, 1200, 1260), null);
+});
+
+test('seasonal validity window gates a weekly session', () => {
+  const seasonal: SessionRow[] = [
+    { id: 'v1', chamber_id: 'A', weekday: 1, start_min: 600, end_min: 780, effective_from: '2026-12-07', effective_to: '2026-12-31' },
+    { id: 'v2', chamber_id: 'B', weekday: 1, start_min: 1020, end_min: 1200, effective_from: '2027-01-04', effective_to: '2027-01-25' },
+  ];
+  // Inside season 1, before season 2 starts
+  assert.deepEqual(resolveDay(seasonal, [], MON).map((i) => i.sessionId), ['v1']);
+  // Season 2 has begun; season 1 has ended
+  assert.deepEqual(resolveDay(seasonal, [], '2027-01-04').map((i) => i.sessionId), ['v2']);
+  // After both windows
+  assert.deepEqual(resolveDay(seasonal, [], '2027-02-01'), []);
+});
+
+test('validity helpers map sentinel bounds to empty inputs', () => {
+  assert.equal(validityFromInput('1900-01-01'), '');
+  assert.equal(validityToInput('9999-12-31'), '');
+  assert.equal(validityFromInput('2027-01-01'), '2027-01-01');
+  assert.equal(validityFromInput(null), '');
+  assert.equal(validityFromDate(''), VALIDITY_UNBOUNDED_FROM);
+  assert.equal(validityToDate('2027-03-31'), '2027-03-31');
+  assert.equal(sessionAppliesOn({ effective_from: '2027-01-01', effective_to: '2027-01-31' }, '2027-01-31'), true);
+  assert.equal(sessionAppliesOn({ effective_from: '2027-01-01', effective_to: '2027-01-31' }, '2027-02-01'), false);
 });

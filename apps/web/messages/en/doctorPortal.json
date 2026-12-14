@@ -672,7 +672,8 @@
         "overlapUnknown": "This time overlaps another session of yours on that day.",
         "tooMany": "You have reached the limit of 300 sessions.",
         "gone": "This chamber or session no longer exists. Go back and try again.",
-        "invalidWeekdays": "Choose one or more different days."
+        "invalidWeekdays": "Choose one or more different days.",
+        "dateRange": "The end date must be on or after the start date."
       },
       "emptyCta": "Add sessions",
       "eyebrow": "RECURRING WEEKLY HOURS",
@@ -689,7 +690,15 @@
       "selectDays": "Select every day this session should repeat",
       "selectedDaysCount": "{count} days selected",
       "saveDays": "{count, plural, one {Add to 1 day} other {Add to # days}}",
-      "bulkAtomicHint": "All selected days are saved together. If any day overlaps another chamber session, none are added."
+      "bulkAtomicHint": "All selected days are saved together. If any day overlaps another chamber session, none are added.",
+      "validity": "Effective period",
+      "validityFrom": "From",
+      "validityTo": "To (optional)",
+      "validityOngoing": "Ongoing",
+      "validityThisMonth": "Rest of this month",
+      "validitySeason": "Next 3 months",
+      "validityFromDate": "From {date}",
+      "validityUntil": "Until {date}"
     },
     "day": {
       "edit": "Change",
@@ -721,6 +730,10 @@
     "chooseDate": "Choose date",
     "findAvailability": "Find where you are",
     "clearFilters": "Clear",
+    "filterAll": "All",
+    "filterChanges": "Changed / extra",
+    "filteredEmptyTitle": "No sessions match these filters",
+    "filteredEmptyBody": "Try a different chamber, time or status, or clear the filters.",
     "filterChamber": "Chamber",
     "allChambers": "All chambers",
     "filterTime": "At this time",

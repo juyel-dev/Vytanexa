@@ -24,7 +24,7 @@ INSERT INTO public.chambers (id, doctor_id, chamber_name, location_id, address_l
   ('00000000-0000-4000-8000-0000000008e2', '00000000-0000-4000-8000-0000000008d1', 'Chamber B', '00000000-0000-4000-8000-0000000008c2', '2 Road', '9876543211'),
   ('00000000-0000-4000-8000-0000000008e3', '00000000-0000-4000-8000-0000000008d2', 'Other doctor chamber', '00000000-0000-4000-8000-0000000008c2', '3 Road', '9876543212');
 
-SELECT ok(NOT has_function_privilege('anon', 'public.doctor_save_session(uuid, uuid, int, text, text)', 'EXECUTE'), 'anon cannot save a session');
+SELECT ok(NOT has_function_privilege('anon', 'public.doctor_save_session(uuid, uuid, int, text, text, date, date)', 'EXECUTE'), 'anon cannot save a session');
 SELECT ok(NOT has_function_privilege('anon', 'public.doctor_set_schedule_exception(text, date, uuid, uuid, text, text, text)', 'EXECUTE'), 'anon cannot set an exception');
 SELECT ok(NOT has_table_privilege('authenticated', 'public.chamber_sessions', 'INSERT'), 'authenticated cannot write sessions directly');
 
@@ -77,7 +77,7 @@ SELECT is(
   (SELECT note FROM public.get_my_schedule_exceptions((SELECT monday FROM _d), (SELECT monday FROM _d)) WHERE kind = 'cancel'),
   'leave', 'the owner reads the note through the RPC');
 
-SELECT ok(NOT has_function_privilege('anon', 'public.doctor_save_sessions_bulk(uuid, integer[], text, text)', 'EXECUTE'), 'anon cannot bulk-save sessions');
+SELECT ok(NOT has_function_privilege('anon', 'public.doctor_save_sessions_bulk(uuid, integer[], text, text, date, date)', 'EXECUTE'), 'anon cannot bulk-save sessions');
 SELECT lives_ok(
   $bulk$SELECT public.doctor_save_sessions_bulk('00000000-0000-4000-8000-0000000008e1', ARRAY[3,4,5], '09:00', '10:00')$bulk$,
   'bulk create the same session on several weekdays');

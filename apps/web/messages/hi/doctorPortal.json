@@ -672,7 +672,8 @@
         "overlapUnknown": "उस दिन यह समय आपके दूसरे सत्र से टकराता है।",
         "tooMany": "आप 300 सत्रों की सीमा तक पहुँच गए हैं।",
         "gone": "यह चैंबर या सत्र अब मौजूद नहीं है। वापस जाकर फिर कोशिश करें।",
-        "invalidWeekdays": "एक या अधिक अलग-अलग दिन चुनें।"
+        "invalidWeekdays": "एक या अधिक अलग-अलग दिन चुनें।",
+        "dateRange": "अंतिम तिथि आरंभ तिथि के समान या बाद में होनी चाहिए।"
       },
       "emptyCta": "सत्र जोड़ें",
       "eyebrow": "साप्ताहिक नियमित समय",
@@ -689,7 +690,15 @@
       "selectDays": "वे सभी दिन चुनें जिनमें यह समय दोहराया जाएगा",
       "selectedDaysCount": "{count} दिन चुने गए",
       "saveDays": "{count, plural, one {# दिन में सत्र जोड़ें} other {# दिनों में सत्र जोड़ें}}",
-      "bulkAtomicHint": "सभी चुने हुए दिन एक साथ सेव होंगे। किसी एक दिन समय टकराने पर कोई भी सत्र नहीं जोड़ा जाएगा।"
+      "bulkAtomicHint": "सभी चुने हुए दिन एक साथ सेव होंगे। किसी एक दिन समय टकराने पर कोई भी सत्र नहीं जोड़ा जाएगा।",
+      "validity": "प्रभावी अवधि",
+      "validityFrom": "शुरू",
+      "validityTo": "अंत (वैकल्पिक)",
+      "validityOngoing": "जारी",
+      "validityThisMonth": "इस महीने के बाकी दिन",
+      "validitySeason": "अगले 3 महीने",
+      "validityFromDate": "{date} से",
+      "validityUntil": "{date} तक"
     },
     "day": {
       "edit": "बदलें",
@@ -721,6 +730,10 @@
     "chooseDate": "तारीख चुनें",
     "findAvailability": "कहाँ बैठेंगे खोजें",
     "clearFilters": "हटाएँ",
+    "filterAll": "सभी",
+    "filterChanges": "बदला / अतिरिक्त",
+    "filteredEmptyTitle": "इन फ़िल्टर से कोई सत्र मेल नहीं खाता",
+    "filteredEmptyBody": "कोई अन्य चैंबर, समय या स्थिति चुनें, या फ़िल्टर साफ़ करें।",
     "filterChamber": "चेंबर",
     "allChambers": "सभी चेंबर",
     "filterTime": "इस समय",
