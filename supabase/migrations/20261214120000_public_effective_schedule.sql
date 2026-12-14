@@ -41,13 +41,13 @@ AS $function$
        AND NOT d.hidden_by_doctor
   ),
   days AS (
-    SELECT gs::date AS on_date
+    SELECT series.day_value::date AS on_date
       FROM bounds b
       CROSS JOIN LATERAL pg_catalog.generate_series(
         b.from_date::timestamp,
         b.to_date::timestamp,
         interval '1 day'
-      ) AS gs
+      ) AS series(day_value)
   ),
   weekly AS (
     SELECT vd.id AS doctor_id,
@@ -63,7 +63,7 @@ AS $function$
       JOIN public.chamber_sessions s
         ON s.doctor_id = vd.id
        AND s.is_active
-       AND s.weekday = pg_catalog.extract(isodow FROM day.on_date)::int
+       AND s.weekday = extract(isodow FROM day.on_date)::int
       JOIN public.chambers c
         ON c.id = s.chamber_id
        AND c.doctor_id = vd.id
@@ -92,7 +92,7 @@ AS $function$
       JOIN public.chamber_sessions s
         ON s.doctor_id = vd.id
        AND s.is_active
-       AND s.weekday = pg_catalog.extract(isodow FROM day.on_date)::int
+       AND s.weekday = extract(isodow FROM day.on_date)::int
       JOIN public.chambers c
         ON c.id = s.chamber_id
        AND c.doctor_id = vd.id
@@ -144,7 +144,7 @@ AS $function$
         ON original.id = x.session_id
        AND original.doctor_id = vd.id
        AND original.is_active
-       AND original.weekday = pg_catalog.extract(isodow FROM day.on_date)::int
+       AND original.weekday = extract(isodow FROM day.on_date)::int
       JOIN public.chambers c
         ON c.id = x.chamber_id
        AND c.doctor_id = vd.id
