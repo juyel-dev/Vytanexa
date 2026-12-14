@@ -6,6 +6,8 @@ import { getLocalizedField } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 import { DoctorProfileClient } from '@/components/doctor-profile/DoctorProfileClient';
 import { safeJsonLd } from '@/lib/json-ld';
+import { addDays, istNow } from '@/lib/ist-time';
+import { getPublicDoctorEffectiveSchedule } from '@/lib/queries/doctor-schedule-public';
 
 // ISR: revalidate hourly per S02 § 3.2 ("revalidate: 1 hour for
 // profiles"). Combined with `cookies()` usage inside createClient()
@@ -57,14 +59,19 @@ export default async function DoctorProfilePage({ params }: { params: { slug: st
   if (!doctor) notFound();
 
   const supabase = createClient();
-  const { data: reviews } = await supabase
-    .from('reviews')
-    .select('id, reviewer_name, rating, review_text, admin_reply, created_at')
-    .eq('entity_type', 'doctor')
-    .eq('entity_id', doctor.id)
-    .eq('status', 'approved')
-    .order('created_at', { ascending: false })
-    .limit(20);
+  const todayKey = istNow().dateKey;
+  const [reviewsResult, effectiveSchedule] = await Promise.all([
+    supabase
+      .from('reviews')
+      .select('id, reviewer_name, rating, review_text, admin_reply, created_at')
+      .eq('entity_type', 'doctor')
+      .eq('entity_id', doctor.id)
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false })
+      .limit(20),
+    getPublicDoctorEffectiveSchedule(supabase, [doctor.id], todayKey, addDays(todayKey, 13)),
+  ]);
+  const reviews = reviewsResult.data ?? [];
 
   const name = getLocalizedField(doctor.name_translations);
   const pageUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? ''}/doctors/${doctor.slug}`;
@@ -90,7 +97,7 @@ export default async function DoctorProfilePage({ params }: { params: { slug: st
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <DoctorProfileClient doctor={doctor} reviews={reviews ?? []} pageUrl={pageUrl} />
+      <DoctorProfileClient doctor={doctor} reviews={reviews} pageUrl={pageUrl} effectiveSchedule={effectiveSchedule} />
     </>
   );
 }
