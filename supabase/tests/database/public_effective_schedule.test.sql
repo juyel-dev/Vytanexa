@@ -95,7 +95,7 @@ SELECT is(
 SELECT is(
   (SELECT count(*)::int FROM public.get_public_doctor_effective_schedule(
     ARRAY['00000000-0000-4000-8000-0000000009d1'::uuid],
-    (SELECT monday FROM _dates), (SELECT monday FROM _dates + 31))),
+    (SELECT monday FROM _dates), (SELECT monday + 31 FROM _dates))),
   0, 'a range longer than 31 inclusive dates is rejected');
 
 RESET ROLE;
