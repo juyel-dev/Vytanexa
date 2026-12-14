@@ -4,7 +4,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 BEGIN;
-SELECT plan(17);
+SELECT plan(23);
 
 INSERT INTO auth.users (id, instance_id, aud, role, email) VALUES
   ('00000000-0000-0000-0000-0000000008a1', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'pgtap-sf-a@example.com'),
@@ -76,6 +76,27 @@ SELECT throws_ok(
 SELECT is(
   (SELECT note FROM public.get_my_schedule_exceptions((SELECT monday FROM _d), (SELECT monday FROM _d)) WHERE kind = 'cancel'),
   'leave', 'the owner reads the note through the RPC');
+
+SELECT ok(NOT has_function_privilege('anon', 'public.doctor_save_sessions_bulk(uuid, integer[], text, text)', 'EXECUTE'), 'anon cannot bulk-save sessions');
+SELECT lives_ok(
+  $SELECT public.doctor_save_sessions_bulk('00000000-0000-4000-8000-0000000008e1', ARRAY[3,4,5], '09:00', '10:00')$,
+  'bulk create the same session on several weekdays');
+SELECT is(
+  (SELECT count(*)::int FROM public.chamber_sessions
+    WHERE doctor_id = '00000000-0000-4000-8000-0000000008d1'
+      AND weekday IN (3,4,5) AND start_min = 540 AND end_min = 600 AND is_active),
+  3, 'bulk create inserts every selected weekday');
+SELECT throws_ok(
+  $SELECT public.doctor_save_sessions_bulk('00000000-0000-4000-8000-0000000008e1', ARRAY[1,2], '11:00', '12:00')$,
+  'session_overlap', NULL, 'bulk create rejects the whole operation when one selected weekday overlaps');
+SELECT is(
+  (SELECT count(*)::int FROM public.chamber_sessions
+    WHERE doctor_id = '00000000-0000-4000-8000-0000000008d1'
+      AND weekday = 2 AND start_min = 660 AND end_min = 720 AND is_active),
+  0, 'bulk create does not partially insert a non-conflicting weekday');
+SELECT throws_ok(
+  $SELECT public.doctor_save_sessions_bulk('00000000-0000-4000-8000-0000000008e1', ARRAY[2,2], '09:00', '10:00')$,
+  'invalid_weekdays', NULL, 'bulk create rejects duplicate weekdays');
 
 RESET ROLE;
 SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000008a1', true);
