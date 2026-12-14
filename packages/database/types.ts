@@ -2995,6 +2995,9 @@ export type Database = {
           end_min: number
           source: string
           is_available: boolean
+          related_chamber_name: string | null
+          related_start_min: number | null
+          related_end_min: number | null
         }[]
       }
       doctor_delete_schedule_exception: { Args: { p_id: string }; Returns: undefined }
