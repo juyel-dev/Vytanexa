@@ -28,7 +28,8 @@
     "noVisitThisDay": "No visit",
     "changed": "Changed",
     "extra": "Extra",
-    "hoursNote": "These are the doctor's listed visiting hours, not a confirmed appointment. Contact the chamber to confirm."
+    "hoursNote": "These are the doctor's listed visiting hours, not a confirmed appointment. Contact the chamber to confirm.",
+    "changedFrom": "Changed from {chamber} · {time}"
   },
   "chambers": {
     "empty": "No chamber information added yet. Please contact directly.",
