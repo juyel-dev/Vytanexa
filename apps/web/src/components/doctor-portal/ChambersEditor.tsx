@@ -338,7 +338,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
       </section>
 
       {note && <Notice tone="info">{note}</Notice>}
-      {errorKey && <Notice>{t('editErrors.' + errorKey)}</Notice>}
+      {errorKey && <Notice>{t(`editErrors.${errorKey}`)}</Notice>}
 
       {chambers.length === 0 && (
         <section className="overflow-hidden rounded-[26px] border border-[#DCE7FA] bg-white p-5 shadow-[0_8px_26px_rgba(31,80,150,0.06)]">
@@ -412,22 +412,23 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-2 border-t border-[#EDF1F7] bg-[#FCFDFF] px-4 py-3">
-                <button type="button" disabled={busy} onClick={() => beginEdit(c.id, draftFromChamber(c))} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1558C8] text-[12px] font-bold text-white transition hover:bg-[#1049A8] disabled:opacity-40">
-                  <Compass className="h-4 w-4" />{t('chambers.editDetails')}
-                </button>
-                <Link href="/doctor/schedule" className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#CBD9EE] bg-white text-[12px] font-bold text-[#315A91]">
-                  <CalendarDays className="h-4 w-4" />{t('chambers.manageHours')}
-                </Link>
-                <button type="button" disabled={busy} onClick={() => setConfirmId(c.id)} aria-label={t('chambers.delete')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-white text-rose-600 hover:bg-rose-50 disabled:opacity-40">
-                  <span className="text-[18px] leading-none">×</span>
-                </button>
-              </div>
-              {!c.is_primary && c.is_active && (
-                <button type="button" disabled={busy} onClick={() => makeMain(c)} className="flex min-h-10 w-full items-center justify-center gap-1.5 border-t border-[#F1E7CA] bg-[#FFFBF1] text-[11px] font-bold text-[#91671B] disabled:opacity-40">
-                  <Star className="h-3.5 w-3.5" />{t('chambers.makeMain')}
-                </button>
-              )}
+              <div>
+                <div className="flex items-center gap-2 border-t border-[#EDF1F7] bg-[#FCFDFF] px-4 py-3">
+                  <button type="button" disabled={busy} onClick={() => beginEdit(c.id, draftFromChamber(c))} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1558C8] text-[12px] font-bold text-white transition hover:bg-[#1049A8] disabled:opacity-40">
+                    <Compass className="h-4 w-4" />{t('chambers.editDetails')}
+                  </button>
+                  <Link href="/doctor/schedule" className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#CBD9EE] bg-white text-[12px] font-bold text-[#315A91]">
+                    <CalendarDays className="h-4 w-4" />{t('chambers.manageHours')}
+                  </Link>
+                  <button type="button" disabled={busy} onClick={() => setConfirmId(c.id)} aria-label={t('chambers.delete')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-white text-rose-600 hover:bg-rose-50 disabled:opacity-40">
+                    <span className="text-[18px] leading-none">×</span>
+                  </button>
+                </div>
+                {!c.is_primary && c.is_active && (
+                  <button type="button" disabled={busy} onClick={() => makeMain(c)} className="flex min-h-10 w-full items-center justify-center gap-1.5 border-t border-[#F1E7CA] bg-[#FFFBF1] text-[11px] font-bold text-[#91671B] disabled:opacity-40">
+                    <Star className="h-3.5 w-3.5" />{t('chambers.makeMain')}
+                  </button>
+                )}
               </div>
             )}
           </section>
