@@ -261,7 +261,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
               {(['signboard', 'entrance', 'inside'] as const).map((kind, i) => (
                 <div key={kind} className="flex aspect-[1.05] flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD8EB] bg-gradient-to-br from-[#F7FAFF] to-[#EEF4FD] px-1 text-center">
                   <ImagePlaceholderIcon />
-                  <span className="mt-2 text-[11px] font-semibold leading-4 text-[#526985]">{t('chambers.photoKind.' + kind)}</span>
+                  <span className="mt-2 text-[11px] font-semibold leading-4 text-[#526985]">{t(`chambers.photoKind.${kind}`)}</span>
                 </div>
               ))}
             </div>
@@ -285,7 +285,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             </div>
           </section>
 
-          {errorKey && <Notice>{t('editErrors.' + errorKey)}</Notice>}
+          {errorKey && <Notice>{t(`editErrors.${errorKey}`)}</Notice>}
 
           <StickyActionBar aboveNavigation status={busy ? t('chambers.saving') : t('chambers.saveHint')}>
             <button
