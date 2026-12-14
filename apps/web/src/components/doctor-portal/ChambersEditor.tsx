@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { Building2, CalendarDays, Check, Clock3, Compass, MapPin, MapPinned, Phone, Plus, Search, Sparkles, Star, Wallet } from 'lucide-react';
+import { Building2, CalendarDays, Check, Compass, MapPin, MapPinned, MoreVertical, Pencil, Phone, Plus, Search, Sparkles, Star, Trash2, Wallet } from 'lucide-react';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
@@ -18,17 +18,28 @@ import {
   type ChamberEditData,
   type EditErrorKey,
 } from '@/lib/doctor-edit';
-import { OverviewHeader, formatSchedule, rupees, useDayLabels } from '@/components/doctor-portal/overview-ui';
+import { rupees } from '@/components/doctor-portal/overview-ui';
 import { StickyActionBar, ToggleCard } from '@/components/doctor-portal/form-ui';
 
 type Option = { id: string; label: string };
 type Editing = { id: string | null; draft: ChamberDraft };
 
-export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[]; areas: Option[] }) {
+const TILE_TONES = [
+  'bg-[#E6F2EC] text-[#0A6E46]',
+  'bg-[#FDF3E3] text-[#B45309]',
+  'bg-[#EAF0FE] text-[#1D4ED8]',
+  'bg-[#F3EEFF] text-[#6D28D9]',
+];
+
+const MENU_ITEM =
+  'flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-[13.5px] font-semibold text-[#263D5D] transition hover:bg-[#F2F7F3] disabled:opacity-40 focus-visible:outline-none focus-visible:bg-[#F2F7F3]';
+
+export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: ChamberEditData[]; areas: Option[]; onShowSchedule?: () => void }) {
   const t = useT('doctorPortal');
   const router = useRouter();
   const [editing, setEditing] = useState<Editing | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [menuId, setMenuId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   // A successful save/delete is only shown as done once the refreshed list has arrived
   // (router.refresh() is asynchronous), so the screen never contradicts what was just saved.
@@ -36,7 +47,6 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
   const busy = saving || awaiting !== null;
   const [errorKey, setErrorKey] = useState<EditErrorKey | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const dayLabels = useDayLabels();
   const [areaQuery, setAreaQuery] = useState('');
   const [areaOpen, setAreaOpen] = useState(false);
   const filteredAreas = useMemo(() => {
@@ -136,29 +146,25 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
   if (editing) {
     const d = editing.draft;
     return (
-      <main className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-4 pb-[calc(12rem+env(safe-area-inset-bottom))] pt-1 sm:px-5">
-        <OverviewHeader />
-        <div className="overflow-hidden rounded-[28px] bg-gradient-to-br from-[#153E8A] via-[#1E58B7] to-[#347DE0] p-5 text-white shadow-[0_16px_34px_rgba(30,88,183,0.22)]">
+      <div className="flex flex-col gap-4 pb-[calc(12rem+env(safe-area-inset-bottom))]">
+        <div className="rounded-[20px] border border-[#DCE7E1] bg-white p-4">
           <div className="flex items-center justify-between gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
-              <Building2 className="h-6 w-6" strokeWidth={1.8} aria-hidden />
-            </span>
-            <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-white/90">
+            <h2 className="text-[20px] font-bold leading-tight tracking-[-0.02em] text-[#14261C]">
+              {editing.id ? t('chambers.editHeading') : t('chambers.formHeading')}
+            </h2>
+            <span className="shrink-0 rounded-full bg-[#E6F2EC] px-2.5 py-1 text-[11px] font-bold text-[#064E31]">
               {editing.id ? t('chambers.edit') : t('chambers.add')}
             </span>
           </div>
-          <h1 className="mt-5 text-[25px] font-bold leading-tight tracking-[-0.03em] text-white">
-            {editing.id ? t('chambers.editHeading') : t('chambers.formHeading')}
-          </h1>
-          <p className="mt-1.5 max-w-[340px] text-[13px] leading-5 text-blue-50/90">{t('chambers.formIntro')}</p>
-          <div className="mt-4 flex items-center gap-2 text-[11px] font-medium text-white/85">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20"><Check className="h-3 w-3" /></span>
+          <p className="mt-1.5 text-[13px] leading-5 text-[#64736B]">{t('chambers.formIntro')}</p>
+          <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-[#64736B]">
+            <Check className="h-3.5 w-3.5 text-[#0A6E46]" aria-hidden />
             {t('chambers.requiredNote')}
-          </div>
+          </p>
         </div>
 
         <form onSubmit={save} className="flex flex-col gap-4">
-          <section className="rounded-[24px] border border-[#DCE7FA] bg-white p-4 shadow-[0_4px_18px_rgba(31,80,150,0.05)]">
+          <section className="rounded-[24px] border border-[#DCE7E1] bg-white p-4 shadow-[0_4px_18px_rgba(31,80,150,0.05)]">
             <div className="mb-4 flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EAF2FF] text-[#1D5ED0]"><MapPin className="h-5 w-5" /></span>
               <div>
@@ -189,7 +195,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
                   </div>
                 </Field>
                 {areaOpen && (
-                  <div id="ch-location-options" role="listbox" className="absolute z-[320] mt-1 max-h-56 w-full overflow-y-auto rounded-2xl border border-[#DCE7FA] bg-white p-1.5 shadow-[0_14px_32px_rgba(18,41,75,0.16)]">
+                  <div id="ch-location-options" role="listbox" className="absolute z-[320] mt-1 max-h-56 w-full overflow-y-auto rounded-2xl border border-[#DCE7E1] bg-white p-1.5 shadow-[0_14px_32px_rgba(18,41,75,0.16)]">
                     {filteredAreas.length ? filteredAreas.map((a) => (
                       <button
                         key={a.id}
@@ -223,7 +229,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-[#DCE7FA] bg-white p-4 shadow-[0_4px_18px_rgba(31,80,150,0.05)]">
+          <section className="rounded-[24px] border border-[#DCE7E1] bg-white p-4 shadow-[0_4px_18px_rgba(31,80,150,0.05)]">
             <div className="mb-4 flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#E9F8F2] text-[#13845B]"><Phone className="h-5 w-5" /></span>
               <div>
@@ -247,7 +253,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-[#DCE7FA] bg-white p-4 shadow-[0_4px_18px_rgba(31,80,150,0.05)]">
+          <section className="rounded-[24px] border border-[#DCE7E1] bg-white p-4 shadow-[0_4px_18px_rgba(31,80,150,0.05)]">
             <div className="mb-3 flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F0EDFF] text-[#6953B8]"><Compass className="h-5 w-5" /></span>
               <div>
@@ -276,58 +282,30 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             >
               {t('chambers.cancel')}
             </button>
-            <button type="submit" disabled={busy} className="flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#1558C8] px-5 text-[14px] font-bold text-white shadow-[0_5px_14px_rgba(21,88,200,0.24)] transition hover:bg-[#1049A8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1558C8] focus-visible:ring-offset-2 disabled:opacity-40">
+            <button type="submit" disabled={busy} className="flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#0A6E46] px-5 text-[14px] font-bold text-white shadow-[0_5px_14px_rgba(10,110,70,0.24)] transition hover:bg-[#085C3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E46] focus-visible:ring-offset-2 disabled:opacity-40">
               <Check className="h-4 w-4" />
               {busy ? t('chambers.saving') : t('chambers.save')}
             </button>
           </StickyActionBar>
         </form>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-4 pb-28 pt-1 sm:px-5">
-      <OverviewHeader />
-
-      <section className="overflow-hidden rounded-[28px] bg-gradient-to-br from-[#153E8A] via-[#1E58B7] to-[#347DE0] p-5 text-white shadow-[0_16px_34px_rgba(30,88,183,0.2)]">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-100">{t('chambers.eyebrow')}</p>
-            <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-[-0.04em] text-white">{t('chambers.title')}</h1>
-            <p className="mt-1.5 max-w-[260px] text-[13px] leading-5 text-blue-50/90">{t('chambers.intro')}</p>
-          </div>
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[20px] bg-white/15 ring-1 ring-white/20">
-            <Building2 className="h-7 w-7" strokeWidth={1.7} />
-          </span>
-        </div>
-        <div className="mt-5 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-[21px] font-bold leading-6 tabular-nums">{chambers.length}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-blue-100">{t('chambers.savedLocations')}</p>
-          </div>
-          <div className="h-8 w-px bg-white/20" />
-          <div className="min-w-0 flex-1">
-            <p className="text-[21px] font-bold leading-6 tabular-nums">{chambers.filter((c) => c.is_active).length}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-blue-100">{t('chambers.visibleLocations')}</p>
-          </div>
-          <Link href="/doctor/schedule" className="flex h-10 items-center gap-1.5 rounded-xl bg-white px-3 text-[12px] font-bold text-[#194E9E] shadow-sm">
-            <CalendarDays className="h-4 w-4" />{t('schedule.card')}
-          </Link>
-        </div>
-      </section>
+    <div className="flex flex-col gap-4">
 
       {note && <Notice tone="info">{note}</Notice>}
       {errorKey && <Notice>{t(`editErrors.${errorKey}`)}</Notice>}
 
       {chambers.length === 0 && (
-        <section className="overflow-hidden rounded-[26px] border border-[#DCE7FA] bg-white p-5 shadow-[0_8px_26px_rgba(31,80,150,0.06)]">
-          <div className="mx-auto flex h-[92px] w-[92px] items-center justify-center rounded-[30px] bg-gradient-to-br from-[#DCEAFF] via-[#EAF3FF] to-[#EEF8F5] text-[#1D5ED0] shadow-inner">
+        <section className="overflow-hidden rounded-[26px] border border-[#DCE7E1] bg-white p-5 shadow-[0_8px_26px_rgba(31,80,150,0.06)]">
+          <div className="mx-auto flex h-[92px] w-[92px] items-center justify-center rounded-[30px] bg-[#E6F2EC] text-[#0A6E46]">
             <Building2 className="h-11 w-11" strokeWidth={1.5} />
           </div>
           <h2 className="mt-5 text-center text-[19px] font-bold tracking-tight text-[#142B4B]">{t('chambers.emptyTitle')}</h2>
           <p className="mx-auto mt-2 max-w-[300px] text-center text-[13px] leading-6 text-[#667A96]">{t('chambers.emptyBody')}</p>
-          <button type="button" onClick={() => beginEdit(null, emptyChamberDraft(true))} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1558C8] text-[14px] font-bold text-white shadow-[0_7px_16px_rgba(21,88,200,0.22)] transition hover:bg-[#1049A8]">
+          <button type="button" onClick={() => beginEdit(null, emptyChamberDraft(true))} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#0A6E46] text-[14px] font-bold text-white shadow-[0_7px_16px_rgba(10,110,70,0.22)] transition hover:bg-[#085C3A]">
             <Plus className="h-5 w-5" />{t('chambers.addFirst')}
           </button>
           <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-[#8291A7]">
@@ -342,17 +320,16 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             <h2 className="text-[17px] font-bold text-[#142B4B]">{t('chambers.yourLocations')}</h2>
             <p className="mt-0.5 text-[12px] text-[#7788A1]">{t('chambers.locationsHint')}</p>
           </div>
-          <span className="rounded-full bg-[#EFF5FF] px-3 py-1.5 text-[11px] font-bold text-[#245EB3]">{chambers.length} / 10</span>
+          <span className="rounded-full bg-[#E6F2EC] px-3 py-1.5 text-[11px] font-bold text-[#064E31]">{chambers.length} / 10</span>
         </div>
       )}
 
       {chambers.map((c, index) => {
-        const scheduleText = formatSchedule(c.schedule, dayLabels);
         return (
-          <section key={c.id} className="overflow-hidden rounded-[24px] border border-[#DCE7FA] bg-white shadow-[0_5px_20px_rgba(31,80,150,0.055)]">
+          <section key={c.id} className="relative rounded-[24px] border border-[#DCE7E1] bg-white shadow-[0_5px_20px_rgba(31,80,150,0.055)]">
             <div className="relative flex items-start gap-3 p-4">
-              <div className={'flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] ' + (index % 3 === 0 ? 'bg-gradient-to-br from-[#D8E9FF] to-[#EAF2FF] text-[#1E5DBD]' : index % 3 === 1 ? 'bg-gradient-to-br from-[#D9F5E9] to-[#EFFAF4] text-[#15815A]' : 'bg-gradient-to-br from-[#FCE8D6] to-[#FFF4E9] text-[#BB6B25]')}>
-                <Building2 className="h-8 w-8" strokeWidth={1.5} />
+              <div className={'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ' + TILE_TONES[index % TILE_TONES.length]}>
+                <Building2 className="h-7 w-7" strokeWidth={1.5} />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -367,22 +344,59 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
                   <span>{c.address_line}{areaLabel(c.location_id) ? ', ' + areaLabel(c.location_id) : ''}</span>
                 </p>
               </div>
+              {confirmId !== c.id && (
+                <>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setMenuId(menuId === c.id ? null : c.id)}
+                    aria-haspopup="menu"
+                    aria-expanded={menuId === c.id}
+                    aria-label={t('chambers.moreActions')}
+                    className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#64736B] transition hover:bg-[#F2F7F3] hover:text-[#064E31] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E46]' + (menuId === c.id ? ' bg-[#E6F2EC] text-[#064E31]' : '')}
+                  >
+                    <MoreVertical className="h-5 w-5" aria-hidden />
+                  </button>
+                  {menuId === c.id && (
+                    <>
+                      <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => setMenuId(null)} className="fixed inset-0 z-20 cursor-default bg-transparent" />
+                      <div role="menu" aria-label={t('chambers.moreActions')} className="absolute right-3 top-14 z-30 w-56 overflow-hidden rounded-2xl border border-[#DCE7E1] bg-white py-1.5 shadow-[0_16px_40px_rgba(10,50,35,0.18)]">
+                        <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuId(null); beginEdit(c.id, draftFromChamber(c)); }} className={MENU_ITEM}>
+                          <Pencil className="h-4 w-4 text-[#0A6E46]" aria-hidden />{t('chambers.editDetails')}
+                        </button>
+                        {onShowSchedule ? (
+                          <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuId(null); onShowSchedule(); }} className={MENU_ITEM}>
+                            <CalendarDays className="h-4 w-4 text-[#0A6E46]" aria-hidden />{t('chambers.manageHours')}
+                          </button>
+                        ) : (
+                          <Link href="/doctor/chambers" role="menuitem" onClick={() => setMenuId(null)} className={MENU_ITEM}>
+                            <CalendarDays className="h-4 w-4 text-[#0A6E46]" aria-hidden />{t('chambers.manageHours')}
+                          </Link>
+                        )}
+                        {!c.is_primary && c.is_active && (
+                          <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuId(null); makeMain(c); }} className={MENU_ITEM}>
+                            <Star className="h-4 w-4 text-[#B45309]" aria-hidden />{t('chambers.makeMain')}
+                          </button>
+                        )}
+                        <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuId(null); setConfirmId(c.id); }} className={MENU_ITEM + ' text-rose-700 hover:bg-rose-50'}>
+                          <Trash2 className="h-4 w-4" aria-hidden />{t('chambers.delete')}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
             </div>
-            <div className="mx-4 grid grid-cols-2 gap-2 rounded-2xl bg-[#F7F9FD] p-3">
+            <div className="mx-4 grid grid-cols-2 gap-2 rounded-2xl bg-[#F2F7F3] p-3">
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-[#8998AD]"><Wallet className="h-3.5 w-3.5" />{t('chambers.feeLabel')}</div>
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-[#82938A]"><Wallet className="h-3.5 w-3.5" />{t('chambers.feeLabel')}</div>
                 <p className="mt-1 text-[14px] font-bold text-[#263D5D]">{c.consultation_fee !== null ? rupees(c.consultation_fee) : t('chambers.feeNotSet')}</p>
               </div>
-              <div className="min-w-0 border-l border-[#E3EAF4] pl-3">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-[#8998AD]"><Clock3 className="h-3.5 w-3.5" />{t('chambers.hoursLabel')}</div>
-                <p className="mt-1 line-clamp-2 text-[12px] font-semibold leading-4 text-[#263D5D]">{scheduleText || t('chambers.hoursNotSet')}</p>
+              <div className="min-w-0 border-l border-[#DCE7E1] pl-3">
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-[#82938A]"><Phone className="h-3.5 w-3.5" />{t('chambers.phone')}</div>
+                <p className="mt-1 truncate text-[14px] font-bold text-[#263D5D]">{c.phone || '—'}</p>
               </div>
             </div>
-            {c.phone && (
-              <div className="px-4 py-3">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#647894]"><Phone className="h-3.5 w-3.5" />{c.phone}</span>
-              </div>
-            )}
             {confirmId === c.id ? (
               <div className="border-t border-rose-100 bg-rose-50/70 p-4">
                 <p className="text-[14px] font-bold text-rose-900">{t('chambers.deleteTitle')}</p>
@@ -392,40 +406,21 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
                   <button type="button" disabled={busy} onClick={() => setConfirmId(null)} className="h-11 flex-1 rounded-xl border border-rose-200 bg-white text-[13px] font-bold text-rose-800">{t('chambers.cancel')}</button>
                 </div>
               </div>
-            ) : (
-              <div>
-                <div className="flex items-center gap-2 border-t border-[#EDF1F7] bg-[#FCFDFF] px-4 py-3">
-                  <button type="button" disabled={busy} onClick={() => beginEdit(c.id, draftFromChamber(c))} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1558C8] text-[12px] font-bold text-white transition hover:bg-[#1049A8] disabled:opacity-40">
-                    <Compass className="h-4 w-4" />{t('chambers.editDetails')}
-                  </button>
-                  <Link href="/doctor/schedule" className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#CBD9EE] bg-white text-[12px] font-bold text-[#315A91]">
-                    <CalendarDays className="h-4 w-4" />{t('chambers.manageHours')}
-                  </Link>
-                  <button type="button" disabled={busy} onClick={() => setConfirmId(c.id)} aria-label={t('chambers.delete')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-white text-rose-600 hover:bg-rose-50 disabled:opacity-40">
-                    <span className="text-[18px] leading-none">×</span>
-                  </button>
-                </div>
-                {!c.is_primary && c.is_active && (
-                  <button type="button" disabled={busy} onClick={() => makeMain(c)} className="flex min-h-10 w-full items-center justify-center gap-1.5 border-t border-[#F1E7CA] bg-[#FFFBF1] text-[11px] font-bold text-[#91671B] disabled:opacity-40">
-                    <Star className="h-3.5 w-3.5" />{t('chambers.makeMain')}
-                  </button>
-                )}
-              </div>
-            )}
+            ) : null}
           </section>
         );
       })}
 
       {chambers.length > 0 && (
-        <button type="button" disabled={busy || chambers.length >= 10} onClick={() => beginEdit(null, emptyChamberDraft(chambers.length === 0))} className="mt-1 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#1558C8] px-4 text-[14px] font-bold text-white shadow-[0_7px_18px_rgba(21,88,200,0.2)] transition hover:bg-[#1049A8] disabled:opacity-40">
+        <button type="button" disabled={busy || chambers.length >= 10} onClick={() => beginEdit(null, emptyChamberDraft(chambers.length === 0))} className="mt-1 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#0A6E46] px-4 text-[14px] font-bold text-white shadow-[0_7px_18px_rgba(10,110,70,0.2)] transition hover:bg-[#085C3A] disabled:opacity-40">
           <Plus className="h-5 w-5" />{t('chambers.add')}
         </button>
       )}
-      <div className="rounded-2xl border border-[#E2EAF5] bg-[#F7FAFF] px-4 py-3">
-        <div className="flex items-center gap-2 text-[12px] font-bold text-[#34577F]"><Sparkles className="h-4 w-4 text-[#4D80C6]" />{t('chambers.workflowTipTitle')}</div>
-        <p className="mt-1 text-[12px] leading-5 text-[#7587A0]">{t('chambers.workflowTipBody')}</p>
+      <div className="rounded-2xl border border-[#DCE7E1] bg-[#F2F7F3] px-4 py-3">
+        <div className="flex items-center gap-2 text-[12px] font-bold text-[#31503F]"><Sparkles className="h-4 w-4 text-[#0A6E46]" />{t('chambers.workflowTipTitle')}</div>
+        <p className="mt-1 text-[12px] leading-5 text-[#64736B]">{t('chambers.workflowTipBody')}</p>
       </div>
-    </main>
+    </div>
   );
 }
 

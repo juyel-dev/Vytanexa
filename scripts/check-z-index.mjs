@@ -4,8 +4,9 @@
 // generates no CSS, so the element silently gets z-index: auto and overlaps.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const webDir = new URL('../apps/web/', import.meta.url).pathname;
+const webDir = fileURLToPath(new URL('../apps/web/', import.meta.url));
 const config = readFileSync(join(webDir, 'tailwind.config.ts'), 'utf8');
 const block = config.match(/zIndex:\s*\{([\s\S]*?)\}/);
 if (!block) {

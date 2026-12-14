@@ -96,7 +96,7 @@ function ProfileChamberRow({ chamber }: { chamber: ChamberEditData }) {
 
   return (
     <Link
-      href="/doctor/chambers"
+      href="/doctor/chambers?tab=chamber"
       className="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-dp-primary"
     >
       <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-dp-tint text-dp-primary">
@@ -171,7 +171,7 @@ export function DoctorProfileOverview(p: Props) {
   const professionalRows: { Icon: LucideIcon; label: string; value: string; href: string; muted?: boolean }[] = [
     { Icon: Stethoscope, label: t('ref.speciality'), value: p.specialty || t('ref.notAdded'), href: '/doctor/profile/edit', muted: !p.specialty },
     { Icon: Languages, label: t('ref.languages'), value: p.languages.length ? p.languages.join(', ') : t('ref.notAdded'), href: '/doctor/profile/edit', muted: !p.languages.length },
-    { Icon: IndianRupee, label: t('ref.fee'), value: feeText || t('ref.notAdded'), href: '/doctor/chambers', muted: !feeText },
+    { Icon: IndianRupee, label: t('ref.fee'), value: feeText || t('ref.notAdded'), href: '/doctor/chambers?tab=chamber', muted: !feeText },
     {
       Icon: Briefcase,
       label: t('ref.experience'),
@@ -392,7 +392,7 @@ export function DoctorProfileOverview(p: Props) {
             <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[12px] font-semibold tabular-nums text-neutral-600">{p.activeChambers}</span>
           </div>
           <Link
-            href="/doctor/chambers"
+            href="/doctor/chambers?tab=chamber"
             className="inline-flex min-h-10 shrink-0 items-center text-[13px] font-semibold text-dp-primary transition-colors hover:text-dp-action-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
           >
             {t('ref.manageAll')}
@@ -404,7 +404,7 @@ export function DoctorProfileOverview(p: Props) {
           <div className="rounded-[24px] border border-dashed border-neutral-300 bg-white p-5 text-center">
             <p className="text-[14px] font-medium text-neutral-700">{t('ref.noChambers')}</p>
             <Link
-              href="/doctor/chambers"
+              href="/doctor/chambers?tab=chamber"
               className="mt-3 inline-flex min-h-10 items-center rounded-full bg-dp-action px-4 text-[13px] font-semibold text-white transition-colors hover:bg-dp-action-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary focus-visible:ring-offset-2"
             >
               {t('ref.addChamber')}

@@ -70,7 +70,7 @@ export function DashboardHome({ name, slug, status, hidden, views, chambers, per
   if (hidden) attention.push({ key: 'hidden', Icon: EyeOff, tone: 'bg-neutral-100 text-neutral-700', title: t('dash.attHiddenTitle'), sub: t('dash.attHiddenSub'), href: '/doctor/profile' });
   if (status === 'pending') attention.push({ key: 'pending', Icon: Clock3, tone: 'bg-amber-50 text-amber-700', title: t('dash.attPendingTitle'), sub: t('dash.attPendingSub'), href: '/doctor/profile' });
   if (status === 'rejected') attention.push({ key: 'rejected', Icon: AlertTriangle, tone: 'bg-rose-50 text-rose-700', title: t('dash.attRejectedTitle'), sub: t('dash.attRejectedSub'), href: '/doctor/profile/edit' });
-  if (chambers === 0) attention.push({ key: 'chamber', Icon: MapPin, tone: 'bg-brand-50 text-dp-primary', title: t('dash.attNoChamberTitle'), sub: t('dash.attNoChamberSub'), href: '/doctor/chambers' });
+  if (chambers === 0) attention.push({ key: 'chamber', Icon: MapPin, tone: 'bg-brand-50 text-dp-primary', title: t('dash.attNoChamberTitle'), sub: t('dash.attNoChamberSub'), href: '/doctor/chambers?tab=chamber' });
   if (percent < 100 && firstMissing && !(chambers === 0 && firstMissing === 'chamber')) {
     attention.push({ key: 'complete', Icon: UserRound, tone: 'bg-emerald-50 text-emerald-700', title: t('dash.attFinishTitle'), sub: t(`home.missing.${firstMissing}`), href: '/doctor/profile/edit' });
   }
@@ -151,7 +151,7 @@ export function DashboardHome({ name, slug, status, hidden, views, chambers, per
       )}
 
       <Link
-        href="/doctor/schedule"
+        href="/doctor/chambers"
         className={CARD + ' flex min-h-[68px] items-center gap-3 px-4 py-3 transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary'}
       >
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-dp-tint text-dp-primary">

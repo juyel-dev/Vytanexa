@@ -1,9 +1,11 @@
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ChambersEditor } from '@/components/doctor-portal/ChambersEditor';
+import { ChamberHome, type ChamberTab } from '@/components/doctor-portal/ChamberHome';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getAreaOptions, getMyDoctorProfile } from '@/lib/queries/doctor-edit';
+import { getMyScheduleData } from '@/lib/queries/doctor-portal';
+import { addDays, istNow, weekdayOf } from '@/lib/ist-time';
 import { getLocalizedField } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 
@@ -12,14 +14,43 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t('chambers.title')} | Vytanexa`, robots: { index: false, follow: false } };
 }
 
-export default async function DoctorChambersPage() {
+/** Days the schedule tab can move back and forward from today. */
+const DAYS_AHEAD = 60;
+
+export default async function DoctorChambersPage({ searchParams }: { searchParams?: { tab?: string } }) {
   const supabase = createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=%2Fdoctor%2Fchambers');
   const mine = await getMyDoctorProfile(supabase);
   if (!mine) redirect('/doctor');
 
-  const t = await getT('doctorPortal');
   const areas = (await getAreaOptions(supabase)).map((l) => ({ id: l.id, label: getLocalizedField(l.name_translations) }));
-  return <ChambersEditor chambers={mine.chambers} areas={areas} />;
+
+  const todayKey = istNow().dateKey;
+  const startKey = addDays(todayKey, 1 - weekdayOf(todayKey));
+  const endKey = addDays(todayKey, DAYS_AHEAD);
+  const dayCount = Math.floor((new Date(endKey + 'T00:00:00Z').getTime() - new Date(startKey + 'T00:00:00Z').getTime()) / 86_400_000) + 1;
+  const { sessions, exceptions } = await getMyScheduleData(supabase, mine.doctor.id, startKey, endKey);
+
+  const chamberMap = Object.fromEntries(
+    mine.chambers.map((c) => [c.id, { name: c.chamber_name, address: c.address_line, active: c.is_active }]),
+  );
+
+  const initialTab: ChamberTab = searchParams?.tab === 'chamber' ? 'chamber' : 'schedule';
+
+  return (
+    <ChamberHome
+      initialTab={initialTab}
+      chambers={mine.chambers}
+      areas={areas}
+      schedule={{
+        todayKey,
+        startKey,
+        dayCount,
+        sessions,
+        exceptions: exceptions as never,
+        chamberMap,
+      }}
+    />
+  );
 }

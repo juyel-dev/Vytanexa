@@ -239,6 +239,7 @@
     "deleteImpact": "This chamber and its saved recurring hours will be removed from your active list. This cannot be undone from this screen.",
     "editDetails": "Edit details",
     "manageHours": "Manage hours",
+    "moreActions": "More actions",
     "workflowTipTitle": "One place, one saved record",
     "workflowTipBody": "Save each clinic once, then manage all days and sessions from the Schedule tab.",
     "namePlaceholder": "e.g. Niramoy Clinic",
@@ -591,14 +592,22 @@
     "scheduleTitle": "Daily schedule",
     "scheduleBody": "See today and upcoming sessions across all your chambers."
   },
+  "chamberHome": {
+    "eyebrow": "Doctor Mode",
+    "title": "My chambers",
+    "tabSchedule": "Schedule",
+    "tabChamber": "Chamber"
+  },
   "schedule": {
     "title": "Schedule",
-    "intro": "Your chamber sessions, one day at a time. Swipe to move between days.",
+    "intro": "Your chamber sessions, one day at a time. Use the arrows to move between days.",
     "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
     "jumpToday": "Back to today",
     "prevDay": "Previous day",
     "nextDay": "Next day",
-    "pagerLabel": "Daily schedule, swipe left or right to change the day",
+    "pagerLabel": "Daily schedule, use the previous or next day arrows to change the day",
     "dayLabel": "{date}, {count} sessions",
     "sessionsOne": "1 session",
     "sessionsMany": "{count} sessions",
