@@ -68,7 +68,7 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
   const save = async () => {
     if (!sheet || busy) return;
     const problem = validateSessionForm([weekday], start, end);
-    if (problem) { setError(t('schedule.manageSessions.err.' + problem)); return; }
+    if (problem) { setError(t(`schedule.manageSessions.err.${problem}`)); return; }
     setBusy(true);
     setError(null);
     const { error: rpcError } = await createClient().rpc('doctor_save_session', {
@@ -158,7 +158,7 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
                 <div className="flex items-center justify-between gap-3 border-b border-[#EDF1F7] bg-gradient-to-r from-[#F8FAFF] to-white px-4 py-3">
                   <div className="flex items-center gap-3">
                     <span className={'flex h-10 w-10 items-center justify-center rounded-[14px] text-[13px] font-bold ' + (group.rows.length ? 'bg-[#E7F0FF] text-[#1B5AC0]' : 'bg-[#F1F4F8] text-[#8997AA]')}>
-                      {t('chambers.dayShort.' + group.key)}
+                      {t(`chambers.dayShort.${group.key}`)}
                     </span>
                     <div>
                       <h3 className="text-[14px] font-bold text-[#203957]">{dayName(group.weekday)}</h3>
@@ -228,7 +228,7 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
             <div className="mt-1 flex gap-1.5">
               {DAYS.map((d, i) => (
                 <button key={d} type="button" aria-pressed={weekday === i + 1} onClick={() => setWeekday(i + 1)} className={'min-h-10 flex-1 rounded-xl text-[11px] font-bold ' + (weekday === i + 1 ? 'bg-[#1558C8] text-white shadow-sm' : 'bg-white text-[#526985]')}>
-                  {t('chambers.dayShort.' + d)}
+                  {t(`chambers.dayShort.${d}`)}
                 </button>
               ))}
             </div>
