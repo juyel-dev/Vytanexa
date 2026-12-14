@@ -672,7 +672,18 @@
         "tooMany": "You have reached the limit of 300 sessions.",
         "gone": "This chamber or session no longer exists. Go back and try again."
       },
-      "emptyCta": "Add sessions"
+      "emptyCta": "Add sessions",
+      "eyebrow": "RECURRING WEEKLY HOURS",
+      "weeklySessions": "Sessions each week",
+      "plannedHours": "Planned hours",
+      "weekAtGlance": "Your week at a glance",
+      "weekAtGlanceBody": "Every chamber visit, arranged by day and start time.",
+      "bulkComingSoon": "Bulk apply · Coming soon",
+      "sessionsOnDay": "{count} scheduled",
+      "dayEmpty": "No chamber visits",
+      "selectedDay": "Choose a day",
+      "chooseChamber": "Where will you practise?",
+      "overlapHint": "We check this time against your other chamber sessions before saving."
     },
     "day": {
       "edit": "Change",
@@ -713,18 +724,5 @@
     "comingSoon": "Coming soon",
     "noSessionsAfterTime": "No later chamber session",
     "noSessionsAfterTimeBody": "There are no sessions after the selected time for this date and chamber filter."
-  },
-  "manageSessions": {
-    "eyebrow": "RECURRING WEEKLY HOURS",
-    "weeklySessions": "Sessions each week",
-    "plannedHours": "Planned hours",
-    "weekAtGlance": "Your week at a glance",
-    "weekAtGlanceBody": "Every chamber visit, arranged by day and start time.",
-    "bulkComingSoon": "Bulk apply · Coming soon",
-    "sessionsOnDay": "{count} scheduled",
-    "dayEmpty": "No chamber visits",
-    "selectedDay": "Choose a day",
-    "chooseChamber": "Where will you practise?",
-    "overlapHint": "We check this time against your other chamber sessions before saving."
   }
 }
