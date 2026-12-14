@@ -8,7 +8,7 @@ import { ChamberPhotoStrip } from './ChamberPhotoStrip';
 import { toChamberPhotos } from '@/lib/chamber-photos';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
 import type { PublicEffectiveScheduleRow } from '@/lib/queries/doctor-schedule-public';
-import { formatMinutes } from '@/lib/ist-time';
+import { formatMinutes, istNow } from '@/lib/ist-time';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
 import {
   groupSchedule,
@@ -31,6 +31,7 @@ export function ChambersTab({ chambers, doctorId, effectiveSchedule }: { chamber
   const format = useFormatter();
   const dayLabels = tc.raw('day' as Parameters<typeof tc.raw>[0]) as Record<string, string>;
   const closedSuffix = tc('closedSuffix');
+  const currentIst = istNow();
 
   const trackClick = (event_type: string, chamberId: string) => {
     fetch('/api/analytics', {
@@ -66,7 +67,25 @@ export function ChambersTab({ chambers, doctorId, effectiveSchedule }: { chamber
         const validSchedule = schedule.filter((s) => s && s.day && s.open && s.close);
         const grouped = groupSchedule(validSchedule, dayLabels);
         const closedLabel = getClosedDaysLabel(validSchedule, dayLabels, closedSuffix);
-        const status = getChamberStatus(validSchedule, undefined, dayLabels);
+        const weeklyStatus = getChamberStatus(validSchedule, undefined, dayLabels);
+        const effectiveToday = (effectiveSchedule ?? [])
+          .filter((row) => row.chamber_id === chamber.id && row.on_date === currentIst.dateKey && row.is_available)
+          .sort((a, b) => a.start_min - b.start_min);
+        const activeToday = effectiveToday.find((row) => row.start_min <= currentIst.minutes && currentIst.minutes < row.end_min);
+        const laterToday = effectiveToday.find((row) => row.start_min > currentIst.minutes);
+        const nextVisit = (effectiveSchedule ?? [])
+          .filter((row) => row.chamber_id === chamber.id && row.is_available &&
+            (row.on_date > currentIst.dateKey || (row.on_date === currentIst.dateKey && row.start_min > currentIst.minutes)))
+          .sort((a, b) => a.on_date.localeCompare(b.on_date) || a.start_min - b.start_min)[0];
+        const status = effectiveSchedule === null
+          ? weeklyStatus
+          : activeToday
+            ? { status: 'open_now' as const, closesAt: formatClock(formatMinutes(activeToday.end_min)) }
+            : laterToday
+              ? { status: 'opens_later' as const, opensAt: formatClock(formatMinutes(laterToday.start_min)) }
+              : { status: 'closed' as const, nextOpenDay: nextVisit && nextVisit.on_date > currentIst.dateKey
+                  ? format.dateTime(new Date(`${nextVisit.on_date}T12:00:00Z`), { weekday: 'short', timeZone: 'UTC' })
+                  : weeklyStatus.status === 'closed' ? weeklyStatus.nextOpenDay : null };
         const oneDayUpdates = (effectiveSchedule ?? [])
           .filter((row) => row.chamber_id === chamber.id && row.source !== 'weekly')
           .sort((a, b) => a.on_date.localeCompare(b.on_date) || a.start_min - b.start_min);
@@ -136,14 +155,27 @@ export function ChambersTab({ chambers, doctorId, effectiveSchedule }: { chamber
                     const timeLabel = `${formatClock(formatMinutes(row.start_min))} – ${formatClock(formatMinutes(row.end_min))}`;
                     const label = row.source === 'cancelled'
                       ? t('updateCancelled')
-                      : row.source === 'changed'
-                        ? t('updateChanged')
-                        : t('updateAdded');
+                      : row.source === 'moved'
+                        ? t('updateMoved')
+                        : row.source === 'changed'
+                          ? t('updateChanged')
+                          : t('updateAdded');
+                    const relatedTime = row.related_start_min != null && row.related_end_min != null
+                      ? `${formatClock(formatMinutes(row.related_start_min))} – ${formatClock(formatMinutes(row.related_end_min))}`
+                      : null;
+                    const relatedText = row.related_chamber_name && relatedTime
+                      ? row.source === 'moved'
+                        ? t('updateMovedTo', { chamber: row.related_chamber_name, time: relatedTime })
+                        : row.source === 'changed'
+                          ? t('updateChangedFrom', { chamber: row.related_chamber_name, time: relatedTime })
+                          : null
+                      : null;
                     return (
                       <div key={`${row.on_date}:${row.source}:${row.start_min}`} className="flex items-start justify-between gap-3 text-[12px]">
                         <div className="min-w-0">
                           <p className="font-semibold text-amber-950">{dateLabel}</p>
                           <p className={row.is_available ? 'text-neutral-700' : 'text-rose-700 line-through'}>{timeLabel}</p>
+                          {relatedText && <p className="mt-0.5 text-[11px] leading-4 text-amber-900">{relatedText}</p>}
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${row.is_available ? 'bg-white text-amber-900' : 'bg-rose-100 text-rose-700'}`}>{label}</span>
                       </div>
