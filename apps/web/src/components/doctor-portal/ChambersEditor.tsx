@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { Building2, CalendarDays, Camera, Check, Clock3, Compass, MapPin, MapPinned, Phone, Plus, Search, Star, Wallet } from 'lucide-react';
+import { Building2, CalendarDays, Camera, Check, Clock3, Compass, MapPin, MapPinned, Phone, Plus, Search, Sparkles, Star, Wallet } from 'lucide-react';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
@@ -18,8 +18,8 @@ import {
   type ChamberEditData,
   type EditErrorKey,
 } from '@/lib/doctor-edit';
-import { CARD, OverviewHeader, formatSchedule, rupees, useDayLabels } from '@/components/doctor-portal/overview-ui';
-import { FormGroup, StickyActionBar, ToggleCard } from '@/components/doctor-portal/form-ui';
+import { OverviewHeader, formatSchedule, rupees, useDayLabels } from '@/components/doctor-portal/overview-ui';
+import { StickyActionBar, ToggleCard } from '@/components/doctor-portal/form-ui';
 
 type Option = { id: string; label: string };
 type Editing = { id: string | null; draft: ChamberDraft };
@@ -260,7 +260,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             <div className="mt-4 grid grid-cols-3 gap-2">
               {(['signboard', 'entrance', 'inside'] as const).map((kind, i) => (
                 <div key={kind} className="flex aspect-[1.05] flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD8EB] bg-gradient-to-br from-[#F7FAFF] to-[#EEF4FD] px-1 text-center">
-                  <ImagePlaceholderIcon index={i} />
+                  <ImagePlaceholderIcon />
                   <span className="mt-2 text-[11px] font-semibold leading-4 text-[#526985]">{t('chambers.photoKind.' + kind)}</span>
                 </div>
               ))}
@@ -445,7 +445,7 @@ function ComingSoonPill({ label }: { label: string }) {
   return <span className="inline-flex shrink-0 items-center rounded-full border border-[#E5D9B4] bg-[#FFF8E5] px-2 py-1 text-[9px] font-bold uppercase tracking-[0.06em] text-[#98702A]">{label}</span>;
 }
 
-function ImagePlaceholderIcon({ index }: { index: number }) {
+function ImagePlaceholderIcon() {
   return <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#7890B2] shadow-sm"><Camera className="h-4 w-4" aria-hidden /></span>;
 }
 }
