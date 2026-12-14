@@ -59,7 +59,10 @@
     "oneDayUpdates": "Date-specific schedule updates",
     "updateCancelled": "Cancelled",
     "updateChanged": "Changed",
-    "updateAdded": "Extra visit"
+    "updateAdded": "Extra visit",
+    "updateMoved": "Moved",
+    "updateMovedTo": "Moved to {chamber} · {time}",
+    "updateChangedFrom": "Changed from {chamber} · {time}"
   },
   "hospitalsTab": {
     "noHospitalLink": "This doctor is not affiliated with any hospital. Sees patients at a private chamber.",
