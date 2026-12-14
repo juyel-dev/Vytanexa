@@ -689,7 +689,7 @@
       "bulkApply": "Apply to days",
       "selectDays": "Select every day this session should repeat",
       "selectedDaysCount": "{count} days selected",
-      "saveDays": "Add to {count} days",
+      "saveDays": "{count, plural, one {Add to 1 day} other {Add to # days}}",
       "bulkAtomicHint": "All selected days are saved together. If any day overlaps another chamber session, none are added."
     },
     "day": {
