@@ -4,7 +4,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 BEGIN;
-SELECT plan(10);
+SELECT plan(11);
 
 INSERT INTO public.categories (id, slug, name_translations)
 VALUES ('00000000-0000-4000-8000-0000000009c1', 'pgtap-public-schedule-cat', '{"en":"Schedule"}'::jsonb);
@@ -73,6 +73,12 @@ SELECT is(
     ARRAY['00000000-0000-4000-8000-0000000009d1'::uuid],
     (SELECT monday FROM _dates), (SELECT monday FROM _dates)) WHERE source = 'changed'),
   '00000000-0000-4000-8000-0000000009e2'::uuid, 'a changed visit points to its new chamber');
+
+SELECT is(
+  (SELECT related_chamber_name FROM public.get_public_doctor_effective_schedule(
+    ARRAY['00000000-0000-4000-8000-0000000009d1'::uuid],
+    (SELECT monday FROM _dates), (SELECT monday FROM _dates)) WHERE source = 'moved'),
+  'Public B', 'the old chamber gets a moved-out marker naming the new chamber');
 
 SELECT is(
   (SELECT count(*)::int FROM public.get_public_doctor_effective_schedule(
