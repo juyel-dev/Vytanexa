@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, MapPin, TriangleAlert } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, MapPin, Plus, TriangleAlert } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import { OverviewHeader } from '@/components/doctor-portal/overview-ui';
+import { DayChangeSheet, type DaySheetState } from '@/components/doctor-portal/DayChangeSheet';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
 import { addDays, formatMinutes, istNow } from '@/lib/ist-time';
 import {
@@ -24,7 +26,7 @@ type Props = {
   dayCount: number;
   sessions: SessionRow[];
   exceptions: ExceptionRow[];
-  chambers: Record<string, { name: string; address: string }>;
+  chambers: Record<string, { name: string; address: string; active: boolean }>;
 };
 
 const TICK_MS = 30_000;
@@ -37,6 +39,8 @@ const TICK_MS = 30_000;
  */
 export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exceptions, chambers }: Props) {
   const t = useT('doctorPortal');
+  const router = useRouter();
+  const [sheet, setSheet] = useState<DaySheetState | null>(null);
   const locale = useResolvedLocale();
   const dateLocale = locale === 'bn' ? 'bn-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN';
 
@@ -66,6 +70,10 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
     [dateLocale]
   );
   const at = (key: string) => new Date(`${key}T00:00:00Z`);
+  const chamberOptions = useMemo(
+    () => Object.entries(chambers).filter(([, c]) => c.active).map(([id, c]) => ({ id, name: c.name })),
+    [chambers]
+  );
 
   const goTo = useCallback((i: number, smooth = true) => {
     const el = scroller.current;
@@ -247,6 +255,15 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
                         status={now ? statusOf(item, day.key, now) : null}
                         dur={dur}
                         t={t}
+                        onChange={
+                          now && day.key >= liveToday && statusOf(item, day.key, now).kind !== 'completed'
+                            ? () => setSheet({ kind: 'item', item, dateKey: day.key, dateLabel: fmt.full.format(at(day.key)) })
+                            : undefined
+                        }
+                        changeLabel={t('schedule.day.editAria', {
+                          time: `${formatClock(formatMinutes(item.startMin))} – ${formatClock(formatMinutes(item.endMin))}`,
+                          date: fmt.full.format(at(day.key)),
+                        })}
                       />
                       {warn && (
                         <p className="mt-2 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[12px] leading-4 text-amber-900">
@@ -259,9 +276,25 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
                 })}
               </ol>
             )}
+            {now && day.key >= liveToday && chamberOptions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSheet({ kind: 'add', dateKey: day.key, dateLabel: fmt.full.format(at(day.key)) })}
+                className="mt-3 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-dp-action/50 bg-white text-[14px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
+              >
+                <Plus className="h-[18px] w-[18px]" aria-hidden /> {t('schedule.day.addExtra')}
+              </button>
+            )}
           </section>
         ))}
       </div>
+
+      <DayChangeSheet
+        state={sheet}
+        chambers={chamberOptions}
+        onClose={() => setSheet(null)}
+        onDone={() => { setSheet(null); router.refresh(); }}
+      />
     </main>
   );
 }
@@ -296,12 +329,16 @@ function SessionCard({
   status,
   dur,
   t,
+  onChange,
+  changeLabel,
 }: {
   item: DayItem;
   chamber: { name: string; address: string } | undefined;
   status: SessionStatus | null;
   dur: (min: number) => string;
   t: TFn;
+  onChange?: () => void;
+  changeLabel: string;
 }) {
   const kind = status?.kind ?? 'upcoming';
   const tone =
@@ -341,6 +378,17 @@ function SessionCard({
             <div className="h-full rounded-full bg-emerald-500 transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${Math.round(status.progress * 100)}%` }} />
           </div>
         </div>
+      )}
+
+      {onChange && (
+        <button
+          type="button"
+          onClick={onChange}
+          aria-label={changeLabel}
+          className="mt-3 flex min-h-11 items-center rounded-xl border border-dp-line bg-white px-3.5 text-[13px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary"
+        >
+          {t('schedule.day.edit')}
+        </button>
       )}
 
       {(item.source !== 'weekly' || item.note) && (

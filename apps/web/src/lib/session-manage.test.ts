@@ -42,3 +42,10 @@ test('sessionsForChamber filters one chamber and sorts by day then time', () => 
   ];
   assert.deepEqual(sessionsForChamber(rows, 'A').map((r) => r.id), ['d', 'c', 'a']);
 });
+
+test('sessionRpcError maps the one-day change codes', () => {
+  assert.equal(sessionRpcError({ message: 'too_many_exceptions' }).kind, 'tooManyChanges');
+  assert.equal(sessionRpcError({ message: 'invalid_date' }).kind, 'invalidDate');
+  assert.equal(sessionRpcError({ message: 'session_not_on_date' }).kind, 'notOnDate');
+  assert.equal(sessionRpcError({ message: 'exception_not_found' }).kind, 'gone');
+});
