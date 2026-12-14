@@ -672,7 +672,8 @@
         "overlap": "This overlaps {chamber}, {start} – {end}, on that day. Change the time or remove that session.",
         "overlapUnknown": "This time overlaps another session of yours on that day.",
         "tooMany": "You have reached the limit of 300 sessions.",
-        "gone": "This chamber or session no longer exists. Go back and try again."
+        "gone": "This chamber or session no longer exists. Go back and try again.",
+        "invalidWeekdays": "Choose one or more different days."
       },
       "emptyCta": "Add sessions",
       "eyebrow": "RECURRING WEEKLY HOURS",
@@ -680,12 +681,16 @@
       "plannedHours": "Planned hours",
       "weekAtGlance": "Your week at a glance",
       "weekAtGlanceBody": "Every chamber visit, arranged by day and start time.",
-      "bulkComingSoon": "Bulk apply · Coming soon",
       "sessionsOnDay": "{count} scheduled",
       "dayEmpty": "No chamber visits",
       "selectedDay": "Choose a day",
       "chooseChamber": "Where will you practise?",
-      "overlapHint": "We check this time against your other chamber sessions before saving."
+      "overlapHint": "We check this time against your other chamber sessions before saving.",
+      "bulkApply": "Apply to days",
+      "selectDays": "Select every day this session should repeat",
+      "selectedDaysCount": "{count} days selected",
+      "saveDays": "{count, plural, one {Add to 1 day} other {Add to # days}}",
+      "bulkAtomicHint": "All selected days are saved together. If any day overlaps another chamber session, none are added."
     },
     "day": {
       "edit": "Change",
