@@ -10,6 +10,9 @@ export type PublicEffectiveScheduleRow = {
   end_min: number;
   source: 'weekly' | 'added' | 'changed' | 'cancelled';
   is_available: boolean;
+  related_chamber_name: string | null;
+  related_start_min: number | null;
+  related_end_min: number | null;
 };
 
 /**
