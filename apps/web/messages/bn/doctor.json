@@ -59,7 +59,10 @@
     "oneDayUpdates": "নির্দিষ্ট দিনের সময়সূচির পরিবর্তন",
     "updateCancelled": "বসবেন না",
     "updateChanged": "সময়/চেম্বার বদলেছে",
-    "updateAdded": "অতিরিক্ত ভিজিট"
+    "updateAdded": "অতিরিক্ত ভিজিট",
+    "updateMoved": "অন্য চেম্বারে সরানো হয়েছে",
+    "updateMovedTo": "এখন {chamber}-এ · {time}",
+    "updateChangedFrom": "আগে {chamber}-এ ছিল · {time}"
   },
   "hospitalsTab": {
     "noHospitalLink": "এই ডাক্তার কোনো হাসপাতালের সাথে যুক্ত নেই। ব্যক্তিগত চেম্বারে চিকিৎসা দেন।",
