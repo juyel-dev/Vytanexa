@@ -59,7 +59,10 @@
     "oneDayUpdates": "तारीख़ के अनुसार समय में बदलाव",
     "updateCancelled": "रद्द",
     "updateChanged": "समय/चेंबर बदला",
-    "updateAdded": "अतिरिक्त विज़िट"
+    "updateAdded": "अतिरिक्त विज़िट",
+    "updateMoved": "दूसरे चेंबर में स्थानांतरित",
+    "updateMovedTo": "अब {chamber} में · {time}",
+    "updateChangedFrom": "पहले {chamber} में था · {time}"
   },
   "hospitalsTab": {
     "noHospitalLink": "यह डॉक्टर किसी अस्पताल से जुड़े नहीं हैं। निजी चेंबर में मरीज़ देखते हैं।",
