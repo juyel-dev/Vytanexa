@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField, useFormatter, SPOKEN_LANGUAGE_LABELS } from '@/lib/i18n-client';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
+import type { PublicEffectiveScheduleRow } from '@/lib/queries/doctor-schedule-public';
 import { showsVerifiedBadge } from '@/lib/doctor-verification';
 import { InfoTab } from './InfoTab';
 import { ChambersTab } from './ChambersTab';
@@ -39,10 +40,12 @@ export function DoctorProfileClient({
   doctor,
   reviews,
   pageUrl,
+  effectiveSchedule,
 }: {
   doctor: DoctorDetail;
   reviews: Review[];
   pageUrl: string;
+  effectiveSchedule: PublicEffectiveScheduleRow[] | null;
 }) {
   const localize = useLocalizedField();
   const t = useT('doctor');
@@ -210,7 +213,7 @@ export function DoctorProfileClient({
 
       {/* Tab content */}
       {activeTab === 'info' && <InfoTab doctor={doctor} />}
-      {activeTab === 'chambers' && <ChambersTab chambers={doctor.chambers} doctorId={doctor.id} />}
+      {activeTab === 'chambers' && <ChambersTab chambers={doctor.chambers} doctorId={doctor.id} effectiveSchedule={effectiveSchedule} />}
       {activeTab === 'reviews' && (
         <ReviewsTab
           entityType="doctor"
@@ -255,6 +258,7 @@ export function DoctorProfileClient({
         doctorName={name}
         chambers={doctor.chambers}
         whatsappNumber={doctor.whatsapp_number}
+        effectiveSchedule={effectiveSchedule}
       />
       <ShareSheet
         open={shareOpen}
