@@ -7,6 +7,9 @@ import { useFormatter } from '@/lib/i18n-client';
 import { ChamberPhotoStrip } from './ChamberPhotoStrip';
 import { toChamberPhotos } from '@/lib/chamber-photos';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
+import type { PublicEffectiveScheduleRow } from '@/lib/queries/doctor-schedule-public';
+import { formatMinutes } from '@/lib/ist-time';
+import { formatClock } from '@/lib/doctor-chamber-schedule';
 import {
   groupSchedule,
   getClosedDaysLabel,
@@ -22,7 +25,7 @@ type Chamber = DoctorDetail['chambers'][number];
  * Uses the schedule grouping + live-status algorithm from
  * lib/chamber-schedule.ts.
  */
-export function ChambersTab({ chambers, doctorId }: { chambers: Chamber[]; doctorId: string }) {
+export function ChambersTab({ chambers, doctorId, effectiveSchedule }: { chambers: Chamber[]; doctorId: string; effectiveSchedule: PublicEffectiveScheduleRow[] | null }) {
   const t = useT('doctor.chambers');
   const tc = useT('common');
   const format = useFormatter();
@@ -64,6 +67,9 @@ export function ChambersTab({ chambers, doctorId }: { chambers: Chamber[]; docto
         const grouped = groupSchedule(validSchedule, dayLabels);
         const closedLabel = getClosedDaysLabel(validSchedule, dayLabels, closedSuffix);
         const status = getChamberStatus(validSchedule, undefined, dayLabels);
+        const oneDayUpdates = (effectiveSchedule ?? [])
+          .filter((row) => row.chamber_id === chamber.id && row.source !== 'weekly')
+          .sort((a, b) => a.on_date.localeCompare(b.on_date) || a.start_min - b.start_min);
 
         return (
           <div
@@ -117,6 +123,33 @@ export function ChambersTab({ chambers, doctorId }: { chambers: Chamber[]; docto
                       ? t('status.closedNextDay', { day: status.nextOpenDay })
                       : t('status.closed'))}
                 </span>
+              </div>
+            )}
+            {effectiveSchedule !== null && oneDayUpdates.length > 0 && (
+              <div className="mt-3 rounded-xl border border-amber-100 bg-amber-50/70 p-3">
+                <p className="text-[12px] font-bold text-amber-950">{t('oneDayUpdates')}</p>
+                <div className="mt-2 space-y-2">
+                  {oneDayUpdates.map((row) => {
+                    const dateLabel = format.dateTime(new Date(`${row.on_date}T12:00:00Z`), {
+                      weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
+                    });
+                    const timeLabel = `${formatClock(formatMinutes(row.start_min))} – ${formatClock(formatMinutes(row.end_min))}`;
+                    const label = row.source === 'cancelled'
+                      ? t('updateCancelled')
+                      : row.source === 'changed'
+                        ? t('updateChanged')
+                        : t('updateAdded');
+                    return (
+                      <div key={`${row.on_date}:${row.source}:${row.start_min}`} className="flex items-start justify-between gap-3 text-[12px]">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-amber-950">{dateLabel}</p>
+                          <p className={row.is_available ? 'text-neutral-700' : 'text-rose-700 line-through'}>{timeLabel}</p>
+                        </div>
+                        <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${row.is_available ? 'bg-white text-amber-900' : 'bg-rose-100 text-rose-700'}`}>{label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
 
