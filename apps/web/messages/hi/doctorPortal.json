@@ -250,7 +250,8 @@
     "workflowTipTitle": "एक जगह, एक सेव की गई जानकारी",
     "workflowTipBody": "हर क्लिनिक को एक बार सेव करें, फिर Schedule से सभी दिनों के समय और सत्र संभालें।",
     "comingSoon": "जल्द आ रहा है",
-    "namePlaceholder": "जैसे: निरामय क्लिनिक"
+    "namePlaceholder": "जैसे: निरामय क्लिनिक",
+    "addressPlaceholder": "सड़क, भवन, पहचानने की जगह और मंज़िल लिखें"
   },
   "days": {
     "mon": "सोमवार",
