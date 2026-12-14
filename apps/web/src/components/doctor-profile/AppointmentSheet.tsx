@@ -194,7 +194,17 @@ export function AppointmentSheet({
                         ) : availableRows.map((row) => (
                           <p key={`${row.source}:${row.start_min}`} className="text-[12px] font-semibold text-neutral-800">
                             {formatClock(formatMinutes(row.start_min))} – {formatClock(formatMinutes(row.end_min))}
-                            {row.source === 'changed' ? ` · ${t('changed')}` : row.source === 'added' ? ` · ${t('extra')}` : ''}
+                            {row.source === 'changed'
+                              ? ` · ${t('changed')}`
+                              : row.source === 'added' ? ` · ${t('extra')}` : ''}
+                            {row.source === 'changed' && row.related_chamber_name && row.related_start_min != null && row.related_end_min != null && (
+                              <span className="block text-[10px] font-medium text-[#657A96]">
+                                {t('changedFrom', {
+                                  chamber: row.related_chamber_name,
+                                  time: `${formatClock(formatMinutes(row.related_start_min))} – ${formatClock(formatMinutes(row.related_end_min))}`,
+                                })}
+                              </span>
+                            )}
                           </p>
                         ))}
                       </div>
