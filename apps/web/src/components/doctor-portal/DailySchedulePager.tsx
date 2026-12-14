@@ -124,13 +124,13 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
   const strip = Array.from({ length: 7 }, (_, i) => weekStartIndex + i).filter((i) => i >= 0 && i < dayCount);
   const liveCount = current.items.filter((i) => !i.cancelled).length;
   const selectedMinutes = timeFilter ? parseHHMM(timeFilter) : null;
-  const chamberFiltered = current.items.filter((item) => chamberFilter === 'all' || item.chamberId === chamberFilter);
-  const activeAtTime = selectedMinutes === null ? null : chamberFiltered.find((item) => !item.cancelled && item.startMin <= selectedMinutes && selectedMinutes < item.endMin) ?? null;
-  const visibleItems = selectedMinutes === null
-    ? chamberFiltered
-    : activeAtTime
-      ? [activeAtTime]
-      : chamberFiltered.filter((item) => !item.cancelled && item.startMin > selectedMinutes);
+  const itemsForDay = (items: DayItem[]) => {
+    const chamberFiltered = items.filter((item) => chamberFilter === 'all' || item.chamberId === chamberFilter);
+    if (selectedMinutes === null) return chamberFiltered;
+    const active = chamberFiltered.find((item) => !item.cancelled && item.startMin <= selectedMinutes && selectedMinutes < item.endMin);
+    return active ? [active] : chamberFiltered.filter((item) => !item.cancelled && item.startMin > selectedMinutes);
+  };
+  const activeAtTime = selectedMinutes === null ? null : itemsForDay(current.items).find((item) => !item.cancelled && item.startMin <= selectedMinutes && selectedMinutes < item.endMin) ?? null;
 
   const dur = (min: number) => {
     const h = Math.floor(min / 60);
@@ -258,17 +258,19 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
         }
         style={{ scrollBehavior: 'auto' }}
       >
-        {days.map((day, i) => (
+        {days.map((day, i) => {
+          const dayVisibleItems = itemsForDay(day.items);
+          return (
           <section
             key={day.key}
             aria-hidden={i !== index}
             className="w-full shrink-0 snap-center px-4 [scroll-snap-stop:always] sm:px-5"
           >
-            {visibleItems.length === 0 ? (
+            {dayVisibleItems.length === 0 ? (
               <EmptyDay title={timeFilter ? t('schedule.noSessionsAfterTime') : t('schedule.empty.title')} body={timeFilter ? t('schedule.noSessionsAfterTimeBody') : t('schedule.empty.body')} cta={t('schedule.manageSessions.emptyCta')} />
             ) : (
               <ol className="relative space-y-3 pl-4 before:absolute before:bottom-5 before:left-[7px] before:top-5 before:w-px before:bg-gradient-to-b before:from-[#9DBBE7] before:via-[#D8E4F5] before:to-transparent">
-                {visibleItems.map((item) => {
+                {dayVisibleItems.map((item) => {
                   const warn = day.warnings.find((w) => w.fromKey === item.key);
                   return (
                     <li key={item.key} className="relative">
@@ -286,7 +288,8 @@ export function DailySchedulePager({ todayKey, startKey, dayCount, sessions, exc
               </ol>
             )}
           </section>
-        ))}
+          );
+        })}
       </div>
 
     </main>
