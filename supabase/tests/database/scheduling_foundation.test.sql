@@ -37,7 +37,7 @@ SET LOCAL ROLE authenticated;
 SELECT pg_catalog.set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000008a1', true);
 
 SELECT lives_ok(
-  $SELECT public.doctor_save_session(NULL, '00000000-0000-4000-8000-0000000008e1', 1, '10:00', '13:00')$,
+  $create$SELECT public.doctor_save_session(NULL, '00000000-0000-4000-8000-0000000008e1', 1, '10:00', '13:00')$create$,
   'create a session');
 SELECT throws_ok(
   $$SELECT public.doctor_save_session(NULL, '00000000-0000-4000-8000-0000000008e1', 1, '12:00', '14:00')$$,
