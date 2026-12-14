@@ -170,7 +170,7 @@ export function OverviewHeader({ extra, slug, hidden, publicVisible }: { extra?:
   const menuItems = [
     { href: '/doctor', label: t('nav.home'), Icon: Home },
     { href: '/doctor/requests', label: t('nav.requests'), Icon: MessageSquareText },
-    { href: '/doctor/chambers', label: t('profile.manageChambers'), Icon: Building2 },
+    { href: '/doctor/chambers?tab=chamber', label: t('profile.manageChambers'), Icon: Building2 },
     { href: '/doctor/profile/edit', label: t('profile.edit'), Icon: Pencil },
     { href: '/doctor/notifications', label: t('profile.notifications'), Icon: Bell },
   ];
@@ -205,7 +205,7 @@ export function OverviewHeader({ extra, slug, hidden, publicVisible }: { extra?:
         {hasSettingsMenu ? (
           <div className="divide-y divide-dp-line overflow-hidden rounded-2xl border border-dp-line bg-white">
             <MenuLinkRow href="/doctor/profile/edit" label={t('ref.editProfile')} Icon={Pencil} onClick={closeMenu} />
-            <MenuLinkRow href="/doctor/chambers" label={t('profile.manageChambers')} Icon={Building2} onClick={closeMenu} />
+            <MenuLinkRow href="/doctor/chambers?tab=chamber" label={t('profile.manageChambers')} Icon={Building2} onClick={closeMenu} />
             <MenuLinkRow href="/doctor/notifications" label={t('profile.notifications')} Icon={Bell} onClick={closeMenu} />
             {publicVisible ? (
               <MenuLinkRow href={`/doctors/${encodeURIComponent(slug)}`} label={t('ref.previewPublic')} Icon={Eye} onClick={closeMenu} />
@@ -348,7 +348,7 @@ export function ChamberCard({ chamber, callable = false }: { chamber: ChamberEdi
 
   return (
     <div className={CARD + ' flex items-stretch gap-2 p-3'}>
-      <Link href="/doctor/chambers" className="flex min-w-0 flex-1 gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary">
+      <Link href="/doctor/chambers?tab=chamber" className="flex min-w-0 flex-1 gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary">
         <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-dp-tint to-dp-wash text-dp-primary">
           <Building2 className="h-9 w-9" strokeWidth={1.6} aria-hidden />
         </span>
@@ -423,7 +423,7 @@ export function ChamberRow({ chamber, variant }: { chamber: ChamberEditData; var
   const phone = chamber.phone?.replace(/[^\d+]/g, '') || null;
   return (
     <div className="flex items-center gap-3 px-3 py-3">
-      <Link href="/doctor/chambers" className="flex min-w-0 flex-1 items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary">
+      <Link href="/doctor/chambers?tab=chamber" className="flex min-w-0 flex-1 items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary">
         <span className="flex h-[74px] w-[84px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-dp-tint to-dp-wash text-dp-primary">
           <Building2 className="h-9 w-9" strokeWidth={1.6} aria-hidden />
         </span>

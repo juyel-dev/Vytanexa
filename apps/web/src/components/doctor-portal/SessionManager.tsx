@@ -123,7 +123,7 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
       <OverviewHeader />
 
       <section className="overflow-hidden rounded-[28px] bg-gradient-to-br from-[#143B83] via-[#1D58B4] to-[#3980DC] p-5 text-white shadow-[0_16px_34px_rgba(30,88,183,0.2)]">
-        <Link href="/doctor/schedule" className="inline-flex min-h-9 items-center gap-1 text-[12px] font-semibold text-blue-100 hover:text-white">
+        <Link href="/doctor/chambers" className="inline-flex min-h-9 items-center gap-1 text-[12px] font-semibold text-blue-100 hover:text-white">
           <ChevronLeft className="h-4 w-4" />{t('schedule.manageSessions.back')}
         </Link>
         <div className="mt-3 flex items-start justify-between gap-3">
@@ -153,7 +153,7 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-[22px] bg-[#EAF2FF] text-[#1D5ED0]"><Building2 className="h-8 w-8" /></span>
           <h2 className="mt-4 text-[18px] font-bold text-[#142B4B]">{t('schedule.manageSessions.noChambers.title')}</h2>
           <p className="mt-1.5 text-[13px] leading-5 text-[#6B7C96]">{t('schedule.manageSessions.noChambers.body')}</p>
-          <Link href="/doctor/chambers" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#1558C8] px-5 text-[13px] font-bold text-white">{t('schedule.manageSessions.noChambers.cta')}</Link>
+          <Link href="/doctor/chambers?tab=chamber" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#1558C8] px-5 text-[13px] font-bold text-white">{t('schedule.manageSessions.noChambers.cta')}</Link>
         </section>
       ) : (
         <>
