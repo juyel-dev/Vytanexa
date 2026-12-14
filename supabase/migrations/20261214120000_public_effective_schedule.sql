@@ -15,7 +15,10 @@ RETURNS TABLE (
   start_min int,
   end_min int,
   source text,
-  is_available boolean
+  is_available boolean,
+  related_chamber_name text,
+  related_start_min int,
+  related_end_min int
 )
 LANGUAGE sql
 STABLE
@@ -57,7 +60,10 @@ AS $function$
            s.start_min::int AS start_min,
            s.end_min::int AS end_min,
            'weekly'::text AS source,
-           true AS is_available
+           true AS is_available,
+           NULL::text AS related_chamber_name,
+           NULL::int AS related_start_min,
+           NULL::int AS related_end_min
       FROM visible_doctors vd
       CROSS JOIN days day
       JOIN public.chamber_sessions s
@@ -86,7 +92,10 @@ AS $function$
            s.start_min::int AS start_min,
            s.end_min::int AS end_min,
            'cancelled'::text AS source,
-           false AS is_available
+           false AS is_available,
+           NULL::text AS related_chamber_name,
+           NULL::int AS related_start_min,
+           NULL::int AS related_end_min
       FROM visible_doctors vd
       CROSS JOIN days day
       JOIN public.chamber_sessions s
@@ -112,7 +121,10 @@ AS $function$
            x.start_min::int AS start_min,
            x.end_min::int AS end_min,
            'added'::text AS source,
-           true AS is_available
+           true AS is_available,
+           NULL::text AS related_chamber_name,
+           NULL::int AS related_start_min,
+           NULL::int AS related_end_min
       FROM visible_doctors vd
       CROSS JOIN days day
       JOIN public.chamber_session_exceptions x
@@ -133,7 +145,10 @@ AS $function$
            x.start_min::int AS start_min,
            x.end_min::int AS end_min,
            'changed'::text AS source,
-           true AS is_available
+           true AS is_available,
+           original_c.chamber_name AS related_chamber_name,
+           original.start_min::int AS related_start_min,
+           original.end_min::int AS related_end_min
       FROM visible_doctors vd
       CROSS JOIN days day
       JOIN public.chamber_session_exceptions x
@@ -150,6 +165,45 @@ AS $function$
        AND c.doctor_id = vd.id
        AND c.deleted_at IS NULL
        AND c.is_active
+      JOIN public.chambers original_c
+        ON original_c.id = original.chamber_id
+       AND original_c.doctor_id = vd.id
+       AND original_c.deleted_at IS NULL
+       AND original_c.is_active
+  ),
+  moved AS (
+    SELECT vd.id AS doctor_id,
+           day.on_date,
+           original.chamber_id,
+           original_c.chamber_name,
+           original.start_min::int AS start_min,
+           original.end_min::int AS end_min,
+           'moved'::text AS source,
+           false AS is_available,
+           new_c.chamber_name AS related_chamber_name,
+           x.start_min::int AS related_start_min,
+           x.end_min::int AS related_end_min
+      FROM visible_doctors vd
+      CROSS JOIN days day
+      JOIN public.chamber_session_exceptions x
+        ON x.doctor_id = vd.id
+       AND x.on_date = day.on_date
+       AND x.kind = 'change'
+      JOIN public.chamber_sessions original
+        ON original.id = x.session_id
+       AND original.doctor_id = vd.id
+       AND original.is_active
+       AND original.weekday = extract(isodow FROM day.on_date)::int
+      JOIN public.chambers original_c
+        ON original_c.id = original.chamber_id
+       AND original_c.doctor_id = vd.id
+       AND original_c.deleted_at IS NULL
+       AND original_c.is_active
+      JOIN public.chambers new_c
+        ON new_c.id = x.chamber_id
+       AND new_c.doctor_id = vd.id
+       AND new_c.deleted_at IS NULL
+       AND new_c.is_active
   )
   SELECT * FROM weekly
   UNION ALL
@@ -158,6 +212,8 @@ AS $function$
   SELECT * FROM added
   UNION ALL
   SELECT * FROM changed
+  UNION ALL
+  SELECT * FROM moved
   ORDER BY on_date, start_min, end_min, chamber_id;
 $function$;
 
