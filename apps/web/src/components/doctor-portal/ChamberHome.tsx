@@ -27,7 +27,7 @@ type Props = {
 };
 
 /** Stable per-chamber dot/tile colors, in the order chambers were saved. */
-const CHAMBER_PALETTE = ['#0A6E46', '#D97706', '#2563EB', '#7C3AED', '#DB2777', '#0891B2', '#65A30D'];
+const CHAMBER_PALETTE = ['#0CAF74', '#F59E0B', '#1756C8', '#7C3AED', '#DB2777', '#0891B2', '#65A30D'];
 
 /**
  * Doctor Mode → Chamber: one screen with a green header and two sub-tabs.
@@ -61,8 +61,8 @@ export function ChamberHome({ initialTab, chambers, areas, schedule }: Props) {
         aria-selected={active}
         onClick={() => switchTab(value)}
         className={
-          'min-h-11 rounded-full text-[14px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E46] focus-visible:ring-offset-1 ' +
-          (active ? 'bg-[#0A6E46] text-white shadow-sm' : 'text-[#5B6B62] hover:text-[#064E31]')
+          'min-h-11 rounded-full text-[14px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action focus-visible:ring-offset-1 ' +
+          (active ? 'bg-dp-action text-white shadow-sm' : 'text-dp-body hover:text-dp-ink')
         }
       >
         {label}
@@ -75,7 +75,7 @@ export function ChamberHome({ initialTab, chambers, areas, schedule }: Props) {
       <OverviewHeader />
 
       {/* Green section */}
-      <section className="relative overflow-hidden rounded-[24px] bg-[#0A6E46] p-5 text-white">
+      <section className="relative overflow-hidden rounded-[24px] bg-life-700 p-5 text-white">
         <span aria-hidden className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10" />
         <span aria-hidden className="absolute -bottom-16 right-16 h-28 w-28 rounded-full bg-white/[0.07]" />
         <div className="relative flex items-start justify-between gap-3">
@@ -93,7 +93,7 @@ export function ChamberHome({ initialTab, chambers, areas, schedule }: Props) {
       </section>
 
       {/* Sub-tabs: Schedule (default) | Chamber */}
-      <div className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-[#E7EFEA] p-1" role="tablist" aria-label={t('chamberHome.title')}>
+      <div className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-dp-tint p-1" role="tablist" aria-label={t('chamberHome.title')}>
         {tabButton('schedule', t('chamberHome.tabSchedule'))}
         {tabButton('chamber', t('chamberHome.tabChamber'))}
       </div>

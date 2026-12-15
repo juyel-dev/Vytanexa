@@ -608,6 +608,7 @@
     "prevDay": "আগের দিন",
     "nextDay": "পরের দিন",
     "pagerLabel": "দৈনিক সময়সূচি, দিন বদলাতে আগের বা পরের দিনের তীর ব্যবহার করুন",
+    "dayPagerGroup": "দিনের ভিউ। দিন বদলাতে পাশে সোয়াইপ করুন বা বাঁ ও ডান তীর কী চাপুন",
     "dayLabel": "{date}, {count}টি সেশন",
     "sessionsOne": "১টি সেশন",
     "sessionsMany": "{count}টি সেশন",
@@ -672,7 +673,8 @@
         "overlapUnknown": "ওই দিন আপনার আরেকটি সেশনের সঙ্গে এই সময় মিলে যাচ্ছে।",
         "tooMany": "আপনি ৩০০টি সেশনের সীমায় পৌঁছে গেছেন।",
         "gone": "এই চেম্বার বা সেশনটি আর নেই। ফিরে গিয়ে আবার চেষ্টা করুন।",
-        "invalidWeekdays": "এক বা একাধিক আলাদা দিন বেছে নিন।"
+        "invalidWeekdays": "এক বা একাধিক আলাদা দিন বেছে নিন।",
+        "dateRange": "শেষের তারিখ শুরুর তারিখের পরে বা একই দিন হতে হবে।"
       },
       "emptyCta": "সেশন যোগ করুন",
       "eyebrow": "সাপ্তাহিক নিয়মিত সময়",
@@ -689,7 +691,15 @@
       "selectDays": "যে যে দিনে এই সময় চলবে, সেগুলি বেছে নিন",
       "selectedDaysCount": "{count}টি দিন নির্বাচিত",
       "saveDays": "{count, plural, one {# দিনে সেশন যোগ করুন} other {# দিনে সেশন যোগ করুন}}",
-      "bulkAtomicHint": "সব নির্বাচিত দিন একসঙ্গে সংরক্ষিত হবে। কোনো একদিন অন্য সেশনের সঙ্গে সময় মিলে গেলে একটিও যোগ হবে না।"
+      "bulkAtomicHint": "সব নির্বাচিত দিন একসঙ্গে সংরক্ষিত হবে। কোনো একদিন অন্য সেশনের সঙ্গে সময় মিলে গেলে একটিও যোগ হবে না।",
+      "validity": "কার্যকর সময়কাল",
+      "validityFrom": "শুরু",
+      "validityTo": "শেষ (ঐচ্ছিক)",
+      "validityOngoing": "চলমান",
+      "validityThisMonth": "এই মাসের বাকি দিন",
+      "validitySeason": "পরের ৩ মাস",
+      "validityFromDate": "{date} থেকে",
+      "validityUntil": "{date} পর্যন্ত"
     },
     "day": {
       "edit": "বদলান",
@@ -721,6 +731,10 @@
     "chooseDate": "তারিখ বাছুন",
     "findAvailability": "কোথায় বসবেন খুঁজুন",
     "clearFilters": "মুছুন",
+    "filterAll": "সব",
+    "filterChanges": "বদলানো / অতিরিক্ত",
+    "filteredEmptyTitle": "এই ফিল্টারের সঙ্গে কোনো session মেলে না",
+    "filteredEmptyBody": "অন্য chamber, সময় বা status বেছে দেখুন, অথবা filter পরিষ্কার করুন।",
     "filterChamber": "চেম্বার",
     "allChambers": "সব চেম্বার",
     "filterTime": "এই সময়ে",

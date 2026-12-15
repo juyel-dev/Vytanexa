@@ -96,7 +96,7 @@ export function ChambersTab({ chambers, doctorId, effectiveSchedule }: { chamber
             className="mb-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-[15px] font-bold text-neutral-900">
+              <h3 className="min-w-0 text-[15px] font-bold text-neutral-900 [overflow-wrap:anywhere]">
                 🏥 {chamber.chamber_name}
               </h3>
               {chamber.is_primary && (
@@ -108,7 +108,7 @@ export function ChambersTab({ chambers, doctorId, effectiveSchedule }: { chamber
 
             <p className="mt-1.5 flex items-start gap-1.5 text-[13px] text-neutral-600">
               <MapPinIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-400" />
-              {chamber.address_line}
+              <span className="min-w-0 [overflow-wrap:anywhere]">{chamber.address_line}</span>
             </p>
 
             <ChamberPhotoStrip photos={toChamberPhotos(chamber.chamber_photos)} chamberName={chamber.chamber_name} />

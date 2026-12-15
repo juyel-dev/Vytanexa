@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
 import type { ChamberEditData, DoctorEditData } from '@/lib/doctor-edit';
+import { regularHoursOn } from '@/lib/doctor-schedule';
+import { istNow } from '@/lib/ist-time';
 
 type Client = SupabaseClient<Database>;
 
@@ -10,7 +12,22 @@ export type MyDoctorProfile = { doctor: DoctorEditData; chambers: ChamberEditDat
 export async function getMyDoctorProfile(supabase: Client): Promise<MyDoctorProfile | null> {
   const { data, error } = await supabase.rpc('get_my_doctor_profile');
   if (error) throw new Error(`getMyDoctorProfile failed: ${error.message}`);
-  return (data as MyDoctorProfile | null) ?? null;
+  const mine = (data as MyDoctorProfile | null) ?? null;
+  if (!mine) return null;
+
+  // Regular hours come from the date-aware recurring sessions (IST today), never
+  // from the legacy chambers.schedule cache, so Doctor Mode agrees with the public profile.
+  const { data: sessions, error: sessionsError } = await supabase
+    .from('chamber_sessions')
+    .select('chamber_id, weekday, start_min, end_min, effective_from, effective_to')
+    .eq('doctor_id', mine.doctor.id)
+    .eq('is_active', true);
+  if (sessionsError) throw new Error(`getMyDoctorProfile sessions failed: ${sessionsError.message}`);
+  const todayKey = istNow().dateKey;
+  return {
+    ...mine,
+    chambers: mine.chambers.map((c) => ({ ...c, schedule: regularHoursOn(sessions ?? [], c.id, todayKey) as ChamberEditData['schedule'] })),
+  };
 }
 
 export async function getSpecialtyOptions(supabase: Client) {

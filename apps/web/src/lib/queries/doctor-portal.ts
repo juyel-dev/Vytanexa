@@ -136,7 +136,7 @@ export async function getMyScheduleData(supabase: Client, doctorId: string, from
   const [sessions, exceptions] = await Promise.all([
     supabase
       .from('chamber_sessions')
-      .select('id, chamber_id, weekday, start_min, end_min')
+      .select('id, chamber_id, weekday, start_min, end_min, effective_from, effective_to')
       .eq('doctor_id', doctorId)
       .eq('is_active', true),
     supabase.rpc('get_my_schedule_exceptions', { p_from: fromKey, p_to: toKey }),
@@ -150,7 +150,7 @@ export async function getMyScheduleData(supabase: Client, doctorId: string, from
 export async function getMyWeeklySessions(supabase: Client, doctorId: string) {
   const { data, error } = await supabase
     .from('chamber_sessions')
-    .select('id, chamber_id, weekday, start_min, end_min')
+    .select('id, chamber_id, weekday, start_min, end_min, effective_from, effective_to')
     .eq('doctor_id', doctorId)
     .eq('is_active', true);
   if (error) throw new Error('getMyWeeklySessions failed: ' + error.message);

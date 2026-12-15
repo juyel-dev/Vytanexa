@@ -43,6 +43,35 @@ The schedule follow-up adds the missing end-to-end date-specific flow:
 
 The public resolver runs as SECURITY INVOKER, relies on the existing doctor/chamber/session RLS visibility policies, returns no private exception notes, and is covered by pgTAP tests for hidden/unverified profiles and date overrides.
 
+## Regression fixes (issue #289)
+
+### Source of truth for regular hours and availability
+
+- **Canonical source:** `chamber_sessions` rows with their seasonal `effective_from` / `effective_to`, evaluated against the **IST calendar date at read time**. A recurring session is a *regular* session only while `effective_from <= IST today <= effective_to` (both bounds inclusive).
+- **Date-specific changes** (cancel, move, extra) stay in `chamber_session_exceptions` and are resolved on top of the regular sessions by the existing resolvers (`get_public_doctor_effective_schedule` for patients, `resolveDay` for Doctor Mode).
+- **`chambers.schedule` is a legacy write-time cache.** It is no longer read to display regular hours. It is still maintained, and `sync_chamber_schedule` now honours both validity bounds, but it can lag an IST date rollover by design (nothing refreshes it when the calendar date changes), so it must not be displayed.
+- **Public read:** `get_public_chamber_regular_sessions(doctor_id)` (SECURITY INVOKER, anon + authenticated) returns only sessions in effect today for verified, visible doctors and active, non-deleted chambers. The public profile page maps these into the Chambers tab. If the read fails the tab shows no regular hours instead of a possibly stale cached copy.
+- **Doctor Mode:** `getMyDoctorProfile` derives each chamber's regular hours from the doctor's own sessions with the same pure helper (`regularHoursOn`), so Doctor Mode and the public profile agree.
+- **Doctor cards / search and appointment-request context** already read the date-aware effective-schedule resolver and are unchanged.
+- Consequences: a future season does not appear before its start date; an expired season disappears at the IST date boundary with no later edit and no scheduled job; editing a season's dates changes regular hours immediately.
+
+### One-day schedule management
+
+- **Hidden chambers stay editable.** The one-day sheet receives every saved, non-deleted chamber (active first, hidden ones labelled). Editing an existing visit always keeps its original chamber by default; extra visits may target any saved chamber, hidden ones included.
+- **IST midnight.** Doctor Mode follows the live IST date until the doctor deliberately picks a day. Today / Tomorrow labels, Jump to Today, editability and the visible schedule recompute when midnight passes; a deliberately selected date is never overridden by the clock. Navigating onto Today re-enables following.
+- **One-day swipe.** Exactly one day is shown. A horizontal swipe/drag of at least 56 px (mostly horizontal) moves to the adjacent day with a short settle animation, never a free multi-day scroll. Previous/next arrows, the date picker and Left/Right arrow keys on the day group remain. The drag offset is skipped under `prefers-reduced-motion`; vertical scrolling is untouched (`touch-action: pan-y`) and the container clips horizontal overflow.
+- **Filters.** Rule kept: at a selected time show the session active at that time, otherwise only later sessions; earlier sessions and cancelled sessions never appear in a time-filtered result. The rules live in `lib/schedule-view.ts` with unit tests.
+
+### Tests added
+
+- `day-change-chambers.test.ts`, `schedule-view.test.ts` (filter combinations, IST rollover, selection) and regular-hours cases in `doctor-schedule.test.ts`.
+- pgTAP: `regular_hours_source_of_truth.test.sql` (before / within / after a window, date rollover without writes, hidden chamber/doctor, cache bounds).
+
+### Not yet verified
+
+- The pgTAP suite and database CI were not run where these changes were authored (no local Supabase stack).
+- Authenticated end-to-end QA on a Vercel preview with a test doctor account is still required (see the issue checklist).
+
 ## Remaining follow-up
 
 - Later: doctor-owned chamber photo upload and interactive map/location picking. These remain explicitly out of scope until storage and location contracts are ready.

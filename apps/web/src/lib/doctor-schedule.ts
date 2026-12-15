@@ -7,7 +7,7 @@
  *   add    → an extra session on that date
  * Everything is evaluated in IST (see ist-time.ts).
  */
-import { addDays, istNow, weekdayOf } from './ist-time.ts';
+import { addDays, formatMinutes, istNow, weekdayKey, weekdayOf } from './ist-time.ts';
 
 export type SessionRow = {
   id: string;
@@ -15,7 +15,36 @@ export type SessionRow = {
   weekday: number;
   start_min: number;
   end_min: number;
+  /** Seasonal validity (YYYY-MM-DD). Missing or the sentinel bounds mean unbounded. */
+  effective_from?: string | null;
+  effective_to?: string | null;
 };
+
+/** Sentinel bounds stored in the database for an open-ended validity range. */
+export const VALIDITY_UNBOUNDED_FROM = '1900-01-01';
+export const VALIDITY_UNBOUNDED_TO = '9999-12-31';
+
+/** Whether a recurring session applies on a date, honouring its seasonal validity. */
+export function sessionAppliesOn(s: Pick<SessionRow, 'effective_from' | 'effective_to'>, dateKey: string): boolean {
+  if (s.effective_from && dateKey < s.effective_from) return false;
+  if (s.effective_to && dateKey > s.effective_to) return false;
+  return true;
+}
+
+/** Stored bound → date-input value ('' renders as unbounded). */
+export function validityFromInput(v?: string | null): string {
+  return v && v > VALIDITY_UNBOUNDED_FROM ? v : '';
+}
+export function validityToInput(v?: string | null): string {
+  return v && v < VALIDITY_UNBOUNDED_TO ? v : '';
+}
+/** Date-input value → stored bound. */
+export function validityFromDate(v: string): string {
+  return v || VALIDITY_UNBOUNDED_FROM;
+}
+export function validityToDate(v: string): string {
+  return v || VALIDITY_UNBOUNDED_TO;
+}
 
 export type ExceptionRow = {
   id: string;
@@ -57,7 +86,7 @@ export function resolveDay(
 
   const items: DayItem[] = [];
   for (const s of sessions) {
-    if (s.weekday !== weekday) continue;
+    if (s.weekday !== weekday || !sessionAppliesOn(s, dateKey)) continue;
     const ex = bySession.get(s.id);
     if (ex?.kind === 'cancel') {
       items.push({
@@ -191,4 +220,24 @@ export function overlapsDay(
 /** Next N dates (inclusive of `from`) as YYYY-MM-DD. */
 export function dateRange(from: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => addDays(from, i));
+}
+
+/** Regular weekly hours of one chamber, in the shape the profile screens render. */
+export type RegularHoursSlot = { day: string; open: string; close: string };
+
+/**
+ * The canonical regular weekly hours of a chamber on `todayKey` (IST date):
+ * only recurring sessions whose validity range contains that date. A future
+ * season is not regular yet and an expired one is gone — decided by the date,
+ * never by a cache that only refreshes when a session is edited.
+ */
+export function regularHoursOn(
+  sessions: Pick<SessionRow, 'chamber_id' | 'weekday' | 'start_min' | 'end_min' | 'effective_from' | 'effective_to'>[],
+  chamberId: string,
+  todayKey: string,
+): RegularHoursSlot[] {
+  return sessions
+    .filter((s) => s.chamber_id === chamberId && sessionAppliesOn(s, todayKey))
+    .sort((a, b) => a.weekday - b.weekday || a.start_min - b.start_min)
+    .map((s) => ({ day: weekdayKey(s.weekday), open: formatMinutes(s.start_min), close: formatMinutes(s.end_min) }));
 }

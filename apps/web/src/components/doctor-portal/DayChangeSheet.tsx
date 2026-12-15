@@ -9,13 +9,14 @@ import { formatClock } from '@/lib/doctor-chamber-schedule';
 import { formatMinutes } from '@/lib/ist-time';
 import type { DayItem } from '@/lib/doctor-schedule';
 import { sessionRpcError, validateSessionForm } from '@/lib/session-manage';
+import { defaultDayChamberId, withExistingChamber, type DayChamberOption } from '@/lib/day-change-chambers';
 
 export type DaySheetState =
   | { kind: 'item'; item: DayItem; dateKey: string; dateLabel: string }
   | { kind: 'add'; dateKey: string; dateLabel: string };
 
 type Step = 'menu' | 'cancel' | 'change';
-type ChamberOption = { id: string; name: string };
+type ChamberOption = DayChamberOption;
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary';
 const INPUT = 'h-12 w-full rounded-xl border border-neutral-300 bg-white px-3 text-[15px] text-neutral-900 ' + FOCUS;
@@ -51,7 +52,8 @@ function Body({ state, chambers, onClose, onDone }: { state: DaySheetState; cham
   const t = useT('doctorPortal');
   const item = state.kind === 'item' ? state.item : null;
   const [step, setStep] = useState<Step>(state.kind === 'add' ? 'change' : 'menu');
-  const [chamberId, setChamberId] = useState(item && chambers.some((c) => c.id === item.chamberId) ? item.chamberId : chambers[0]?.id ?? '');
+  const chamberOptions = withExistingChamber(chambers, item?.chamberId ?? null);
+  const [chamberId, setChamberId] = useState(defaultDayChamberId(item?.chamberId ?? null, chamberOptions));
   const [start, setStart] = useState(item ? formatMinutes(item.startMin) : '10:00');
   const [end, setEnd] = useState(item ? formatMinutes(item.endMin) : '13:00');
   const [note, setNote] = useState(item?.note ?? '');
@@ -177,7 +179,7 @@ function Body({ state, chambers, onClose, onDone }: { state: DaySheetState; cham
           <label className="block">
             <span className="mb-1 block text-[12px] font-semibold text-neutral-700">{t('schedule.day.chamber')}</span>
             <select value={chamberId} onChange={(e) => setChamberId(e.target.value)} className={INPUT}>
-              {chambers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {chamberOptions.map((c) => <option key={c.id} value={c.id}>{c.name}{c.active ? '' : ' · ' + t('chambers.hiddenTag')}</option>)}
             </select>
           </label>
           <div className="grid grid-cols-2 gap-2">

@@ -1200,6 +1200,8 @@ export type Database = {
           weekday: number
           start_min: number
           end_min: number
+          effective_from: string
+          effective_to: string
           is_active: boolean
           created_at: string
           updated_at: string
@@ -3002,6 +3004,17 @@ export type Database = {
           related_chamber_name: string | null
           related_start_min: number | null
           related_end_min: number | null
+        }[]
+      }
+      get_public_chamber_regular_sessions: {
+        Args: { p_doctor_id: string }
+        Returns: {
+          chamber_id: string
+          weekday: number
+          start_min: number
+          end_min: number
+          effective_from: string
+          effective_to: string
         }[]
       }
       doctor_delete_schedule_exception: { Args: { p_id: string }; Returns: undefined }

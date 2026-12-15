@@ -5,20 +5,22 @@
 import { parseHHMM } from './ist-time.ts';
 import type { SessionRow } from './doctor-schedule.ts';
 
-export type SessionFormError = 'noDays' | 'timeRange';
+export type SessionFormError = 'noDays' | 'timeRange' | 'dateRange';
 
 /** Returns the first problem with the form, or null when it can be submitted. */
-export function validateSessionForm(days: number[], start: string, end: string): SessionFormError | null {
+export function validateSessionForm(days: number[], start: string, end: string, from = '', to = ''): SessionFormError | null {
   if (days.length === 0) return 'noDays';
   const s = parseHHMM(start);
   const e = parseHHMM(end);
   if (s == null || e == null || e <= s) return 'timeRange';
+  if (from && to && to < from) return 'dateRange';
   return null;
 }
 
 export type SessionErrorKind =
   | 'overlap'
   | 'timeRange'
+  | 'dateRange'
   | 'tooMany'
   | 'tooManyChanges'
   | 'invalidDate'
@@ -51,6 +53,8 @@ export function sessionRpcError(error: { message?: string | null; details?: stri
     }
     case 'invalid_time_range':
       return { kind: 'timeRange' };
+    case 'invalid_date_range':
+      return { kind: 'dateRange' };
     case 'invalid_weekdays':
       return { kind: 'invalidWeekdays' };
     case 'too_many_sessions':
