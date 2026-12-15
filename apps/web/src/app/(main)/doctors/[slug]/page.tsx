@@ -8,6 +8,7 @@ import { DoctorProfileClient } from '@/components/doctor-profile/DoctorProfileCl
 import { safeJsonLd } from '@/lib/json-ld';
 import { addDays, istNow } from '@/lib/ist-time';
 import { getPublicDoctorEffectiveSchedule } from '@/lib/queries/doctor-schedule-public';
+import { getPublicRegularSessions, withRegularHours } from '@/lib/queries/chamber-regular-hours';
 
 // ISR: revalidate hourly per S02 § 3.2 ("revalidate: 1 hour for
 // profiles"). Combined with `cookies()` usage inside createClient()
@@ -60,7 +61,7 @@ export default async function DoctorProfilePage({ params }: { params: { slug: st
 
   const supabase = createClient();
   const todayKey = istNow().dateKey;
-  const [reviewsResult, effectiveSchedule] = await Promise.all([
+  const [reviewsResult, effectiveSchedule, regularSessions] = await Promise.all([
     supabase
       .from('reviews')
       .select('id, reviewer_name, rating, review_text, admin_reply, created_at')
@@ -70,6 +71,7 @@ export default async function DoctorProfilePage({ params }: { params: { slug: st
       .order('created_at', { ascending: false })
       .limit(20),
     getPublicDoctorEffectiveSchedule(supabase, [doctor.id], todayKey, addDays(todayKey, 13)),
+    getPublicRegularSessions(supabase, doctor.id),
   ]);
   const reviews = reviewsResult.data ?? [];
 
@@ -97,7 +99,7 @@ export default async function DoctorProfilePage({ params }: { params: { slug: st
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <DoctorProfileClient doctor={doctor} reviews={reviews} pageUrl={pageUrl} effectiveSchedule={effectiveSchedule} />
+      <DoctorProfileClient doctor={{ ...doctor, chambers: withRegularHours(doctor.chambers, regularSessions, todayKey) }} reviews={reviews} pageUrl={pageUrl} effectiveSchedule={effectiveSchedule} />
     </>
   );
 }

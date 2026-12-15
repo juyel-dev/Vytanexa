@@ -608,6 +608,7 @@
     "prevDay": "Previous day",
     "nextDay": "Next day",
     "pagerLabel": "Daily schedule, use the previous or next day arrows to change the day",
+    "dayPagerGroup": "Day view. Swipe sideways or press the left and right arrow keys to change the day",
     "dayLabel": "{date}, {count} sessions",
     "sessionsOne": "1 session",
     "sessionsMany": "{count} sessions",

@@ -3006,6 +3006,17 @@ export type Database = {
           related_end_min: number | null
         }[]
       }
+      get_public_chamber_regular_sessions: {
+        Args: { p_doctor_id: string }
+        Returns: {
+          chamber_id: string
+          weekday: number
+          start_min: number
+          end_min: number
+          effective_from: string
+          effective_to: string
+        }[]
+      }
       doctor_delete_schedule_exception: { Args: { p_id: string }; Returns: undefined }
       doctor_set_photo_frame: { Args: { p_frame: string }; Returns: undefined }
       admin_decide_doctor_photo: {

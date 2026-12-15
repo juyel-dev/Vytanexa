@@ -7,7 +7,7 @@
  *   add    → an extra session on that date
  * Everything is evaluated in IST (see ist-time.ts).
  */
-import { addDays, istNow, weekdayOf } from './ist-time.ts';
+import { addDays, formatMinutes, istNow, weekdayKey, weekdayOf } from './ist-time.ts';
 
 export type SessionRow = {
   id: string;
@@ -220,4 +220,24 @@ export function overlapsDay(
 /** Next N dates (inclusive of `from`) as YYYY-MM-DD. */
 export function dateRange(from: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => addDays(from, i));
+}
+
+/** Regular weekly hours of one chamber, in the shape the profile screens render. */
+export type RegularHoursSlot = { day: string; open: string; close: string };
+
+/**
+ * The canonical regular weekly hours of a chamber on `todayKey` (IST date):
+ * only recurring sessions whose validity range contains that date. A future
+ * season is not regular yet and an expired one is gone — decided by the date,
+ * never by a cache that only refreshes when a session is edited.
+ */
+export function regularHoursOn(
+  sessions: Pick<SessionRow, 'chamber_id' | 'weekday' | 'start_min' | 'end_min' | 'effective_from' | 'effective_to'>[],
+  chamberId: string,
+  todayKey: string,
+): RegularHoursSlot[] {
+  return sessions
+    .filter((s) => s.chamber_id === chamberId && sessionAppliesOn(s, todayKey))
+    .sort((a, b) => a.weekday - b.weekday || a.start_min - b.start_min)
+    .map((s) => ({ day: weekdayKey(s.weekday), open: formatMinutes(s.start_min), close: formatMinutes(s.end_min) }));
 }

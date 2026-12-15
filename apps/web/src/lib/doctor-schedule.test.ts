@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   VALIDITY_UNBOUNDED_FROM,
   overlapsDay,
+  regularHoursOn,
   resolveDay,
   sessionAppliesOn,
   statusOf,
@@ -133,4 +134,43 @@ test('validity helpers map sentinel bounds to empty inputs', () => {
   assert.equal(validityToDate('2027-03-31'), '2027-03-31');
   assert.equal(sessionAppliesOn({ effective_from: '2027-01-01', effective_to: '2027-01-31' }, '2027-01-31'), true);
   assert.equal(sessionAppliesOn({ effective_from: '2027-01-01', effective_to: '2027-01-31' }, '2027-02-01'), false);
+});
+
+// ---- Regular weekly hours: one date-aware source of truth (#289) ----
+
+const seasons = [
+  { chamber_id: 'A', weekday: 1, start_min: 600, end_min: 780, effective_from: '2026-10-05', effective_to: '2026-12-13' }, // expired
+  { chamber_id: 'A', weekday: 1, start_min: 600, end_min: 780, effective_from: '2026-12-14', effective_to: '2027-02-28' }, // current
+  { chamber_id: 'A', weekday: 3, start_min: 1020, end_min: 1200, effective_from: '2027-03-01', effective_to: '2027-05-31' }, // future
+  { chamber_id: 'B', weekday: 2, start_min: 540, end_min: 600, effective_from: '1900-01-01', effective_to: '9999-12-31' }, // ongoing, other chamber
+];
+
+test('regular hours before any validity window are empty, and a future season is excluded', () => {
+  assert.deepEqual(regularHoursOn(seasons, 'A', '2026-10-04'), []);
+  // During the expired season's last day only that season applies; the later seasons are not shown early.
+  assert.deepEqual(regularHoursOn(seasons, 'A', '2026-12-13'), [{ day: 'mon', open: '10:00', close: '13:00' }]);
+  assert.ok(!regularHoursOn(seasons, 'A', '2026-12-13').some((s) => s.day === 'wed'));
+});
+
+test('regular hours within the window include only the current season', () => {
+  assert.deepEqual(regularHoursOn(seasons, 'A', '2026-12-14'), [{ day: 'mon', open: '10:00', close: '13:00' }]);
+  assert.deepEqual(regularHoursOn(seasons, 'A', '2027-02-28'), [{ day: 'mon', open: '10:00', close: '13:00' }]);
+});
+
+test('regular hours roll over by date alone: expired at the day after, future starts on its first day', () => {
+  assert.deepEqual(regularHoursOn(seasons, 'A', '2027-02-28').length, 1);
+  assert.deepEqual(regularHoursOn(seasons, 'A', '2027-03-01'), [{ day: 'wed', open: '17:00', close: '20:00' }]);
+  assert.deepEqual(regularHoursOn(seasons, 'A', '2027-06-01'), []);
+});
+
+test('regular hours are per chamber and ongoing routines always apply', () => {
+  assert.deepEqual(regularHoursOn(seasons, 'B', '2030-01-01'), [{ day: 'tue', open: '09:00', close: '10:00' }]);
+});
+
+test('editing a season changes regular hours by its new dates', () => {
+  const edited = seasons.map((s) => (s.effective_from === '2027-03-01' ? { ...s, effective_from: '2026-12-20' } : s));
+  assert.deepEqual(
+    regularHoursOn(edited, 'A', '2026-12-20').map((s) => s.day),
+    ['mon', 'wed'],
+  );
 });
