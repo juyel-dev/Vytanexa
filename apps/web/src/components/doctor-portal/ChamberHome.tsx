@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Building2 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { OverviewHeader } from '@/components/doctor-portal/overview-ui';
+import { SlidingTabs } from '@/components/doctor-portal/SlidingTabs';
 import { ChambersEditor } from '@/components/doctor-portal/ChambersEditor';
 import { DoctorDayTimeline } from '@/components/doctor-portal/DoctorDayTimeline';
 import type { ChamberEditData } from '@/lib/doctor-edit';
@@ -52,53 +53,42 @@ export function ChamberHome({ initialTab, chambers, areas, schedule }: Props) {
     window.history.replaceState(null, '', `/doctor/chambers?tab=${next}`);
   };
 
-  const tabButton = (value: ChamberTab, label: string) => {
-    const active = tab === value;
-    return (
-      <button
-        type="button"
-        role="tab"
-        aria-selected={active}
-        onClick={() => switchTab(value)}
-        className={
-          'min-h-11 rounded-full text-[14px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action focus-visible:ring-offset-1 ' +
-          (active ? 'bg-dp-action text-white shadow-sm' : 'text-dp-body hover:text-dp-ink')
-        }
-      >
-        {label}
-      </button>
-    );
-  };
-
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-col px-4 pb-10 pt-1 sm:px-5">
       <OverviewHeader />
 
-      {/* Green section */}
-      <section className="relative overflow-hidden rounded-[24px] bg-life-700 p-5 text-white">
-        <span aria-hidden className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10" />
-        <span aria-hidden className="absolute -bottom-16 right-16 h-28 w-28 rounded-full bg-white/[0.07]" />
-        <div className="relative flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/85">{t('chamberHome.eyebrow')}</p>
-            <h1 className="mt-1.5 text-[26px] font-bold leading-tight tracking-[-0.02em]">{t('chamberHome.title')}</h1>
-            <p className="mt-1 max-w-[300px] text-[13px] leading-5 text-white/90">
-              {tab === 'schedule' ? t('schedule.intro') : t('chambers.intro')}
-            </p>
-          </div>
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
-            <Building2 className="h-6 w-6" strokeWidth={1.8} aria-hidden />
+      {/* Practice header: one compact green band */}
+      <section className="relative overflow-hidden rounded-dp-xl bg-gradient-to-br from-life-700 via-life-700 to-life-600 px-5 py-4 text-white shadow-dp-float animate-dp-rise">
+        <span aria-hidden className="absolute -right-10 -top-14 h-36 w-36 rounded-full bg-white/10" />
+        <span aria-hidden className="absolute -bottom-14 right-14 h-24 w-24 rounded-full bg-white/[0.07]" />
+        <div className="relative flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-dp-md bg-white/15 ring-1 ring-white/20">
+            <Building2 className="h-[22px] w-[22px]" strokeWidth={1.8} aria-hidden />
           </span>
+          <div className="min-w-0">
+            <p className="text-[12px] font-semibold leading-4 text-white/80">{t('chamberHome.eyebrow')}</p>
+            <h1 className="text-[22px] font-bold leading-7 tracking-[-0.02em]">{t('chamberHome.title')}</h1>
+          </div>
         </div>
+        <p className="relative mt-2.5 text-[13px] leading-5 text-white/90">
+          {tab === 'schedule' ? t('schedule.intro') : t('chambers.intro')}
+        </p>
       </section>
 
-      {/* Sub-tabs: Schedule (default) | Chamber */}
-      <div className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-dp-tint p-1" role="tablist" aria-label={t('chamberHome.title')}>
-        {tabButton('schedule', t('chamberHome.tabSchedule'))}
-        {tabButton('chamber', t('chamberHome.tabChamber'))}
+      {/* Sub-tabs: Schedule (default) | Chamber. One indicator slides between them. */}
+      <div className="mt-4 animate-dp-rise [animation-delay:60ms]">
+        <SlidingTabs
+          ariaLabel={t('chamberHome.title')}
+          value={tab}
+          onChange={switchTab}
+          tabs={[
+            { value: 'schedule', label: t('chamberHome.tabSchedule') },
+            { value: 'chamber', label: t('chamberHome.tabChamber') },
+          ]}
+        />
       </div>
 
-      <div className="mt-4 min-w-0">
+      <div key={tab} className="mt-4 min-w-0 animate-dp-fade">
         {tab === 'schedule' ? (
           <DoctorDayTimeline
             todayKey={schedule.todayKey}
