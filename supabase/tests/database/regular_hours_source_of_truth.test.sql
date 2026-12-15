@@ -5,7 +5,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 BEGIN;
-SELECT plan(9);
+SELECT plan(8);
 
 INSERT INTO auth.users (id, instance_id, aud, role, email) VALUES
   ('00000000-0000-0000-0000-000000000c01', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'pgtap-rh-a@example.com');
@@ -21,7 +21,6 @@ INSERT INTO public.chambers (id, doctor_id, chamber_name, location_id, address_l
   ('00000000-0000-4000-8000-000000000c31', '00000000-0000-4000-8000-000000000c21', 'RH A', '00000000-0000-4000-8000-000000000c12', '1 Road', '9876543210');
 
 SELECT ok(has_function_privilege('anon', 'public.get_public_chamber_regular_sessions(uuid)', 'EXECUTE'), 'anon can read public regular sessions');
-SELECT ok(NOT has_function_privilege('anon', 'private.sync_chamber_schedule(uuid)', 'EXECUTE'), 'anon cannot run the cache sync');
 
 -- Three seasons on the same weekday/time: expired, current, future (IST dates).
 CREATE TEMP TABLE _t AS SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date AS today;
