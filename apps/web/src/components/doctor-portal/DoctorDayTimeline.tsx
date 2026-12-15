@@ -2,13 +2,22 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, MapPin, Plus, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import { DayChangeSheet, type DaySheetState } from '@/components/doctor-portal/DayChangeSheet';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
+import { dayEditChamberOptions } from '@/lib/day-change-chambers';
 import { addDays, formatMinutes, istNow, parseHHMM } from '@/lib/ist-time';
+import {
+  NO_FILTERS,
+  filterDayItems,
+  hasActiveFilters,
+  resolveSelectedKey,
+  selectionFor,
+  type StatusFilter,
+} from '@/lib/schedule-view';
 import {
   resolveDay,
   statusOf,
@@ -20,8 +29,6 @@ import {
 } from '@/lib/doctor-schedule';
 
 type ChamberInfo = { name: string; address: string; active: boolean };
-
-type StatusFilter = 'all' | 'live' | 'upcoming' | 'completed' | 'cancelled' | 'changed';
 
 type Props = {
   todayKey: string;
@@ -54,9 +61,9 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
   const locale = useResolvedLocale();
   const dateLocale = locale === 'bn' ? 'bn-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN';
 
-  const todayIndex = Math.max(0, Math.min(dayCount - 1, daysBetween(startKey, todayKey)));
-  const [index, setIndex] = useState(todayIndex);
-  const clampedIndex = Math.max(0, Math.min(dayCount - 1, index));
+  // null = follow the live IST date (so Today / Tomorrow stay right across IST
+  // midnight); a string is a deliberate selection that the clock never overrides.
+  const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {
     setNow(new Date());
@@ -65,47 +72,39 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
   }, []);
 
   const liveToday = now ? istNow(now).dateKey : todayKey;
-  const currentKey = addDays(startKey, clampedIndex);
+  const currentKey = resolveSelectedKey(selected, liveToday, startKey, dayCount);
   const isToday = currentKey === liveToday;
+  const lastKey = addDays(startKey, dayCount - 1);
+  const goTo = (key: string) => setSelected(selectionFor(key, liveToday, startKey, dayCount));
+  const goBy = (delta: number) => goTo(addDays(currentKey, delta));
+  const showJumpToday = currentKey !== liveToday && liveToday >= startKey && liveToday <= lastKey;
 
   const items = useMemo(() => resolveDay(sessions, exceptions, currentKey), [sessions, exceptions, currentKey]);
   const warnings = useMemo(() => travelWarnings(items), [items]);
   const liveCount = items.filter((i) => !i.cancelled).length;
 
-  const dayEditChambers = useMemo(
-    () => Object.entries(chambers).filter(([, c]) => c.active).map(([id, c]) => ({ id, name: c.name })),
-    [chambers],
-  );
+  // Doctor-side editing sees every saved chamber, hidden ones included (#282).
+  const dayEditChambers = useMemo(() => dayEditChamberOptions(chambers), [chambers]);
 
   const chamberOptions = useMemo(
     () => Object.entries(chambers).map(([id, c]) => ({ id, name: c.name, active: c.active })),
     [chambers],
   );
   const selectedMinutes = timeFilter ? parseHHMM(timeFilter) : null;
-  const statusMatches = (item: DayItem) => {
-    if (statusFilter === 'all') return true;
-    if (statusFilter === 'changed') return item.source === 'added' || item.source === 'changed';
-    const kind = now ? statusOf(item, currentKey, now).kind : 'upcoming';
-    return statusFilter === 'live' ? kind === 'active' : kind === statusFilter;
-  };
-  const filteredItems = items.filter(
-    (i) => (chamberFilter === 'all' || i.chamberId === chamberFilter) && statusMatches(i),
-  );
-  const activeAtTime =
-    selectedMinutes === null
-      ? null
-      : filteredItems.find((i) => !i.cancelled && i.startMin <= selectedMinutes && selectedMinutes < i.endMin) ?? null;
-  const visibleItems =
-    selectedMinutes === null
-      ? filteredItems
-      : activeAtTime
-        ? [activeAtTime]
-        : filteredItems.filter((i) => !i.cancelled && i.startMin > selectedMinutes);
-  const hasFilters = chamberFilter !== 'all' || timeFilter !== '' || statusFilter !== 'all';
+  const filters = { chamberId: chamberFilter, timeMin: selectedMinutes, status: statusFilter };
+  const { activeAtTime, visibleItems } = (() => {
+    const r = filterDayItems(
+      items,
+      filters,
+      (item) => (now ? statusOf(item, currentKey, now).kind : 'upcoming'),
+    );
+    return { activeAtTime: r.activeAtTime, visibleItems: r.visible };
+  })();
+  const hasFilters = hasActiveFilters(filters) || timeFilter !== '';
   const clearFilters = () => {
-    setChamberFilter('all');
+    setChamberFilter(NO_FILTERS.chamberId);
     setTimeFilter('');
-    setStatusFilter('all');
+    setStatusFilter(NO_FILTERS.status);
   };
   const statusChips: [StatusFilter, string][] = [
     ['all', t('schedule.filterAll')],
@@ -147,14 +146,75 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
 
   const canChangeDay = currentKey >= liveToday;
 
+  // ---- One-day horizontal swipe with a deliberate snap (no free multi-day scroll) ----
+  const SWIPE_MIN_PX = 56;
+  const drag = useRef<{ id: number; x: number; y: number; locked: boolean } | null>(null);
+  const swiped = useRef(false);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const settle = () => { drag.current = null; setDragging(false); setDragX(0); };
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if ((e.target as HTMLElement).closest('input, select, textarea, label')) return;
+    swiped.current = false;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, locked: false };
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.locked) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag.current = null; return; } // vertical scroll
+      if (Math.abs(dx) < 10) return;
+      d.locked = true;
+      setDragging(true);
+    }
+    if (!reducedMotion()) setDragX(Math.max(-56, Math.min(56, dx * 0.4)));
+  };
+  const onPointerEnd = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    const wasLocked = d.locked;
+    settle();
+    if (!wasLocked || e.type === 'pointercancel') return;
+    if (Math.abs(dx) >= SWIPE_MIN_PX) {
+      swiped.current = true; // swallow the click that follows a swipe
+      const delta = dx < 0 ? 1 : -1;
+      const target = addDays(currentKey, delta);
+      if (target >= startKey && target <= lastKey) goTo(target);
+    }
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'ArrowLeft' && currentKey > startKey) { e.preventDefault(); goBy(-1); }
+    if (e.key === 'ArrowRight' && currentKey < lastKey) { e.preventDefault(); goBy(1); }
+  };
+
   return (
     <section aria-label={t('schedule.pagerLabel')}>
+      {/* One day at a time: swipe / drag sideways, arrows, date picker or Left/Right keys */}
+      <div
+        role="group"
+        aria-label={t('schedule.dayPagerGroup')}
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onClickCapture={(e) => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false; } }}
+        style={{ touchAction: 'pan-y', transform: dragX ? `translateX(${dragX}px)` : undefined }}
+        className={'overflow-x-clip rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action ' + (dragging ? '' : 'transition-transform duration-200 ease-out motion-reduce:transition-none')}
+      >
       {/* Day navigation: < today > */}
       <div className="mt-2 flex items-start gap-2">
         <button
           type="button"
-          onClick={() => setIndex(clampedIndex - 1)}
-          disabled={clampedIndex === 0}
+          onClick={() => goBy(-1)}
+          disabled={currentKey <= startKey}
           aria-label={t('schedule.prevDay')}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dp-line bg-white text-dp-primary transition hover:bg-dp-wash disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
         >
@@ -164,10 +224,10 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
           <p className="truncate text-[20px] font-bold leading-6 tracking-tight text-dp-ink">{relLabel}</p>
           <p className="mt-0.5 text-[13px] leading-5 text-dp-muted">{dateLine}</p>
           <div className="mt-1 flex items-center justify-center gap-2">
-            {clampedIndex !== todayIndex && (
+            {showJumpToday && (
               <button
                 type="button"
-                onClick={() => setIndex(todayIndex)}
+                onClick={() => setSelected(null)}
                 className="min-h-9 rounded-full px-2 text-[12px] font-bold text-dp-primary transition hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
               >
                 {t('schedule.jumpToday')}
@@ -181,10 +241,10 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
                 aria-label={t('schedule.chooseDate')}
                 value={currentKey}
                 min={startKey}
-                max={addDays(startKey, dayCount - 1)}
+                max={lastKey}
                 onChange={(e) => {
                   if (!e.target.value) return;
-                  setIndex(daysBetween(startKey, e.target.value));
+                  goTo(e.target.value);
                 }}
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
               />
@@ -196,8 +256,8 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
         </div>
         <button
           type="button"
-          onClick={() => setIndex(clampedIndex + 1)}
-          disabled={clampedIndex === dayCount - 1}
+          onClick={() => goBy(1)}
+          disabled={currentKey >= lastKey}
           aria-label={t('schedule.nextDay')}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dp-line bg-white text-dp-primary transition hover:bg-dp-wash disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
         >
@@ -346,6 +406,8 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
         </ol>
       )}
 
+      </div>
+
       {/* Add an extra session on this day */}
       {canChangeDay && (
         <button
@@ -379,10 +441,6 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
       />
     </section>
   );
-}
-
-function daysBetween(a: string, b: string): number {
-  return Math.round((new Date(`${b}T00:00:00Z`).getTime() - new Date(`${a}T00:00:00Z`).getTime()) / 86_400_000);
 }
 
 type TFn = ReturnType<typeof useT>;
