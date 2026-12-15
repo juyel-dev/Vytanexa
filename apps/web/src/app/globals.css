@@ -50,6 +50,16 @@ body {
   outline-offset: 2px;
 }
 
+/* Doctor Mode press feedback: every tappable card/button gives a small, fast squeeze.
+   Transform only, so it never shifts layout; reduced-motion below flattens the timing. */
+.dp-press {
+  transition: transform 140ms cubic-bezier(.2, .8, .2, 1), box-shadow 200ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.dp-press:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,5 +1,6 @@
 'use client';
 
+import { formatAddress } from '@/lib/address-format';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -147,7 +148,7 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
     const d = editing.draft;
     return (
       <div className="flex flex-col gap-4 pb-[calc(12rem+env(safe-area-inset-bottom))]">
-        <div className="rounded-[20px] border border-dp-line bg-white p-4">
+        <div className="rounded-dp-md border border-dp-line bg-white p-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-[20px] font-bold leading-tight tracking-[-0.02em] text-dp-ink">
               {editing.id ? t('chambers.editHeading') : t('chambers.formHeading')}
@@ -164,12 +165,12 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
         </div>
 
         <form onSubmit={save} className="flex flex-col gap-4">
-          <section className="rounded-[24px] border border-dp-line bg-white p-4 shadow-[0_4px_18px_rgba(31,80,150,0.05)]">
+          <section className="rounded-dp-lg border border-dp-line bg-white p-4 shadow-dp-rest">
             <div className="mb-4 flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-dp-tint text-dp-primary"><MapPin className="h-5 w-5" /></span>
               <div>
                 <h2 className="text-[16px] font-bold text-dp-ink">{t('chambers.groupWhere')}</h2>
-                <p className="mt-0.5 text-[12px] leading-4 text-[#6B7C96]">{t('chambers.locationIntro')}</p>
+                <p className="mt-0.5 text-[12px] leading-4 text-dp-muted">{t('chambers.locationIntro')}</p>
               </div>
             </div>
             <div className="flex flex-col gap-4">
@@ -179,7 +180,7 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
               <div className="relative">
                 <Field label={t('chambers.location') + ' *'} htmlFor="ch-location-search">
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7B8DA8]" />
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-dp-muted" />
                     <input
                       id="ch-location-search"
                       role="combobox"
@@ -195,7 +196,7 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
                   </div>
                 </Field>
                 {areaOpen && (
-                  <div id="ch-location-options" role="listbox" className="absolute z-[320] mt-1 max-h-56 w-full overflow-y-auto rounded-2xl border border-dp-line bg-white p-1.5 shadow-[0_14px_32px_rgba(18,41,75,0.16)]">
+                  <div id="ch-location-options" role="listbox" className="absolute z-[320] mt-1 max-h-56 w-full overflow-y-auto rounded-dp-md border border-dp-line bg-white p-1.5 shadow-dp-float">
                     {filteredAreas.length ? filteredAreas.map((a) => (
                       <button
                         key={a.id}
@@ -203,12 +204,12 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
                         role="option"
                         aria-selected={d.locationId === a.id}
                         onClick={() => { setField('locationId', a.id); setAreaQuery(a.label); setAreaOpen(false); }}
-                        className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-left text-[14px] text-[#243B5D] hover:bg-[#F0F5FF]"
+                        className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-left text-[14px] text-dp-ink hover:bg-dp-wash"
                       >
                         {a.label}
-                        {d.locationId === a.id && <Check className="h-4 w-4 text-[#1D5ED0]" />}
+                        {d.locationId === a.id && <Check className="h-4 w-4 text-dp-primary" />}
                       </button>
-                    )) : <p className="px-3 py-3 text-[13px] text-[#71819A]">{t('chambers.noLocationMatch')}</p>}
+                    )) : <p className="px-3 py-3 text-[13px] text-dp-muted">{t('chambers.noLocationMatch')}</p>}
                   </div>
                 )}
                 {!areaOpen && d.locationId && <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-emerald-700"><Check className="h-3 w-3" />{t('chambers.locationSelected')}</p>}
@@ -216,12 +217,12 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
               <Field label={t('chambers.address') + ' *'} htmlFor="ch-address">
                 <textarea id="ch-address" required rows={3} maxLength={300} value={d.address} onChange={(e) => setField('address', e.target.value)} placeholder={t('chambers.addressPlaceholder')} className={FIELD + ' h-auto min-h-[88px] rounded-xl border-dp-line py-3'} />
               </Field>
-              <div className="rounded-2xl border border-[#E3EAF5] bg-[#F8FAFE] p-3.5">
+              <div className="rounded-dp-md border border-dp-line bg-dp-wash p-3.5">
                 <div className="flex items-center gap-2">
-                  <MapPinned className="h-4 w-4 text-[#346CC0]" />
+                  <MapPinned className="h-4 w-4 text-dp-primary" />
                   <span className="flex-1 text-[13px] font-semibold text-dp-ink">{t('chambers.pinLocation')}</span>
                 </div>
-                <p className="mt-1.5 text-[12px] leading-5 text-[#72819A]">{t('chambers.pinLocationHelp')}</p>
+                <p className="mt-1.5 text-[12px] leading-5 text-dp-muted">{t('chambers.pinLocationHelp')}</p>
                 <Field label={t('chambers.mapLink')} hint={t('chambers.mapLinkHint')} htmlFor="ch-map">
                   <input id="ch-map" inputMode="url" value={d.mapLink} maxLength={500} onChange={(e) => setField('mapLink', e.target.value)} placeholder="https://" className={FIELD + ' mt-1 rounded-xl border-dp-line'} />
                 </Field>
@@ -229,12 +230,12 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-dp-line bg-white p-4 shadow-[0_4px_18px_rgba(31,80,150,0.05)]">
+          <section className="rounded-dp-lg border border-dp-line bg-white p-4 shadow-dp-rest">
             <div className="mb-4 flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-life-50 text-life-700"><Phone className="h-5 w-5" /></span>
               <div>
                 <h2 className="text-[16px] font-bold text-dp-ink">{t('chambers.groupContact')}</h2>
-                <p className="mt-0.5 text-[12px] leading-4 text-[#6B7C96]">{t('chambers.contactIntro')}</p>
+                <p className="mt-0.5 text-[12px] leading-4 text-dp-muted">{t('chambers.contactIntro')}</p>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-4">
@@ -246,23 +247,23 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
               </Field>
               <Field label={t('chambers.fee')} htmlFor="ch-fee">
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-[#61748F]">₹</span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-dp-muted">₹</span>
                   <input id="ch-fee" inputMode="decimal" value={d.fee} maxLength={9} onChange={(e) => setField('fee', e.target.value)} placeholder="500" className={FIELD + ' rounded-xl border-dp-line pl-9'} />
                 </div>
               </Field>
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-dp-line bg-white p-4 shadow-[0_4px_18px_rgba(31,80,150,0.05)]">
+          <section className="rounded-dp-lg border border-dp-line bg-white p-4 shadow-dp-rest">
             <div className="mb-3 flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent-50 text-amber-700"><Compass className="h-5 w-5" /></span>
               <div>
                 <h2 className="text-[16px] font-bold text-dp-ink">{t('chambers.profileSettings')}</h2>
-                <p className="mt-0.5 text-[12px] leading-4 text-[#6B7C96]">{t('chambers.profileSettingsIntro')}</p>
+                <p className="mt-0.5 text-[12px] leading-4 text-dp-muted">{t('chambers.profileSettingsIntro')}</p>
               </div>
             </div>
             {chambers.length > 1 && (
-              <div className="border-b border-[#EDF1F7] py-3">
+              <div className="border-b border-dp-line py-3">
                 <ToggleCard checked={d.isPrimary} disabled={d.isPrimary || !d.isActive} onChange={(v) => setField('isPrimary', v)} title={t('chambers.defaultTitle')} body={t('chambers.defaultBody')} />
               </div>
             )}
@@ -278,11 +279,11 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
               type="button"
               disabled={busy}
               onClick={() => { setEditing(null); setErrorKey(null); setAreaQuery(''); setAreaOpen(false); }}
-              className="h-12 shrink-0 rounded-xl border border-dp-line bg-white px-4 text-[14px] font-semibold text-[#405675] shadow-sm disabled:opacity-40"
+              className="h-12 shrink-0 rounded-xl border border-dp-line bg-white px-4 text-[14px] font-semibold text-dp-body shadow-sm disabled:opacity-40"
             >
               {t('chambers.cancel')}
             </button>
-            <button type="submit" disabled={busy} className="flex h-12 shrink-0 items-center gap-2 rounded-xl bg-dp-action px-5 text-[14px] font-bold text-white shadow-[0_5px_14px_rgba(21,94,239,0.24)] transition hover:bg-dp-action-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action focus-visible:ring-offset-2 disabled:opacity-40">
+            <button type="submit" disabled={busy} className="flex h-12 shrink-0 items-center gap-2 rounded-xl bg-dp-action px-5 text-[14px] font-bold text-white shadow-dp-raised transition hover:bg-dp-action-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action focus-visible:ring-offset-2 disabled:opacity-40">
               <Check className="h-4 w-4" />
               {busy ? t('chambers.saving') : t('chambers.save')}
             </button>
@@ -299,16 +300,16 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
       {errorKey && <Notice>{t(`editErrors.${errorKey}`)}</Notice>}
 
       {chambers.length === 0 && (
-        <section className="overflow-hidden rounded-[26px] border border-dp-line bg-white p-5 shadow-[0_8px_26px_rgba(31,80,150,0.06)]">
-          <div className="mx-auto flex h-[92px] w-[92px] items-center justify-center rounded-[30px] bg-dp-tint text-dp-primary">
+        <section className="overflow-hidden rounded-dp-lg border border-dp-line bg-white p-5 shadow-dp-rest">
+          <div className="mx-auto flex h-[92px] w-[92px] items-center justify-center rounded-dp-xl bg-dp-tint text-dp-primary">
             <Building2 className="h-11 w-11" strokeWidth={1.5} />
           </div>
           <h2 className="mt-5 text-center text-[19px] font-bold tracking-tight text-dp-ink">{t('chambers.emptyTitle')}</h2>
-          <p className="mx-auto mt-2 max-w-[300px] text-center text-[13px] leading-6 text-[#667A96]">{t('chambers.emptyBody')}</p>
-          <button type="button" onClick={() => beginEdit(null, emptyChamberDraft(true))} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-dp-action text-[14px] font-bold text-white shadow-[0_7px_16px_rgba(21,94,239,0.22)] transition hover:bg-dp-action-dark">
+          <p className="mx-auto mt-2 max-w-[300px] text-center text-[13px] leading-6 text-dp-muted">{t('chambers.emptyBody')}</p>
+          <button type="button" onClick={() => beginEdit(null, emptyChamberDraft(true))} className="dp-press mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-dp-md bg-dp-action text-[14px] font-bold text-white shadow-dp-raised transition-colors hover:bg-dp-action-dark">
             <Plus className="h-5 w-5" />{t('chambers.addFirst')}
           </button>
-          <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-[#8291A7]">
+          <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-dp-muted">
             <Check className="h-3.5 w-3.5 text-emerald-600" />{t('chambers.emptyFootnote')}
           </div>
         </section>
@@ -318,7 +319,7 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
         <div className="flex items-center justify-between px-1">
           <div>
             <h2 className="text-[17px] font-bold text-dp-ink">{t('chambers.yourLocations')}</h2>
-            <p className="mt-0.5 text-[12px] text-[#7788A1]">{t('chambers.locationsHint')}</p>
+            <p className="mt-0.5 text-[12px] text-dp-muted">{t('chambers.locationsHint')}</p>
           </div>
           <span className="rounded-full bg-dp-tint px-3 py-1.5 text-[11px] font-bold text-dp-action-dark">{chambers.length} / 10</span>
         </div>
@@ -326,22 +327,30 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
 
       {chambers.map((c, index) => {
         return (
-          <section key={c.id} className="relative rounded-[24px] border border-dp-line bg-white shadow-[0_5px_20px_rgba(31,80,150,0.055)]">
+          <section
+            key={c.id}
+            className="relative animate-dp-rise rounded-dp-lg border border-dp-line bg-white shadow-dp-rest motion-reduce:animate-none"
+            style={{ animationDelay: `${Math.min(index, 5) * 60}ms` }}
+          >
             <div className="relative flex items-start gap-3 p-4">
-              <div className={'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ' + TILE_TONES[index % TILE_TONES.length]}>
+              <div className={'flex h-14 w-14 shrink-0 items-center justify-center rounded-dp-md ' + TILE_TONES[index % TILE_TONES.length]}>
                 <Building2 className="h-7 w-7" strokeWidth={1.5} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <h2 className="min-w-0 text-[16px] font-bold leading-5 text-dp-ink [overflow-wrap:anywhere]">{c.chamber_name}</h2>
-                  {c.is_primary && <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF4D9] px-2 py-1 text-[10px] font-bold text-[#95610A]"><Star className="h-3 w-3" />{t('chambers.defaultBadge')}</span>}
+                <h2 className="min-w-0 text-[16px] font-bold leading-5 tracking-[-0.01em] text-dp-ink [overflow-wrap:anywhere]">{c.chamber_name}</h2>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {c.is_primary && (
+                    <span className="inline-flex h-6 items-center gap-1 rounded-full bg-amber-50 px-2.5 text-[12px] font-semibold leading-none text-amber-800">
+                      <Star className="h-3 w-3" aria-hidden />{t('chambers.defaultBadge')}
+                    </span>
+                  )}
+                  <span className={'inline-flex h-6 items-center rounded-full px-2.5 text-[12px] font-semibold leading-none ' + (c.is_active ? 'bg-life-50 text-life-700' : 'bg-slate-100 text-slate-600')}>
+                    {c.is_active ? t('chambers.publicBadge') : t('chambers.hiddenBadge')}
+                  </span>
                 </div>
-                <span className={'mt-1.5 inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold ' + (c.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600')}>
-                  {c.is_active ? t('chambers.publicBadge') : t('chambers.hiddenBadge')}
-                </span>
-                <p className="mt-2 flex items-start gap-1.5 text-[12px] leading-5 text-[#647894]">
-                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3B70BF]" />
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{c.address_line}{areaLabel(c.location_id) ? ', ' + areaLabel(c.location_id) : ''}</span>
+                <p className="mt-2 flex items-start gap-1.5 text-[13px] leading-5 text-dp-muted">
+                  <MapPin className="mt-[3px] h-3.5 w-3.5 shrink-0 text-dp-primary" aria-hidden />
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{formatAddress(c.address_line, areaLabel(c.location_id))}</span>
                 </p>
               </div>
               {confirmId !== c.id && (
@@ -353,14 +362,14 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
                     aria-haspopup="menu"
                     aria-expanded={menuId === c.id}
                     aria-label={t('chambers.moreActions')}
-                    className={'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-dp-muted transition hover:bg-dp-wash hover:text-dp-action-dark disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action' + (menuId === c.id ? ' bg-dp-tint text-dp-action-dark' : '')}
+                    className={'dp-press flex h-11 w-11 shrink-0 items-center justify-center rounded-dp-sm text-dp-muted transition hover:bg-dp-wash hover:text-dp-action-dark disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action' + (menuId === c.id ? ' bg-dp-tint text-dp-action-dark' : '')}
                   >
                     <MoreVertical className="h-5 w-5" aria-hidden />
                   </button>
                   {menuId === c.id && (
                     <>
                       <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => setMenuId(null)} className="fixed inset-0 z-20 cursor-default bg-transparent" />
-                      <div role="menu" aria-label={t('chambers.moreActions')} className="absolute right-3 top-14 z-30 w-56 overflow-hidden rounded-2xl border border-dp-line bg-white py-1.5 shadow-[0_16px_40px_rgba(10,50,35,0.18)]">
+                      <div role="menu" aria-label={t('chambers.moreActions')} className="absolute right-3 top-14 z-30 w-56 animate-dp-rise overflow-hidden rounded-dp-md border border-dp-line bg-white py-1.5 shadow-dp-float motion-reduce:animate-none">
                         <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuId(null); beginEdit(c.id, draftFromChamber(c)); }} className={MENU_ITEM}>
                           <Pencil className="h-4 w-4 text-dp-primary" aria-hidden />{t('chambers.editDetails')}
                         </button>
@@ -375,7 +384,7 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
                         )}
                         {!c.is_primary && c.is_active && (
                           <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuId(null); makeMain(c); }} className={MENU_ITEM}>
-                            <Star className="h-4 w-4 text-[#B45309]" aria-hidden />{t('chambers.makeMain')}
+                            <Star className="h-4 w-4 text-amber-700" aria-hidden />{t('chambers.makeMain')}
                           </button>
                         )}
                         <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuId(null); setConfirmId(c.id); }} className={MENU_ITEM + ' text-rose-700 hover:bg-rose-50'}>
@@ -387,14 +396,14 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
                 </>
               )}
             </div>
-            <div className="mx-4 grid grid-cols-2 gap-2 rounded-2xl bg-dp-wash p-3">
+            <div className="mx-4 mb-4 grid grid-cols-2 gap-2 rounded-dp-md bg-dp-wash p-3">
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-dp-muted"><Wallet className="h-3.5 w-3.5" />{t('chambers.feeLabel')}</div>
-                <p className="mt-1 text-[14px] font-bold text-dp-ink">{c.consultation_fee !== null ? rupees(c.consultation_fee) : t('chambers.feeNotSet')}</p>
+                <div className="flex items-center gap-1.5 text-[12px] font-semibold text-dp-muted"><Wallet className="h-3.5 w-3.5" aria-hidden />{t('chambers.feeLabel')}</div>
+                <p className="mt-1 text-[15px] font-bold tabular-nums text-dp-ink">{c.consultation_fee !== null ? rupees(c.consultation_fee) : t('chambers.feeNotSet')}</p>
               </div>
               <div className="min-w-0 border-l border-dp-line pl-3">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-dp-muted"><Phone className="h-3.5 w-3.5" />{t('chambers.phone')}</div>
-                <p className="mt-1 truncate text-[14px] font-bold text-dp-ink">{c.phone || '—'}</p>
+                <div className="flex items-center gap-1.5 text-[12px] font-semibold text-dp-muted"><Phone className="h-3.5 w-3.5" aria-hidden />{t('chambers.phone')}</div>
+                <p className="mt-1 truncate text-[15px] font-bold tabular-nums text-dp-ink">{c.phone || '—'}</p>
               </div>
             </div>
             {confirmId === c.id ? (
@@ -412,12 +421,12 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
       })}
 
       {chambers.length > 0 && (
-        <button type="button" disabled={busy || chambers.length >= 10} onClick={() => beginEdit(null, emptyChamberDraft(chambers.length === 0))} className="mt-1 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-dp-action px-4 text-[14px] font-bold text-white shadow-[0_7px_18px_rgba(21,94,239,0.2)] transition hover:bg-dp-action-dark disabled:opacity-40">
+        <button type="button" disabled={busy || chambers.length >= 10} onClick={() => beginEdit(null, emptyChamberDraft(chambers.length === 0))} className="dp-press mt-1 flex min-h-14 items-center justify-center gap-2 rounded-dp-md bg-dp-action px-4 text-[14px] font-bold text-white shadow-dp-raised transition-colors hover:bg-dp-action-dark disabled:opacity-40">
           <Plus className="h-5 w-5" />{t('chambers.add')}
         </button>
       )}
-      <div className="rounded-2xl border border-dp-line bg-dp-wash px-4 py-3">
-        <div className="flex items-center gap-2 text-[12px] font-bold text-[#31503F]"><Sparkles className="h-4 w-4 text-dp-primary" />{t('chambers.workflowTipTitle')}</div>
+      <div className="rounded-dp-md border border-dp-line bg-dp-wash px-4 py-3">
+        <div className="flex items-center gap-2 text-[12px] font-bold text-dp-ink"><Sparkles className="h-4 w-4 text-dp-primary" />{t('chambers.workflowTipTitle')}</div>
         <p className="mt-1 text-[12px] leading-5 text-dp-muted">{t('chambers.workflowTipBody')}</p>
       </div>
     </div>

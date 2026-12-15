@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { Building2, CalendarDays, Check, ChevronLeft, Clock3, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Building2, CalendarDays, Check, ChevronLeft, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
 import { Notice } from '@/components/auth/ui';
@@ -20,7 +20,7 @@ type ChamberInfo = { id: string; name: string; address: string; active: boolean 
 type Sheet = { chamberId: string; session: SessionRow | null; weekday: number } | null;
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary';
-const TIME_INPUT = 'h-12 w-full rounded-xl border border-neutral-300 bg-white px-3 text-[15px] text-neutral-900 ' + FOCUS;
+const TIME_INPUT = 'h-12 w-full rounded-dp-sm border border-dp-line bg-white px-3 text-[15px] text-dp-ink ' + FOCUS;
 
 /** Weekly session manager: add, edit and delete a chamber's sessions. Every change goes through the overlap-checked RPCs. */
 export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]; sessions: SessionRow[] }) {
@@ -162,26 +162,28 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
     <main className="mx-auto flex w-full max-w-[480px] flex-col gap-5 px-4 pb-10 pt-1 sm:px-5">
       <OverviewHeader />
 
-      <section className="overflow-hidden rounded-[28px] bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500 p-5 text-white shadow-[0_16px_34px_rgba(23,86,200,0.2)]">
-        <Link href="/doctor/chambers" className="inline-flex min-h-9 items-center gap-1 text-[12px] font-semibold text-brand-50 hover:text-white">
-          <ChevronLeft className="h-4 w-4" />{t('schedule.manageSessions.back')}
+      <section className="relative animate-dp-rise overflow-hidden rounded-dp-xl bg-gradient-to-br from-life-700 via-life-700 to-life-600 p-5 text-white shadow-dp-float motion-reduce:animate-none">
+        <span aria-hidden className="absolute -right-10 -top-14 h-36 w-36 rounded-full bg-white/10" />
+        <span aria-hidden className="absolute -bottom-14 right-14 h-24 w-24 rounded-full bg-white/[0.07]" />
+        <Link href="/doctor/chambers" className="dp-press relative inline-flex min-h-9 items-center gap-1 rounded-full pr-2 text-[13px] font-semibold text-white/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+          <ChevronLeft className="h-4 w-4" aria-hidden />{t('schedule.manageSessions.back')}
         </Link>
-        <div className="mt-3 flex items-start justify-between gap-3">
+        <div className="relative mt-2 flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-dp-md bg-white/15 ring-1 ring-white/20"><CalendarDays className="h-[22px] w-[22px]" strokeWidth={1.8} aria-hidden /></span>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-50">{t('schedule.manageSessions.eyebrow')}</p>
-            <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-[-0.035em] text-white">{t('schedule.manageSessions.title')}</h1>
-            <p className="mt-1.5 max-w-[310px] text-[13px] leading-5 text-blue-50/90">{t('schedule.manageSessions.intro')}</p>
+            <p className="text-[12px] font-semibold leading-4 text-white/80">{t('schedule.manageSessions.eyebrow')}</p>
+            <h1 className="text-[22px] font-bold leading-7 tracking-[-0.02em]">{t('schedule.manageSessions.title')}</h1>
           </div>
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20"><CalendarDays className="h-6 w-6" /></span>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-2">
-          <div className="rounded-2xl border border-white/15 bg-white/10 px-3.5 py-3">
-            <p className="text-[22px] font-bold tabular-nums">{visibleSessions.length}</p>
-            <p className="text-[11px] font-medium text-brand-50">{t('schedule.manageSessions.weeklySessions')}</p>
+        <p className="relative mt-2.5 text-[13px] leading-5 text-white/90">{t('schedule.manageSessions.intro')}</p>
+        <div className="relative mt-4 grid grid-cols-2 gap-2">
+          <div className="rounded-dp-md border border-white/15 bg-white/10 px-3.5 py-2.5">
+            <p className="text-[22px] font-bold leading-7 tabular-nums">{visibleSessions.length}</p>
+            <p className="text-[12px] font-medium text-white/80">{t('schedule.manageSessions.weeklySessions')}</p>
           </div>
-          <div className="rounded-2xl border border-white/15 bg-white/10 px-3.5 py-3">
-            <p className="text-[22px] font-bold tabular-nums">{Math.floor(totalMinutes / 60)}h {totalMinutes % 60 ? totalMinutes % 60 + 'm' : ''}</p>
-            <p className="text-[11px] font-medium text-brand-50">{t('schedule.manageSessions.plannedHours')}</p>
+          <div className="rounded-dp-md border border-white/15 bg-white/10 px-3.5 py-2.5">
+            <p className="text-[22px] font-bold leading-7 tabular-nums">{Math.floor(totalMinutes / 60)}h{totalMinutes % 60 ? ' ' + (totalMinutes % 60) + 'm' : ''}</p>
+            <p className="text-[12px] font-medium text-white/80">{t('schedule.manageSessions.plannedHours')}</p>
           </div>
         </div>
       </section>
@@ -189,38 +191,38 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
       {rowError && <Notice>{rowError}</Notice>}
 
       {chambers.length === 0 ? (
-        <section className="rounded-[26px] border border-dp-line bg-white p-6 text-center shadow-[0_8px_26px_rgba(31,80,150,0.06)]">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-[22px] bg-dp-tint text-dp-primary"><Building2 className="h-8 w-8" /></span>
+        <section className="rounded-dp-lg border border-dp-line bg-white p-6 text-center shadow-dp-rest">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-dp-lg bg-dp-tint text-dp-primary"><Building2 className="h-8 w-8" /></span>
           <h2 className="mt-4 text-[18px] font-bold text-dp-ink">{t('schedule.manageSessions.noChambers.title')}</h2>
-          <p className="mt-1.5 text-[13px] leading-5 text-[#6B7C96]">{t('schedule.manageSessions.noChambers.body')}</p>
-          <Link href="/doctor/chambers?tab=chamber" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-dp-action px-5 text-[13px] font-bold text-white">{t('schedule.manageSessions.noChambers.cta')}</Link>
+          <p className="mt-1.5 text-[13px] leading-5 text-dp-muted">{t('schedule.manageSessions.noChambers.body')}</p>
+          <Link href="/doctor/chambers?tab=chamber" className="dp-press mt-4 inline-flex min-h-11 items-center gap-2 rounded-dp-sm bg-dp-action px-5 text-[14px] font-bold text-white shadow-dp-raised">{t('schedule.manageSessions.noChambers.cta')}</Link>
         </section>
       ) : (
         <>
           <div className="flex items-start justify-between gap-3 px-1">
             <div>
               <h2 className="text-[17px] font-bold text-dp-ink">{t('schedule.manageSessions.weekAtGlance')}</h2>
-              <p className="mt-0.5 text-[12px] leading-5 text-[#7889A2]">{t('schedule.manageSessions.weekAtGlanceBody')}</p>
+              <p className="mt-0.5 text-[12px] leading-5 text-dp-muted">{t('schedule.manageSessions.weekAtGlanceBody')}</p>
             </div>
-            <button type="button" onClick={() => { openSheet(chambers[0]!.id, null, 1); setSelectedDays([]); }} className="mt-0.5 min-h-11 shrink-0 rounded-xl border border-dp-line bg-dp-wash px-3 text-[11px] font-bold text-dp-primary transition hover:bg-dp-wash">
+            <button type="button" onClick={() => { openSheet(chambers[0]!.id, null, 1); setSelectedDays([]); }} className="dp-press mt-0.5 min-h-11 shrink-0 rounded-dp-sm border border-dp-line bg-white px-3.5 text-[13px] font-bold text-dp-primary transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action">
               {t('schedule.manageSessions.bulkApply')}
             </button>
           </div>
 
           <div className="flex flex-col gap-3">
-            {dayGroups.map((group) => (
-              <section key={group.key} className="overflow-hidden rounded-[23px] border border-dp-line bg-white shadow-[0_5px_18px_rgba(31,80,150,0.045)]">
-                <div className="flex items-center justify-between gap-3 border-b border-[#EDF1F7] bg-gradient-to-r from-[#F8FAFF] to-white px-4 py-3">
+            {dayGroups.map((group, gi) => (
+              <section key={group.key} className="animate-dp-rise overflow-hidden rounded-dp-lg border border-dp-line bg-white shadow-dp-rest motion-reduce:animate-none" style={{ animationDelay: `${Math.min(gi, 6) * 40}ms` }}>
+                <div className="flex items-center justify-between gap-3 border-b border-dp-line bg-dp-wash px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <span className={'flex h-10 w-10 items-center justify-center rounded-[14px] text-[13px] font-bold ' + (group.rows.length ? 'bg-dp-tint text-dp-primary' : 'bg-[#F1F4F8] text-[#8997AA]')}>
+                    <span className={'flex h-10 w-10 items-center justify-center rounded-dp-sm text-[13px] font-bold ' + (group.rows.length ? 'bg-dp-tint text-dp-primary' : 'bg-white text-dp-muted ring-1 ring-dp-line')}>
                       {t(`chambers.dayShort.${group.key}`)}
                     </span>
                     <div>
                       <h3 className="text-[14px] font-bold text-dp-ink">{dayName(group.weekday)}</h3>
-                      <p className="text-[11px] text-[#8593A7]">{group.rows.length ? t('schedule.manageSessions.sessionsOnDay', { count: group.rows.length }) : t('schedule.manageSessions.dayEmpty')}</p>
+                      <p className="text-[12px] text-dp-muted">{group.rows.length ? t('schedule.manageSessions.sessionsOnDay', { count: group.rows.length }) : t('schedule.manageSessions.dayEmpty')}</p>
                     </div>
                   </div>
-                  <button type="button" onClick={() => openSheet(chambers[0]!.id, null, group.weekday)} className="flex min-h-11 items-center gap-1 rounded-xl bg-dp-action px-3 text-[11px] font-bold text-white shadow-sm hover:bg-dp-action-dark">
+                  <button type="button" onClick={() => openSheet(chambers[0]!.id, null, group.weekday)} className="dp-press flex min-h-11 items-center gap-1 rounded-dp-sm bg-dp-tint px-3 text-[13px] font-bold text-dp-action-dark transition-colors hover:bg-dp-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action">
                     <Plus className="h-4 w-4" />{t('schedule.manageSessions.add')}
                   </button>
                 </div>
@@ -230,22 +232,20 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
                     {group.rows.map((s) => {
                       const chamber = chamberById.get(s.chamber_id);
                       return (
-                        <article key={s.id} className="flex items-center gap-3 rounded-2xl border border-dp-line bg-dp-wash p-3">
-                          <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-dp-tint text-dp-primary">
-                            <Clock3 className="h-4 w-4" />
-                          </div>
+                        <article key={s.id} className="flex items-center gap-2.5 rounded-dp-md border border-dp-line bg-white py-3 pl-3.5 pr-3">
                           <div className="min-w-0 flex-1">
-                            <p className="text-[13px] font-bold tabular-nums text-dp-ink">{rangeText(s)}</p>
-                            {validityLabel(s) && <p className="mt-0.5 text-[11px] font-medium text-[#8296AD]">{validityLabel(s)}</p>}
-                            <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-[#72839B]">
-                              <MapPin className="h-3 w-3 shrink-0" />{chamber?.name ?? '—'}
-                              {chamber && !chamber.active && <span className="ml-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold text-slate-600">{t('chambers.hiddenTag')}</span>}
+                            <p className="whitespace-nowrap text-[15px] font-bold tabular-nums text-dp-ink">{rangeText(s)}</p>
+                            {validityLabel(s) && <p className="mt-0.5 text-[12px] font-medium text-dp-muted">{validityLabel(s)}</p>}
+                            <p className="mt-0.5 flex items-start gap-1 text-[13px] leading-5 text-dp-muted">
+                              <MapPin className="mt-[3px] h-3.5 w-3.5 shrink-0" aria-hidden />
+                              <span className="min-w-0 line-clamp-2 [overflow-wrap:anywhere]">{chamber?.name ?? '—'}</span>
+                              {chamber && !chamber.active && <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-slate-100 px-2 text-[11px] font-semibold leading-none text-slate-600">{t('chambers.hiddenTag')}</span>}
                             </p>
                           </div>
-                          <button type="button" onClick={() => openSheet(s.chamber_id, s)} aria-label={t('schedule.manageSessions.edit', { day: dayName(s.weekday), time: rangeText(s) })} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-dp-line bg-white text-dp-primary hover:bg-dp-wash">
+                          <button type="button" onClick={() => openSheet(s.chamber_id, s)} aria-label={t('schedule.manageSessions.edit', { day: dayName(s.weekday), time: rangeText(s) })} className="dp-press flex h-11 w-11 shrink-0 items-center justify-center rounded-dp-sm border border-dp-line bg-white text-dp-primary transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action">
                             <Pencil className="h-4 w-4" />
                           </button>
-                          <button type="button" onClick={() => { setRowError(null); setConfirmId(s.id); }} aria-label={t('schedule.manageSessions.remove', { day: dayName(s.weekday), time: rangeText(s) })} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#F0D9D9] bg-white text-rose-600 hover:bg-rose-50">
+                          <button type="button" onClick={() => { setRowError(null); setConfirmId(s.id); }} aria-label={t('schedule.manageSessions.remove', { day: dayName(s.weekday), time: rangeText(s) })} className="dp-press flex h-11 w-11 shrink-0 items-center justify-center rounded-dp-sm border border-rose-100 bg-white text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400">
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </article>
@@ -254,16 +254,16 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
                   </div>
                 ) : (
                   <div className="px-4 py-4 text-center">
-                    <p className="text-[12px] text-[#8796AA]">{t('schedule.manageSessions.noSessions')}</p>
+                    <p className="text-[13px] text-dp-muted">{t('schedule.manageSessions.noSessions')}</p>
                   </div>
                 )}
 
                 {confirmId && group.rows.some((s) => s.id === confirmId) && (
-                  <div className="mx-3 mb-3 rounded-2xl border border-rose-100 bg-rose-50 p-3">
+                  <div className="mx-3 mb-3 animate-dp-fade rounded-dp-md border border-rose-100 bg-rose-50 p-3">
                     <p className="text-[12px] font-semibold text-rose-900">{t('schedule.manageSessions.confirmDelete')}</p>
                     <div className="mt-2 flex gap-2">
-                      <button type="button" disabled={busy} onClick={() => setConfirmId(null)} className="min-h-10 flex-1 rounded-xl border border-rose-200 bg-white text-[12px] font-bold text-rose-800">{t('schedule.manageSessions.cancel')}</button>
-                      <button type="button" disabled={busy} onClick={() => remove(confirmId)} className="min-h-10 flex-1 rounded-xl bg-rose-600 text-[12px] font-bold text-white">{t('schedule.manageSessions.confirmYes')}</button>
+                      <button type="button" disabled={busy} onClick={() => setConfirmId(null)} className="min-h-10 flex-1 dp-press rounded-dp-sm border border-rose-200 bg-white text-[13px] font-bold text-rose-800">{t('schedule.manageSessions.cancel')}</button>
+                      <button type="button" disabled={busy} onClick={() => remove(confirmId)} className="min-h-10 flex-1 dp-press rounded-dp-sm bg-rose-600 text-[13px] font-bold text-white">{t('schedule.manageSessions.confirmYes')}</button>
                     </div>
                   </div>
                 )}
@@ -279,8 +279,8 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
         title={sheet?.session ? t('schedule.manageSessions.editTitle') : t('schedule.manageSessions.addTitle')}
       >
         <div className="flex flex-col gap-4 px-4 pb-5">
-          <div className="rounded-2xl bg-gradient-to-r from-dp-wash to-white p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-[#7890B2]">{t(sheet?.session ? 'schedule.manageSessions.selectedDay' : 'schedule.manageSessions.selectDays')}</p>
+          <div className="rounded-dp-md bg-dp-wash p-3">
+            <p className="text-[12px] font-semibold text-dp-muted">{t(sheet?.session ? 'schedule.manageSessions.selectedDay' : 'schedule.manageSessions.selectDays')}</p>
             <div className="mt-1 flex gap-1.5">
               {DAYS.map((d, i) => {
                 const day = i + 1;
@@ -296,7 +296,7 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
                         ? current.filter((value) => value !== day)
                         : [...current, day].sort((a, b) => a - b));
                     }}
-                    className={'min-h-11 flex-1 rounded-xl text-[11px] font-bold ' + (selected ? 'bg-dp-action text-white shadow-sm' : 'bg-white text-[#526985]')}
+                    className={'dp-press min-h-11 flex-1 rounded-dp-sm text-[12px] font-bold transition-colors duration-200 ' + (selected ? 'bg-dp-action text-white shadow-dp-rest' : 'bg-white text-dp-body ring-1 ring-dp-line')}
                   >
                     {t(`chambers.dayShort.${d}`)}
                   </button>
@@ -304,66 +304,66 @@ export function SessionManager({ chambers, sessions }: { chambers: ChamberInfo[]
               })}
             </div>
             {!sheet?.session && (
-              <div className="mt-2 rounded-xl bg-dp-wash px-3 py-2">
-                <p className="text-[10px] font-semibold text-[#527097]">{t('schedule.manageSessions.selectedDaysCount', { count: selectedDays.length })}</p>
-                <p className="mt-1 text-[10px] leading-4 text-[#71839C]">{t('schedule.manageSessions.bulkAtomicHint')}</p>
+              <div className="mt-2 rounded-dp-sm bg-white px-3 py-2">
+                <p className="text-[12px] font-semibold text-dp-body">{t('schedule.manageSessions.selectedDaysCount', { count: selectedDays.length })}</p>
+                <p className="mt-1 text-[12px] leading-4 text-dp-muted">{t('schedule.manageSessions.bulkAtomicHint')}</p>
               </div>
             )}
           </div>
 
-          <div className="rounded-2xl border border-dp-line bg-dp-wash p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-[#7890B2]">{t('schedule.manageSessions.validity')}</p>
+          <div className="rounded-dp-md border border-dp-line bg-dp-wash p-3">
+            <p className="text-[12px] font-semibold text-dp-muted">{t('schedule.manageSessions.validity')}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {([
                 ['ongoing', t('schedule.manageSessions.validityOngoing'), !validFrom && !validTo],
                 ['month', t('schedule.manageSessions.validityThisMonth'), validFrom === todayKey && validTo === monthEndKey()],
                 ['season', t('schedule.manageSessions.validitySeason'), validFrom === todayKey && validTo === seasonEndKey()],
               ] as const).map(([preset, label, active]) => (
-                <button key={preset} type="button" aria-pressed={active} onClick={() => applyValidityPreset(preset)} className={'min-h-9 rounded-xl px-3 text-[11px] font-bold ' + (active ? 'bg-dp-action text-white shadow-sm' : 'bg-white text-[#526985]')}>
+                <button key={preset} type="button" aria-pressed={active} onClick={() => applyValidityPreset(preset)} className={'dp-press min-h-9 rounded-dp-sm px-3 text-[12px] font-bold transition-colors duration-200 ' + (active ? 'bg-dp-action text-white shadow-dp-rest' : 'bg-white text-dp-body ring-1 ring-dp-line')}>
                   {label}
                 </button>
               ))}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <label className="block">
-                <span className="mb-1.5 block text-[12px] font-bold text-[#526985]">{t('schedule.manageSessions.validityFrom')}</span>
+                <span className="mb-1.5 block text-[12px] font-bold text-dp-body">{t('schedule.manageSessions.validityFrom')}</span>
                 <input type="date" value={validFrom} onChange={(e) => setValidFrom(e.target.value)} className={TIME_INPUT + ' border-dp-line'} />
               </label>
               <label className="block">
-                <span className="mb-1.5 block text-[12px] font-bold text-[#526985]">{t('schedule.manageSessions.validityTo')}</span>
+                <span className="mb-1.5 block text-[12px] font-bold text-dp-body">{t('schedule.manageSessions.validityTo')}</span>
                 <input type="date" value={validTo} min={validFrom || undefined} onChange={(e) => setValidTo(e.target.value)} className={TIME_INPUT + ' border-dp-line'} />
               </label>
             </div>
           </div>
 
           <label className="block">
-            <span className="mb-1.5 block text-[12px] font-bold text-[#526985]">{t('schedule.manageSessions.chooseChamber')}</span>
+            <span className="mb-1.5 block text-[12px] font-bold text-dp-body">{t('schedule.manageSessions.chooseChamber')}</span>
             <select value={sheet?.chamberId ?? ''} onChange={(e) => setSheet((s) => s ? { ...s, chamberId: e.target.value } : s)} className={TIME_INPUT + ' border-dp-line'}>
               {chambers.map((c) => <option key={c.id} value={c.id}>{c.name}{c.active ? '' : ' · ' + t('chambers.hiddenTag')}</option>)}
             </select>
           </label>
 
-          {activeChamber && <div className="flex items-center gap-2 rounded-xl bg-dp-wash px-3 py-2 text-[12px] text-[#627791]"><Building2 className="h-4 w-4 text-dp-primary" />{activeChamber.name}<span className="ml-auto text-[10px]">{activeChamber.active ? t('chambers.publicBadge') : t('chambers.hiddenTag')}</span></div>}
-          {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2.5 text-[13px] leading-5 text-rose-800">{error}</p>}
+          {activeChamber && <div className="flex items-center gap-2 rounded-dp-sm bg-dp-wash px-3 py-2 text-[13px] text-dp-body"><Building2 className="h-4 w-4 text-dp-primary" />{activeChamber.name}<span className="ml-auto text-[12px]">{activeChamber.active ? t('chambers.publicBadge') : t('chambers.hiddenTag')}</span></div>}
+          {error && <p role="alert" className="rounded-dp-sm bg-rose-50 px-3 py-2.5 text-[13px] leading-5 text-rose-800">{error}</p>}
 
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="mb-1.5 block text-[12px] font-bold text-[#526985]">{t('schedule.manageSessions.start')}</span>
+              <span className="mb-1.5 block text-[12px] font-bold text-dp-body">{t('schedule.manageSessions.start')}</span>
               <input type="time" value={start} onChange={(e) => setStart(e.target.value)} className={TIME_INPUT + ' border-dp-line'} />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-[12px] font-bold text-[#526985]">{t('schedule.manageSessions.end')}</span>
+              <span className="mb-1.5 block text-[12px] font-bold text-dp-body">{t('schedule.manageSessions.end')}</span>
               <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} className={TIME_INPUT + ' border-dp-line'} />
             </label>
           </div>
 
-          <div className="rounded-xl border border-dp-line bg-dp-wash px-3 py-2.5 text-[11px] leading-5 text-[#71839C]">
-            <Check className="mr-1 inline h-3.5 w-3.5 text-emerald-600" />{t('schedule.manageSessions.overlapHint')}
+          <div className="rounded-dp-sm border border-dp-line bg-dp-wash px-3 py-2.5 text-[12px] leading-5 text-dp-muted">
+            <Check className="mr-1 inline h-3.5 w-3.5 text-life-600" />{t('schedule.manageSessions.overlapHint')}
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" onClick={closeSheet} disabled={busy} className="min-h-12 rounded-2xl border border-dp-line bg-white text-[14px] font-bold text-[#526985] disabled:opacity-50">{t('schedule.manageSessions.cancel')}</button>
-            <button type="button" onClick={save} disabled={busy || (!sheet?.session && selectedDays.length === 0)} className="min-h-12 rounded-2xl bg-dp-action text-[14px] font-bold text-white shadow-[0_5px_14px_rgba(21,94,239,0.2)] disabled:opacity-60">{busy ? t('schedule.manageSessions.saving') : sheet?.session ? t('schedule.manageSessions.save') : t('schedule.manageSessions.saveDays', { count: selectedDays.length })}</button>
+            <button type="button" onClick={closeSheet} disabled={busy} className="dp-press min-h-12 rounded-dp-md border border-dp-line bg-white text-[14px] font-bold text-dp-body disabled:opacity-50">{t('schedule.manageSessions.cancel')}</button>
+            <button type="button" onClick={save} disabled={busy || (!sheet?.session && selectedDays.length === 0)} className="dp-press min-h-12 rounded-dp-md bg-dp-action text-[14px] font-bold text-white shadow-dp-raised disabled:opacity-60">{busy ? t('schedule.manageSessions.saving') : sheet?.session ? t('schedule.manageSessions.save') : t('schedule.manageSessions.saveDays', { count: selectedDays.length })}</button>
           </div>
         </div>
       </BottomSheet>

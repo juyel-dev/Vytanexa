@@ -8,6 +8,7 @@ import { useT } from '@vytanexa/i18n/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import { DayChangeSheet, type DaySheetState } from '@/components/doctor-portal/DayChangeSheet';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
+import { formatAddress } from '@/lib/address-format';
 import { dayEditChamberOptions } from '@/lib/day-change-chambers';
 import { addDays, formatMinutes, istNow, parseHHMM } from '@/lib/ist-time';
 import {
@@ -41,7 +42,7 @@ type Props = {
 };
 
 const TICK_MS = 30_000;
-const FILTER_LABEL = 'mb-1 block text-[10px] font-semibold text-dp-muted';
+const FILTER_LABEL = 'mb-1 block text-[12px] font-semibold text-dp-muted';
 
 /**
  * One day of sessions, chamber-first timeline: chamber name + time per row,
@@ -58,6 +59,9 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
   const [chamberFilter, setChamberFilter] = useState('all');
   const [timeFilter, setTimeFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  // Which way the last day change moved, so the new day slides in from that side.
+  const [dir, setDir] = useState<'next' | 'prev' | null>(null);
   const locale = useResolvedLocale();
   const dateLocale = locale === 'bn' ? 'bn-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN';
 
@@ -75,7 +79,10 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
   const currentKey = resolveSelectedKey(selected, liveToday, startKey, dayCount);
   const isToday = currentKey === liveToday;
   const lastKey = addDays(startKey, dayCount - 1);
-  const goTo = (key: string) => setSelected(selectionFor(key, liveToday, startKey, dayCount));
+  const goTo = (key: string) => {
+    if (key !== currentKey) setDir(key > currentKey ? 'next' : 'prev');
+    setSelected(selectionFor(key, liveToday, startKey, dayCount));
+  };
   const goBy = (delta: number) => goTo(addDays(currentKey, delta));
   const showJumpToday = currentKey !== liveToday && liveToday >= startKey && liveToday <= lastKey;
 
@@ -101,6 +108,7 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
     return { activeAtTime: r.activeAtTime, visibleItems: r.visible };
   })();
   const hasFilters = hasActiveFilters(filters) || timeFilter !== '';
+  const extraFilterCount = (chamberFilter !== NO_FILTERS.chamberId ? 1 : 0) + (timeFilter ? 1 : 0);
   const clearFilters = () => {
     setChamberFilter(NO_FILTERS.chamberId);
     setTimeFilter('');
@@ -207,33 +215,35 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
         onPointerCancel={onPointerEnd}
         onClickCapture={(e) => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false; } }}
         style={{ touchAction: 'pan-y', transform: dragX ? `translateX(${dragX}px)` : undefined }}
-        className={'overflow-x-clip rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action ' + (dragging ? '' : 'transition-transform duration-200 ease-out motion-reduce:transition-none')}
+        className={'overflow-x-clip rounded-dp-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action ' + (dragging ? '' : 'transition-transform duration-200 ease-out motion-reduce:transition-none')}
       >
       {/* Day navigation: < today > */}
-      <div className="mt-2 flex items-start gap-2">
+      <div className="mt-1 flex items-start gap-2">
         <button
           type="button"
           onClick={() => goBy(-1)}
           disabled={currentKey <= startKey}
           aria-label={t('schedule.prevDay')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dp-line bg-white text-dp-primary transition hover:bg-dp-wash disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+          className="dp-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dp-line bg-white text-dp-primary shadow-dp-rest transition hover:bg-dp-wash disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden />
         </button>
-        <div className="min-w-0 flex-1 pt-0.5 text-center" aria-live="polite">
-          <p className="truncate text-[20px] font-bold leading-6 tracking-tight text-dp-ink">{relLabel}</p>
-          <p className="mt-0.5 text-[13px] leading-5 text-dp-muted">{dateLine}</p>
-          <div className="mt-1 flex items-center justify-center gap-2">
+        <div className="min-w-0 flex-1 text-center" aria-live="polite">
+          <div key={currentKey} className="animate-dp-fade">
+            <p className="truncate text-[22px] font-bold leading-7 tracking-[-0.02em] text-dp-ink">{relLabel}</p>
+            <p className="text-[13px] leading-5 text-dp-muted">{dateLine}</p>
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
             {showJumpToday && (
               <button
                 type="button"
-                onClick={() => setSelected(null)}
-                className="min-h-9 rounded-full px-2 text-[12px] font-bold text-dp-primary transition hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+                onClick={() => { setDir(liveToday > currentKey ? 'next' : 'prev'); setSelected(null); }}
+                className="dp-press min-h-9 rounded-full bg-dp-action px-3 text-[12px] font-bold text-white shadow-dp-rest transition hover:bg-dp-action-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action focus-visible:ring-offset-1"
               >
                 {t('schedule.jumpToday')}
               </button>
             )}
-            <label className="relative flex min-h-9 cursor-pointer items-center gap-1 rounded-full px-2 text-[12px] font-bold text-dp-primary transition hover:bg-dp-wash focus-within:ring-2 focus-within:ring-dp-action">
+            <label className="dp-press relative flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-dp-line bg-white px-3 text-[12px] font-bold text-dp-primary transition hover:bg-dp-wash focus-within:ring-2 focus-within:ring-dp-action">
               <CalendarDays className="h-4 w-4" aria-hidden />
               <span>{t('schedule.chooseDate')}</span>
               <input
@@ -249,93 +259,118 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
               />
             </label>
+            <span className="inline-flex min-h-9 items-center rounded-full bg-dp-tint px-3 text-[12px] font-semibold text-dp-ink">
+              {liveCount === 0 ? t('schedule.sessionsNone') : liveCount === 1 ? t('schedule.sessionsOne') : t('schedule.sessionsMany', { count: liveCount })}
+            </span>
           </div>
-          <p className="text-[12px] text-dp-muted">
-            {liveCount === 0 ? t('schedule.sessionsNone') : liveCount === 1 ? t('schedule.sessionsOne') : t('schedule.sessionsMany', { count: liveCount })}
-          </p>
         </div>
         <button
           type="button"
           onClick={() => goBy(1)}
           disabled={currentKey >= lastKey}
           aria-label={t('schedule.nextDay')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dp-line bg-white text-dp-primary transition hover:bg-dp-wash disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+          className="dp-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dp-line bg-white text-dp-primary shadow-dp-rest transition hover:bg-dp-wash disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
         >
           <ChevronRight className="h-5 w-5" aria-hidden />
         </button>
       </div>
 
-      {/* Filters: chamber, time-of-day availability, status / type */}
-      <section className="mt-4 rounded-[20px] border border-dp-line bg-white p-3.5 shadow-[0_2px_10px_rgba(10,80,55,0.05)]">
-        <div className="mb-2 flex items-center gap-2 text-[12px] font-bold text-dp-ink">
-          <SlidersHorizontal className="h-4 w-4 text-dp-primary" aria-hidden />
-          {t('schedule.findAvailability')}
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="ml-auto rounded-full px-2 py-1 text-[11px] font-semibold text-dp-primary transition hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
-            >
-              {t('schedule.clearFilters')}
-            </button>
-          )}
+      {/* Filters: status chips scroll sideways; chamber + time live behind one toggle */}
+      <div className="mt-4">
+        <div className="flex items-center gap-2">
+          <div
+            className="flex min-w-0 flex-1 snap-x gap-1.5 overflow-x-auto py-1 pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            role="group"
+            aria-label={t('schedule.findAvailability')}
+          >
+            {statusChips.map(([value, label]) => {
+              const active = statusFilter === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setStatusFilter(value)}
+                  className={
+                    'dp-press min-h-9 shrink-0 snap-start whitespace-nowrap rounded-full px-3.5 text-[12px] font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action ' +
+                    (active ? 'bg-dp-action text-white shadow-dp-rest' : 'border border-dp-line bg-white text-dp-body hover:bg-dp-wash')
+                  }
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-label={`${t('schedule.filtersLabel')}${extraFilterCount ? ` (${extraFilterCount})` : ''}`}
+            onClick={() => setFiltersOpen((v) => !v)}
+            className={
+              'dp-press relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action ' +
+              (filtersOpen || extraFilterCount ? 'border-dp-action bg-dp-tint text-dp-action-dark' : 'border-dp-line bg-white text-dp-primary hover:bg-dp-wash')
+            }
+          >
+            <SlidersHorizontal className="h-[18px] w-[18px]" aria-hidden />
+            {extraFilterCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-dp-action px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+                {extraFilterCount}
+              </span>
+            )}
+          </button>
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <label className="block min-w-0">
-            <span className={FILTER_LABEL}>{t('schedule.filterChamber')}</span>
-            <select
-              value={chamberFilter}
-              onChange={(e) => setChamberFilter(e.target.value)}
-              className="h-11 w-full min-w-0 rounded-xl border border-dp-line bg-dp-wash px-2.5 text-[12px] font-medium text-[#263D5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
-            >
-              <option value="all">{t('schedule.allChambers')}</option>
-              {chamberOptions.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                  {c.active ? '' : ' · ' + t('chambers.hiddenTag')}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block min-w-0">
-            <span className={FILTER_LABEL}>{t('schedule.filterTime')}</span>
-            <input
-              type="time"
-              value={timeFilter}
-              onChange={(e) => setTimeFilter(e.target.value)}
-              className="h-11 w-full min-w-0 rounded-xl border border-dp-line bg-dp-wash px-2.5 text-[12px] font-medium text-[#263D5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
-            />
-          </label>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t('schedule.findAvailability')}>
-          {statusChips.map(([value, label]) => {
-            const active = statusFilter === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setStatusFilter(value)}
-                className={
-                  'min-h-9 rounded-full px-3 text-[12px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action ' +
-                  (active ? 'bg-dp-action text-white shadow-sm' : 'border border-dp-line bg-dp-wash text-dp-body hover:bg-dp-tint')
-                }
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-        {timeFilter && (
-          <p className="mt-2 rounded-xl bg-dp-tint px-3 py-2 text-[11px] leading-5 text-dp-ink">
-            {activeAtTime ? t('schedule.activeAtTime', { time: timeFilter }) : t('schedule.upcomingAfterTime', { time: timeFilter })}
-          </p>
+
+        {filtersOpen && (
+          <section aria-label={t('schedule.findAvailability')} className="mt-2 animate-dp-rise rounded-dp-md border border-dp-line bg-white p-3.5 shadow-dp-rest">
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="block min-w-0">
+                <span className={FILTER_LABEL}>{t('schedule.filterChamber')}</span>
+                <select
+                  value={chamberFilter}
+                  onChange={(e) => setChamberFilter(e.target.value)}
+                  className="h-11 w-full min-w-0 rounded-dp-sm border border-dp-line bg-dp-wash px-2.5 text-[13px] font-medium text-dp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+                >
+                  <option value="all">{t('schedule.allChambers')}</option>
+                  {chamberOptions.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                      {c.active ? '' : ' · ' + t('chambers.hiddenTag')}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block min-w-0">
+                <span className={FILTER_LABEL}>{t('schedule.filterTime')}</span>
+                <input
+                  type="time"
+                  value={timeFilter}
+                  onChange={(e) => setTimeFilter(e.target.value)}
+                  className="h-11 w-full min-w-0 rounded-dp-sm border border-dp-line bg-dp-wash px-2.5 text-[13px] font-medium text-dp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+                />
+              </label>
+            </div>
+            {timeFilter && (
+              <p className="mt-2.5 rounded-dp-sm bg-dp-tint px-3 py-2 text-[12px] leading-5 text-dp-ink">
+                {activeAtTime ? t('schedule.activeAtTime', { time: timeFilter }) : t('schedule.upcomingAfterTime', { time: timeFilter })}
+              </p>
+            )}
+          </section>
         )}
-      </section>
+
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="dp-press mt-1.5 rounded-full px-2 py-1.5 text-[12px] font-semibold text-dp-primary transition hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+          >
+            {t('schedule.clearFilters')}
+          </button>
+        )}
+      </div>
 
       {/* Timeline */}
       {items.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center rounded-[20px] border border-dashed border-dp-line bg-white px-6 py-10 text-center">
+        <div key={currentKey} className="mt-4 flex animate-dp-fade flex-col items-center rounded-dp-lg border border-dashed border-dp-line bg-white px-6 py-10 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-dp-tint text-dp-primary">
             <CalendarDays className="h-6 w-6" aria-hidden />
           </span>
@@ -343,13 +378,13 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
           <p className="mt-1 max-w-[280px] text-[13px] leading-5 text-dp-muted">{t('schedule.empty.body')}</p>
           <Link
             href="/doctor/schedule/manage"
-            className="mt-4 flex min-h-11 items-center rounded-xl border border-dp-action bg-white px-4 text-[14px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+            className="dp-press mt-4 flex min-h-11 items-center rounded-dp-sm border border-dp-action bg-white px-4 text-[14px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
           >
             {t('schedule.manageSessions.emptyCta')}
           </Link>
         </div>
       ) : visibleItems.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center rounded-[20px] border border-dashed border-dp-line bg-white px-6 py-10 text-center">
+        <div className="mt-4 flex animate-dp-fade flex-col items-center rounded-dp-lg border border-dashed border-dp-line bg-white px-6 py-10 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-dp-tint text-dp-primary">
             <CalendarDays className="h-6 w-6" aria-hidden />
           </span>
@@ -358,23 +393,32 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
           <button
             type="button"
             onClick={clearFilters}
-            className="mt-4 flex min-h-11 items-center rounded-xl border border-dp-action bg-white px-4 text-[14px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+            className="dp-press mt-4 flex min-h-11 items-center rounded-dp-sm border border-dp-action bg-white px-4 text-[14px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
           >
             {t('schedule.clearFilters')}
           </button>
         </div>
       ) : (
-        <ol className="relative mt-4 space-y-3 before:absolute before:bottom-5 before:left-[21px] before:top-5 before:w-px before:bg-[#D8E4DC]">
-          {visibleItems.map((item) => {
+        <ol key={currentKey} className="relative mt-4 space-y-3 before:absolute before:bottom-6 before:left-[21px] before:top-6 before:w-0.5 before:rounded-full before:bg-dp-line">
+          {visibleItems.map((item, i) => {
             const warn = warnings.find((w) => w.fromKey === item.key);
             const status = now ? statusOf(item, currentKey, now) : null;
+            const live = status?.kind === 'active';
+            const done = status?.kind === 'completed' || item.cancelled;
+            const enter = dir === null ? 'animate-dp-rise' : dir === 'next' ? 'animate-dp-slide-next' : 'animate-dp-slide-prev';
             return (
-              <li key={item.key} className="relative flex gap-3">
-                <span
-                  aria-hidden
-                  className="z-10 ml-[15px] mt-5 h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white"
-                  style={{ backgroundColor: chamberColors[item.chamberId] ?? '#0CAF74' }}
-                />
+              <li
+                key={item.key}
+                className={'relative flex gap-3 motion-reduce:animate-none ' + enter}
+                style={{ animationDelay: `${Math.min(i, 6) * 45}ms` }}
+              >
+                <span aria-hidden className="relative z-10 ml-4 mt-[22px] h-3 w-3 shrink-0">
+                  {live && <span className="absolute inset-0 animate-ping rounded-full opacity-60 motion-reduce:hidden" style={{ backgroundColor: chamberColors[item.chamberId] ?? '#0CAF74' }} />}
+                  <span
+                    className={'absolute inset-0 rounded-full ring-2 ring-white transition-opacity ' + (done ? 'opacity-40' : '')}
+                    style={{ backgroundColor: chamberColors[item.chamberId] ?? '#0CAF74' }}
+                  />
+                </span>
                 <div className="min-w-0 flex-1">
                   <SessionRow
                     item={item}
@@ -394,7 +438,7 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
                     })}
                   />
                   {warn && (
-                    <p className="mt-2 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[12px] leading-4 text-amber-900">
+                    <p className="mt-2 flex items-start gap-2 rounded-dp-sm bg-amber-50 px-3 py-2 text-[12px] leading-4 text-amber-900">
                       <TriangleAlert className="mt-px h-4 w-4 shrink-0" aria-hidden />
                       {t('schedule.travel', { minutes: warn.gapMin })}
                     </p>
@@ -414,7 +458,7 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
           type="button"
           disabled={dayEditChambers.length === 0}
           onClick={() => setDaySheet({ kind: 'add', dateKey: currentKey, dateLabel: fmt.full.format(at(currentKey)) })}
-          className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-dp-action bg-dp-wash text-[15px] font-bold text-dp-action-dark transition hover:bg-dp-tint disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+          className="dp-press mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-dp-md border-[1.5px] border-dashed border-dp-action bg-dp-wash text-[15px] font-bold text-dp-action-dark transition-colors hover:bg-dp-tint disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
         >
           <Plus className="h-5 w-5" aria-hidden />
           {t('schedule.day.addExtra')}
@@ -424,7 +468,7 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
       {/* Weekly recurring sessions */}
       <Link
         href="/doctor/schedule/manage"
-        className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-dp-line bg-white px-4 text-[14px] font-semibold text-dp-ink transition-colors hover:bg-[#F2F7F3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+        className="dp-press mt-3 flex min-h-12 items-center justify-between gap-3 rounded-dp-md border border-dp-line bg-white px-4 text-[14px] font-semibold text-dp-ink shadow-dp-rest transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
       >
         {t('schedule.manageSessions.link')}
         <ChevronRight className="h-4 w-4 shrink-0 text-dp-primary" aria-hidden />
@@ -464,43 +508,46 @@ function SessionRow({
 }) {
   const kind = status?.kind ?? 'upcoming';
   const tone =
-    kind === 'cancelled' ? 'border-rose-200 bg-rose-50/60'
-    : kind === 'completed' ? 'border-[#E1E8E3] bg-dp-wash opacity-70'
-    : kind === 'active' ? 'border-life-600 bg-white shadow-[0_2px_14px_rgba(12,175,116,0.14)]'
-    : 'border-dp-line bg-white shadow-[0_2px_10px_rgba(10,80,55,0.05)]';
+    kind === 'cancelled' ? 'border-rose-200 bg-rose-50/70'
+    : kind === 'completed' ? 'border-dp-line bg-dp-wash opacity-75'
+    : kind === 'active' ? 'border-life-600/40 bg-white shadow-dp-live'
+    : 'border-dp-line bg-white shadow-dp-rest';
 
   const timeText = `${formatClock(formatMinutes(item.startMin))} – ${formatClock(formatMinutes(item.endMin))}`;
+  const address = formatAddress(chamber?.address);
 
   const body = (
     <>
-      <span className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 text-[15px] font-bold leading-5 text-dp-ink [overflow-wrap:anywhere]">{chamber?.name ?? '—'}</span>
-        {chamber && !chamber.active && (
-          <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-600">{t('chambers.hiddenTag')}</span>
-        )}
-        <span className="ml-auto flex items-center gap-1.5">
-          <SourceOrStatusChip item={item} status={status} t={t} dur={dur} />
-          {onChange && <ChevronRight className="h-5 w-5 shrink-0 text-dp-muted" aria-hidden />}
+      <span className="flex items-center justify-between gap-2">
+        <span className={'whitespace-nowrap text-[18px] font-bold leading-6 tracking-[-0.01em] tabular-nums text-dp-ink ' + (kind === 'cancelled' ? 'text-rose-700 line-through decoration-rose-400/70' : '')}>
+          {timeText}
         </span>
+        {onChange && <ChevronRight className="h-5 w-5 shrink-0 text-dp-muted" aria-hidden />}
       </span>
-      <span className={'mt-1 block text-[17px] font-bold leading-6 tracking-tight tabular-nums text-dp-ink ' + (kind === 'cancelled' ? 'text-rose-700 line-through decoration-rose-400/70' : '')}>
-        {timeText}
+      <span className="mt-1.5 flex items-start justify-between gap-2">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="min-w-0 text-[15px] font-semibold leading-6 text-dp-ink [overflow-wrap:anywhere]">{chamber?.name ?? '—'}</span>
+          {chamber && !chamber.active && (
+            <span className="inline-flex h-5 items-center rounded-full bg-neutral-100 px-2 text-[11px] font-semibold leading-none text-neutral-600">{t('chambers.hiddenTag')}</span>
+          )}
+        </span>
+        <SourceOrStatusChip item={item} status={status} t={t} dur={dur} />
       </span>
-      {chamber?.address && (
-        <span className="mt-0.5 flex items-start gap-1.5 text-[13px] leading-5 text-dp-muted">
-          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-dp-muted" aria-hidden />
-          <span className="min-w-0 line-clamp-2">{chamber.address}</span>
+      {address && (
+        <span className="mt-1 flex items-start gap-1.5 text-[13px] leading-5 text-dp-muted">
+          <MapPin className="mt-[3px] h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span className="min-w-0 line-clamp-2">{address}</span>
         </span>
       )}
       {item.source === 'changed' && item.usualStartMin != null && item.usualEndMin != null && (
-        <span className="mt-1 block text-[12px] leading-4 text-[#315E9E]">
+        <span className="mt-1.5 block text-[12px] leading-4 text-dp-primary">
           {t('schedule.changed')} · {t('schedule.usually', { time: `${formatClock(formatMinutes(item.usualStartMin))} – ${formatClock(formatMinutes(item.usualEndMin))}` })}
         </span>
       )}
-      {item.note && <span className="mt-1 block text-[12px] italic leading-4 text-dp-muted">“{item.note}”</span>}
+      {item.note && <span className="mt-1.5 block text-[12px] italic leading-4 text-dp-muted">“{item.note}”</span>}
       {status?.kind === 'active' && (
         <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-life-50" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(status.progress * 100)}>
-          <span className="block h-full rounded-full bg-life-600 transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${Math.round(status.progress * 100)}%` }} />
+          <span className="block h-full rounded-full bg-life-600 transition-[width] duration-700 ease-dp-out motion-reduce:transition-none" style={{ width: `${Math.round(status.progress * 100)}%` }} />
         </span>
       )}
     </>
@@ -512,17 +559,17 @@ function SessionRow({
         type="button"
         onClick={onChange}
         aria-label={changeLabel}
-        className={'block w-full rounded-[18px] border p-4 text-left transition hover:border-[#9FD8BC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action ' + tone}
+        className={'dp-press block w-full rounded-dp-md border p-4 text-left transition-[box-shadow,border-color] duration-200 hover:shadow-dp-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action ' + tone}
       >
         {body}
       </button>
     );
   }
-  return <article className={'rounded-[18px] border p-4 ' + tone}>{body}</article>;
+  return <article className={'rounded-dp-md border p-4 ' + tone}>{body}</article>;
 }
 
 function SourceOrStatusChip({ item, status, t, dur }: { item: DayItem; status: SessionStatus | null; t: TFn; dur: (min: number) => string }) {
-  const base = 'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold';
+  const base = 'inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12px] font-semibold leading-none';
   if (item.cancelled) {
     return <span className={base + ' bg-rose-100 text-rose-800'}>{t('schedule.status.cancelled')}</span>;
   }
@@ -552,7 +599,7 @@ function SourceOrStatusChip({ item, status, t, dur }: { item: DayItem; status: S
       return <span className={base + ' bg-rose-100 text-rose-800'}>{t('schedule.status.cancelled')}</span>;
     default:
       return (
-        <span className={base + ' bg-[#EEF4FF] text-[#1E4E8C]'}>
+        <span className={base + ' bg-dp-tint text-dp-action-dark'}>
           {status.minutesUntil != null && status.minutesUntil < 24 * 60
             ? t('schedule.startsIn', { time: dur(status.minutesUntil) })
             : t('schedule.status.upcoming')}

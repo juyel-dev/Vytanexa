@@ -171,7 +171,7 @@
     "mainTag": "Main",
     "fee_short": "Fee ₹{fee}",
     "noTiming": "No timing added",
-    "intro": "Save each place you practise once. Add and manage its opening hours in Schedule.",
+    "intro": "Your practice places. Set their hours in Schedule.",
     "emptyTitle": "No chamber yet",
     "makeMain": "Make main",
     "closed": "Closed",
@@ -229,10 +229,10 @@
     "emptyFootnote": "You can save more than one practice location.",
     "yourLocations": "Your locations",
     "locationsHint": "Keep each practice address saved once.",
-    "defaultBadge": "DEFAULT",
-    "publicBadge": "VISIBLE",
-    "hiddenBadge": "HIDDEN",
-    "feeLabel": "CONSULTATION FEE",
+    "defaultBadge": "Default",
+    "publicBadge": "Visible",
+    "hiddenBadge": "Hidden",
+    "feeLabel": "Consultation fee",
     "feeNotSet": "Not added",
     "hoursLabel": "WEEKLY HOURS",
     "hoursNotSet": "Add hours in Schedule",
@@ -600,7 +600,7 @@
   },
   "schedule": {
     "title": "Schedule",
-    "intro": "Your chamber sessions, one day at a time. Use the arrows to move between days.",
+    "intro": "Your visits, one day at a time.",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "yesterday": "Yesterday",
@@ -659,7 +659,7 @@
       "remove": "Delete {day}, {time}",
       "confirmDelete": "Delete this session?",
       "confirmYes": "Yes, delete",
-      "noSessions": "No sessions yet for this chamber.",
+      "noSessions": "Nothing scheduled yet.",
       "noChambers": {
         "title": "Add a chamber first",
         "body": "Every session belongs to a chamber.",
@@ -677,7 +677,7 @@
         "dateRange": "The end date must be on or after the start date."
       },
       "emptyCta": "Add sessions",
-      "eyebrow": "RECURRING WEEKLY HOURS",
+      "eyebrow": "Recurring weekly hours",
       "weeklySessions": "Sessions each week",
       "plannedHours": "Planned hours",
       "weekAtGlance": "Your week at a glance",
@@ -689,7 +689,7 @@
       "overlapHint": "We check this time against your other chamber sessions before saving.",
       "bulkApply": "Apply to days",
       "selectDays": "Select every day this session should repeat",
-      "selectedDaysCount": "{count} days selected",
+      "selectedDaysCount": "Days selected: {count}",
       "saveDays": "{count, plural, one {Add to 1 day} other {Add to # days}}",
       "bulkAtomicHint": "All selected days are saved together. If any day overlaps another chamber session, none are added.",
       "validity": "Effective period",
@@ -743,6 +743,7 @@
     "dayChangesComingSoon": "One-day cancellations and time changes are being prepared. Weekly hours remain available in Manage sessions.",
     "comingSoon": "Coming soon",
     "noSessionsAfterTime": "No later chamber session",
-    "noSessionsAfterTimeBody": "There are no sessions after the selected time for this date and chamber filter."
+    "noSessionsAfterTimeBody": "There are no sessions after the selected time for this date and chamber filter.",
+    "filtersLabel": "Filters"
   }
 }
