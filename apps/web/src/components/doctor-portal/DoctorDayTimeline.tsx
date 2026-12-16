@@ -1,15 +1,16 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, MapPin, Plus, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
+import { DatePickerSheet } from '@/components/doctor-portal/DatePickerSheet';
 import { DayChangeSheet, type DaySheetState } from '@/components/doctor-portal/DayChangeSheet';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
 import { formatAddress } from '@/lib/address-format';
 import { dayEditChamberOptions } from '@/lib/day-change-chambers';
+import { dayMarks } from '@/lib/planner';
 import { addDays, formatMinutes, istNow, parseHHMM } from '@/lib/ist-time';
 import {
   NO_FILTERS,
@@ -39,6 +40,8 @@ type Props = {
   exceptions: ExceptionRow[];
   chambers: Record<string, ChamberInfo>;
   chamberColors: Record<string, string>;
+  onOpenPlanner: () => void;
+  onAddChamber: () => void;
 };
 
 const TICK_MS = 30_000;
@@ -48,13 +51,14 @@ const FILTER_LABEL = 'mb-1 block text-[12px] font-semibold text-dp-muted';
  * One day of sessions, chamber-first timeline: chamber name + time per row,
  * IST status and one-day-change badges inline. Tapping a row (today or later)
  * opens the same DayChangeSheet the old pager used, so cancel / change /
- * restore / add-extra behave exactly as before. Weekly recurring sessions
- * stay in SessionManager (/doctor/schedule/manage).
+ * restore / add behave exactly as before. Several dates and repeating
+ * sessions are planned in the Planner tab.
  */
-export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exceptions, chambers, chamberColors }: Props) {
+export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exceptions, chambers, chamberColors, onOpenPlanner, onAddChamber }: Props) {
   const t = useT('doctorPortal');
   const router = useRouter();
   const [daySheet, setDaySheet] = useState<DaySheetState | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const [chamberFilter, setChamberFilter] = useState('all');
   const [timeFilter, setTimeFilter] = useState('');
@@ -89,6 +93,11 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
   const items = useMemo(() => resolveDay(sessions, exceptions, currentKey), [sessions, exceptions, currentKey]);
   const warnings = useMemo(() => travelWarnings(items), [items]);
   const liveCount = items.filter((i) => !i.cancelled).length;
+  const pickerMarks = useMemo(() => {
+    const keys: string[] = [];
+    for (let k = startKey; k <= lastKey; k = addDays(k, 1)) keys.push(k);
+    return dayMarks(sessions, exceptions, keys);
+  }, [sessions, exceptions, startKey, lastKey]);
 
   // Doctor-side editing sees every saved chamber, hidden ones included (#282).
   const dayEditChambers = useMemo(() => dayEditChamberOptions(chambers), [chambers]);
@@ -243,22 +252,15 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
                 {t('schedule.jumpToday')}
               </button>
             )}
-            <label className="dp-press relative flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-dp-line bg-white px-3 text-[12px] font-bold text-dp-primary transition hover:bg-dp-wash focus-within:ring-2 focus-within:ring-dp-action">
+            <button
+              type="button"
+              onClick={() => setPickerOpen(true)}
+              aria-haspopup="dialog"
+              className="dp-press flex min-h-9 items-center gap-1.5 rounded-full border border-dp-line bg-white px-3 text-[12px] font-bold text-dp-primary transition hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+            >
               <CalendarDays className="h-4 w-4" aria-hidden />
-              <span>{t('schedule.chooseDate')}</span>
-              <input
-                type="date"
-                aria-label={t('schedule.chooseDate')}
-                value={currentKey}
-                min={startKey}
-                max={lastKey}
-                onChange={(e) => {
-                  if (!e.target.value) return;
-                  goTo(e.target.value);
-                }}
-                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-              />
-            </label>
+              {t('schedule.chooseDate')}
+            </button>
             <span className="inline-flex min-h-9 items-center rounded-full bg-dp-tint px-3 text-[12px] font-semibold text-dp-ink">
               {liveCount === 0 ? t('schedule.sessionsNone') : liveCount === 1 ? t('schedule.sessionsOne') : t('schedule.sessionsMany', { count: liveCount })}
             </span>
@@ -375,13 +377,31 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
             <CalendarDays className="h-6 w-6" aria-hidden />
           </span>
           <p className="mt-3 text-[16px] font-semibold text-dp-ink">{t('schedule.empty.title')}</p>
-          <p className="mt-1 max-w-[280px] text-[13px] leading-5 text-dp-muted">{t('schedule.empty.body')}</p>
-          <Link
-            href="/doctor/schedule/manage"
-            className="dp-press mt-4 flex min-h-11 items-center rounded-dp-sm border border-dp-action bg-white px-4 text-[14px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
-          >
-            {t('schedule.manageSessions.emptyCta')}
-          </Link>
+          {canChangeDay ? (
+            <>
+              <p className="mt-1 max-w-[280px] text-[13px] leading-5 text-dp-muted">{t('schedule.empty.body')}</p>
+              {dayEditChambers.length === 0 ? (
+                <>
+                  <p className="mt-4 max-w-[280px] text-[13px] leading-5 text-dp-body">{t('schedule.needChamber')}</p>
+                  <button type="button" onClick={onAddChamber} className="dp-press mt-3 flex min-h-11 items-center rounded-dp-sm bg-dp-action px-4 text-[14px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action">{t('schedule.needChamberCta')}</button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setDaySheet({ kind: 'add', dateKey: currentKey, dateLabel: fmt.full.format(at(currentKey)) })}
+                    className="dp-press mt-4 flex min-h-11 items-center gap-2 rounded-dp-sm bg-dp-action px-4 text-[14px] font-bold text-white shadow-dp-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+                  >
+                    <Plus className="h-4 w-4" aria-hidden />
+                    {t('schedule.empty.add')}
+                  </button>
+                  <button type="button" onClick={onOpenPlanner} className="dp-press mt-2 min-h-10 rounded-dp-sm px-3 text-[13px] font-semibold text-dp-primary hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action">
+                    {t('schedule.empty.plan')}
+                  </button>
+                </>
+              )}
+            </>
+          ) : null}
         </div>
       ) : visibleItems.length === 0 ? (
         <div className="mt-4 flex animate-dp-fade flex-col items-center rounded-dp-lg border border-dashed border-dp-line bg-white px-6 py-10 text-center">
@@ -426,7 +446,7 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
                     status={status}
                     dur={dur}
                     t={t}
-                    onChange={canChangeDay ? () => setDaySheet({
+                    onChange={canChangeDay && status?.kind !== 'completed' ? () => setDaySheet({
                       kind: 'item',
                       item,
                       dateKey: currentKey,
@@ -452,27 +472,29 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
 
       </div>
 
-      {/* Add an extra session on this day */}
-      {canChangeDay && (
+      {/* Add another session on this day (the empty day has its own primary action above) */}
+      {canChangeDay && items.length > 0 && dayEditChambers.length > 0 && (
         <button
           type="button"
-          disabled={dayEditChambers.length === 0}
           onClick={() => setDaySheet({ kind: 'add', dateKey: currentKey, dateLabel: fmt.full.format(at(currentKey)) })}
-          className="dp-press mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-dp-md border-[1.5px] border-dashed border-dp-action bg-dp-wash text-[15px] font-bold text-dp-action-dark transition-colors hover:bg-dp-tint disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
+          className="dp-press mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-dp-md border-[1.5px] border-dashed border-dp-action bg-dp-wash text-[15px] font-bold text-dp-action-dark transition-colors hover:bg-dp-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
         >
           <Plus className="h-5 w-5" aria-hidden />
-          {t('schedule.day.addExtra')}
+          {t('schedule.day.addAnother')}
         </button>
       )}
 
-      {/* Weekly recurring sessions */}
-      <Link
-        href="/doctor/schedule/manage"
-        className="dp-press mt-3 flex min-h-12 items-center justify-between gap-3 rounded-dp-md border border-dp-line bg-white px-4 text-[14px] font-semibold text-dp-ink shadow-dp-rest transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-action"
-      >
-        {t('schedule.manageSessions.link')}
-        <ChevronRight className="h-4 w-4 shrink-0 text-dp-primary" aria-hidden />
-      </Link>
+      <DatePickerSheet
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onPick={goTo}
+        value={currentKey}
+        minKey={startKey}
+        maxKey={lastKey}
+        todayKey={liveToday}
+        marks={pickerMarks}
+        dateLocale={dateLocale}
+      />
 
       <DayChangeSheet
         state={daySheet}

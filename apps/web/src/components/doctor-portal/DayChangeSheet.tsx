@@ -6,7 +6,8 @@ import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
-import { formatMinutes } from '@/lib/ist-time';
+import { formatMinutes, istNow, parseHHMM } from '@/lib/ist-time';
+import { defaultExtraTimes, isTimeInPast } from '@/lib/planner';
 import type { DayItem } from '@/lib/doctor-schedule';
 import { sessionRpcError, validateSessionForm } from '@/lib/session-manage';
 import { defaultDayChamberId, withExistingChamber, type DayChamberOption } from '@/lib/day-change-chambers';
@@ -54,8 +55,13 @@ function Body({ state, chambers, onClose, onDone }: { state: DaySheetState; cham
   const [step, setStep] = useState<Step>(state.kind === 'add' ? 'change' : 'menu');
   const chamberOptions = withExistingChamber(chambers, item?.chamberId ?? null);
   const [chamberId, setChamberId] = useState(defaultDayChamberId(item?.chamberId ?? null, chamberOptions));
-  const [start, setStart] = useState(item ? formatMinutes(item.startMin) : '10:00');
-  const [end, setEnd] = useState(item ? formatMinutes(item.endMin) : '13:00');
+  // An extra session on today starts at the next half hour, never at a time that has already gone.
+  const [initialTimes] = useState(() => {
+    const ist = istNow();
+    return item ? { start: formatMinutes(item.startMin), end: formatMinutes(item.endMin) } : defaultExtraTimes(state.dateKey, ist.dateKey, ist.minutes);
+  });
+  const [start, setStart] = useState(initialTimes.start);
+  const [end, setEnd] = useState(initialTimes.end);
   const [note, setNote] = useState(item?.note ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +76,9 @@ function Body({ state, chambers, onClose, onDone }: { state: DaySheetState; cham
       case 'tooMany': return t('schedule.manageSessions.err.tooMany');
       case 'tooManyChanges': return t('schedule.day.err.tooManyChanges');
       case 'invalidDate': return t('schedule.day.err.invalidDate');
+      case 'timeInPast': return t('schedule.day.err.timeInPast');
+      case 'sessionOver': return t('schedule.day.err.sessionOver');
+      case 'invalidDates': return t('schedule.day.err.invalidDates');
       case 'notOnDate': return t('schedule.day.err.notOnDate');
       case 'gone': return t('schedule.manageSessions.err.gone');
       case 'signedOut': return t('editErrors.signedOut');
@@ -98,6 +107,8 @@ function Body({ state, chambers, onClose, onDone }: { state: DaySheetState; cham
   const saveChange = () => {
     const problem = validateSessionForm([1], start, end);
     if (problem || !chamberId) { setError(t('schedule.manageSessions.err.timeRange')); return; }
+    const ist = istNow();
+    if (isTimeInPast(state.dateKey, ist.dateKey, ist.minutes, parseHHMM(end) ?? 0)) { setError(t('schedule.day.err.timeInPast')); return; }
     return run(() => supabase.rpc('doctor_set_schedule_exception', {
       p_kind: item ? 'change' : 'add',
       p_date: state.dateKey,

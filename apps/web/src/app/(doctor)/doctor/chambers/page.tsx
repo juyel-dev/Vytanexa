@@ -36,7 +36,7 @@ export default async function DoctorChambersPage({ searchParams }: { searchParam
     mine.chambers.map((c) => [c.id, { name: c.chamber_name, address: c.address_line, active: c.is_active }]),
   );
 
-  const initialTab: ChamberTab = searchParams?.tab === 'chamber' ? 'chamber' : 'schedule';
+  const initialTab: ChamberTab = searchParams?.tab === 'chamber' ? 'chamber' : searchParams?.tab === 'planner' ? 'planner' : 'schedule';
 
   return (
     <ChamberHome
