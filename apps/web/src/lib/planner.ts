@@ -151,3 +151,34 @@ export function stopRoutineAction(s: Pick<SessionRow, 'effective_from' | 'effect
 }
 
 export { sessionAppliesOn };
+
+export type PlannedEntry =
+  | { kind: 'single'; change: PlannedChange }
+  | { kind: 'group'; key: string; changes: PlannedChange[] };
+
+/**
+ * Extra sessions added together (same chamber, time and note on several dates)
+ * collapse into one entry so a week of identical extras is not seven cards.
+ * Cancels and one-day changes always stay single. A group sits where its first date is.
+ */
+export function groupPlannedChanges(changes: PlannedChange[]): PlannedEntry[] {
+  const sig = (c: PlannedChange) => `${c.chamberId}|${c.startMin}|${c.endMin}|${c.note ?? ''}`;
+  const buckets = new Map<string, PlannedChange[]>();
+  for (const c of changes) {
+    if (c.kind !== 'add') continue;
+    const k = sig(c);
+    buckets.set(k, [...(buckets.get(k) ?? []), c]);
+  }
+  const out: PlannedEntry[] = [];
+  const emitted = new Set<string>();
+  for (const c of changes) {
+    if (c.kind !== 'add') { out.push({ kind: 'single', change: c }); continue; }
+    const k = sig(c);
+    const bucket = buckets.get(k)!;
+    if (bucket.length < 2) { out.push({ kind: 'single', change: c }); continue; }
+    if (emitted.has(k)) continue;
+    emitted.add(k);
+    out.push({ kind: 'group', key: k, changes: bucket });
+  }
+  return out;
+}

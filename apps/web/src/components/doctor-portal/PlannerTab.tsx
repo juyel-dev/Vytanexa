@@ -15,7 +15,7 @@ import { addDays, formatMinutes, istNow, weekdayKey, weekdayOf } from '@/lib/ist
 import { dayEditChamberOptions } from '@/lib/day-change-chambers';
 import { resolveDay, validityFromInput, validityToInput, validityToDate, type ExceptionRow, type SessionRow } from '@/lib/doctor-schedule';
 import {
-  activeRoutines, dayMarks, defaultExtraTimes, monthKeyOf, repeatWeekdays, stopRoutineAction, upcomingChanges,
+  activeRoutines, dayMarks, defaultExtraTimes, groupPlannedChanges, monthKeyOf, repeatWeekdays, stopRoutineAction, upcomingChanges,
   validatePlannerForm, type PlannedChange,
 } from '@/lib/planner';
 import { sessionRpcError } from '@/lib/session-manage';
@@ -83,6 +83,7 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
   }, [liveToday, lastKey]);
   const marks = useMemo(() => dayMarks(sessions, exceptions, keys), [sessions, exceptions, keys]);
   const changes = useMemo(() => upcomingChanges(exceptions, sessions, liveToday), [exceptions, sessions, liveToday]);
+  const entries = useMemo(() => groupPlannedChanges(changes), [changes]);
   const routines = useMemo(() => activeRoutines(sessions, liveToday), [sessions, liveToday]);
 
   const fmt = useMemo(() => ({
@@ -272,7 +273,42 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
           <p className="mt-2 rounded-dp-md border border-dashed border-dp-line bg-white px-4 py-5 text-center text-[13px] leading-5 text-dp-muted">{t('planner.planned.empty')}</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-2">
-            {changes.map((c) => {
+            {entries.map((entry) => {
+              if (entry.kind === 'group') {
+                const first = entry.changes[0]!;
+                const gcolor = (first.chamberId && chamberColors[first.chamberId]) || '#0CAF74';
+                return (
+                  <li key={entry.key} className="rounded-dp-md border border-dp-line bg-white p-3.5 shadow-dp-rest">
+                    <div className="flex gap-3">
+                      <span aria-hidden className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: gcolor }} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[13px] font-semibold text-dp-muted">{t('planner.planned.groupDates', { count: entry.changes.length })}</span>
+                          <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-amber-100 px-2.5 text-[12px] font-semibold leading-none text-amber-900">{t('schedule.extra')}</span>
+                        </div>
+                        <p className="mt-0.5 text-[16px] font-bold tabular-nums text-dp-ink">{range(first.startMin ?? 0, first.endMin ?? 0)}</p>
+                        <p className="mt-0.5 flex items-start gap-1 text-[13px] leading-5 text-dp-muted">
+                          <MapPin className="mt-[3px] h-3.5 w-3.5 shrink-0" aria-hidden />
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{(first.chamberId && chambers[first.chamberId]?.name) || '—'}</span>
+                        </p>
+                        {first.note && <p className="mt-0.5 text-[12px] italic text-dp-muted">“{first.note}”</p>}
+                        <p className="mt-2 text-[12px] text-dp-muted">{t('planner.planned.groupHint')}</p>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {entry.changes.map((gc) => {
+                            const done = isOver(gc);
+                            return (
+                              <button key={gc.id} type="button" disabled={done} onClick={() => openChange(gc)} aria-label={t('planner.planned.openAria', { date: fmt.full.format(at(gc.date)), time: range(gc.startMin ?? 0, gc.endMin ?? 0) })} className={'dp-press inline-flex min-h-10 items-center rounded-full bg-dp-tint px-3 text-[13px] font-semibold text-dp-ink transition-colors hover:bg-dp-wash disabled:opacity-50 ' + FOCUS}>
+                                {fmt.chip.format(at(gc.date))}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                );
+              }
+              const c = entry.change;
               const cid = c.chamberId ?? c.usualChamberId;
               const color = (cid && chamberColors[cid]) || '#0CAF74';
               const over = isOver(c);

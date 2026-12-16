@@ -111,3 +111,31 @@ test('stopping a routine: not started yet -> delete; running -> ends yesterday',
   assert.deepEqual(stopRoutineAction({ effective_from: '2026-12-01', effective_to: '2027-02-28' }, TODAY), { kind: 'end', to: '2026-12-14' });
   assert.deepEqual(stopRoutineAction({ effective_from: '1900-01-01', effective_to: '9999-12-31' }, TODAY), { kind: 'end', to: '2026-12-14' });
 });
+
+// ---- grouping identical extras ----
+import { groupPlannedChanges, type PlannedChange } from './planner.ts';
+
+const add = (id: string, date: string, start = h(10, 30), end = h(13, 30), chamber = 'A', note: string | null = null): PlannedChange => ({
+  id, date, kind: 'add', chamberId: chamber, startMin: start, endMin: end, usualChamberId: null, usualStartMin: null, usualEndMin: null, note,
+});
+const cancel = (id: string, date: string): PlannedChange => ({
+  id, date, kind: 'cancel', chamberId: null, startMin: null, endMin: null, usualChamberId: 'B', usualStartMin: h(7), usualEndMin: h(10), note: null,
+});
+
+test('identical extras on several dates collapse into one group at the first date', () => {
+  const list = [add('a', '2026-12-16'), cancel('c', '2026-12-17'), add('b', '2026-12-17'), add('d', '2026-12-18')];
+  const out = groupPlannedChanges(list);
+  assert.deepEqual(out.map((e) => e.kind), ['group', 'single']);
+  assert.deepEqual((out[0] as { changes: PlannedChange[] }).changes.map((c) => c.id), ['a', 'b', 'd']);
+  assert.equal((out[1] as { change: PlannedChange }).change.id, 'c');
+});
+
+test('different time, chamber or note stay separate; a lone extra stays single', () => {
+  const out = groupPlannedChanges([add('a', '2026-12-16'), add('b', '2026-12-17', h(11)), add('c', '2026-12-18', h(10, 30), h(13, 30), 'B'), add('d', '2026-12-19', h(10, 30), h(13, 30), 'A', 'camp')]);
+  assert.deepEqual(out.map((e) => e.kind), ['single', 'single', 'single', 'single']);
+});
+
+test('cancels and changes are never grouped', () => {
+  const out = groupPlannedChanges([cancel('a', '2026-12-16'), cancel('b', '2026-12-17')]);
+  assert.deepEqual(out.map((e) => e.kind), ['single', 'single']);
+});

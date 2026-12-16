@@ -789,7 +789,9 @@
     "planned": {
       "title": "Planned changes",
       "empty": "Extra sessions, cancellations and one-day changes you make will be listed here.",
-      "openAria": "Edit {date}, {time}"
+      "openAria": "Edit {date}, {time}",
+      "groupDates": "{count} dates",
+      "groupHint": "Tap a date to edit it"
     },
     "routines": {
       "title": "Repeating sessions",
