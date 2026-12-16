@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/lib/current-user';
 import { getMyDoctorHome, getMyDoctorLeads } from '@/lib/queries/doctor-portal';
 import { getMyDoctorProfile } from '@/lib/queries/doctor-edit';
 import { getT } from '@vytanexa/i18n/server';
+import { getLocalizedField } from '@/lib/i18n';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT('doctorPortal');
@@ -28,5 +29,7 @@ export default async function DoctorRequestsPage() {
 
   const chamberNames = Object.fromEntries((profile?.chambers ?? []).map((chamber) => [chamber.id, chamber.chamber_name]));
 
-  return <DoctorRequestsList requests={requests} chamberNames={chamberNames} />;
+  const doctorName = getLocalizedField(profile?.doctor.name_translations ?? null);
+
+  return <DoctorRequestsList requests={requests} chamberNames={chamberNames} doctorName={doctorName || undefined} />;
 }

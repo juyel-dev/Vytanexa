@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/lib/current-user';
 import { getMyDoctorHome, getMyDoctorLead } from '@/lib/queries/doctor-portal';
 import { getMyDoctorProfile } from '@/lib/queries/doctor-edit';
 import { getT } from '@vytanexa/i18n/server';
+import { getLocalizedField } from '@/lib/i18n';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -30,5 +31,7 @@ export default async function DoctorRequestDetailPage({ params }: { params: { id
   const profile = await getMyDoctorProfile(supabase);
   const chamberName = lead.chamber_id ? (profile?.chambers ?? []).find((chamber) => chamber.id === lead.chamber_id)?.chamber_name ?? null : null;
 
-  return <DoctorRequestDetail lead={lead} chamberName={chamberName} />;
+  const doctorName = getLocalizedField(profile?.doctor.name_translations ?? null);
+
+  return <DoctorRequestDetail lead={lead} chamberName={chamberName} doctorName={doctorName || undefined} />;
 }
