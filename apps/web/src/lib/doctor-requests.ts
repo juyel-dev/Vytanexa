@@ -12,9 +12,19 @@ export function whatsappNumber(phone: string): string | null {
   return null;
 }
 
-export function whatsappHref(phone: string): string | null {
+/** wa.me link; an optional text opens WhatsApp with that message ready to edit and send. */
+export function whatsappHref(phone: string, text?: string): string | null {
   const number = whatsappNumber(phone);
-  return number ? 'https://wa.me/' + number : null;
+  if (!number) return null;
+  const message = text?.trim();
+  return 'https://wa.me/' + number + (message ? '?text=' + encodeURIComponent(message) : '');
+}
+
+/** Doctor names are stored without a title; add "Dr" once, never twice. */
+export function doctorDisplayName(name: string, doctorPrefix: string): string {
+  const clean = name.trim();
+  if (!clean) return '';
+  return /^(dr\.?|ডা\.?|डॉ\.?)\s/i.test(clean) ? clean : doctorPrefix + ' ' + clean;
 }
 
 export function telHref(phone: string): string {

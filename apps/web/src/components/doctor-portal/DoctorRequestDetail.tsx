@@ -7,17 +7,17 @@ import { Check, ChevronLeft, MessageCircle, Phone } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import type { DoctorLead } from '@/lib/queries/doctor-portal';
-import { displayPhone, rememberCall, telHref, whatsappHref } from '@/lib/doctor-requests';
+import { displayPhone, doctorDisplayName, rememberCall, telHref, whatsappHref } from '@/lib/doctor-requests';
 import { updateLeadStatus } from '@/lib/doctor-requests-client';
 import { CallFollowUp } from '@/components/doctor-portal/CallFollowUp';
 import { REQUEST_STATUS_STYLE } from '@/components/doctor-portal/DoctorRequestsList';
 import { CARD } from '@/components/doctor-portal/overview-ui';
 
-type Props = { lead: DoctorLead; chamberName: string | null };
+type Props = { lead: DoctorLead; chamberName: string | null; doctorName?: string };
 
 const STEPS = ['received', 'contacted', 'handled'] as const;
 
-export function DoctorRequestDetail({ lead, chamberName }: Props) {
+export function DoctorRequestDetail({ lead, chamberName, doctorName }: Props) {
   const t = useT('doctorPortal');
   const locale = useResolvedLocale();
   const dateLocale = locale === 'bn' ? 'bn-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN';
@@ -25,7 +25,7 @@ export function DoctorRequestDetail({ lead, chamberName }: Props) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const wa = whatsappHref(lead.patient_phone);
+  const wa = whatsappHref(lead.patient_phone, doctorName ? t('requests.whatsappPrefill', { patient: lead.patient_name, doctor: doctorDisplayName(doctorName, t('requests.doctorPrefix')) }) : undefined);
   const initials = lead.patient_name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();
   const when = new Intl.DateTimeFormat(dateLocale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(lead.created_at));
   const preferred = ({ morning: t('requests.preferredTime.morning'), afternoon: t('requests.preferredTime.afternoon'), evening: t('requests.preferredTime.evening'), any: t('requests.preferredTime.any') } as Record<string, string>)[lead.preferred_time ?? ''] ?? null;

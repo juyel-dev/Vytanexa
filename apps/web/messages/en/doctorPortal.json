@@ -430,7 +430,9 @@
     "progressContacted": "Contacted",
     "progressHandled": "Handled",
     "privateNote": "Only you can see this request. Please do not share the patient's number or message outside your clinic.",
-    "notFound": "This request is not available."
+    "notFound": "This request is not available.",
+    "whatsappPrefill": "Hello {patient}, this is {doctor}. I received your request on Vytanexa. When is a good time to talk?",
+    "doctorPrefix": "Dr"
   },
   "profile": {
     "title": "Professional profile",

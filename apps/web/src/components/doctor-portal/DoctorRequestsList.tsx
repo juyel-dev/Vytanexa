@@ -7,7 +7,7 @@ import { Check, MessageCircle, MessageSquareText, Phone } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import type { DoctorLead } from '@/lib/queries/doctor-portal';
-import { displayPhone, rememberCall, telHref, whatsappHref } from '@/lib/doctor-requests';
+import { displayPhone, doctorDisplayName, rememberCall, telHref, whatsappHref } from '@/lib/doctor-requests';
 import { updateLeadStatus } from '@/lib/doctor-requests-client';
 import { CallFollowUp } from '@/components/doctor-portal/CallFollowUp';
 import { OverviewHeader } from '@/components/doctor-portal/overview-ui';
@@ -17,6 +17,8 @@ type Filter = 'all' | 'new' | 'contacted' | 'completed';
 type Props = {
   requests: DoctorLead[];
   chamberNames: Record<string, string>;
+  /** Doctor's name in the page language, used in the ready-to-send WhatsApp message. */
+  doctorName?: string;
 };
 
 export const REQUEST_STATUS_STYLE = {
@@ -30,7 +32,7 @@ export const REQUEST_STATUS_STYLE = {
 const BTN_PRIMARY = 'flex min-h-11 items-center justify-center gap-2 rounded-xl bg-dp-action px-3 text-[14px] font-semibold text-white transition-colors hover:bg-dp-action-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary focus-visible:ring-offset-2';
 const BTN_OUTLINE = 'flex min-h-11 items-center justify-center gap-2 rounded-xl border border-dp-action bg-white px-3 text-[14px] font-semibold text-dp-action-dark transition-colors hover:bg-dp-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dp-primary';
 
-export function DoctorRequestsList({ requests, chamberNames }: Props) {
+export function DoctorRequestsList({ requests, chamberNames, doctorName }: Props) {
   const t = useT('doctorPortal');
   const locale = useResolvedLocale();
   const dateLocale = locale === 'bn' ? 'bn-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN';
@@ -136,7 +138,7 @@ export function DoctorRequestsList({ requests, chamberNames }: Props) {
         <div className="flex flex-col gap-3">
           {visible.map((item) => {
             const preferredTime = preferredTimeLabel(item.preferred_time);
-            const wa = whatsappHref(item.patient_phone);
+            const wa = whatsappHref(item.patient_phone, doctorName ? t('requests.whatsappPrefill', { patient: item.patient_name, doctor: doctorDisplayName(doctorName, t('requests.doctorPrefix')) }) : undefined);
             const chamber = item.chamber_id ? chamberNames[item.chamber_id] ?? t('requests.chamberUnavailable') : t('requests.anyChamber');
             const when = new Intl.DateTimeFormat(dateLocale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(item.created_at));
             const busy = updatingId === item.id;
