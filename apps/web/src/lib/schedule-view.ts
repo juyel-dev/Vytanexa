@@ -52,9 +52,10 @@ export function hasActiveFilters(f: DayFilters): boolean {
   return f.chamberId !== 'all' || f.timeMin !== null || f.status !== 'all';
 }
 
-export function statusMatches(item: DayItem, status: StatusFilter, kindOf: (item: DayItem) => SessionStatus['kind']): boolean {
+export function statusMatches(item: DayItem, status: StatusFilter, kindOf: (item: DayItem) => SessionStatus['kind'], extraAllowed = true): boolean {
   if (status === 'all') return true;
-  if (status === 'changed') return item.source === 'added' || item.source === 'changed';
+  // An added session is only an "extra" (and so a change) on today; on later dates it is normal schedule.
+  if (status === 'changed') return (item.source === 'added' && extraAllowed) || item.source === 'changed';
   const kind = kindOf(item);
   return status === 'live' ? kind === 'active' : kind === status;
 }
@@ -74,8 +75,8 @@ export type FilteredDay = {
  * reappear in a time-filtered result, and cancelled sessions are never
  * "available" at a time.
  */
-export function filterDayItems(items: DayItem[], f: DayFilters, kindOf: (item: DayItem) => SessionStatus['kind']): FilteredDay {
-  const filtered = items.filter((i) => (f.chamberId === 'all' || i.chamberId === f.chamberId) && statusMatches(i, f.status, kindOf));
+export function filterDayItems(items: DayItem[], f: DayFilters, kindOf: (item: DayItem) => SessionStatus['kind'], extraAllowed = true): FilteredDay {
+  const filtered = items.filter((i) => (f.chamberId === 'all' || i.chamberId === f.chamberId) && statusMatches(i, f.status, kindOf, extraAllowed));
   if (f.timeMin === null) return { filtered, activeAtTime: null, visible: filtered };
   const t = f.timeMin;
   const activeAtTime = filtered.find((i) => !i.cancelled && i.startMin <= t && t < i.endMin) ?? null;

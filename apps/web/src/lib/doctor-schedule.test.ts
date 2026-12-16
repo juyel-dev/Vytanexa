@@ -4,6 +4,7 @@ import {
   VALIDITY_UNBOUNDED_FROM,
   overlapsDay,
   regularHoursOn,
+  isExtraSession,
   resolveDay,
   sessionAppliesOn,
   statusOf,
@@ -173,4 +174,12 @@ test('editing a season changes regular hours by its new dates', () => {
     regularHoursOn(edited, 'A', '2026-12-20').map((s) => s.day),
     ['mon', 'wed'],
   );
+});
+
+test('extra means added for today only; later dates are normal schedule', () => {
+  assert.equal(isExtraSession('added', '2026-12-16', '2026-12-16'), true);
+  assert.equal(isExtraSession('added', '2026-12-17', '2026-12-16'), false);
+  assert.equal(isExtraSession('added', '2027-01-20', '2026-12-16'), false);
+  assert.equal(isExtraSession('changed', '2026-12-16', '2026-12-16'), false);
+  assert.equal(isExtraSession('weekly', '2026-12-16', '2026-12-16'), false);
 });

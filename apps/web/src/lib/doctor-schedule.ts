@@ -222,6 +222,14 @@ export function dateRange(from: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => addDays(from, i));
 }
 
+/**
+ * "Extra" only means something today: an unplanned session squeezed into the day.
+ * A session added for tomorrow or later is simply part of that day's normal schedule.
+ */
+export function isExtraSession(source: string, dateKey: string, todayKey: string): boolean {
+  return source === 'added' && dateKey === todayKey;
+}
+
 /** Regular weekly hours of one chamber, in the shape the profile screens render. */
 export type RegularHoursSlot = { day: string; open: string; close: string };
 

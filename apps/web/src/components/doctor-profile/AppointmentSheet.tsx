@@ -196,7 +196,7 @@ export function AppointmentSheet({
                             {formatClock(formatMinutes(row.start_min))} – {formatClock(formatMinutes(row.end_min))}
                             {row.source === 'changed'
                               ? ` · ${t('changed')}`
-                              : row.source === 'added' ? ` · ${t('extra')}` : ''}
+                              : row.source === 'added' && dateKey === currentIst.dateKey ? ` · ${t('extra')}` : ''}
                             {row.source === 'changed' && row.related_chamber_name && row.related_start_min != null && row.related_end_min != null && (
                               <span className="block text-[10px] font-medium text-[#657A96]">
                                 {t('changedFrom', {

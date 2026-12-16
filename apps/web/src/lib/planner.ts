@@ -85,13 +85,14 @@ export function repeatWeekdays(dates: string[]): number[] {
 export type DayMark = { live: number; changed: boolean };
 
 /** Per-date summary for calendar dots: how many sessions will run, and whether a date-specific change touches it. */
-export function dayMarks(sessions: SessionRow[], exceptions: ExceptionRow[], dateKeys: string[]): Record<string, DayMark> {
+export function dayMarks(sessions: SessionRow[], exceptions: ExceptionRow[], dateKeys: string[], todayKey: string): Record<string, DayMark> {
   const out: Record<string, DayMark> = {};
   for (const key of dateKeys) {
     const items = resolveDay(sessions, exceptions, key);
     out[key] = {
       live: items.filter((i) => !i.cancelled).length,
-      changed: items.some((i) => i.source !== 'weekly' || i.cancelled),
+      // A session added for a future date is normal schedule, not a "change"; only today's additions are extra.
+      changed: items.some((i) => (i.source === 'added' ? key === todayKey : i.source !== 'weekly') || i.cancelled),
     };
   }
   return out;
