@@ -96,8 +96,8 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
   const pickerMarks = useMemo(() => {
     const keys: string[] = [];
     for (let k = startKey; k <= lastKey; k = addDays(k, 1)) keys.push(k);
-    return dayMarks(sessions, exceptions, keys);
-  }, [sessions, exceptions, startKey, lastKey]);
+    return dayMarks(sessions, exceptions, keys, liveToday);
+  }, [sessions, exceptions, startKey, lastKey, liveToday]);
 
   // Doctor-side editing sees every saved chamber, hidden ones included (#282).
   const dayEditChambers = useMemo(() => dayEditChamberOptions(chambers), [chambers]);
@@ -113,6 +113,7 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
       items,
       filters,
       (item) => (now ? statusOf(item, currentKey, now).kind : 'upcoming'),
+      isToday,
     );
     return { activeAtTime: r.activeAtTime, visibleItems: r.visible };
   })();
@@ -444,6 +445,7 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
                     item={item}
                     chamber={chambers[item.chamberId]}
                     status={status}
+                    isToday={isToday}
                     dur={dur}
                     t={t}
                     onChange={canChangeDay && status?.kind !== 'completed' ? () => setDaySheet({
@@ -515,6 +517,7 @@ function SessionRow({
   item,
   chamber,
   status,
+  isToday,
   dur,
   t,
   onChange,
@@ -523,6 +526,7 @@ function SessionRow({
   item: DayItem;
   chamber: ChamberInfo | undefined;
   status: SessionStatus | null;
+  isToday: boolean;
   dur: (min: number) => string;
   t: TFn;
   onChange?: () => void;
@@ -553,7 +557,7 @@ function SessionRow({
             <span className="inline-flex h-5 items-center rounded-full bg-neutral-100 px-2 text-[11px] font-semibold leading-none text-neutral-600">{t('chambers.hiddenTag')}</span>
           )}
         </span>
-        <SourceOrStatusChip item={item} status={status} t={t} dur={dur} />
+        <SourceOrStatusChip item={item} status={status} isToday={isToday} t={t} dur={dur} />
       </span>
       {address && (
         <span className="mt-1 flex items-start gap-1.5 text-[13px] leading-5 text-dp-muted">
@@ -590,12 +594,13 @@ function SessionRow({
   return <article className={'rounded-dp-md border p-4 ' + tone}>{body}</article>;
 }
 
-function SourceOrStatusChip({ item, status, t, dur }: { item: DayItem; status: SessionStatus | null; t: TFn; dur: (min: number) => string }) {
+function SourceOrStatusChip({ item, status, isToday, t, dur }: { item: DayItem; status: SessionStatus | null; isToday: boolean; t: TFn; dur: (min: number) => string }) {
   const base = 'inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12px] font-semibold leading-none';
   if (item.cancelled) {
     return <span className={base + ' bg-rose-100 text-rose-800'}>{t('schedule.status.cancelled')}</span>;
   }
-  if (item.source === 'added') {
+  // "Extra" is a today-only idea; a session added for a later date looks like any other session.
+  if (item.source === 'added' && isToday) {
     return <span className={base + ' bg-amber-100 text-amber-900'}>{t('schedule.extra')}</span>;
   }
   if (item.source === 'changed') {

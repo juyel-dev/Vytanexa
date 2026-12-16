@@ -735,7 +735,8 @@
         "sessionOver": "This session has already finished today, so it cannot be changed.",
         "invalidDates": "Choose between 1 and 31 valid dates."
       },
-      "addAnother": "Add another session"
+      "addAnother": "Add another session",
+      "addTitle": "Session on {date}"
     },
     "chooseDate": "Choose date",
     "findAvailability": "Find where you are",

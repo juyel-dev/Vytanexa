@@ -112,3 +112,7 @@ test('selection is clamped to the window', () => {
   assert.equal(clampDateKey('2030-01-01', startKey, count), '2027-02-12');
   assert.equal(resolveSelectedKey(null, '2030-01-01', startKey, count), '2027-02-12');
 });
+
+test('on a later date an added session is normal schedule, so the Changed filter skips it', () => {
+  assert.deepEqual(keys(filterDayItems(items, F({ status: 'changed' }), kindOf, false).visible), ['noon']);
+});

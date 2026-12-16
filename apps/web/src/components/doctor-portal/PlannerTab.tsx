@@ -13,7 +13,7 @@ import { formatClock } from '@/lib/doctor-chamber-schedule';
 import { DAYS } from '@/lib/doctor-edit';
 import { addDays, formatMinutes, istNow, weekdayKey, weekdayOf } from '@/lib/ist-time';
 import { dayEditChamberOptions } from '@/lib/day-change-chambers';
-import { resolveDay, validityFromInput, validityToInput, validityToDate, type ExceptionRow, type SessionRow } from '@/lib/doctor-schedule';
+import { isExtraSession, resolveDay, validityFromInput, validityToInput, validityToDate, type ExceptionRow, type SessionRow } from '@/lib/doctor-schedule';
 import {
   activeRoutines, dayMarks, defaultExtraTimes, groupPlannedChanges, monthKeyOf, repeatWeekdays, stopRoutineAction, upcomingChanges,
   validatePlannerForm, type PlannedChange,
@@ -81,7 +81,7 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
     for (let k = liveToday; k <= lastKey; k = addDays(k, 1)) out.push(k);
     return out;
   }, [liveToday, lastKey]);
-  const marks = useMemo(() => dayMarks(sessions, exceptions, keys), [sessions, exceptions, keys]);
+  const marks = useMemo(() => dayMarks(sessions, exceptions, keys, liveToday), [sessions, exceptions, keys, liveToday]);
   const changes = useMemo(() => upcomingChanges(exceptions, sessions, liveToday), [exceptions, sessions, liveToday]);
   const entries = useMemo(() => groupPlannedChanges(changes), [changes]);
   const routines = useMemo(() => activeRoutines(sessions, liveToday), [sessions, liveToday]);
@@ -284,7 +284,6 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[13px] font-semibold text-dp-muted">{t('planner.planned.groupDates', { count: entry.changes.length })}</span>
-                          <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-amber-100 px-2.5 text-[12px] font-semibold leading-none text-amber-900">{t('schedule.extra')}</span>
                         </div>
                         <p className="mt-0.5 text-[16px] font-bold tabular-nums text-dp-ink">{range(first.startMin ?? 0, first.endMin ?? 0)}</p>
                         <p className="mt-0.5 flex items-start gap-1 text-[13px] leading-5 text-dp-muted">
@@ -313,7 +312,8 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
               const color = (cid && chamberColors[cid]) || '#0CAF74';
               const over = isOver(c);
               const timeText = c.kind === 'cancel' ? range(c.usualStartMin ?? 0, c.usualEndMin ?? 0) : range(c.startMin ?? 0, c.endMin ?? 0);
-              const chip = c.kind === 'add' ? { label: t('schedule.extra'), cls: 'bg-amber-100 text-amber-900' }
+              // Only today's additions are "extra"; a session added for a later date is just part of that day.
+              const chip = c.kind === 'add' ? (isExtraSession('added', c.date, liveToday) ? { label: t('schedule.extra'), cls: 'bg-amber-100 text-amber-900' } : null)
                 : c.kind === 'cancel' ? { label: t('schedule.status.cancelled'), cls: 'bg-rose-100 text-rose-800' }
                 : { label: t('schedule.changed'), cls: 'bg-blue-50 text-blue-800' };
               const body = (
@@ -322,7 +322,7 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className="text-[13px] font-semibold text-dp-muted">{fmt.full.format(at(c.date))}</span>
-                      <span className={'inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-[12px] font-semibold leading-none ' + chip.cls}>{chip.label}</span>
+                      {chip && <span className={'inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-[12px] font-semibold leading-none ' + chip.cls}>{chip.label}</span>}
                     </span>
                     <span className={'mt-0.5 block text-[16px] font-bold tabular-nums text-dp-ink ' + (c.kind === 'cancel' ? 'text-rose-700 line-through decoration-rose-400/70' : '')}>{timeText}</span>
                     <span className="mt-0.5 flex items-start gap-1 text-[13px] leading-5 text-dp-muted">

@@ -86,9 +86,9 @@ const exceptions: ExceptionRow[] = [
 ];
 
 test('calendar marks: weekly routine, extra, cancelled', () => {
-  const m = dayMarks(sessions, exceptions, ['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-22']);
+  const m = dayMarks(sessions, exceptions, ['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-22'], TODAY);
   assert.deepEqual(m['2026-12-15'], { live: 1, changed: false }); // Tue routine
-  assert.deepEqual(m['2026-12-16'], { live: 1, changed: true }); // Wed has only the extra
+  assert.deepEqual(m['2026-12-16'], { live: 1, changed: false }); // Wed has only a session added for a future date: normal schedule
   assert.deepEqual(m['2026-12-17'], { live: 1, changed: false }); // Thu season routine
   assert.deepEqual(m['2026-12-22'], { live: 0, changed: true }); // Tue cancelled
 });

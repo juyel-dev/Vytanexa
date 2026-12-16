@@ -8,6 +8,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
 import { formatMinutes, istNow, parseHHMM } from '@/lib/ist-time';
 import { defaultExtraTimes, isTimeInPast } from '@/lib/planner';
+import { isExtraSession } from '@/lib/doctor-schedule';
 import type { DayItem } from '@/lib/doctor-schedule';
 import { sessionRpcError, validateSessionForm } from '@/lib/session-manage';
 import { defaultDayChamberId, withExistingChamber, type DayChamberOption } from '@/lib/day-change-chambers';
@@ -122,7 +123,10 @@ function Body({ state, chambers, onClose, onDone }: { state: DaySheetState; cham
 
   const dropException = () => run(() => supabase.rpc('doctor_delete_schedule_exception', { p_id: item!.exceptionId! }));
 
-  const title = state.kind === 'add' ? t('schedule.day.addExtraTitle', { date: state.dateLabel }) : t('schedule.day.title');
+  // Only a session added for today is an "extra"; for a later date it is just a session.
+  const title = state.kind === 'add'
+    ? (isExtraSession('added', state.dateKey, istNow().dateKey) ? t('schedule.day.addExtraTitle', { date: state.dateLabel }) : t('schedule.day.addTitle', { date: state.dateLabel }))
+    : t('schedule.day.title');
   const canCancelOrChange = item && !item.cancelled && item.source !== 'added';
 
   return (
