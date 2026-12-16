@@ -58,11 +58,11 @@ export function PlannerCalendar({ month, onMonthChange, minKey, maxKey, todayKey
         {weekdayNames.map((name, i) => {
           const keys = weeks.flat().filter((d) => d.inMonth && selectable(d.key) && new Date(`${d.key}T00:00:00Z`).getUTCDay() === (i + 1) % 7).map((d) => d.key);
           return onToggleWeekday ? (
-            <button key={i} type="button" disabled={keys.length === 0} onClick={() => onToggleWeekday(i + 1, keys)} className={'dp-press min-h-9 rounded-dp-sm text-[11px] font-bold uppercase tracking-wide text-dp-muted transition hover:bg-dp-wash hover:text-dp-action-dark disabled:opacity-30 ' + FOCUS}>
+            <button key={i} type="button" disabled={keys.length === 0} onClick={() => onToggleWeekday(i + 1, keys)} className={'dp-press min-h-9 rounded-dp-sm text-[12px] font-semibold text-dp-muted transition hover:bg-dp-wash hover:text-dp-action-dark disabled:opacity-30 ' + FOCUS}>
               {name}
             </button>
           ) : (
-            <span key={i} className="flex min-h-9 items-center justify-center text-[11px] font-bold uppercase tracking-wide text-dp-muted">{name}</span>
+            <span key={i} className="flex min-h-9 items-center justify-center text-[12px] font-semibold text-dp-muted">{name}</span>
           );
         })}
       </div>
