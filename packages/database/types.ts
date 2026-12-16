@@ -3006,6 +3006,10 @@ export type Database = {
           related_end_min: number | null
         }[]
       }
+      doctor_add_extra_sessions: {
+        Args: { p_dates: string[]; p_chamber_id: string; p_start: string; p_end: string; p_note: string | null }
+        Returns: string[]
+      }
       get_public_chamber_regular_sessions: {
         Args: { p_doctor_id: string }
         Returns: {

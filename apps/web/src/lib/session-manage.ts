@@ -25,6 +25,9 @@ export type SessionErrorKind =
   | 'tooManyChanges'
   | 'invalidDate'
   | 'notOnDate'
+  | 'timeInPast'
+  | 'sessionOver'
+  | 'invalidDates'
   | 'gone'
   | 'signedOut'
   | 'invalidWeekdays'
@@ -33,7 +36,7 @@ export type SessionErrorKind =
 export type SessionRpcError = {
   kind: SessionErrorKind;
   /** Present for overlaps when the database named the clashing session. */
-  clash?: { chamber: string; start: string; end: string };
+  clash?: { chamber: string; start: string; end: string; date?: string };
 };
 
 /** Maps a PostgREST error from the session RPCs. `details` carries the clash JSON for overlaps. */
@@ -42,9 +45,9 @@ export function sessionRpcError(error: { message?: string | null; details?: stri
   switch (message) {
     case 'session_overlap': {
       try {
-        const d = JSON.parse(error?.details ?? '') as { chamber_name?: unknown; start?: unknown; end?: unknown };
+        const d = JSON.parse(error?.details ?? '') as { chamber_name?: unknown; start?: unknown; end?: unknown; date?: unknown };
         if (typeof d.chamber_name === 'string' && typeof d.start === 'string' && typeof d.end === 'string') {
-          return { kind: 'overlap', clash: { chamber: d.chamber_name, start: d.start, end: d.end } };
+          return { kind: 'overlap', clash: { chamber: d.chamber_name, start: d.start, end: d.end, ...(typeof d.date === 'string' ? { date: d.date } : {}) } };
         }
       } catch {
         /* no usable detail */
@@ -65,6 +68,12 @@ export function sessionRpcError(error: { message?: string | null; details?: stri
       return { kind: 'invalidDate' };
     case 'session_not_on_date':
       return { kind: 'notOnDate' };
+    case 'time_in_past':
+      return { kind: 'timeInPast' };
+    case 'session_over':
+      return { kind: 'sessionOver' };
+    case 'invalid_dates':
+      return { kind: 'invalidDates' };
     case 'chamber_not_found':
     case 'session_not_found':
     case 'exception_not_found':

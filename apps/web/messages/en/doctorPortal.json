@@ -596,7 +596,8 @@
     "eyebrow": "Doctor Mode",
     "title": "My chambers",
     "tabSchedule": "Schedule",
-    "tabChamber": "Chamber"
+    "tabChamber": "Chamber",
+    "tabPlanner": "Planner"
   },
   "schedule": {
     "title": "Schedule",
@@ -631,7 +632,9 @@
     "travel": "Only {minutes} min before the next session at a different chamber. Check your travel time.",
     "empty": {
       "title": "No sessions this day",
-      "body": "Your weekly chamber timings appear here. Add or change them in Manage sessions."
+      "body": "Nothing is planned for this day. Add a session here, or plan several dates in Planner.",
+      "add": "Add a session on this day",
+      "plan": "Plan several dates"
     },
     "loading": "Loading your schedule",
     "error": {
@@ -725,8 +728,12 @@
       "err": {
         "invalidDate": "You can change today or a date up to a year ahead.",
         "notOnDate": "This session does not run on that day.",
-        "tooManyChanges": "You have too many one-day changes. Remove some old ones first."
-      }
+        "tooManyChanges": "You have too many one-day changes. Remove some old ones first.",
+        "timeInPast": "That time has already passed today. Choose a later time or another date.",
+        "sessionOver": "This session has already finished today, so it cannot be changed.",
+        "invalidDates": "Choose between 1 and 31 valid dates."
+      },
+      "addAnother": "Add another session"
     },
     "chooseDate": "Choose date",
     "findAvailability": "Find where you are",
@@ -744,6 +751,57 @@
     "comingSoon": "Coming soon",
     "noSessionsAfterTime": "No later chamber session",
     "noSessionsAfterTimeBody": "There are no sessions after the selected time for this date and chamber filter.",
-    "filtersLabel": "Filters"
+    "filtersLabel": "Filters",
+    "needChamber": "Add a chamber first to plan sessions.",
+    "needChamberCta": "Add chamber"
+  },
+  "planner": {
+    "title": "Plan by date",
+    "hint": "Tap dates to select them. Tap a weekday name to pick every one of that day in the month.",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "legendSessions": "Has sessions",
+    "legendChange": "One-day change",
+    "selectedOne": "1 date selected",
+    "selectedMany": "{count} dates selected",
+    "clear": "Clear",
+    "addOne": "Add session",
+    "addMany": "Add session on {count} dates",
+    "noneSelected": "Select a date to add a session",
+    "sheet": {
+      "title": "Add session",
+      "dates": "Dates"
+    },
+    "repeat": {
+      "label": "Repeat",
+      "once": "Only these dates",
+      "weekly": "Every week",
+      "until": "Repeat until",
+      "noEnd": "Leave empty to repeat until you stop it.",
+      "summary": "Repeats every {days} from {date}."
+    },
+    "err": {
+      "noDates": "Select at least one date.",
+      "past": "That time has already passed today. Choose a later time or another date.",
+      "repeatUntil": "The repeat end date must not be before the first date.",
+      "overlapDate": "{date}: overlaps your session at {chamber}, {start} – {end}."
+    },
+    "planned": {
+      "title": "Planned changes",
+      "empty": "Extra sessions, cancellations and one-day changes you make will be listed here.",
+      "openAria": "Edit {date}, {time}"
+    },
+    "routines": {
+      "title": "Repeating sessions",
+      "empty": "No repeating sessions yet. Choose dates and set Repeat to Every week to create one.",
+      "every": "Every {day}",
+      "stop": "Stop repeating",
+      "stopConfirm": "Stop this repeating session from today? Earlier visits are not affected.",
+      "stopYes": "Yes, stop",
+      "keep": "Keep"
+    },
+    "datePicker": {
+      "title": "Choose date"
+    }
   }
 }

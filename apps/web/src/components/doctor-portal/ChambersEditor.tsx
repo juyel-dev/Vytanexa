@@ -1,10 +1,9 @@
 'use client';
 
 import { formatAddress } from '@/lib/address-format';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { Building2, CalendarDays, Check, Compass, MapPin, MapPinned, MoreVertical, Pencil, Phone, Plus, Search, Sparkles, Star, Trash2, Wallet } from 'lucide-react';
+import { Building2, Check, Compass, MapPin, MapPinned, MoreVertical, Pencil, Phone, Plus, Search, Sparkles, Star, Trash2, Wallet } from 'lucide-react';
 import type { Json } from '@vytanexa/database';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
@@ -35,7 +34,7 @@ const TILE_TONES = [
 const MENU_ITEM =
   'flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-[13.5px] font-semibold text-dp-ink transition hover:bg-dp-wash disabled:opacity-40 focus-visible:outline-none focus-visible:bg-dp-wash';
 
-export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: ChamberEditData[]; areas: Option[]; onShowSchedule?: () => void }) {
+export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[]; areas: Option[] }) {
   const t = useT('doctorPortal');
   const router = useRouter();
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -373,15 +372,6 @@ export function ChambersEditor({ chambers, areas, onShowSchedule }: { chambers: 
                         <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuId(null); beginEdit(c.id, draftFromChamber(c)); }} className={MENU_ITEM}>
                           <Pencil className="h-4 w-4 text-dp-primary" aria-hidden />{t('chambers.editDetails')}
                         </button>
-                        {onShowSchedule ? (
-                          <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuId(null); onShowSchedule(); }} className={MENU_ITEM}>
-                            <CalendarDays className="h-4 w-4 text-dp-primary" aria-hidden />{t('chambers.manageHours')}
-                          </button>
-                        ) : (
-                          <Link href="/doctor/chambers" role="menuitem" onClick={() => setMenuId(null)} className={MENU_ITEM}>
-                            <CalendarDays className="h-4 w-4 text-dp-primary" aria-hidden />{t('chambers.manageHours')}
-                          </Link>
-                        )}
                         {!c.is_primary && c.is_active && (
                           <button type="button" role="menuitem" disabled={busy} onClick={() => { setMenuId(null); makeMain(c); }} className={MENU_ITEM}>
                             <Star className="h-4 w-4 text-amber-700" aria-hidden />{t('chambers.makeMain')}
