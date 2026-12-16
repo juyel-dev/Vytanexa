@@ -367,7 +367,7 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
                     <span aria-hidden className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-dp-sm bg-dp-tint text-dp-primary"><Repeat className="h-4 w-4" /></span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[14px] font-bold text-dp-ink">{t('planner.routines.every', { day: dayName(s.weekday) })}</p>
-                      <p className="text-[16px] font-bold tabular-nums text-dp-ink">{range(s.start_min, s.end_min)}</p>
+                      <p className="whitespace-nowrap text-[16px] font-bold tabular-nums text-dp-ink">{range(s.start_min, s.end_min)}</p>
                       <p className="mt-0.5 flex items-start gap-1 text-[13px] leading-5 text-dp-muted">
                         <MapPin className="mt-[3px] h-3.5 w-3.5 shrink-0" aria-hidden />
                         <span className="min-w-0 [overflow-wrap:anywhere]">{ch?.name ?? '—'}</span>
@@ -375,10 +375,12 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
                       </p>
                       {validity && <p className="mt-0.5 text-[12px] font-medium text-dp-muted">{validity}</p>}
                     </div>
-                    {stopId !== s.id && (
-                      <button type="button" onClick={() => { setRowError(null); setStopId(s.id); }} className={'dp-press min-h-10 shrink-0 rounded-dp-sm border border-rose-100 px-3 text-[12px] font-bold text-rose-700 hover:bg-rose-50 ' + FOCUS}>{t('planner.routines.stop')}</button>
-                    )}
                   </div>
+                  {stopId !== s.id && (
+                    <div className="mt-2 flex justify-end">
+                      <button type="button" onClick={() => { setRowError(null); setStopId(s.id); }} className={'dp-press min-h-10 rounded-dp-sm border border-rose-100 px-3 text-[13px] font-bold text-rose-700 hover:bg-rose-50 ' + FOCUS}>{t('planner.routines.stop')}</button>
+                    </div>
+                  )}
                   {stopId === s.id && (
                     <div className="mt-3 animate-dp-fade rounded-dp-sm border border-rose-100 bg-rose-50 p-3">
                       <p className="text-[12px] font-semibold text-rose-900">{t('planner.routines.stopConfirm')}</p>
