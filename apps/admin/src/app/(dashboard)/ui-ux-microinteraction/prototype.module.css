@@ -116,6 +116,10 @@
 .sidebarCompact .sidebarStatus { justify-content: center; padding: 0; }
 .sidebarCompact .sidebarControl { justify-content: center; padding: 0; }
 .sidebarCompact .modeMenu { left: 58px; bottom: 0; }
+.previewHover .mainColumn { margin-left: 78px; }
+.previewHover .sidebarHoverMode { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; }
+.previewHover .sidebarCompact.sidebarHoverMode { width: 78px; }
+.previewHover .sidebarExpanded.sidebarHoverMode { width: 258px; box-shadow: 16px 0 45px rgba(8,24,48,.24); }
 .mainColumn { display: flex; min-width: 0; flex: 1; flex-direction: column; height: 100%; }
 .topbar {
   position: relative; z-index: 20; display: flex; flex: 0 0 76px; height: 76px; align-items: center; justify-content: space-between;
@@ -304,7 +308,7 @@
 .commandEmpty span { color: #66768c; font-size: 11px; font-weight: 650; }.commandEmpty small { font-size: 9px; }
 .commandFooter { display: flex; align-items: center; gap: 17px; padding: 11px 16px; border-top: 1px solid #edf0f5; color: #98a4b3; background: #fbfcfd; font-size: 8px; }
 .commandFooter span { display: inline-flex; align-items: center; gap: 4px; }
-.previewBadge { position: fixed; right: 16px; bottom: 13px; z-index: 150; display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid rgba(221,229,239,.9); border-radius: 8px; color: #8291a5; background: rgba(255,255,255,.9); box-shadow: 0 3px 12px rgba(28,51,83,.07); font-size: 7px; font-weight: 850; letter-spacing: .12em; backdrop-filter: blur(10px); }
+.previewBadge { text-decoration: none; cursor: pointer; position: fixed; right: 16px; bottom: 13px; z-index: 150; display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid rgba(221,229,239,.9); border-radius: 8px; color: #8291a5; background: rgba(255,255,255,.9); box-shadow: 0 3px 12px rgba(28,51,83,.07); font-size: 7px; font-weight: 850; letter-spacing: .12em; backdrop-filter: blur(10px); }
 .previewBadge > span { width: 5px; height: 5px; border-radius: 50%; background: #579de0; }.previewBadge i { color: #bdc6d1; font-style: normal; }
 .mobileBackdrop { display: none; }
 @keyframes orbit { to { transform: translate(-50%,-50%) rotate(360deg); } }
@@ -325,6 +329,9 @@
   .metricGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 680px) {
+  .previewHover .mainColumn { margin-left: 0; }
+  .previewHover .sidebarHoverMode { transform: translateX(-105%); }
+  .previewHover .sidebarHoverMode.sidebarMobileOpen { transform: translateX(0); }
   .sidebar { position: fixed; z-index: 120; top: 0; bottom: 0; left: 0; width: 270px; transform: translateX(-105%); box-shadow: 16px 0 55px rgba(9,25,49,.23); transition: transform 230ms cubic-bezier(.2,.8,.2,1); }
   .sidebarMobileOpen { transform: translateX(0); }
   .sidebarCompact { width: 270px; padding: 24px 14px 17px; }
