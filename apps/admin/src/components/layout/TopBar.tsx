@@ -460,7 +460,7 @@ export function TopBar({
               </div>
               {filteredDestinations.length > 0 ? (
                 filteredDestinations.map((item, index) => {
-                  const Icon = ICONS[item.icon] ?? CircleHelp;
+                  const Icon = getAdminNavIcon(item.icon);
                   return (
                     <button
                       type="button"
