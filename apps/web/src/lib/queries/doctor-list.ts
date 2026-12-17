@@ -1,3 +1,4 @@
+import { getPublicLateMinutes } from './day-status';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
 import { doctorOrder } from '../doctor-sort.ts';
@@ -103,6 +104,7 @@ export async function queryDoctorList(
     );
   }
 
+  const lateByDoctor = await getPublicLateMinutes(supabase, doctors.map((d) => d.id), istNow().dateKey);
   const byDoctor = new Map<string, NonNullable<typeof todayRows>>();
   if (todayRows) {
     for (const row of todayRows) {
@@ -116,6 +118,7 @@ export async function queryDoctorList(
     data: doctors.map((doctor) => ({
       ...doctor,
       todaySchedule: todayRows === null ? null : byDoctor.get(doctor.id) ?? [],
+      lateMinutes: lateByDoctor.get(doctor.id) ?? null,
     })),
     error,
     count: count ?? 0,

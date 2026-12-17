@@ -4,6 +4,7 @@ import { ChamberHome, type ChamberTab } from '@/components/doctor-portal/Chamber
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getAreaOptions, getMyDoctorProfile } from '@/lib/queries/doctor-edit';
+import { getMyDayStatus } from '@/lib/queries/day-status';
 import { getMyScheduleData } from '@/lib/queries/doctor-portal';
 import { addDays, istNow, weekdayOf } from '@/lib/ist-time';
 import { getLocalizedField } from '@/lib/i18n';
@@ -30,7 +31,10 @@ export default async function DoctorChambersPage({ searchParams }: { searchParam
   const startKey = addDays(todayKey, 1 - weekdayOf(todayKey));
   const endKey = addDays(todayKey, DAYS_AHEAD);
   const dayCount = Math.floor((new Date(endKey + 'T00:00:00Z').getTime() - new Date(startKey + 'T00:00:00Z').getTime()) / 86_400_000) + 1;
-  const { sessions, exceptions } = await getMyScheduleData(supabase, mine.doctor.id, startKey, endKey);
+  const [{ sessions, exceptions }, dayStatus] = await Promise.all([
+    getMyScheduleData(supabase, mine.doctor.id, startKey, endKey),
+    getMyDayStatus(supabase, mine.doctor.id, todayKey),
+  ]);
 
   const chamberMap = Object.fromEntries(
     mine.chambers.map((c) => [c.id, { name: c.chamber_name, address: c.address_line, active: c.is_active }]),
@@ -50,6 +54,7 @@ export default async function DoctorChambersPage({ searchParams }: { searchParam
         sessions,
         exceptions: exceptions as never,
         chamberMap,
+        dayStatus,
       }}
     />
   );

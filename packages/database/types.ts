@@ -3022,6 +3022,8 @@ export type Database = {
         }[]
       }
       doctor_delete_schedule_exception: { Args: { p_id: string }; Returns: undefined }
+      doctor_set_day_status: { Args: { p_kind: string; p_late_minutes?: number | null }; Returns: undefined }
+      doctor_clear_day_status: { Args: never; Returns: undefined }
       doctor_set_photo_frame: { Args: { p_frame: string }; Returns: undefined }
       admin_decide_doctor_photo: {
         Args: { p_id: string; p_decision: string; p_admin_id: string; p_photo_url?: string; p_note?: string }

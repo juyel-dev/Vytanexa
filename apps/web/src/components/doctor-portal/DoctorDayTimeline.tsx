@@ -20,6 +20,8 @@ import {
   selectionFor,
   type StatusFilter,
 } from '@/lib/schedule-view';
+import { TodayStatusCard } from '@/components/doctor-portal/TodayStatusCard';
+import { remainingToday, type DayStatus } from '@/lib/day-status';
 import {
   resolveDay,
   statusOf,
@@ -40,6 +42,7 @@ type Props = {
   exceptions: ExceptionRow[];
   chambers: Record<string, ChamberInfo>;
   chamberColors: Record<string, string>;
+  dayStatus: DayStatus;
   onOpenPlanner: () => void;
   onAddChamber: () => void;
 };
@@ -54,7 +57,7 @@ const FILTER_LABEL = 'mb-1 block text-[12px] font-semibold text-dp-muted';
  * restore / add behave exactly as before. Several dates and repeating
  * sessions are planned in the Planner tab.
  */
-export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exceptions, chambers, chamberColors, onOpenPlanner, onAddChamber }: Props) {
+export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exceptions, chambers, chamberColors, dayStatus, onOpenPlanner, onAddChamber }: Props) {
   const t = useT('doctorPortal');
   const router = useRouter();
   const [daySheet, setDaySheet] = useState<DaySheetState | null>(null);
@@ -277,6 +280,10 @@ export function DoctorDayTimeline({ todayKey, startKey, dayCount, sessions, exce
           <ChevronRight className="h-5 w-5" aria-hidden />
         </button>
       </div>
+
+      {isToday && (
+        <TodayStatusCard status={dayStatus} remaining={remainingToday(items, istNow(now ?? new Date()).minutes)} onChanged={() => router.refresh()} />
+      )}
 
       {/* Filters: status chips scroll sideways; chamber + time live behind one toggle */}
       <div className="mt-4">

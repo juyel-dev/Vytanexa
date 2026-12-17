@@ -148,6 +148,7 @@
   "availability": {
     "openNow": "Open now · until {time}",
     "opensLater": "Opens today · {time}",
-    "closedToday": "No visit today"
+    "closedToday": "No visit today",
+    "runningLate": "Running about {minutes} min late today"
   }
 }
