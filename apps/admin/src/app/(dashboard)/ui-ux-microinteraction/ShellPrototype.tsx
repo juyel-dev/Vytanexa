@@ -251,7 +251,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
             </div>
             <div className={styles.sidebarControlWrap} ref={modeRef}>
               {modeOpen && (
-                <div className={styles.modeMenu} role="menu" aria-label="সাইডবারের ধরন">
+                <div className={styles.modeMenu} role="group" aria-label="সাইডবারের ধরন">
                   <div className={styles.modeMenuTitle}>সাইডবারের ধরন</div>
                   {([
                     ['expanded', 'সবসময় বড়', 'সব লেবেল দেখাবে'],
@@ -414,7 +414,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
 
             <div className={styles.lowerGrid}>
               <section className={styles.activityCard}>
-                <div className={styles.cardHeading}><div><span className={styles.sectionKicker}>সাম্প্রতিক কার্যকলাপ</span><h3>সর্বশেষ কার্যকলাপ</h3></div><button className={styles.cardMore} aria-label="More activity options"><MoreHorizontal size={18} /></button></div>
+                <div className={styles.cardHeading}><div><span className={styles.sectionKicker}>সাম্প্রতিক কার্যকলাপ</span><h3>সর্বশেষ কার্যকলাপ</h3></div><button className={styles.cardMore} aria-label="কার্যকলাপের অতিরিক্ত বিকল্প"><MoreHorizontal size={18} /></button></div>
                 <div className={styles.activityList}>
                   {activityItems.map((item) => (
                     <div className={styles.activityRow} key={item.title}>
@@ -429,7 +429,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
 
               <section className={styles.attentionCard}>
                 <div className={styles.cardHeading}><div><span className={styles.sectionKicker}>আপনার নজরে প্রয়োজন</span><h3>যে কাজগুলো বাকি</h3></div><span className={styles.attentionCount}>18</span></div>
-                <button className={styles.queueRow} onClick={() => selectPage(tDynamic('nav.reviews'))}><span className={styles.queueIconBlue}><ShieldCheck size={16} /></span><span><strong>ডাক্তার যাচাই</strong><small>৮টি প্রোফাইল রিভিউয়ের অপেক্ষায়</small></span><span className={styles.queueArrow}><ArrowUpRight size={15} /></span></button>
+                <button className={styles.queueRow} onClick={() => selectPage(tDynamic('nav.doctorClaims'))}><span className={styles.queueIconBlue}><ShieldCheck size={16} /></span><span><strong>ডাক্তার যাচাই</strong><small>৮টি প্রোফাইল রিভিউয়ের অপেক্ষায়</small></span><span className={styles.queueArrow}><ArrowUpRight size={15} /></span></button>
                 <button className={styles.queueRow} onClick={() => selectPage(tDynamic('nav.reviews'))}><span className={styles.queueIconAmber}><HeartPulse size={16} /></span><span><strong>রোগীর মতামত</strong><small>৬টি আইটেম মডারেশন বাকি</small></span><span className={styles.queueArrow}><ArrowUpRight size={15} /></span></button>
                 <button className={styles.queueRow} onClick={() => selectPage(tDynamic('nav.hospitals'))}><span className={styles.queueIconViolet}><Building2 size={16} /></span><span><strong>হাসপাতাল লিস্টিং</strong><small>৪টি আবেদন রিভিউ বাকি</small></span><span className={styles.queueArrow}><ArrowUpRight size={15} /></span></button>
               </section>
@@ -442,8 +442,8 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
 
       {commandOpen && (
         <div className={styles.commandOverlay} role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setCommandOpen(false)}>
-          <div className={styles.commandDialog} role="dialog" aria-modal="true" aria-label="Command search">
-            <div className={styles.commandInputRow}><Search size={19} /><input autoFocus value={commandQuery} onChange={(event) => setCommandQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'ArrowDown') { event.preventDefault(); setCommandIndex((index) => Math.min(index + 1, filteredCommands.length - 1)); } else if (event.key === 'ArrowUp') { event.preventDefault(); setCommandIndex((index) => Math.max(index - 1, 0)); } else if (event.key === 'Enter' && filteredCommands[commandIndex]) { event.preventDefault(); selectPage(filteredCommands[commandIndex].label); } }} placeholder="পেজ, মেনু ও কাজ খুঁজুন…" aria-activedescendant={filteredCommands[commandIndex] ? 'command-' + filteredCommands[commandIndex].href.replace(/[^a-z0-9]/gi, '-') : undefined} /><kbd>ESC</kbd><button onClick={() => setCommandOpen(false)} aria-label="Close command search"><X size={17} /></button></div>
+          <div className={styles.commandDialog} role="dialog" aria-modal="true" aria-label="কমান্ড সার্চ">
+            <div className={styles.commandInputRow}><Search size={19} /><input autoFocus value={commandQuery} onChange={(event) => setCommandQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'ArrowDown') { event.preventDefault(); setCommandIndex((index) => Math.min(index + 1, filteredCommands.length - 1)); } else if (event.key === 'ArrowUp') { event.preventDefault(); setCommandIndex((index) => Math.max(index - 1, 0)); } else if (event.key === 'Enter' && filteredCommands[commandIndex]) { event.preventDefault(); selectPage(filteredCommands[commandIndex].label); } }} placeholder="পেজ, মেনু ও কাজ খুঁজুন…" aria-activedescendant={filteredCommands[commandIndex] ? 'command-' + filteredCommands[commandIndex].href.replace(/[^a-z0-9]/gi, '-') : undefined} /><kbd>ESC</kbd><button onClick={() => setCommandOpen(false)} aria-label="কমান্ড সার্চ বন্ধ করুন"><X size={17} /></button></div>
             <div className={styles.commandBody}>
               <div className={styles.commandCaption}>{commandQuery ? 'সার্চ রেজাল্ট' : 'দ্রুত যান'}</div>
               {filteredCommands.length ? filteredCommands.map((item, index) => { const Icon = iconByHref[item.href] ?? CircleHelp; return <button id={'command-' + item.href.replace(/[^a-z0-9]/gi, '-')} aria-selected={commandIndex === index} className={[styles.commandResult, commandIndex === index ? styles.commandResultActive : ''].join(' ')} key={item.href} onMouseEnter={() => setCommandIndex(index)} onClick={() => selectPage(item.label)}><span><Icon size={17} /></span><strong>{item.label}</strong><small>{item.group}</small><ArrowUpRight size={14} /></button>; }) : <div className={styles.commandEmpty}><Search size={20} /><span>কোনো মিল পাওয়া যায়নি</span><small>অন্য শব্দ দিয়ে খুঁজুন।</small></div>}
