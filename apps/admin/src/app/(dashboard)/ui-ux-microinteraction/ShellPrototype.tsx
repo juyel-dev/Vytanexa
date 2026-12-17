@@ -230,7 +230,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
                       className={[
                         styles.navItem,
                         active ? styles.navItemActive : '',
-                        item.critical ? styles.navItemCritical : '',
+                        item.href.startsWith('/god-mode/') ? styles.navItemCritical : '',
                       ].join(' ')}
                     >
                       <span className={styles.navIcon}><Icon size={18} strokeWidth={1.9} /></span>
