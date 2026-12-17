@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useT } from '@vytanexa/i18n/client';
@@ -114,13 +114,12 @@ export function TopBar({
   const groupTitle = currentGroup ? tDynamic(currentGroup.labelKey) : '';
   const initials = makeInitials(session.name);
 
-  const filteredDestinations = useMemo(() => {
-    const normalized = commandQuery.trim().toLocaleLowerCase();
-    if (!normalized) return destinations;
-    return destinations.filter((item) =>
-      (item.label + ' ' + item.group).toLocaleLowerCase().includes(normalized),
-    );
-  }, [commandQuery, destinations]);
+  const normalizedCommandQuery = commandQuery.trim().toLocaleLowerCase();
+  const filteredDestinations = normalizedCommandQuery
+    ? destinations.filter((item) =>
+        (item.label + ' ' + item.group).toLocaleLowerCase().includes(normalizedCommandQuery),
+      )
+    : destinations;
 
   const attentionItems = ATTENTION_ITEMS.map((item) => ({
     ...item,
@@ -444,6 +443,7 @@ export function TopBar({
                 onKeyDown={handleCommandKeyDown}
                 placeholder="পেজ বা মেনুর নাম লিখুন…"
                 aria-label="পেজ খুঁজুন"
+                aria-controls="admin-command-options"
                 aria-activedescendant={filteredDestinations[selectedIndex]
                   ? destinationId(filteredDestinations[selectedIndex].href)
                   : undefined}
@@ -459,7 +459,8 @@ export function TopBar({
                 {commandQuery.trim() ? 'সার্চ রেজাল্ট' : 'দ্রুত পেজ খুলুন'}
               </div>
               {filteredDestinations.length > 0 ? (
-                filteredDestinations.map((item, index) => {
+                <div id="admin-command-options" role="listbox" aria-label="অনুমোদিত অ্যাডমিন পেজ">
+                {filteredDestinations.map((item, index) => {
                   const Icon = getAdminNavIcon(item.icon);
                   return (
                     <button
@@ -467,6 +468,7 @@ export function TopBar({
                       id={destinationId(item.href)}
                       key={item.href}
                       className={styles.commandResult + (selectedIndex === index ? ' ' + styles.commandResultActive : '')}
+                      role="option"
                       aria-selected={selectedIndex === index}
                       onMouseEnter={() => setSelectedIndex(index)}
                       onClick={() => navigateTo(item.href)}
@@ -479,7 +481,8 @@ export function TopBar({
                       <ArrowUpRight size={13} aria-hidden="true" />
                     </button>
                   );
-                })
+                })}
+                </div>
               ) : (
                 <div className={styles.commandEmpty}>
                   <Search size={20} aria-hidden="true" />
