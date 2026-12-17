@@ -1128,3 +1128,15 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Fine typography pass: clearer labels without increasing navigation noise. */
+.brandCaption { font-size: 9px; letter-spacing: .1em; }
+.workspaceSummaryText strong { font-size: 11.5px; }
+.workspaceSummaryText small { font-size: 9px; }
+.groupLabel { font-size: 10px; font-weight: 700; letter-spacing: 0; }
+.navLabel { font-size: 12.5px; font-weight: 580; }
+.modeControlLabel { font-size: 11.5px; }
+.breadcrumbs { font-size: 11.5px; }
+.breadcrumbCurrent { font-size: 12.5px; }
+.profileMeta strong { font-size: 11.5px; }
+.searchTrigger > span { font-size: 11.5px; }
