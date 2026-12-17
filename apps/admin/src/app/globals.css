@@ -8,6 +8,20 @@ html {
 
 body {
   @apply bg-canvas text-neutral-900;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 14px; /* admin-body is the workhorse size, A01 */
+  font-family: "Noto Sans Bengali", "Nirmala UI", "Vrinda", system-ui, sans-serif;
+  font-size: 14px;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  color: #173b64;
+  background: rgba(116, 177, 239, .28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
