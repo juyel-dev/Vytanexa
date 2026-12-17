@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   Activity,
   ArrowUpRight,
@@ -122,7 +123,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: s
   };
 
   return (
-    <div className={styles.preview}>
+    <div className={[styles.preview, mode === 'hover' ? styles.previewHover : ''].join(' ')}>
       <div className={styles.frame}>
         {mobileOpen && <button className={styles.mobileBackdrop} aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
         <aside
@@ -277,14 +278,14 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: s
                   aria-label="Open account menu"
                 >
                   <span className={styles.avatar}>{initials}</span>
-                  <span className={styles.profileMeta}><strong>{adminName}</strong><small>{role.replaceAll('_', ' ')}</small></span>
+                  <span className={styles.profileMeta}><strong>{adminName}</strong><small>{role.replace(/_/g, ' ')}</small></span>
                   <ChevronDown size={15} className={styles.profileChevron} />
                 </button>
                 {accountOpen && (
                   <div className={styles.accountPopover}>
                     <div className={styles.accountHeader}>
                       <span className={styles.accountAvatar}>{initials}</span>
-                      <div><strong>{adminName}</strong><small>{role.replaceAll('_', ' ')}</small><span className={styles.accountOnline}><i /> Active session</span></div>
+                      <div><strong>{adminName}</strong><small>{role.replace(/_/g, ' ')}</small><span className={styles.accountOnline}><i /> Active session</span></div>
                     </div>
                     <div className={styles.accountDivider} />
                     <button className={styles.accountOption} onClick={() => selectPage('Preferences')}><Settings2 size={16} /> Admin preferences <span>⌘ ,</span></button>
@@ -391,7 +392,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: s
         </div>
       )}
 
-      <div className={styles.previewBadge}><span /> DESIGN PREVIEW <i>·</i> SHELL 2.0</div>
+      <Link className={styles.previewBadge} href="/"><span /> EXIT PREVIEW <i>·</i> SHELL 2.0</Link>
     </div>
   );
 }
