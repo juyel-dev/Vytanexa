@@ -90,7 +90,7 @@ export function AdminSidebar({
     }
     setExpandedGroupKeys(storedGroups ?? (activeGroupKey ? [activeGroupKey] : []));
     setGroupsReady(true);
-  }, []);
+  }, [activeGroupKey]);
 
   useEffect(() => {
     if (!groupsReady || !activeGroupKey) return;
