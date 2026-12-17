@@ -259,8 +259,6 @@ export function TopBar({
           </button>
 
           <nav className={styles.breadcrumbs} aria-label="আপনার অবস্থান">
-            <span className={styles.breadcrumbRoot}>Vytanexa</span>
-            <ChevronRight size={13} aria-hidden="true" />
             {groupTitle && groupTitle !== pageTitle && (
               <>
                 <span className={styles.breadcrumbGroup}>{groupTitle}</span>
