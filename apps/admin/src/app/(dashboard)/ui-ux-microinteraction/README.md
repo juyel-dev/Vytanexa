@@ -1,29 +1,28 @@
-# Admin Shell 2.0 — visual prototype
+# Admin Shell 2.0
 
-This route is an isolated design review surface for the Vytanexa Admin navigation redesign.
+The Admin navigation redesign is now integrated into the authenticated dashboard layout.
 
-## Open the preview
+## Components
 
-After signing in to the Admin app, visit:
+- `components/layout/AdminShellContext.tsx`: shared responsive navigation state.
+- `components/layout/Sidebar.tsx`: role-filtered navigation, three display modes, mobile drawer.
+- `components/layout/TopBar.tsx`: route-aware breadcrumbs, route command palette, live moderation attention popover, single account menu.
+- `components/layout/AdminShell.module.css`: shell surfaces, layout, responsive states and motion.
+- `components/layout/nav-icons.ts`: shared Lucide icon map.
+- `lib/nav-config.ts`: existing hrefs, role visibility and label keys retained; emoji metadata replaced with icon keys.
 
-`/ui-ux-microinteraction`
+## Interaction behaviour
 
-## What to review
+- Sidebar modes: expanded, compact and expand-on-hover. The selected mode is stored in local storage.
+- Hover expansion remains open while either the pointer or keyboard focus is inside the sidebar.
+- Mobile navigation opens from the TopBar menu control and closes after route selection, backdrop click or Escape.
+- Command palette: click the page-search control or use `Ctrl/⌘ + K`; filter route names, use arrow keys, Enter and Escape.
+- Notification/attention count is derived from the existing moderation counts query; each row links to its real moderation route.
+- Account menu has one persistent identity surface in the TopBar. Sign out calls the existing POST route and only navigates after a successful response.
+- Reduced-motion preferences are respected.
 
-- Navy sidebar, active navigation treatment, spacing, icon rhythm and section hierarchy.
-- Expanded, compact and expand-on-hover sidebar modes.
-- Single account identity in the TopBar.
-- Context-aware breadcrumb and command search (`Ctrl/⌘ + K`).
-- Notification and account popovers, including outside-click and Escape dismissal.
-- Responsive navigation at tablet and mobile widths.
-- Reduced-motion preference.
+## Integrity
 
-## Constraints
+Navigation hrefs, role gates, dashboard session resolution, service-role moderation counts, Supabase sign-out endpoint, and page contents are not redefined by the visual shell.
 
-- The prototype uses the real `NAV_GROUPS`, Bengali translation keys and role visibility rules.
-- Page selection is simulated inside the preview; it does not navigate to or mutate production data.
-- Notification content and dashboard figures are illustrative.
-- Sign out is disabled inside the preview.
-- Existing production Sidebar, TopBar, auth, permissions and database behaviour are untouched.
-
-This route is for visual approval only. Do not merge as the final shell implementation without design review and a separate production integration pass.
+`/ui-ux-microinteraction` is retained as a backwards-compatible redirect to the main Admin dashboard.
