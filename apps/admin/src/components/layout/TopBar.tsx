@@ -434,6 +434,8 @@ export function TopBar({
                 ref={commandInputRef}
                 className={styles.commandSearchInput}
                 type="search"
+                role="combobox"
+                aria-expanded={commandOpen}
                 autoComplete="off"
                 value={commandQuery}
                 onChange={(event) => {
@@ -443,7 +445,7 @@ export function TopBar({
                 onKeyDown={handleCommandKeyDown}
                 placeholder="পেজ বা মেনুর নাম লিখুন…"
                 aria-label="পেজ খুঁজুন"
-                aria-controls="admin-command-options"
+                aria-controls={filteredDestinations.length > 0 ? "admin-command-options" : undefined}
                 aria-activedescendant={filteredDestinations[selectedIndex]
                   ? destinationId(filteredDestinations[selectedIndex].href)
                   : undefined}
