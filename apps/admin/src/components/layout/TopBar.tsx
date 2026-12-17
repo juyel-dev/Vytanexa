@@ -472,6 +472,7 @@ export function TopBar({
                       key={item.href}
                       className={styles.commandResult + (selectedIndex === index ? ' ' + styles.commandResultActive : '')}
                       role="option"
+                      tabIndex={-1}
                       aria-selected={selectedIndex === index}
                       onMouseEnter={() => setSelectedIndex(index)}
                       onClick={() => navigateTo(item.href)}
