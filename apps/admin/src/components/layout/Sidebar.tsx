@@ -97,7 +97,7 @@ export function AdminSidebar({
     setExpandedGroupKeys((current) =>
       current.includes(activeGroupKey) ? current : [...current, activeGroupKey],
     );
-  }, [activeGroupKey, groupsReady]);
+  }, [pathname, activeGroupKey, groupsReady]);
 
   useEffect(() => {
     if (!groupsReady) return;
