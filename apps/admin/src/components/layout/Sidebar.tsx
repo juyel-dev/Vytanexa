@@ -1,186 +1,287 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useT } from '@vytanexa/i18n/client';
-import { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import {
+  Activity, Ambulance, BadgeCheck, BarChart3, Bell, Bot, Building2, Check,
+  ChevronDown, CircleHelp, ClipboardList, CreditCard, Droplet, FileCheck,
+  FileText, Flag, FlaskConical, HeartPulse, Home, Image, LayoutDashboard,
+  MapPin, Megaphone, MessageCircle, Newspaper, Palette, ScrollText, Settings,
+  Smartphone, Star, Stethoscope, Tags, Users,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/nav-config';
 import type { AppRole } from '@/lib/supabase/auth-verify';
+import { useAdminShell } from './AdminShellContext';
+import styles from './AdminShell.module.css';
 
-/**
- * Admin Sidebar — ADMIN-PANEL-SPEC.md § A01 "Layout Shell" + § A02
- * "Sidebar Navigation Map". 240px expanded, collapsible to 64px
- * icon-only mode for smaller laptop screens (desktop-first per A01).
- * Role-based item visibility: items with `roles` render only for
- * those roles — the UX-level half of defense in depth (the other half
- * is `requireRole()` on every server mutation route).
- *
- * Collapse state is local (`useState`) — deliberate: it's ephemeral
- * chrome state, and keeping it here avoids threading it through the
- * (server) layout as props.
- */
+type SidebarMode = 'expanded' | 'compact' | 'hover';
+const MODE_STORAGE_KEY = 'vytanexa-admin-sidebar-mode';
+
+const ICONS: Record<string, LucideIcon> = {
+  'layout-dashboard': LayoutDashboard,
+  stethoscope: Stethoscope,
+  'badge-check': BadgeCheck,
+  'file-text': FileText,
+  image: Image,
+  'clipboard-list': ClipboardList,
+  'building-2': Building2,
+  'map-pin': MapPin,
+  tags: Tags,
+  droplet: Droplet,
+  ambulance: Ambulance,
+  star: Star,
+  'message-circle': MessageCircle,
+  'file-check': FileCheck,
+  flag: Flag,
+  newspaper: Newspaper,
+  activity: Activity,
+  'flask-conical': FlaskConical,
+  bell: Bell,
+  'credit-card': CreditCard,
+  megaphone: Megaphone,
+  home: Home,
+  palette: Palette,
+  smartphone: Smartphone,
+  list: ClipboardList,
+  'bar-chart-3': BarChart3,
+  users: Users,
+  bot: Bot,
+  'scroll-text': ScrollText,
+  settings: Settings,
+};
+
+const MODE_OPTIONS: Array<{ value: SidebarMode; label: string; description: string }> = [
+  { value: 'expanded', label: 'সবসময় খোলা', description: 'সব navigation label দেখা যাবে' },
+  { value: 'compact', label: 'কমপ্যাক্ট', description: 'শুধু আইকন দেখা যাবে' },
+  { value: 'hover', label: 'হোভারে খুলবে', description: 'প্রয়োজনে hover বা focus করলে খুলবে' },
+];
+
 export function AdminSidebar({
   session,
   badgeCounts,
 }: {
   session: { role: AppRole; name: string };
-  // TODO.md Phase 9.4: live counts keyed by href, merged over
-  // NAV_GROUPS' static badgeCount at render time — see
-  // lib/moderation-counts.ts for why the static field alone could
-  // never actually show anything.
   badgeCounts?: Record<string, number>;
 }) {
   const t = useT();
-  // NAV_GROUPS' labelKey is a plain `string` (lib/nav-config.ts is
-  // deliberately i18n-library-agnostic — see that file's own doc comment
-  // on why it's the single source of truth for both nav rendering and
-  // role gating, and shouldn't import next-intl's types just for this).
-  // Contained cast at this one dynamic-lookup call site, not a type
-  // relaxation anywhere else — a real key typo in nav-config.ts still
-  // shows up at runtime as next-intl's own missing-key fallback (§9 of
-  // I18N-IMPLEMENTATION-SPEC.md), it's just not caught at compile time
-  // for this specific config-driven case the way literal `t('nav.x')`
-  // calls elsewhere in the app are.
   const tDynamic = (key: string) => t(key as Parameters<typeof t>[0]);
   const pathname = usePathname();
-  const router = useRouter();
-  const [collapsed, setCollapsed] = useState(false);
-  const toggle = () => setCollapsed((c) => !c);
-
-  // Sign-out goes through a POST Route Handler — a plain client-side
-  // fetch so no navigation/frame interop is needed from the sidebar.
-  const handleSignOut = async () => {
-    await fetch('/api/admin/sign-out', { method: 'POST' }).catch(() => {});
-    router.push('/login');
-    router.refresh();
-  };
+  const { mobileNavigationOpen, setMobileNavigationOpen } = useAdminShell();
+  const [mode, setMode] = useState<SidebarMode>('expanded');
+  const [modeReady, setModeReady] = useState(false);
+  const [pointerInside, setPointerInside] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const [modeMenuOpen, setModeMenuOpen] = useState(false);
+  const modeMenuRef = useRef<HTMLDivElement>(null);
 
   const visibleGroups = NAV_GROUPS
-    .map((g) => ({
-      ...g,
-      items: g.items.filter((i) => !i.roles || i.roles.includes(session.role)),
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.roles || item.roles.includes(session.role)),
     }))
-    .filter((g) => g.items.length > 0);
+    .filter((group) => group.items.length > 0);
+
+  const expanded = mode === 'expanded' || (mode === 'hover' && (pointerInside || focusWithin));
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(MODE_STORAGE_KEY);
+      if (stored === 'expanded' || stored === 'compact' || stored === 'hover') {
+        setMode(stored);
+      }
+    } catch {
+      // Storage can be unavailable in hardened browser contexts.
+    }
+    setModeReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!modeReady) return;
+    try {
+      window.localStorage.setItem(MODE_STORAGE_KEY, mode);
+    } catch {
+      // The mode still works for this session when persistence is blocked.
+    }
+  }, [mode, modeReady]);
+
+  useEffect(() => {
+    if (!modeMenuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!modeMenuRef.current?.contains(event.target as Node)) setModeMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setModeMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [modeMenuOpen]);
+
+  const handleBlurCapture = (event: React.FocusEvent<HTMLElement>) => {
+    const nextTarget = event.relatedTarget as Node | null;
+    if (!nextTarget || !event.currentTarget.contains(nextTarget)) setFocusWithin(false);
+  };
+
+  const chooseMode = (nextMode: SidebarMode) => {
+    setMode(nextMode);
+    setPointerInside(false);
+    setFocusWithin(false);
+    setModeMenuOpen(false);
+  };
 
   return (
-    <aside
-      className={`sticky top-0 z-[300] flex h-dvh shrink-0 flex-col border-r border-admin-border bg-white transition-[width] duration-200 ${
-        collapsed ? 'w-[64px]' : 'w-[240px]'
-      }`}
-      aria-label="প্রশাসন সাইডবার"
-    >
-      {/* Logo row */}
-      <div className="flex h-14 items-center overflow-hidden border-b border-admin-border px-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-600 text-sm font-bold text-white">
-          V
-        </div>
-        {/* TODO.md Phase 10: these used to be `{!collapsed && <span>...}`
-            — conditionally mounting/unmounting DOM nodes on every
-            toggle instead of a CSS transition. That's what was
-            crashing with a React removeChild NotFoundError: a browser
-            extension (visible in the reported console log —
-            chext_loader.js is not part of this app's bundle) injects
-            its own nodes into the page, and React's insert/remove
-            churn on every collapse toggle collided with it. Using
-            width+opacity CSS instead of add/remove means React never
-            touches these nodes' presence in the DOM at all — the
-            crash class is gone regardless of what extensions are
-            installed, and the collapse is now an actual smooth
-            transition instead of an abrupt pop. */}
-        <span
-          className={`ml-2 truncate text-admin-h2 text-neutral-900 transition-[opacity,width] duration-200 ${
-            collapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'
-          }`}
-        >
-          Vytanexa Admin
-        </span>
-      </div>
-
-      {/* Collapse toggle */}
-      <button
-        onClick={toggle}
-        aria-label={collapsed ? 'সাইডবার সম্প্রসারিত করুন' : 'সাইডবার সংকুচিত করুন'}
-        className="absolute -right-3 top-[58px] flex h-6 w-6 items-center justify-center rounded-full border border-admin-border bg-white text-neutral-500 hover:text-neutral-800"
-      >
-        <ChevronRight className={`h-3.5 w-3.5 transition-transform ${collapsed ? '' : 'rotate-180'}`} />
-      </button>
-
-      {/* Nav groups */}
-      <nav className="flex-1 overflow-y-auto py-3">
-        {visibleGroups.map((group) => (
-          <div key={group.labelKey} className="px-2">
-            <p
-              className={`overflow-hidden whitespace-nowrap px-3 pt-2 text-admin-small uppercase tracking-wide text-neutral-400 transition-[height,opacity] duration-200 ${
-                collapsed ? 'h-0 opacity-0' : 'h-6 pb-1 opacity-100'
-              }`}
-            >
-              {tDynamic(group.labelKey)}
-            </p>
-            <ul className="flex flex-col gap-0.5">
-              {group.items.map((item) => {
-                const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-                const liveCount = badgeCounts?.[item.href] ?? item.badgeCount;
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      title={collapsed ? tDynamic(item.labelKey) : undefined}
-                      className={`flex h-9 items-center gap-3 overflow-hidden rounded-md px-3 text-admin-body transition-colors ${
-                        isActive
-                          ? 'bg-brand-50 font-semibold text-brand-700'
-                          : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
-                      }`}
-                      aria-current={isActive ? 'page' : undefined}
-                    >
-                      <span className="shrink-0 text-[16px]" aria-hidden>
-                        {item.icon}
-                      </span>
-                      <span
-                        className={`truncate transition-[opacity,width] duration-200 ${
-                          collapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'
-                        }`}
-                      >
-                        {tDynamic(item.labelKey)}
-                        {liveCount !== undefined && liveCount > 0 && (
-                          <span className="ml-2 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-emergency-600 px-1 text-[11px] font-bold text-white">
-                            {liveCount > 99 ? '99+' : liveCount}
-                          </span>
-                        )}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </nav>
-
-      {/* Footer: session + sign-out */}
-      <div className="border-t border-admin-border p-2">
-        <div
-          className={`overflow-hidden px-2 transition-[height,opacity] duration-200 ${
-            collapsed ? 'h-0 opacity-0' : 'h-11 pb-2 opacity-100'
-          }`}
-        >
-          <p className="truncate text-admin-body font-medium text-neutral-900">{session.name}</p>
-          <p className="truncate text-admin-small text-neutral-500">{session.role}</p>
-        </div>
+    <>
+      {mobileNavigationOpen && (
         <button
-          onClick={handleSignOut}
-          className="flex h-9 w-full items-center gap-3 overflow-hidden rounded-md px-3 text-admin-body text-neutral-600 hover:bg-neutral-50"
-        >
-          <span aria-hidden>🚪</span>
-          <span
-            className={`whitespace-nowrap transition-[opacity,width] duration-200 ${
-              collapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'
-            }`}
-          >
-            {t('nav.signOut')}
-          </span>
-        </button>
-      </div>
-    </aside>
+          type="button"
+          className={styles.sidebarBackdrop}
+          aria-label="সাইডবার বন্ধ করুন"
+          onClick={() => setMobileNavigationOpen(false)}
+        />
+      )}
+      <aside
+        className={styles.sidebarRoot}
+        data-mode={mode}
+        data-expanded={expanded ? 'true' : 'false'}
+        data-ready={modeReady ? 'true' : 'false'}
+        data-mobile-open={mobileNavigationOpen ? 'true' : 'false'}
+        aria-label="প্রশাসন নেভিগেশন"
+        onMouseEnter={() => {
+          if (mode === 'hover') setPointerInside(true);
+        }}
+        onMouseLeave={() => {
+          if (mode === 'hover') setPointerInside(false);
+        }}
+        onFocusCapture={() => {
+          if (mode === 'hover') setFocusWithin(true);
+        }}
+        onBlurCapture={handleBlurCapture}
+      >
+        <div className={styles.sidebarPanel}>
+          <div className={styles.brandRow}>
+            <div className={styles.brandMark} aria-hidden="true">
+              <HeartPulse size={20} strokeWidth={2.25} />
+            </div>
+            <div className={styles.brandText}>
+              <span className={styles.brandName}>vytanexa</span>
+              <span className={styles.brandCaption}>ADMIN CONSOLE</span>
+            </div>
+            <span className={styles.brandSignal} aria-hidden="true" />
+          </div>
+
+          <div className={styles.workspaceSwitch} aria-label="Vytanexa Admin workspace">
+            <span className={styles.workspaceIcon} aria-hidden="true">
+              <Building2 size={15} />
+            </span>
+            <span className={styles.workspaceLabel}>Vytanexa Admin</span>
+            <ChevronDown className={styles.workspaceChevron} size={14} aria-hidden="true" />
+          </div>
+
+          <nav className={styles.navigation} aria-label="অ্যাডমিন পেজ">
+            {visibleGroups.map((group) => {
+              const criticalGroup = group.labelKey === 'nav.godMode';
+              return (
+                <section
+                  className={styles.navGroup + (criticalGroup ? ' ' + styles.navGroupCritical : '')}
+                  key={group.labelKey}
+                  aria-label={tDynamic(group.labelKey)}
+                >
+                  <div className={styles.groupLabel + (criticalGroup ? ' ' + styles.groupLabelCritical : '')}>
+                    <span>{tDynamic(group.labelKey)}</span>
+                    <span className={styles.groupRule} aria-hidden="true" />
+                  </div>
+                  <ul className={styles.navList}>
+                    {group.items.map((item) => {
+                      const Icon = ICONS[item.icon] ?? CircleHelp;
+                      const isActive = pathname === item.href ||
+                        (item.href !== '/' && pathname.startsWith(item.href + '/'));
+                      const liveCount = badgeCounts?.[item.href] ?? item.badgeCount ?? 0;
+                      const criticalItem = item.href.startsWith('/god-mode/');
+                      const label = tDynamic(item.labelKey);
+                      const accessibleLabel = liveCount > 0
+                        ? label + ', ' + liveCount + ' টি অপেক্ষমাণ'
+                        : label;
+
+                      return (
+                        <li className={styles.navEntry} key={item.href}>
+                          <Link
+                            href={item.href}
+                            className={[
+                              styles.navLink,
+                              isActive ? styles.navLinkActive : '',
+                              criticalItem ? styles.navLinkCritical : '',
+                            ].filter(Boolean).join(' ')}
+                            aria-label={accessibleLabel}
+                            aria-current={isActive ? 'page' : undefined}
+                            title={accessibleLabel}
+                            onClick={() => setMobileNavigationOpen(false)}
+                          >
+                            <span className={styles.navIcon} aria-hidden="true">
+                              <Icon size={18} strokeWidth={1.9} />
+                            </span>
+                            <span className={styles.navLabel}>{label}</span>
+                            {liveCount > 0 && (
+                              <span className={styles.navBadge} aria-hidden="true">
+                                {liveCount > 99 ? '99+' : liveCount}
+                              </span>
+                            )}
+                            {isActive && <span className={styles.activeIndicator} aria-hidden="true" />}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })}
+          </nav>
+
+          <footer className={styles.sidebarFooter}>
+            <div className={styles.modeControlWrap} ref={modeMenuRef}>
+              {modeMenuOpen && (
+                <div className={styles.modeMenu} aria-label="সাইডবারের ধরন" role="group">
+                  <div className={styles.modeMenuTitle}>সাইডবারের ধরন</div>
+                  {MODE_OPTIONS.map((option) => {
+                    const selected = mode === option.value;
+                    return (
+                      <button
+                        type="button"
+                        key={option.value}
+                        className={styles.modeOption + (selected ? ' ' + styles.modeOptionActive : '')}
+                        aria-pressed={selected}
+                        onClick={() => chooseMode(option.value)}
+                      >
+                        <span className={styles.modeOptionText}>
+                          <strong>{option.label}</strong>
+                          <small>{option.description}</small>
+                        </span>
+                        {selected && <Check size={16} aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              <button
+                type="button"
+                className={styles.modeControl}
+                aria-label="সাইডবার ডিসপ্লে সেটিংস"
+                aria-expanded={modeMenuOpen}
+                onClick={() => setModeMenuOpen((open) => !open)}
+              >
+                <Settings size={17} aria-hidden="true" />
+                <span className={styles.modeControlLabel}>ডিসপ্লে সেটিংস</span>
+                <ChevronDown className={styles.modeControlMore} size={15} aria-hidden="true" />
+              </button>
+            </div>
+          </footer>
+        </div>
+      </aside>
+    </>
   );
 }
