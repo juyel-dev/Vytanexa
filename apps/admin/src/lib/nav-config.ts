@@ -8,7 +8,7 @@
  * both the nav item and its role gate come from it, so they can never
  * drift apart.
  *
- * 6 groups (not a flat list) match how the schema is organized
+ * 7 groups (not a flat list) match how the schema is organized
  * (Parts 1-5): "গড মোড কন্ট্রোল" is its own distinct group because these
  * are the highest-leverage, highest-blast-radius screens — visually
  * separated to make the operator pause and be deliberate.
@@ -18,7 +18,7 @@ import type { AppRole } from '@/lib/supabase/auth-verify';
 export type NavItem = {
   href: string;
   labelKey: string; // i18n key; resolved at render time
-  icon: string;
+  icon: string; // Lucide icon key resolved by the Admin shell
   badgeCount?: number; // live count from DB, e.g. pending moderation
   roles?: AppRole[]; // undefined = visible to all roles
 };
@@ -32,71 +32,71 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     labelKey: 'nav.dashboard',
     items: [
-      { href: '/', labelKey: 'nav.dashboardHome', icon: '📊' },
+      { href: '/', labelKey: 'nav.dashboardHome', icon: 'layout-dashboard' },
     ],
   },
   {
     labelKey: 'nav.entities',
     items: [
-      { href: '/doctors', labelKey: 'nav.doctors', icon: '👨‍⚕️' },
-      { href: '/doctor-claims', labelKey: 'nav.doctorClaims', icon: '🪪' },
-      { href: '/doctor-reviews', labelKey: 'nav.doctorReviews', icon: '📝' },
-      { href: '/doctor-photos', labelKey: 'nav.doctorPhotos', icon: '🖼️' },
-      { href: '/doctor-listings', labelKey: 'nav.doctorListings', icon: '➕' },
-      { href: '/hospitals', labelKey: 'nav.hospitals', icon: '🏥' },
-      { href: '/locations', labelKey: 'nav.locations', icon: '📍' },
-      { href: '/categories', labelKey: 'nav.categories', icon: '🏷️' },
-      { href: '/blood-donors', labelKey: 'nav.bloodDonors', icon: '🩸' },
-      { href: '/ambulance', labelKey: 'nav.ambulance', icon: '🚑' },
+      { href: '/doctors', labelKey: 'nav.doctors', icon: 'stethoscope' },
+      { href: '/doctor-claims', labelKey: 'nav.doctorClaims', icon: 'badge-check' },
+      { href: '/doctor-reviews', labelKey: 'nav.doctorReviews', icon: 'file-text' },
+      { href: '/doctor-photos', labelKey: 'nav.doctorPhotos', icon: 'image' },
+      { href: '/doctor-listings', labelKey: 'nav.doctorListings', icon: 'clipboard-list' },
+      { href: '/hospitals', labelKey: 'nav.hospitals', icon: 'building-2' },
+      { href: '/locations', labelKey: 'nav.locations', icon: 'map-pin' },
+      { href: '/categories', labelKey: 'nav.categories', icon: 'tags' },
+      { href: '/blood-donors', labelKey: 'nav.bloodDonors', icon: 'droplet' },
+      { href: '/ambulance', labelKey: 'nav.ambulance', icon: 'ambulance' },
     ],
   },
   {
     labelKey: 'nav.moderation',
     items: [
-      { href: '/moderation/reviews', labelKey: 'nav.reviews', icon: '⭐', badgeCount: 0 },
-      { href: '/moderation/qa', labelKey: 'nav.qa', icon: '💬', badgeCount: 0 },
-      { href: '/moderation/answers', labelKey: 'nav.answers', icon: '✍️', badgeCount: 0 },
-      { href: '/moderation/reports', labelKey: 'nav.reports', icon: '🚩', badgeCount: 0 },
+      { href: '/moderation/reviews', labelKey: 'nav.reviews', icon: 'star', badgeCount: 0 },
+      { href: '/moderation/qa', labelKey: 'nav.qa', icon: 'message-circle', badgeCount: 0 },
+      { href: '/moderation/answers', labelKey: 'nav.answers', icon: 'file-check', badgeCount: 0 },
+      { href: '/moderation/reports', labelKey: 'nav.reports', icon: 'flag', badgeCount: 0 },
     ],
   },
   {
     labelKey: 'nav.content',
     items: [
-      { href: '/articles', labelKey: 'nav.articles', icon: '📰' },
-      { href: '/symptoms', labelKey: 'nav.symptoms', icon: '🤒', roles: ['super_admin', 'admin'] },
-      { href: '/test-catalog', labelKey: 'nav.testCatalog', icon: '🧪', roles: ['super_admin', 'admin'] },
-      { href: '/qa', labelKey: 'nav.qaManage', icon: '🩺' },
-      { href: '/polls', labelKey: 'nav.polls', icon: '📊' },
-      { href: '/pages', labelKey: 'nav.pages', icon: '📄' },
-      { href: '/notifications', labelKey: 'nav.notifications', icon: '🔔' },
+      { href: '/articles', labelKey: 'nav.articles', icon: 'newspaper' },
+      { href: '/symptoms', labelKey: 'nav.symptoms', icon: 'activity', roles: ['super_admin', 'admin'] },
+      { href: '/test-catalog', labelKey: 'nav.testCatalog', icon: 'flask-conical', roles: ['super_admin', 'admin'] },
+      { href: '/qa', labelKey: 'nav.qaManage', icon: 'stethoscope' },
+      { href: '/polls', labelKey: 'nav.polls', icon: 'layout-dashboard' },
+      { href: '/pages', labelKey: 'nav.pages', icon: 'file-text' },
+      { href: '/notifications', labelKey: 'nav.notifications', icon: 'bell' },
     ],
   },
   {
     labelKey: 'nav.business',
     items: [
-      { href: '/leads', labelKey: 'nav.leads', icon: '📋' },
-      { href: '/subscriptions', labelKey: 'nav.subscriptions', icon: '💳' },
-      { href: '/ads', labelKey: 'nav.ads', icon: '📢' },
+      { href: '/leads', labelKey: 'nav.leads', icon: 'clipboard-list' },
+      { href: '/subscriptions', labelKey: 'nav.subscriptions', icon: 'credit-card' },
+      { href: '/ads', labelKey: 'nav.ads', icon: 'megaphone' },
     ],
   },
   {
     labelKey: 'nav.godMode',
     items: [
-      { href: '/god-mode/homepage', labelKey: 'nav.homepage', icon: '🏠', roles: ['super_admin'] },
-      { href: '/god-mode/theme', labelKey: 'nav.theme', icon: '🎨', roles: ['super_admin'] },
-      { href: '/god-mode/footer', labelKey: 'nav.footer', icon: '📱', roles: ['super_admin'] },
-      { href: '/god-mode/flags', labelKey: 'nav.flags', icon: '🚩', roles: ['super_admin'] },
-      { href: '/god-mode/menu', labelKey: 'nav.menu', icon: '☰', roles: ['super_admin'] },
+      { href: '/god-mode/homepage', labelKey: 'nav.homepage', icon: 'home', roles: ['super_admin'] },
+      { href: '/god-mode/theme', labelKey: 'nav.theme', icon: 'palette', roles: ['super_admin'] },
+      { href: '/god-mode/footer', labelKey: 'nav.footer', icon: 'smartphone', roles: ['super_admin'] },
+      { href: '/god-mode/flags', labelKey: 'nav.flags', icon: 'flag', roles: ['super_admin'] },
+      { href: '/god-mode/menu', labelKey: 'nav.menu', icon: 'list', roles: ['super_admin'] },
     ],
   },
   {
     labelKey: 'nav.system',
     items: [
-      { href: '/analytics', labelKey: 'nav.analytics', icon: '📈' },
-      { href: '/admins', labelKey: 'nav.admins', icon: '👤', roles: ['super_admin'] },
-      { href: '/agent', labelKey: 'nav.agent', icon: '🤖', roles: ['super_admin', 'admin'] },
-      { href: '/audit-log', labelKey: 'nav.auditLog', icon: '📜' },
-      { href: '/settings', labelKey: 'nav.settings', icon: '⚙️', roles: ['super_admin'] },
+      { href: '/analytics', labelKey: 'nav.analytics', icon: 'bar-chart-3' },
+      { href: '/admins', labelKey: 'nav.admins', icon: 'users', roles: ['super_admin'] },
+      { href: '/agent', labelKey: 'nav.agent', icon: 'bot', roles: ['super_admin', 'admin'] },
+      { href: '/audit-log', labelKey: 'nav.auditLog', icon: 'scroll-text' },
+      { href: '/settings', labelKey: 'nav.settings', icon: 'settings', roles: ['super_admin'] },
     ],
   },
 ];
