@@ -1666,6 +1666,12 @@ export type Database = {
           },
         ]
       }
+      lead_outcomes: {
+        Row: { doctor_id: string; lead_id: string; outcome: string; set_at: string }
+        Insert: { doctor_id: string; lead_id: string; outcome: string; set_at?: string }
+        Update: { doctor_id?: string; lead_id?: string; outcome?: string; set_at?: string }
+        Relationships: []
+      }
       leads: {
         Row: {
           chamber_id: string | null
@@ -3022,6 +3028,18 @@ export type Database = {
         }[]
       }
       doctor_delete_schedule_exception: { Args: { p_id: string }; Returns: undefined }
+      doctor_set_lead_outcome: { Args: { p_lead_id: string; p_outcome: string | null }; Returns: string }
+      get_my_weekly_summary: {
+        Args: never
+        Returns: {
+          answered: number
+          came: number
+          median_reply_minutes: number | null
+          new_requests: number
+          outcomes_recorded: number
+          total_requests: number
+        }[]
+      }
       doctor_set_day_status: { Args: { p_kind: string; p_late_minutes?: number | null }; Returns: undefined }
       doctor_clear_day_status: { Args: never; Returns: undefined }
       doctor_set_photo_frame: { Args: { p_frame: string }; Returns: undefined }

@@ -9,15 +9,17 @@ import { useResolvedLocale } from '@/lib/i18n-client';
 import type { DoctorLead } from '@/lib/queries/doctor-portal';
 import { displayPhone, doctorDisplayName, rememberCall, telHref, whatsappHref } from '@/lib/doctor-requests';
 import { updateLeadStatus } from '@/lib/doctor-requests-client';
+import { RequestOutcome } from '@/components/doctor-portal/RequestOutcome';
+import { canRecordOutcome, type Outcome } from '@/lib/lead-outcome';
 import { CallFollowUp } from '@/components/doctor-portal/CallFollowUp';
 import { REQUEST_STATUS_STYLE } from '@/components/doctor-portal/DoctorRequestsList';
 import { CARD } from '@/components/doctor-portal/overview-ui';
 
-type Props = { lead: DoctorLead; chamberName: string | null; doctorName?: string };
+type Props = { lead: DoctorLead; chamberName: string | null; doctorName?: string; outcome?: Outcome | null };
 
 const STEPS = ['received', 'contacted', 'handled'] as const;
 
-export function DoctorRequestDetail({ lead, chamberName, doctorName }: Props) {
+export function DoctorRequestDetail({ lead, chamberName, doctorName, outcome = null }: Props) {
   const t = useT('doctorPortal');
   const locale = useResolvedLocale();
   const dateLocale = locale === 'bn' ? 'bn-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN';
@@ -139,6 +141,8 @@ export function DoctorRequestDetail({ lead, chamberName, doctorName }: Props) {
           })}
         </ol>
       </section>
+
+      {canRecordOutcome(lead.status) && <RequestOutcome leadId={lead.id} initial={outcome} />}
 
       <p className="text-[12px] leading-[17px] text-neutral-600">{t('requests.privateNote')}</p>
 

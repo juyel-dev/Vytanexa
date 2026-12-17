@@ -432,7 +432,18 @@
     "privateNote": "Only you can see this request. Please do not share the patient's number or message outside your clinic.",
     "notFound": "This request is not available.",
     "whatsappPrefill": "Hello {patient}, this is {doctor}. I received your request on Vytanexa. When is a good time to talk?",
-    "doctorPrefix": "Dr"
+    "doctorPrefix": "Dr",
+    "outcome": {
+      "title": "How did it go?",
+      "help": "Optional. Only you can see this.",
+      "came": "Patient came",
+      "noShow": "Did not come",
+      "notInterested": "Not interested",
+      "saved": "Saved",
+      "tapToClear": "Tap the same option again to clear it.",
+      "errNotContacted": "Mark this request as contacted first.",
+      "errNotFound": "This request could not be found."
+    }
   },
   "profile": {
     "title": "Professional profile",
@@ -592,7 +603,20 @@
     "noNewTitle": "No new requests",
     "attFinishTitle": "Finish your profile",
     "scheduleTitle": "Daily schedule",
-    "scheduleBody": "See today and upcoming sessions across all your chambers."
+    "scheduleBody": "See today and upcoming sessions across all your chambers.",
+    "week": {
+      "title": "This week",
+      "sub": "Last 7 days",
+      "newRequests": "New requests",
+      "answered": "Answered",
+      "reply": "Typical reply time",
+      "came": "Patients came",
+      "replyMin": "{value} min",
+      "replyH": "{value} h",
+      "replyD": "{value} d",
+      "replyNote": "Reply time counts until you marked a request as contacted.",
+      "emptyBody": "When patients send you contact requests, this card will show how many came in, how many you answered and how quickly."
+    }
   },
   "chamberHome": {
     "eyebrow": "Doctor Mode",
