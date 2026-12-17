@@ -184,6 +184,7 @@ export function AdminSidebar({
                   className={styles.navGroup + (criticalGroup ? ' ' + styles.navGroupCritical : '')}
                   key={group.labelKey}
                   data-group-open={expandedGroupKeys.includes(group.labelKey) ? 'true' : 'false'}
+                  data-collapsible={group.items.length > 1 ? 'true' : 'false'}
                   aria-label={tDynamic(group.labelKey)}
                 >
                   {group.items.length > 1 && (
