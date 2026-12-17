@@ -4,54 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useT } from '@vytanexa/i18n/client';
-import {
-  Activity, Ambulance, BadgeCheck, BarChart3, Bell, Bot, Building2, Check,
-  ChevronDown, CircleHelp, ClipboardList, CreditCard, Droplet, FileCheck,
-  FileText, Flag, FlaskConical, HeartPulse, Home, Image, LayoutDashboard,
-  MapPin, Megaphone, MessageCircle, Newspaper, Palette, ScrollText, Settings,
-  Smartphone, Star, Stethoscope, Tags, Users,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { Building2, Check, ChevronDown, HeartPulse, Settings } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/nav-config';
 import type { AppRole } from '@/lib/supabase/auth-verify';
 import { useAdminShell } from './AdminShellContext';
 import styles from './AdminShell.module.css';
+import { getAdminNavIcon } from './nav-icons';
 
 type SidebarMode = 'expanded' | 'compact' | 'hover';
 const MODE_STORAGE_KEY = 'vytanexa-admin-sidebar-mode';
-
-const ICONS: Record<string, LucideIcon> = {
-  'layout-dashboard': LayoutDashboard,
-  stethoscope: Stethoscope,
-  'badge-check': BadgeCheck,
-  'file-text': FileText,
-  image: Image,
-  'clipboard-list': ClipboardList,
-  'building-2': Building2,
-  'map-pin': MapPin,
-  tags: Tags,
-  droplet: Droplet,
-  ambulance: Ambulance,
-  star: Star,
-  'message-circle': MessageCircle,
-  'file-check': FileCheck,
-  flag: Flag,
-  newspaper: Newspaper,
-  activity: Activity,
-  'flask-conical': FlaskConical,
-  bell: Bell,
-  'credit-card': CreditCard,
-  megaphone: Megaphone,
-  home: Home,
-  palette: Palette,
-  smartphone: Smartphone,
-  list: ClipboardList,
-  'bar-chart-3': BarChart3,
-  users: Users,
-  bot: Bot,
-  'scroll-text': ScrollText,
-  settings: Settings,
-};
 
 const MODE_OPTIONS: Array<{ value: SidebarMode; label: string; description: string }> = [
   { value: 'expanded', label: 'সবসময় খোলা', description: 'সব navigation label দেখা যাবে' },
@@ -198,7 +159,7 @@ export function AdminSidebar({
                   </div>
                   <ul className={styles.navList}>
                     {group.items.map((item) => {
-                      const Icon = ICONS[item.icon] ?? CircleHelp;
+                      const Icon = getAdminNavIcon(item.icon);
                       const isActive = pathname === item.href ||
                         (item.href !== '/' && pathname.startsWith(item.href + '/'));
                       const liveCount = badgeCounts?.[item.href] ?? item.badgeCount ?? 0;
