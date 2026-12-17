@@ -17,8 +17,8 @@ const config: Config = {
         // Admin-specific surface tones, A01 — NOT the brand-tinted
         // shadow-card look from the user app (eye fatigue across
         // dozens of table rows otherwise)
-        canvas: '#F4F5F7',
-        'admin-border': '#E2E4E9',
+        canvas: '#F6F7F9',
+        'admin-border': '#E7EBF1',
       },
       spacing: {
         'row-compact': '40px',
