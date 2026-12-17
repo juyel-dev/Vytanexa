@@ -46,7 +46,6 @@ import {
   Star,
   Stethoscope,
   Tags,
-  UserRound,
   Users,
   X,
 } from 'lucide-react';
@@ -123,7 +122,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
   const notificationRef = useRef<HTMLDivElement>(null);
   const modeRef = useRef<HTMLDivElement>(null);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [notificationsOpen, setনোটিফিকেশনOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [modeOpen, setModeOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -142,12 +141,12 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
         event.preventDefault();
         setCommandOpen((open) => !open);
         setAccountOpen(false);
-        setনোটিফিকেশনOpen(false);
+        setNotificationsOpen(false);
       }
       if (event.key === 'Escape') {
         setCommandOpen(false);
         setAccountOpen(false);
-        setনোটিফিকেশনOpen(false);
+        setNotificationsOpen(false);
         setModeOpen(false);
         setMobileOpen(false);
       }
@@ -165,7 +164,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
     const dismissOutside = (event: PointerEvent) => {
       const target = event.target as Node;
       if (accountOpen && !accountRef.current?.contains(target)) setAccountOpen(false);
-      if (notificationsOpen && !notificationRef.current?.contains(target)) setনোটিফিকেশনOpen(false);
+      if (notificationsOpen && !notificationRef.current?.contains(target)) setNotificationsOpen(false);
       if (modeOpen && !modeRef.current?.contains(target)) setModeOpen(false);
     };
     document.addEventListener('pointerdown', dismissOutside);
@@ -175,7 +174,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
   const selectPage = (label: string) => {
     setActivePage(label);
     setAccountOpen(false);
-    setনোটিফিকেশনOpen(false);
+    setNotificationsOpen(false);
     setCommandOpen(false);
     setMobileOpen(false);
   };
@@ -198,28 +197,28 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
             <div className={styles.brandMark}><HeartPulse size={20} strokeWidth={2.3} /></div>
             <div className={styles.brandText}>
               <span className={styles.brandName}>vytanexa</span>
-              <span className={styles.brandCaption}>ADMIN CONSOLE</span>
+              <span className={styles.brandCaption}>অ্যাডমিন কনসোল</span>
             </div>
             <span className={styles.brandSpark} />
           </div>
 
           <div className={styles.workspaceChip}>
             <span className={styles.workspaceIcon}><Building2 size={15} /></span>
-            <span className={styles.workspaceText}>Healthcare network</span>
+            <span className={styles.workspaceText}>Vytanexa স্বাস্থ্যসেবা নেটওয়ার্ক</span>
             <ChevronDown className={styles.workspaceChevron} size={14} />
           </div>
 
           <nav className={styles.navigation} aria-label="অ্যাডমিন নেভিগেশন">
-            {navGroups.map((group) => (
-              <div className={styles.navGroup} key={group.label}>
-                <div className={styles.groupLabel}><span>{group.label}</span><span className={styles.groupRule} /></div>
+            {visibleGroups.map((group) => (
+              <div className={styles.navGroup} key={group.labelKey}>
+                <div className={styles.groupLabel}><span>{tDynamic(group.labelKey)}</span><span className={styles.groupRule} /></div>
                 {group.items.map((item) => {
                   const Icon = iconByHref[item.href] ?? CircleHelp;
                   const itemLabel = tDynamic(item.labelKey);
                   const active = currentPage === itemLabel;
                   return (
                     <button
-                      key={item.label}
+                      key={item.href}
                       type="button"
                       onClick={() => selectPage(itemLabel)}
                       title={!expanded ? itemLabel : undefined}
@@ -232,7 +231,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
                     >
                       <span className={styles.navIcon}><Icon size={18} strokeWidth={1.9} /></span>
                       <span className={styles.navLabel}>{itemLabel}</span>
-                      {item.count && <span className={styles.navCount}>{item.count}</span>}
+                      {item.href === '/doctor-claims' && <span className={styles.navCount}>৮</span>}{item.href === '/moderation/reviews' && <span className={styles.navCount}>৬</span>}
                       {active && <span className={styles.activeAura} />}
                     </button>
                   );
@@ -288,7 +287,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
             <div className={styles.topbarLeft}>
               <button className={styles.mobileMenuButton} onClick={() => setMobileOpen(true)} aria-label="নেভিগেশন খুলুন"><Menu size={20} /></button>
               <div className={styles.breadcrumbs}>
-                <span className={styles.crumbRoot}>ওয়ার্কস্পেস</span>
+                <span className={styles.crumbRoot}>Vytanexa</span>
                 <ChevronRight size={14} />
                 <span className={styles.crumbCurrent}>{currentPage}</span>
               </div>
@@ -297,7 +296,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
             </div>
 
             <div className={styles.topbarActions}>
-              <button className={styles.searchButton} onClick={() => setCommandOpen(true)} aria-label="Open command search">
+              <button className={styles.searchButton} onClick={() => setCommandOpen(true)} aria-label="কমান্ড সার্চ খুলুন">
                 <Search size={16} />
                 <span>মেনু বা পেজ খুঁজুন</span>
                 <kbd><Command size={11} /> K</kbd>
@@ -306,7 +305,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
               <div className={styles.popoverWrap} ref={notificationRef}>
                 <button
                   className={[styles.iconButton, notificationsOpen ? styles.iconButtonActive : ''].join(' ')}
-                  onClick={() => { setনোটিফিকেশনOpen((open) => !open); setAccountOpen(false); }}
+                  onClick={() => { setNotificationsOpen((open) => !open); setAccountOpen(false); }}
                   aria-label="নোটিফিকেশন"
                   aria-expanded={notificationsOpen}
                 >
@@ -324,14 +323,14 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
                       <div className={styles.notificationItem}><span className={styles.notificationIconAmber}><HeartPulse size={16} /></span><div><strong>নতুন রোগীর মতামত</strong><small>একটি রিভিউ মডারেশনের জন্য চিহ্নিত · ১ ঘণ্টা আগে</small></div><i /></div>
                       <div className={styles.notificationItem}><span className={styles.notificationIconViolet}><Users size={16} /></span><div><strong>টিমের অ্যাক্সেস পরিবর্তন হয়েছে</strong><small>একজন মডারেটর যোগ হয়েছেন · ৩ ঘণ্টা আগে</small></div></div>
                     </div>
-                    <button className={styles.popoverLink} onClick={() => selectPage('Review centre')}>রিভিউ সেন্টার খুলুন <ArrowUpRight size={14} /></button>
+                    <button className={styles.popoverLink} onClick={() => selectPage(tDynamic('nav.reviews'))}>রিভিউ সেন্টার খুলুন <ArrowUpRight size={14} /></button>
                   </div>
                 )}
               </div>
               <div className={styles.popoverWrap} ref={accountRef}>
                 <button
                   className={[styles.profileButton, accountOpen ? styles.profileButtonActive : ''].join(' ')}
-                  onClick={() => { setAccountOpen((open) => !open); setনোটিফিকেশনOpen(false); }}
+                  onClick={() => { setAccountOpen((open) => !open); setNotificationsOpen(false); }}
                   aria-expanded={accountOpen}
                   aria-label="অ্যাকাউন্ট মেনু খুলুন"
                 >
@@ -346,7 +345,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
                       <div><strong>{adminName}</strong><small>{role.replace(/_/g, ' ')}</small><span className={styles.accountOnline}><i /> সক্রিয় সেশন</span></div>
                     </div>
                     <div className={styles.accountDivider} />
-                    <button className={styles.accountOption} onClick={() => selectPage('Preferences')}><Settings2 size={16} /> অ্যাডমিন পছন্দসমূহ <span>⌘ ,</span></button>
+                    <button className={styles.accountOption} onClick={() => selectPage(tDynamic('nav.settings'))}><Settings2 size={16} /> অ্যাডমিন পছন্দসমূহ <span>⌘ ,</span></button>
                     <button className={styles.accountOption} onClick={() => selectPage('সহায়তা')}><LifeBuoy size={16} /> সহায়তা</button>
                     <div className={styles.accountDivider} />
                     <button className={[styles.accountOption, styles.signOutOption].join(' ')} onClick={() => setAccountOpen(false)}><LogOut size={16} /> সাইন আউট <small>প্রিভিউতে নিষ্ক্রিয়</small></button>
@@ -361,7 +360,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
               <div>
                 <div className={styles.eyebrow}><span className={styles.eyebrowBar} /> হেলথকেয়ার অপারেশনস</div>
                 <h1>{currentPage === tDynamic('nav.dashboardHome') ? 'সুপ্রভাত, ' + adminName.split(' ')[0] : currentPage}</h1>
-                <p className={styles.pageSubtitle}>{activePage === 'Overview' ? 'আজ Vytanexa নেটওয়ার্কে কী ঘটছে, এক নজরে দেখে নিন।' : '' + activePage.toLowerCase() + ' সংক্রান্ত কাজের জায়গা।'}</p>
+                <p className={styles.pageSubtitle}>{currentPage === tDynamic('nav.dashboardHome') ? 'আজ Vytanexa নেটওয়ার্কে কী ঘটছে, এক নজরে দেখে নিন।' : currentPage + ' সংক্রান্ত কাজের জায়গা।'}</p>
               </div>
               <div className={styles.dateChip}><CalendarDays size={15} /><span>বৃহস্পতিবার, ১৭ ডিসেম্বর ২০২৬</span><ChevronDown size={13} /></div>
             </div>
@@ -371,16 +370,16 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
                 <div className={styles.heroLabel}><span className={styles.heroPulse} /> লাইভ নেটওয়ার্ক সারাংশ</div>
                 <h2>সবকিছু সংযুক্ত থাকলে<br /><em>সেবার সমন্বয় আরও সহজ হয়।</em></h2>
                 <p>ডাক্তার, হাসপাতাল এবং জরুরি কাজ—সবকিছু এক জায়গায়।</p>
-                <button className={styles.heroButton} onClick={() => selectPage('Insights')}>নেটওয়ার্ক বিশ্লেষণ দেখুন <ArrowUpRight size={15} /></button>
+                <button className={styles.heroButton} onClick={() => selectPage(tDynamic('nav.analytics'))}>নেটওয়ার্ক বিশ্লেষণ দেখুন <ArrowUpRight size={15} /></button>
               </div>
               <div className={styles.heroVisual} aria-hidden="true">
                 <div className={[styles.orbit, styles.orbitOne].join(' ')} />
                 <div className={[styles.orbit, styles.orbitTwo].join(' ')} />
                 <div className={[styles.orbit, styles.orbitThree].join(' ')} />
                 <div className={styles.heroCore}><HeartPulse size={30} strokeWidth={1.7} /></div>
-                <div className={[styles.floatNode, styles.nodeOne].join(' ')}><Users size={16} /><span>People</span></div>
-                <div className={[styles.floatNode, styles.nodeTwo].join(' ')}><Stethoscope size={16} /><span>Care teams</span></div>
-                <div className={[styles.floatNode, styles.nodeThree].join(' ')}><Building2 size={16} /><span>Facilities</span></div>
+                <div className={[styles.floatNode, styles.nodeOne].join(' ')}><Users size={16} /><span>মানুষ</span></div>
+                <div className={[styles.floatNode, styles.nodeTwo].join(' ')}><Stethoscope size={16} /><span>চিকিৎসক দল</span></div>
+                <div className={[styles.floatNode, styles.nodeThree].join(' ')}><Building2 size={16} /><span>হাসপাতাল</span></div>
                 <div className={styles.orbitSpark} />
               </div>
               <div className={styles.heroFoot}><span>সংযুক্ত স্বাস্থ্যসেবা নেটওয়ার্ক</span><span>01 <i /> 04</span></div>
@@ -388,7 +387,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
 
             <div className={styles.sectionHeading}>
               <div><span className={styles.sectionKicker}>এক নজরে</span><h3>নেটওয়ার্কের অবস্থা</h3></div>
-              <button className={styles.subtleAction} onClick={() => selectPage('Insights')}>বিশ্লেষণ দেখুন <ArrowUpRight size={14} /></button>
+              <button className={styles.subtleAction} onClick={() => selectPage(tDynamic('nav.analytics'))}>বিশ্লেষণ দেখুন <ArrowUpRight size={14} /></button>
             </div>
             <section className={styles.metricGrid}>
               <article className={styles.metricCard}>
@@ -421,14 +420,14 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
                     </div>
                   ))}
                 </div>
-                <button className={styles.activityLink} onClick={() => selectPage('Insights')}>সব কার্যকলাপ দেখুন <ArrowUpRight size={14} /></button>
+                <button className={styles.activityLink} onClick={() => selectPage(tDynamic('nav.analytics'))}>সব কার্যকলাপ দেখুন <ArrowUpRight size={14} /></button>
               </section>
 
               <section className={styles.attentionCard}>
                 <div className={styles.cardHeading}><div><span className={styles.sectionKicker}>আপনার নজরে প্রয়োজন</span><h3>যে কাজগুলো বাকি</h3></div><span className={styles.attentionCount}>18</span></div>
-                <button className={styles.queueRow} onClick={() => selectPage('Review centre')}><span className={styles.queueIconBlue}><ShieldCheck size={16} /></span><span><strong>ডাক্তার যাচাই</strong><small>৮টি প্রোফাইল রিভিউয়ের অপেক্ষায়</small></span><span className={styles.queueArrow}><ArrowUpRight size={15} /></span></button>
-                <button className={styles.queueRow} onClick={() => selectPage('Review centre')}><span className={styles.queueIconAmber}><HeartPulse size={16} /></span><span><strong>রোগীর মতামত</strong><small>৬টি আইটেম মডারেশন বাকি</small></span><span className={styles.queueArrow}><ArrowUpRight size={15} /></span></button>
-                <button className={styles.queueRow} onClick={() => selectPage('Hospitals & clinics')}><span className={styles.queueIconViolet}><Building2 size={16} /></span><span><strong>হাসপাতাল লিস্টিং</strong><small>৪টি আবেদন রিভিউ বাকি</small></span><span className={styles.queueArrow}><ArrowUpRight size={15} /></span></button>
+                <button className={styles.queueRow} onClick={() => selectPage(tDynamic('nav.reviews'))}><span className={styles.queueIconBlue}><ShieldCheck size={16} /></span><span><strong>ডাক্তার যাচাই</strong><small>৮টি প্রোফাইল রিভিউয়ের অপেক্ষায়</small></span><span className={styles.queueArrow}><ArrowUpRight size={15} /></span></button>
+                <button className={styles.queueRow} onClick={() => selectPage(tDynamic('nav.reviews'))}><span className={styles.queueIconAmber}><HeartPulse size={16} /></span><span><strong>রোগীর মতামত</strong><small>৬টি আইটেম মডারেশন বাকি</small></span><span className={styles.queueArrow}><ArrowUpRight size={15} /></span></button>
+                <button className={styles.queueRow} onClick={() => selectPage(tDynamic('nav.hospitals'))}><span className={styles.queueIconViolet}><Building2 size={16} /></span><span><strong>হাসপাতাল লিস্টিং</strong><small>৪টি আবেদন রিভিউ বাকি</small></span><span className={styles.queueArrow}><ArrowUpRight size={15} /></span></button>
               </section>
             </div>
 
