@@ -19,58 +19,19 @@ import {
   X,
   LogOut,
   Menu,
-  CircleHelp,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/nav-config';
 import type { AppRole } from '@/lib/supabase/auth-verify';
 import { useToast } from '@/components/ui/Toast';
 import { useAdminShell } from './AdminShellContext';
 import styles from './AdminShell.module.css';
+import { getAdminNavIcon } from './nav-icons';
 
 type Destination = {
   href: string;
   label: string;
   group: string;
   icon: string;
-};
-
-const ICONS: Record<string, LucideIcon> = {
-  '/': Command,
-  '/doctors': ShieldCheck,
-  '/doctor-claims': ShieldCheck,
-  '/doctor-reviews': FileCheck,
-  '/doctor-photos': FileCheck,
-  '/doctor-listings': FileCheck,
-  '/hospitals': ShieldCheck,
-  '/locations': ShieldCheck,
-  '/categories': ShieldCheck,
-  '/blood-donors': ShieldCheck,
-  '/ambulance': ShieldCheck,
-  '/moderation/reviews': ShieldCheck,
-  '/moderation/qa': MessageCircle,
-  '/moderation/answers': FileCheck,
-  '/moderation/reports': Flag,
-  '/articles': FileCheck,
-  '/symptoms': CircleHelp,
-  '/test-catalog': FileCheck,
-  '/qa': MessageCircle,
-  '/polls': FileCheck,
-  '/pages': FileCheck,
-  '/notifications': Bell,
-  '/leads': FileCheck,
-  '/subscriptions': FileCheck,
-  '/ads': FileCheck,
-  '/god-mode/homepage': ShieldCheck,
-  '/god-mode/theme': ShieldCheck,
-  '/god-mode/footer': ShieldCheck,
-  '/god-mode/flags': Flag,
-  '/god-mode/menu': FileCheck,
-  '/analytics': ShieldCheck,
-  '/admins': ShieldCheck,
-  '/agent': CircleHelp,
-  '/audit-log': FileCheck,
-  '/settings': ShieldCheck,
 };
 
 const ROLE_LABELS: Record<AppRole, string> = {
