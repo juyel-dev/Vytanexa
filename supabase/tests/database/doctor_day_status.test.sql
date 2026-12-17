@@ -39,19 +39,28 @@ SELECT throws_ok($$SELECT public.doctor_set_day_status('late', 45)$$, 'invalid_m
 SELECT throws_ok($$SELECT public.doctor_set_day_status('sleepy', NULL)$$, 'invalid_kind', 'unknown kinds are refused');
 
 SELECT lives_ok($$SELECT public.doctor_set_day_status('off', NULL)$$, 'doctor can mark today as not sitting');
+-- the note column is private to the doctor's RPC, so read it as the table owner
+RESET ROLE;
 SELECT is(
   (SELECT count(*)::int FROM public.chamber_session_exceptions WHERE doctor_id = '00000000-0000-4000-8000-000000000c21' AND kind = 'cancel' AND note = 'day_off'),
   1, 'off cancels today''s remaining weekly session');
+SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.doctor_set_day_status('late', 30)$$, 'already_off', 'cannot mark late while off');
 SELECT lives_ok($$SELECT public.doctor_set_day_status('off', NULL)$$, 'marking off twice is harmless');
+-- the note column is private to the doctor's RPC, so read it as the table owner
+RESET ROLE;
 SELECT is(
   (SELECT count(*)::int FROM public.chamber_session_exceptions WHERE doctor_id = '00000000-0000-4000-8000-000000000c21' AND note = 'day_off'),
   1, 'marking off twice does not cancel again');
+SET LOCAL ROLE authenticated;
 
 SELECT lives_ok($$SELECT public.doctor_clear_day_status()$$, 'undo works');
+-- the note column is private to the doctor's RPC, so read it as the table owner
+RESET ROLE;
 SELECT is(
   (SELECT count(*)::int FROM public.chamber_session_exceptions WHERE doctor_id = '00000000-0000-4000-8000-000000000c21' AND note = 'day_off'),
   0, 'undo restores the cancelled session');
+SET LOCAL ROLE authenticated;
 SELECT throws_ok($$SELECT public.doctor_clear_day_status()$$, 'no_status', 'undo with nothing set is refused');
 
 SELECT public.doctor_set_day_status('late', 15);
