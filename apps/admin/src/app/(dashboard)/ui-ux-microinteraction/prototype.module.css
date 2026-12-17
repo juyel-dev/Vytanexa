@@ -12,7 +12,7 @@
   background:
     radial-gradient(ellipse at 78% 0%, rgba(218, 232, 255, .55), transparent 32%),
     #f3f6fb;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Noto Sans Bengali", "Nirmala UI", "Vrinda", system-ui, sans-serif;
   font-size: 13px;
   letter-spacing: -.01em;
 }
@@ -188,6 +188,8 @@
 .accountOption small { margin-left: auto; color: #aab3c0; font-size: 8px; }
 .signOutOption { color: #bd6266; }
 .signOutOption:hover { color: #a84d54; background: #fff5f5; }
+.signOutOption:disabled { cursor: not-allowed; opacity: .72; }
+.signOutOption:disabled:hover { color: #bd6266; background: transparent; }
 .mobileMenuButton { display: none; }
 .content { flex: 1; min-height: 0; overflow-y: auto; padding: 33px clamp(22px, 3.1vw, 48px) 25px; scrollbar-width: thin; scrollbar-color: #d9e1eb transparent; }
 .contentTopline { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 23px; }
@@ -299,7 +301,7 @@
 .commandBody { max-height: 390px; overflow: auto; padding: 11px 10px; }
 .commandCaption { padding: 5px 9px 8px; color: #9aa5b4; font-size: 8px; font-weight: 800; letter-spacing: .14em; }
 .commandResult { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px; border-radius: 9px; color: #3e4e63; text-align: left; background: transparent; cursor: pointer; }
-.commandResult:hover { color: #2f65a2; background: #f2f7fd; }
+.commandResult:hover, .commandResultActive { color: #2f65a2; background: #f2f7fd; }
 .commandResult > span { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 8px; color: #598bc8; background: #edf5ff; }
 .commandResult strong { flex: 1; font-size: 10px; font-weight: 650; }
 .commandResult small { color: #9aa5b4; font-size: 9px; }
