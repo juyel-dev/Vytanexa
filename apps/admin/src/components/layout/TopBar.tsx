@@ -270,11 +270,6 @@ export function TopBar({
             <span className={styles.breadcrumbCurrent} aria-current="page">{pageTitle}</span>
           </nav>
 
-          <span className={styles.topbarDivider} aria-hidden="true" />
-          <span className={styles.workspaceStatus}>
-            <span className={styles.workspaceStatusDot} />
-            অ্যাডমিন ওয়ার্কস্পেস
-          </span>
         </div>
 
         <div className={styles.topbarActions}>
