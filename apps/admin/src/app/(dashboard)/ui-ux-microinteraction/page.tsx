@@ -1,12 +1,7 @@
-import { requireAdmin } from '@/lib/supabase/auth-verify';
-import { ShellPrototype } from './ShellPrototype';
+import { redirect } from 'next/navigation';
 
-export const metadata = {
-  title: 'Admin shell concept preview | Vytanexa',
-};
-
-export default async function AdminShellConceptPreview() {
-  const session = await requireAdmin();
-
-  return <ShellPrototype adminName={session.name} role={session.role} />;
+// Backwards-compatible review URL. The redesigned shell is now mounted by
+// the authenticated dashboard layout, so this route returns to the workspace.
+export default function AdminShellReviewRedirect() {
+  redirect('/');
 }
