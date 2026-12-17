@@ -1,28 +1,37 @@
 # Admin Shell 2.0
 
-The Admin navigation redesign is now integrated into the authenticated dashboard layout.
+The Admin navigation redesign is integrated into the authenticated dashboard layout.
 
-## Components
+## Brand and page context
 
-- `components/layout/AdminShellContext.tsx`: shared responsive navigation state.
-- `components/layout/Sidebar.tsx`: role-filtered navigation, three display modes, mobile drawer.
-- `components/layout/TopBar.tsx`: route-aware breadcrumbs, route command palette, live moderation attention popover, single account menu.
-- `components/layout/AdminShell.module.css`: shell surfaces, layout, responsive states and motion.
-- `components/layout/nav-icons.ts`: shared Lucide icon map.
-- `lib/nav-config.ts`: existing hrefs, role visibility and label keys retained; emoji metadata replaced with icon keys.
+- The Sidebar brand block is the only persistent Vytanexa identity: `vytanexa` with the caption `অ্যাডমিন প্যানেল`.
+- The duplicate `Vytanexa Admin / ADMIN WORKSPACE` block is removed.
+- TopBar shows only the current page or its section-to-page breadcrumb; it does not repeat the brand.
+- The Dashboard page no longer repeats `VYTANEXA · ADMIN WORKSPACE`.
 
-## Interaction behaviour
+## Navigation
 
-- Sidebar modes: expanded, compact and expand-on-hover. The selected mode is stored in local storage.
-- Hover expansion remains open while either the pointer or keyboard focus is inside the sidebar.
-- Mobile navigation opens from the TopBar menu control and closes after route selection, backdrop click or Escape.
-- Command palette: click the page-search control or use `Ctrl/⌘ + K`; filter route names, use arrow keys, Enter and Escape.
-- Notification/attention count is derived from the existing moderation counts query; each row links to its real moderation route.
-- Account menu has one persistent identity surface in the TopBar. Sign out calls the existing POST route and only navigates after a successful response.
-- Reduced-motion preferences are respected.
+- Existing `NAV_GROUPS`, hrefs, Bengali label keys, and role visibility remain the source of truth.
+- Multi-item navigation groups can be expanded/collapsed independently.
+- Expanded group choices persist in local storage.
+- The current route's group opens automatically when entering a route.
+- The single-item Dashboard entry is always visible.
+- Compact and collapsed-hover rails continue to expose every route icon, even when the expanded Sidebar has groups collapsed.
+- God Mode remains visually distinct.
+- Sidebar modes: Expanded, Collapsed, and Expand on hover; the selected mode is stored locally.
+- Hover expansion respects pointer and keyboard focus.
+- Mobile navigation closes after route selection, backdrop click, or Escape.
+
+## TopBar and controls
+
+- TopBar contains the current page breadcrumb, route-only command search (`Ctrl/⌘ + K`), moderation attention counts, and one account menu.
+- Notification counts come from the existing moderation-count query.
+- Sign out uses the existing server endpoint; navigation happens only after success.
+- The Sidebar footer uses the `PanelLeft` icon to open its three-mode control popover.
 
 ## Integrity
 
-Navigation hrefs, role gates, dashboard session resolution, service-role moderation counts, Supabase sign-out endpoint, and page contents are not redefined by the visual shell.
+Navigation routes, role gates, session verification, moderation count queries, audit queries, sign-out endpoint, and page permissions are not changed.
 
-`/ui-ux-microinteraction` is retained as a backwards-compatible redirect to the main Admin dashboard.
+No database migration or schema change.
+`/ui-ux-microinteraction` remains a backwards-compatible redirect to the Admin dashboard.
