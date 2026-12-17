@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useT } from '@vytanexa/i18n/client';
-import { Building2, Check, ChevronDown, HeartPulse, Settings } from 'lucide-react';
+import { Building2, Check, HeartPulse, Settings } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/nav-config';
 import type { AppRole } from '@/lib/supabase/auth-verify';
 import { useAdminShell } from './AdminShellContext';
@@ -136,12 +136,14 @@ export function AdminSidebar({
             <span className={styles.brandSignal} aria-hidden="true" />
           </div>
 
-          <div className={styles.workspaceSwitch} aria-label="Vytanexa Admin workspace">
+          <div className={styles.workspaceSummary}>
             <span className={styles.workspaceIcon} aria-hidden="true">
               <Building2 size={15} />
             </span>
-            <span className={styles.workspaceLabel}>Vytanexa Admin</span>
-            <ChevronDown className={styles.workspaceChevron} size={14} aria-hidden="true" />
+            <span className={styles.workspaceSummaryText}>
+              <strong>Vytanexa Admin</strong>
+              <small>ADMIN WORKSPACE</small>
+            </span>
           </div>
 
           <nav className={styles.navigation} aria-label="অ্যাডমিন পেজ">
@@ -236,7 +238,7 @@ export function AdminSidebar({
                 onClick={() => setModeMenuOpen((open) => !open)}
               >
                 <Settings size={17} aria-hidden="true" />
-                <span className={styles.modeControlLabel}>ডিসপ্লে সেটিংস</span>
+                <span className={styles.modeControlLabel}>সাইডবার পছন্দ</span>
                 <ChevronDown className={styles.modeControlMore} size={15} aria-hidden="true" />
               </button>
             </div>
