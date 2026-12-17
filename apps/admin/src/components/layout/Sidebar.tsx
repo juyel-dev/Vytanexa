@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useT } from '@vytanexa/i18n/client';
-import { Building2, Check, ChevronDown, HeartPulse, Settings } from 'lucide-react';
+import { Building2, Circle, CheckCircle2, HeartPulse, PanelLeft } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/nav-config';
 import type { AppRole } from '@/lib/supabase/auth-verify';
 import { useAdminShell } from './AdminShellContext';
@@ -14,10 +14,10 @@ import { getAdminNavIcon } from './nav-icons';
 type SidebarMode = 'expanded' | 'compact' | 'hover';
 const MODE_STORAGE_KEY = 'vytanexa-admin-sidebar-mode';
 
-const MODE_OPTIONS: Array<{ value: SidebarMode; label: string; description: string }> = [
-  { value: 'expanded', label: 'সবসময় খোলা', description: 'সব navigation label দেখা যাবে' },
-  { value: 'compact', label: 'কমপ্যাক্ট', description: 'শুধু আইকন দেখা যাবে' },
-  { value: 'hover', label: 'হোভারে খুলবে', description: 'প্রয়োজনে hover বা focus করলে খুলবে' },
+const MODE_OPTIONS: Array<{ value: SidebarMode; label: string }> = [
+  { value: 'expanded', label: 'Expanded' },
+  { value: 'compact', label: 'Collapsed' },
+  { value: 'hover', label: 'Expand on hover' },
 ];
 
 export function AdminSidebar({
@@ -209,7 +209,7 @@ export function AdminSidebar({
             <div className={styles.modeControlWrap} ref={modeMenuRef}>
               {modeMenuOpen && (
                 <div className={styles.modeMenu} aria-label="সাইডবারের ধরন" role="group">
-                  <div className={styles.modeMenuTitle}>সাইডবারের ধরন</div>
+                  <div className={styles.modeMenuTitle}>Sidebar control</div>
                   {MODE_OPTIONS.map((option) => {
                     const selected = mode === option.value;
                     return (
@@ -220,11 +220,10 @@ export function AdminSidebar({
                         aria-pressed={selected}
                         onClick={() => chooseMode(option.value)}
                       >
-                        <span className={styles.modeOptionText}>
-                          <strong>{option.label}</strong>
-                          <small>{option.description}</small>
+                        <span className={styles.modeOptionRadio} aria-hidden="true">
+                          {selected ? <CheckCircle2 size={17} /> : <Circle size={17} />}
                         </span>
-                        {selected && <Check size={16} aria-hidden="true" />}
+                        <strong>{option.label}</strong>
                       </button>
                     );
                   })}
@@ -233,13 +232,12 @@ export function AdminSidebar({
               <button
                 type="button"
                 className={styles.modeControl}
-                aria-label="সাইডবার ডিসপ্লে সেটিংস"
+                aria-label="Sidebar control"
                 aria-expanded={modeMenuOpen}
                 onClick={() => setModeMenuOpen((open) => !open)}
               >
-                <Settings size={17} aria-hidden="true" />
-                <span className={styles.modeControlLabel}>সাইডবার পছন্দ</span>
-                <ChevronDown className={styles.modeControlMore} size={15} aria-hidden="true" />
+                <PanelLeft size={18} strokeWidth={1.8} aria-hidden="true" />
+                <span className={styles.modeControlLabel}>Sidebar control</span>
               </button>
             </div>
           </footer>
