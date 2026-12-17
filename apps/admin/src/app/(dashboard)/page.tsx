@@ -74,12 +74,15 @@ export default async function DashboardPage() {
   const activity = requireReadData(auditRes.data, auditRes.error);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-admin-h1 text-neutral-900">স্বাগতম, {session.name} 👋</h1>
-        <p className="mt-1 text-admin-body text-neutral-500">
-          {totals.doctors} ডাক্তার · {totals.hospitals} হাসপাতাল · সর্বশেষ অ্যাডমিন কার্যকলাপ নিচে
-        </p>
+    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-8 py-2 sm:gap-9">
+      <div className="flex flex-col gap-2 border-b border-neutral-200/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[10px] font-semibold tracking-[0.13em] text-neutral-400">VYTANEXA · ADMIN WORKSPACE</p>
+          <h1 className="mt-2 text-[27px] font-semibold leading-tight tracking-[-0.045em] text-neutral-900 sm:text-[30px]">স্বাগতম, {session.name}</h1>
+          <p className="mt-1.5 text-[12px] text-neutral-500">
+            {totals.doctors.toLocaleString('bn-IN')} ডাক্তার <span className="px-1 text-neutral-300">·</span> {totals.hospitals.toLocaleString('bn-IN')} হাসপাতাল <span className="px-1 text-neutral-300">·</span> সর্বশেষ অ্যাডমিন কার্যকলাপ
+          </p>
+        </div>
       </div>
 
       <AttentionCards pending={pending} />
