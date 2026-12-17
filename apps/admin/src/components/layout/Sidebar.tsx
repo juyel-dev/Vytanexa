@@ -92,7 +92,7 @@ export function AdminSidebar({
   const chooseMode = (nextMode: SidebarMode) => {
     setMode(nextMode);
     setPointerInside(false);
-    setFocusWithin(false);
+    setFocusWithin(nextMode === 'hover');
     setModeMenuOpen(false);
   };
 
