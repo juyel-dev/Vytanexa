@@ -755,7 +755,31 @@
     "noSessionsAfterTimeBody": "There are no sessions after the selected time for this date and chamber filter.",
     "filtersLabel": "Filters",
     "needChamber": "Add a chamber first to plan sessions.",
-    "needChamberCta": "Add chamber"
+    "needChamberCta": "Add chamber",
+    "dayStatus": {
+      "late": "Running late",
+      "off": "Not sitting today",
+      "lateTitle": "How late will you be?",
+      "lateHelp": "Patients see \"Running late\" on your profile until today ends. Your times do not change.",
+      "minutes": "{minutes} min",
+      "lateActive": "Running about {minutes} min late",
+      "lateBody": "Patients can see this on your profile and in the doctor list today.",
+      "change": "Change",
+      "undo": "Back on time",
+      "offTitle": "Not sitting today?",
+      "offHelp": "Today's sessions are cancelled and patients see \"No visit today\". Your weekly schedule is not changed, and you can undo this.",
+      "offConfirm": "Yes, not sitting",
+      "offActive": "You are not sitting today",
+      "offBody": "Today's sessions are cancelled. Patients see \"No visit today\".",
+      "undoOff": "Undo and restore sessions",
+      "err": {
+        "noSessionsLeft": "You have no session left today.",
+        "alreadyOff": "Today is already marked as not sitting. Undo it first.",
+        "hasCustomChanges": "Today has a session you added or moved. Cancel or remove it in the day list first.",
+        "invalidMinutes": "Pick one of the listed delays.",
+        "nothingToUndo": "There is nothing to undo."
+      }
+    }
   },
   "planner": {
     "title": "Plan by date",

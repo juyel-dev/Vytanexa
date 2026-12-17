@@ -148,6 +148,7 @@
   "availability": {
     "openNow": "अभी खुला है · {time} तक",
     "opensLater": "आज बैठेंगे · {time} से",
-    "closedToday": "आज चेंबर नहीं लगेगा"
+    "closedToday": "आज चेंबर नहीं लगेगा",
+    "runningLate": "आज लगभग {minutes} मिनट देर हो रही है"
   }
 }

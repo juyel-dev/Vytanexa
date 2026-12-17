@@ -10,6 +10,7 @@ import { DoctorDayTimeline } from '@/components/doctor-portal/DoctorDayTimeline'
 import { PlannerTab } from '@/components/doctor-portal/PlannerTab';
 import type { ChamberEditData } from '@/lib/doctor-edit';
 import type { ExceptionRow, SessionRow } from '@/lib/doctor-schedule';
+import type { DayStatus } from '@/lib/day-status';
 
 type Option = { id: string; label: string };
 export type ChamberTab = 'schedule' | 'planner' | 'chamber';
@@ -25,6 +26,7 @@ type Props = {
     sessions: SessionRow[];
     exceptions: ExceptionRow[];
     chamberMap: Record<string, { name: string; address: string; active: boolean }>;
+    dayStatus: DayStatus;
   };
 };
 
@@ -104,6 +106,7 @@ export function ChamberHome({ initialTab, chambers, areas, schedule }: Props) {
             exceptions={schedule.exceptions}
             chambers={schedule.chamberMap}
             chamberColors={chamberColors}
+            dayStatus={schedule.dayStatus}
             onOpenPlanner={() => switchTab('planner')}
             onAddChamber={() => switchTab('chamber')}
           />

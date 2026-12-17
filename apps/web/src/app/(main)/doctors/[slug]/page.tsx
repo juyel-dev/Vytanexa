@@ -1,3 +1,4 @@
+import { getPublicLateMinutes } from '@/lib/queries/day-status';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
@@ -61,7 +62,7 @@ export default async function DoctorProfilePage({ params }: { params: { slug: st
 
   const supabase = createClient();
   const todayKey = istNow().dateKey;
-  const [reviewsResult, effectiveSchedule, regularSessions] = await Promise.all([
+  const [reviewsResult, effectiveSchedule, regularSessions, lateByDoctor] = await Promise.all([
     supabase
       .from('reviews')
       .select('id, reviewer_name, rating, review_text, admin_reply, created_at')
@@ -72,6 +73,7 @@ export default async function DoctorProfilePage({ params }: { params: { slug: st
       .limit(20),
     getPublicDoctorEffectiveSchedule(supabase, [doctor.id], todayKey, addDays(todayKey, 13)),
     getPublicRegularSessions(supabase, doctor.id),
+    getPublicLateMinutes(supabase, [doctor.id], todayKey),
   ]);
   const reviews = reviewsResult.data ?? [];
 
@@ -99,7 +101,7 @@ export default async function DoctorProfilePage({ params }: { params: { slug: st
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <DoctorProfileClient doctor={{ ...doctor, chambers: withRegularHours(doctor.chambers, regularSessions, todayKey) }} reviews={reviews} pageUrl={pageUrl} effectiveSchedule={effectiveSchedule} />
+      <DoctorProfileClient doctor={{ ...doctor, chambers: withRegularHours(doctor.chambers, regularSessions, todayKey) }} reviews={reviews} pageUrl={pageUrl} effectiveSchedule={effectiveSchedule} lateMinutes={lateByDoctor.get(doctor.id) ?? null} />
     </>
   );
 }

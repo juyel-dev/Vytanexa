@@ -30,6 +30,8 @@ export type DoctorCardData = {
   categories: { name_translations: Json } | null;
   /** null means the availability lookup failed; [] means no public visit is scheduled today. */
   todaySchedule?: PublicEffectiveScheduleRow[] | null;
+  /** Minutes the doctor said they are running late today; only shown while a visit is still ahead or on. */
+  lateMinutes?: number | null;
 };
 
 /**
@@ -69,6 +71,8 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
       : nextVisit
         ? t('availability.opensLater', { time: formatClock(formatMinutes(nextVisit.start_min)) })
         : t('availability.closedToday');
+
+  const lateMinutes = doctor.lateMinutes && (activeVisit || nextVisit) ? doctor.lateMinutes : null;
 
   return (
     <div className="relative mx-4 mb-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-card">
@@ -115,6 +119,11 @@ export function DoctorCard({ doctor }: { doctor: DoctorCardData }) {
           {availabilityLabel && (
             <p className="mt-1 inline-flex min-h-6 items-center rounded-full bg-[#EAF8F1] px-2.5 text-[11px] font-semibold text-[#16734D]">
               {availabilityLabel}
+            </p>
+          )}
+          {lateMinutes && (
+            <p className="mt-1 inline-flex min-h-6 items-center rounded-full bg-amber-50 px-2.5 text-[11px] font-semibold text-amber-800">
+              {t('availability.runningLate', { minutes: lateMinutes })}
             </p>
           )}
           {doctor.rating_count > 0 && (

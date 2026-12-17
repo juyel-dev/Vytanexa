@@ -1,5 +1,6 @@
 'use client';
 
+import { istNow } from '@/lib/ist-time';
 import { FRAME_RING, asPhotoFrame } from '@/lib/photo-frames';
 import { useEffect, useState } from 'react';
 import { ProfileTopBar } from '@/components/layout/ProfileTopBar';
@@ -41,11 +42,13 @@ export function DoctorProfileClient({
   reviews,
   pageUrl,
   effectiveSchedule,
+  lateMinutes = null,
 }: {
   doctor: DoctorDetail;
   reviews: Review[];
   pageUrl: string;
   effectiveSchedule: PublicEffectiveScheduleRow[] | null;
+  lateMinutes?: number | null;
 }) {
   const localize = useLocalizedField();
   const t = useT('doctor');
@@ -171,6 +174,11 @@ export function DoctorProfileClient({
             {t('experience', { years: doctor.experience_years })}
           </span>
         </div>
+        {lateMinutes && effectiveSchedule?.some((r) => r.on_date === istNow().dateKey && r.is_available && r.end_min > istNow().minutes) && (
+          <p className="mt-2 inline-flex min-h-7 items-center rounded-full bg-amber-100 px-3 text-[12px] font-semibold text-amber-900">
+            {t('availability.runningLate', { minutes: lateMinutes })}
+          </p>
+        )}
         <Link href="/verification" className="mt-1 inline-flex min-h-11 items-center text-[12px] text-white/80 underline underline-offset-2">
           {t('verifiedInfoLink')}
         </Link>
