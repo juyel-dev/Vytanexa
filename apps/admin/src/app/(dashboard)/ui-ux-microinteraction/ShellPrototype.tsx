@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useT } from '@vytanexa/i18n/client';
 import {
@@ -94,6 +94,13 @@ const iconByHref: Record<string, LucideIcon> = {
   '/settings': Settings2,
 };
 
+const roleLabels: Record<AppRole, string> = {
+  super_admin: 'সুপার অ্যাডমিন',
+  admin: 'অ্যাডমিন',
+  moderator: 'মডারেটর',
+  editor: 'এডিটর',
+};
+
 const activityItems = [
   { initials: 'SM', title: 'ডা. এস. মুখার্জির প্রোফাইল যাচাই হয়েছে', meta: 'ডাক্তার যাচাই · ৮ মিনিট আগে', tone: 'blue' },
   { initials: 'AR', title: 'নতুন ক্লিনিক লিস্টিং জমা হয়েছে', meta: 'লিস্টিং রিভিউ · ২৬ মিনিট আগে', tone: 'violet' },
@@ -129,10 +136,7 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
   const [commandQuery, setCommandQuery] = useState('');
   const expanded = mode === 'expanded' || (mode === 'hover' && hoverOpen);
   const initials = initialsFromName(adminName);
-  const filteredCommands = useMemo(
-    () => commandItems.filter((item) => (item.label + ' ' + item.group).toLowerCase().includes(commandQuery.toLowerCase())),
-    [commandItems, commandQuery],
-  );
+  const filteredCommands = commandItems.filter((item) => (item.label + ' ' + item.group).toLowerCase().includes(commandQuery.toLowerCase()));
   const currentPage = activePage || tDynamic('nav.dashboardHome');
 
   useEffect(() => {
@@ -335,20 +339,20 @@ export function ShellPrototype({ adminName, role }: { adminName: string; role: A
                   aria-label="অ্যাকাউন্ট মেনু খুলুন"
                 >
                   <span className={styles.avatar}>{initials}</span>
-                  <span className={styles.profileMeta}><strong>{adminName}</strong><small>{role.replace(/_/g, ' ')}</small></span>
+                  <span className={styles.profileMeta}><strong>{adminName}</strong><small>{roleLabels[role]}</small></span>
                   <ChevronDown size={15} className={styles.profileChevron} />
                 </button>
                 {accountOpen && (
                   <div className={styles.accountPopover}>
                     <div className={styles.accountHeader}>
                       <span className={styles.accountAvatar}>{initials}</span>
-                      <div><strong>{adminName}</strong><small>{role.replace(/_/g, ' ')}</small><span className={styles.accountOnline}><i /> সক্রিয় সেশন</span></div>
+                      <div><strong>{adminName}</strong><small>{roleLabels[role]}</small><span className={styles.accountOnline}><i /> সক্রিয় সেশন</span></div>
                     </div>
                     <div className={styles.accountDivider} />
                     <button className={styles.accountOption} onClick={() => selectPage(tDynamic('nav.settings'))}><Settings2 size={16} /> অ্যাডমিন পছন্দসমূহ <span>⌘ ,</span></button>
                     <button className={styles.accountOption} onClick={() => selectPage('সহায়তা')}><LifeBuoy size={16} /> সহায়তা</button>
                     <div className={styles.accountDivider} />
-                    <button className={[styles.accountOption, styles.signOutOption].join(' ')} onClick={() => setAccountOpen(false)}><LogOut size={16} /> সাইন আউট <small>প্রিভিউতে নিষ্ক্রিয়</small></button>
+                    <button type="button" disabled className={[styles.accountOption, styles.signOutOption].join(' ')}><LogOut size={16} /> সাইন আউট <small>প্রিভিউতে নিষ্ক্রিয়</small></button>
                   </div>
                 )}
               </div>
