@@ -1279,3 +1279,69 @@
     bottom: calc(100% + 10px);
   }
 }
+
+
+/* Group disclosure: one active section at a time is not forced; operators can
+   keep several sections open, and their choice is remembered locally. */
+.groupToggle {
+  display: flex;
+  width: 100%;
+  min-height: 25px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 7px 0 0;
+  border: 0;
+  border-radius: 6px;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+.groupToggle:hover .groupLabel { color: #53657c; }
+.groupToggle:focus-visible {
+  outline: 2px solid #8db5e5;
+  outline-offset: 2px;
+}
+.groupToggle .groupLabel {
+  min-width: 0;
+  flex: 1;
+  margin-bottom: 0;
+}
+.groupToggleIcon {
+  flex: 0 0 auto;
+  color: #a0aaba;
+  transition: transform 170ms ease, color 150ms ease;
+}
+.groupToggle:hover .groupToggleIcon { color: #607b9e; }
+.navGroup[data-group-open="false"] .groupToggleIcon { transform: rotate(-90deg); }
+.navGroup[data-collapsible="true"][data-group-open="false"] .navList { display: none; }
+
+.sidebarRoot[data-mode="compact"] .groupToggle,
+.sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .groupToggle {
+  display: none;
+}
+.sidebarRoot[data-mode="compact"] .navGroup[data-collapsible="true"][data-group-open="false"] .navList,
+.sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .navGroup[data-collapsible="true"][data-group-open="false"] .navList {
+  display: flex;
+}
+.sidebarRoot[data-mode="compact"] .navGroup,
+.sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .navGroup {
+  margin-bottom: 13px;
+}
+
+@media (max-width: 760px) {
+  .sidebarRoot[data-mode="compact"] .groupToggle,
+  .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .groupToggle {
+    display: flex;
+  }
+  .sidebarRoot[data-mode="compact"] .navGroup[data-collapsible="true"][data-group-open="false"] .navList,
+  .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .navGroup[data-collapsible="true"][data-group-open="false"] .navList {
+    display: none;
+  }
+  .sidebarRoot[data-mode="compact"] .groupToggle .groupLabel,
+  .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .groupToggle .groupLabel {
+    display: flex;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .groupToggleIcon { transition-duration: .01ms !important; }
+}
