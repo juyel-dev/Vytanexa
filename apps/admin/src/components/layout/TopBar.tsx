@@ -294,7 +294,7 @@ export function TopBar({
           <div className={styles.popoverWrap} ref={notificationsRef}>
             <button
               type="button"
-              className={styles.iconButton}
+              className={styles.iconButton + (notificationsOpen ? ' ' + styles.iconButtonActive : '')}
               aria-label={totalPending > 0 ? 'অপেক্ষমাণ কাজ, ' + totalPending : 'অপেক্ষমাণ কাজ'}
               aria-expanded={notificationsOpen}
               aria-controls="admin-attention-popover"
