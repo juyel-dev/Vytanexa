@@ -229,7 +229,7 @@ export function TopBar({
     if (event.key !== 'Tab' || !commandDialogRef.current) return;
     const focusable = Array.from(
       commandDialogRef.current.querySelectorAll<HTMLElement>(
-        'input:not([disabled]), button:not([disabled]):not([tabindex='-1']), a[href]',
+        "input:not([disabled]), button:not([disabled]):not([tabindex='-1']), a[href]",
       ),
     ).filter((element) => element.offsetParent !== null);
     if (!focusable.length) return;
