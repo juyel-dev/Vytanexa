@@ -316,7 +316,7 @@ export function TopBar({
                 <div className={styles.popoverHeader}>
                   <div>
                     <strong>আপনার করণীয়</strong>
-                    <small>মডারেশন কিউ থেকে লাইভ অপেক্ষমাণ সংখ্যা</small>
+                    <small>মডারেশন কিউয়ের বর্তমান অপেক্ষমাণ সংখ্যা</small>
                   </div>
                   {totalPending > 0 && (
                     <span className={styles.unreadPill}>{totalPending > 99 ? '99+' : totalPending} বাকি</span>
