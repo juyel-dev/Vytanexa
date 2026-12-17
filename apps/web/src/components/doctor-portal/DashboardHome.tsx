@@ -10,6 +10,8 @@ import { useResolvedLocale } from '@/lib/i18n-client';
 import { Notice } from '@/components/auth/ui';
 import { COMPLETENESS_KEYS } from '@/lib/doctor-portal';
 import type { DoctorHomeStats } from '@/lib/queries/doctor-portal';
+import type { WeeklySummary as WeeklySummaryData } from '@/lib/lead-outcome';
+import { WeeklySummary } from '@/components/doctor-portal/WeeklySummary';
 import { CARD, OverviewHeader, compactNumber } from '@/components/doctor-portal/overview-ui';
 
 type Props = {
@@ -23,6 +25,7 @@ type Props = {
   percent: number;
   missing: string[];
   stats: DoctorHomeStats;
+  summary: WeeklySummaryData | null;
 };
 
 type Attention = { key: string; Icon: LucideIcon; tone: string; title: string; sub: string; href: string };
@@ -36,7 +39,7 @@ function relativeAgo(iso: string, locale: string): string {
   return rtf.format(-Math.round(minutes / 1440), 'day');
 }
 
-export function DashboardHome({ name, slug, status, hidden, views, chambers, percent, missing, stats }: Props) {
+export function DashboardHome({ name, slug, status, hidden, views, chambers, percent, missing, stats, summary }: Props) {
   const t = useT('doctorPortal');
   const locale = useResolvedLocale();
   const dateLocale = locale === 'bn' ? 'bn-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN';
@@ -125,6 +128,8 @@ export function DashboardHome({ name, slug, status, hidden, views, chambers, per
           </div>
         ))}
       </section>
+
+      {summary && <WeeklySummary summary={summary} />}
 
       {attention.length > 0 && (
         <section className="space-y-3">

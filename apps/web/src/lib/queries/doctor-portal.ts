@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@vytanexa/database';
+import { parseOutcome, parseWeeklySummary, type Outcome, type WeeklySummary } from '../lead-outcome';
 
 type Client = SupabaseClient<Database>;
 
@@ -155,4 +156,17 @@ export async function getMyWeeklySessions(supabase: Client, doctorId: string) {
     .eq('is_active', true);
   if (error) throw new Error('getMyWeeklySessions failed: ' + error.message);
   return data ?? [];
+}
+
+/** The signed-in doctor's recorded outcome for one request. RLS limits rows to the owner. */
+export async function getMyLeadOutcome(supabase: Client, leadId: string): Promise<Outcome | null> {
+  const { data } = await supabase.from('lead_outcomes').select('outcome').eq('lead_id', leadId).maybeSingle();
+  return parseOutcome((data as { outcome?: string } | null)?.outcome);
+}
+
+/** Last seven IST days for the signed-in doctor, from one database call. Null when the call fails. */
+export async function getMyWeeklySummary(supabase: Client): Promise<WeeklySummary | null> {
+  const { data, error } = await supabase.rpc('get_my_weekly_summary');
+  if (error) return null;
+  return parseWeeklySummary(((data ?? []) as unknown[])[0] as Parameters<typeof parseWeeklySummary>[0]);
 }

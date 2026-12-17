@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { DoctorRequestDetail } from '@/components/doctor-portal/DoctorRequestDetail';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
-import { getMyDoctorHome, getMyDoctorLead } from '@/lib/queries/doctor-portal';
+import { getMyDoctorHome, getMyDoctorLead, getMyLeadOutcome } from '@/lib/queries/doctor-portal';
 import { getMyDoctorProfile } from '@/lib/queries/doctor-edit';
 import { getT } from '@vytanexa/i18n/server';
 import { getLocalizedField } from '@/lib/i18n';
@@ -28,10 +28,10 @@ export default async function DoctorRequestDetailPage({ params }: { params: { id
   const lead = await getMyDoctorLead(supabase, home.doctor_id, params.id);
   if (!lead) notFound();
 
-  const profile = await getMyDoctorProfile(supabase);
+  const [profile, outcome] = await Promise.all([getMyDoctorProfile(supabase), getMyLeadOutcome(supabase, lead.id)]);
   const chamberName = lead.chamber_id ? (profile?.chambers ?? []).find((chamber) => chamber.id === lead.chamber_id)?.chamber_name ?? null : null;
 
   const doctorName = getLocalizedField(profile?.doctor.name_translations ?? null);
 
-  return <DoctorRequestDetail lead={lead} chamberName={chamberName} doctorName={doctorName || undefined} />;
+  return <DoctorRequestDetail lead={lead} chamberName={chamberName} doctorName={doctorName || undefined} outcome={outcome} />;
 }
