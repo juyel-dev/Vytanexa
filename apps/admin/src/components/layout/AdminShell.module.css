@@ -1313,15 +1313,28 @@
 }
 .groupToggle:hover .groupToggleIcon { color: #607b9e; }
 .navGroup[data-group-open="false"] .groupToggleIcon { transform: rotate(-90deg); }
-.navGroup[data-collapsible="true"][data-group-open="false"] .navList { display: none; }
+.navGroup[data-collapsible="true"] .navList {
+  max-height: 720px;
+  overflow: hidden;
+  opacity: 1;
+  transition: max-height 220ms cubic-bezier(.2,.75,.25,1), opacity 160ms ease, margin 180ms ease;
+}
+.navGroup[data-collapsible="true"][data-group-open="false"] .navList {
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  pointer-events: none;
+}
 
 .sidebarRoot[data-mode="compact"] .groupToggle,
 .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .groupToggle {
   display: none;
 }
-.sidebarRoot[data-mode="compact"] .navGroup[data-collapsible="true"][data-group-open="false"] .navList,
-.sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .navGroup[data-collapsible="true"][data-group-open="false"] .navList {
-  display: flex;
+.sidebarRoot[data-mode="compact"] .navGroup[data-collapsible="true"] .navList,
+.sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .navGroup[data-collapsible="true"] .navList {
+  max-height: 720px;
+  opacity: 1;
+  pointer-events: auto;
 }
 .sidebarRoot[data-mode="compact"] .navGroup,
 .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .navGroup {
@@ -1335,7 +1348,9 @@
   }
   .sidebarRoot[data-mode="compact"] .navGroup[data-collapsible="true"][data-group-open="false"] .navList,
   .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .navGroup[data-collapsible="true"][data-group-open="false"] .navList {
-    display: none;
+    max-height: 0;
+    opacity: 0;
+    pointer-events: none;
   }
   .sidebarRoot[data-mode="compact"] .groupToggle .groupLabel,
   .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .groupToggle .groupLabel {
@@ -1344,4 +1359,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .groupToggleIcon { transition-duration: .01ms !important; }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .navGroup[data-collapsible="true"] .navList {
+    transition-duration: .01ms !important;
+  }
 }
