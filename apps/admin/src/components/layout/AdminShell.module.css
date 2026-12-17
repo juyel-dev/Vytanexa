@@ -23,7 +23,7 @@
   width: 260px;
   height: 100%;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   padding: 22px 14px 14px;
   border-right: 1px solid rgba(184,207,237,.09);
   color: #d8e4f6;
@@ -842,6 +842,16 @@
   .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .systemStatusText,
   .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .modeControlLabel,
   .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .modeControlMore { display: initial; }
+  .sidebarRoot[data-mode="compact"] .brandText,
+  .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .brandText { display: flex; }
+  .sidebarRoot[data-mode="compact"] .groupLabel,
+  .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .groupLabel { display: flex; }
+  .sidebarRoot[data-mode="compact"] .navLabel,
+  .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .navLabel { display: block; }
+  .sidebarRoot[data-mode="compact"] .modeControlLabel,
+  .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .modeControlLabel { display: block; }
+  .sidebarRoot[data-mode="compact"] .modeControlMore,
+  .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .modeControlMore { display: block; }
   .sidebarRoot[data-mode="compact"] .workspaceSwitch,
   .sidebarRoot[data-mode="hover"]:not([data-expanded="true"]) .workspaceSwitch {
     justify-content: flex-start; margin: 26px 3px 22px; padding: 0 10px;
