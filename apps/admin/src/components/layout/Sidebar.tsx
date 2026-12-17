@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useT } from '@vytanexa/i18n/client';
-import { Building2, Circle, CheckCircle2, HeartPulse, PanelLeft } from 'lucide-react';
+import { ChevronDown, Circle, CheckCircle2, HeartPulse, PanelLeft } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/nav-config';
 import type { AppRole } from '@/lib/supabase/auth-verify';
 import { useAdminShell } from './AdminShellContext';
@@ -13,6 +13,7 @@ import { getAdminNavIcon } from './nav-icons';
 
 type SidebarMode = 'expanded' | 'compact' | 'hover';
 const MODE_STORAGE_KEY = 'vytanexa-admin-sidebar-mode';
+const GROUPS_STORAGE_KEY = 'vytanexa-admin-expanded-nav-groups';
 
 const MODE_OPTIONS: Array<{ value: SidebarMode; label: string }> = [
   { value: 'expanded', label: 'Expanded' },
@@ -36,6 +37,8 @@ export function AdminSidebar({
   const [pointerInside, setPointerInside] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
+  const [expandedGroupKeys, setExpandedGroupKeys] = useState<string[]>([]);
+  const [groupsReady, setGroupsReady] = useState(false);
   const modeMenuRef = useRef<HTMLDivElement>(null);
 
   const visibleGroups = NAV_GROUPS
@@ -46,6 +49,10 @@ export function AdminSidebar({
     .filter((group) => group.items.length > 0);
 
   const expanded = mode === 'expanded' || (mode === 'hover' && (pointerInside || focusWithin));
+  const activeGroupKey = visibleGroups.find((group) =>
+    group.items.some((item) => pathname === item.href ||
+      (item.href !== '/' && pathname.startsWith(item.href + '/'))),
+  )?.labelKey;
 
   useEffect(() => {
     try {
@@ -67,6 +74,39 @@ export function AdminSidebar({
       // The mode still works for this session when persistence is blocked.
     }
   }, [mode, modeReady]);
+
+  useEffect(() => {
+    let storedGroups: string[] | null = null;
+    try {
+      const raw = window.localStorage.getItem(GROUPS_STORAGE_KEY);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.every((key) => typeof key === 'string')) {
+          storedGroups = parsed;
+        }
+      }
+    } catch {
+      // Invalid or unavailable local storage falls back to the active section.
+    }
+    setExpandedGroupKeys(storedGroups ?? (activeGroupKey ? [activeGroupKey] : []));
+    setGroupsReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!groupsReady || !activeGroupKey) return;
+    setExpandedGroupKeys((current) =>
+      current.includes(activeGroupKey) ? current : [...current, activeGroupKey],
+    );
+  }, [activeGroupKey, groupsReady]);
+
+  useEffect(() => {
+    if (!groupsReady) return;
+    try {
+      window.localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(expandedGroupKeys));
+    } catch {
+      // Group expansion remains usable for this session when storage is blocked.
+    }
+  }, [expandedGroupKeys, groupsReady]);
 
   useEffect(() => {
     if (!modeMenuOpen) return;
@@ -136,16 +176,6 @@ export function AdminSidebar({
             <span className={styles.brandSignal} aria-hidden="true" />
           </div>
 
-          <div className={styles.workspaceSummary}>
-            <span className={styles.workspaceIcon} aria-hidden="true">
-              <Building2 size={15} />
-            </span>
-            <span className={styles.workspaceSummaryText}>
-              <strong>Vytanexa Admin</strong>
-              <small>ADMIN WORKSPACE</small>
-            </span>
-          </div>
-
           <nav className={styles.navigation} aria-label="অ্যাডমিন পেজ">
             {visibleGroups.map((group) => {
               const criticalGroup = group.labelKey === 'nav.godMode';
@@ -153,13 +183,32 @@ export function AdminSidebar({
                 <section
                   className={styles.navGroup + (criticalGroup ? ' ' + styles.navGroupCritical : '')}
                   key={group.labelKey}
+                  data-group-open={expandedGroupKeys.includes(group.labelKey) ? 'true' : 'false'}
                   aria-label={tDynamic(group.labelKey)}
                 >
-                  <div className={styles.groupLabel + (criticalGroup ? ' ' + styles.groupLabelCritical : '')}>
-                    <span>{tDynamic(group.labelKey)}</span>
-                    <span className={styles.groupRule} aria-hidden="true" />
-                  </div>
-                  <ul className={styles.navList}>
+                  {group.items.length > 1 && (
+                    <button
+                      type="button"
+                      className={styles.groupToggle}
+                      aria-expanded={expandedGroupKeys.includes(group.labelKey)}
+                      aria-controls={'admin-nav-' + group.labelKey.replace(/[^a-z0-9-]/gi, '-')}
+                      onClick={() => {
+                        setExpandedGroupKeys((current) => current.includes(group.labelKey)
+                          ? current.filter((key) => key !== group.labelKey)
+                          : [...current, group.labelKey]);
+                      }}
+                    >
+                      <span className={styles.groupLabel + (criticalGroup ? ' ' + styles.groupLabelCritical : '')}>
+                        <span>{tDynamic(group.labelKey)}</span>
+                        <span className={styles.groupRule} aria-hidden="true" />
+                      </span>
+                      <ChevronDown className={styles.groupToggleIcon} size={14} aria-hidden="true" />
+                    </button>
+                  )}
+                  <ul
+                    className={styles.navList}
+                    id={'admin-nav-' + group.labelKey.replace(/[^a-z0-9-]/gi, '-')}
+                  >
                     {group.items.map((item) => {
                       const Icon = getAdminNavIcon(item.icon);
                       const isActive = pathname === item.href ||
