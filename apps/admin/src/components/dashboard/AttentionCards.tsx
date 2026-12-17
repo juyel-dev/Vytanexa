@@ -50,7 +50,7 @@ const CARDS: {
     href: '/leads?status=new',
     label: 'নতুন লিড',
     helper: 'নতুন যোগাযোগের অনুরোধ দেখুন',
-    icon: UserRoundPlus,
+    icon: UserPlus,
     tone: 'border-l-[#6D9B8A]',
     iconTone: 'bg-[#EEF5F1] text-[#4D806D]',
   },
