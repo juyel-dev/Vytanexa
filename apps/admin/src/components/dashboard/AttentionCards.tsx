@@ -4,7 +4,7 @@
  * become a quarter-width tile surrounded by empty columns.
  */
 import Link from 'next/link';
-import { ArrowUpRight, Flag, MessageCircle, Star, UserRoundPlus } from 'lucide-react';
+import { ArrowUpRight, Flag, MessageCircle, Star, UserPlus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 type Pending = { reviews: number; qa: number; reports: number; leads: number };
