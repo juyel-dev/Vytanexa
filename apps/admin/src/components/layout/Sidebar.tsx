@@ -173,7 +173,6 @@ export function AdminSidebar({
               <span className={styles.brandName}>vytanexa</span>
               <span className={styles.brandCaption}>অ্যাডমিন প্যানেল</span>
             </div>
-            <span className={styles.brandSignal} aria-hidden="true" />
           </div>
 
           <nav className={styles.navigation} aria-label="অ্যাডমিন পেজ">
