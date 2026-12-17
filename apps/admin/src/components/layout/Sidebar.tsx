@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useT } from '@vytanexa/i18n/client';
-import { Building2, Check, HeartPulse, Settings } from 'lucide-react';
+import { Building2, Check, ChevronDown, HeartPulse, Settings } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/nav-config';
 import type { AppRole } from '@/lib/supabase/auth-verify';
 import { useAdminShell } from './AdminShellContext';
