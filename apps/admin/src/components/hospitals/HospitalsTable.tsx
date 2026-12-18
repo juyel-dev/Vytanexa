@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Search, MoreHorizontal, Star } from 'lucide-react';
+import { useT } from '@vytanexa/i18n/client';
 import { useToast } from '@/components/ui/Toast';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -47,6 +48,7 @@ function buildUrl(f: Props['currentFilters'] & { page?: number }) {
 }
 
 export function HospitalsTable({ hospitals, total, page, perPage, locations, currentFilters }: Props) {
+  const t = useT('common');
   const router = useRouter();
   const toast = useToast();
   const [qInput, setQInput] = useState(currentFilters.q);
@@ -82,23 +84,23 @@ export function HospitalsTable({ hospitals, total, page, perPage, locations, cur
       <div className="flex flex-col gap-2 rounded-xl border border-admin-border bg-white p-3 sm:flex-row sm:items-center">
         <form onSubmit={(e) => { e.preventDefault(); push({ q: qInput }); }} className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-          <input value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="খুঁজুন... (নাম / slug)" className="h-9 w-full rounded-md border border-admin-border pl-9 pr-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
+          <input value={qInput} onChange={(e) => setQInput(e.target.value)} aria-label={t('searchByNameSlug')} placeholder="খুঁজুন... (নাম / slug)" className="h-9 w-full rounded-md border border-admin-border pl-9 pr-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
         </form>
-        <select value={currentFilters.status} onChange={(e) => push({ status: e.target.value })} className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body">
+        <select value={currentFilters.status} onChange={(e) => push({ status: e.target.value })} aria-label={t('filterStatus')} className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body">
           <option value="all">সব স্ট্যাটাস</option>
           <option value="pending">পেন্ডিং</option>
           <option value="verified">ভেরিফাইড</option>
           <option value="rejected">প্রত্যাখ্যাত</option>
           <option value="suspended">সাসপেন্ডেড</option>
         </select>
-        <select value={currentFilters.type} onChange={(e) => push({ type: e.target.value })} className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body">
+        <select value={currentFilters.type} onChange={(e) => push({ type: e.target.value })} aria-label={t('filterType')} className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body">
           <option value="">সব ধরন</option>
           <option value="hospital">হাসপাতাল</option>
           <option value="clinic">ক্লিনিক</option>
           <option value="diagnostic">ডায়াগনস্টিক</option>
           <option value="nursing_home">নার্সিং হোম</option>
         </select>
-        <select value={currentFilters.locationId} onChange={(e) => push({ locationId: e.target.value })} className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body">
+        <select value={currentFilters.locationId} onChange={(e) => push({ locationId: e.target.value })} aria-label={t('filterLocation')} className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body">
           <option value="">সব এলাকা</option>
           {sortLocationsHierarchically(locations).map((l) => (
             // Filter context (unlike a required create-field): every level
@@ -141,7 +143,7 @@ export function HospitalsTable({ hospitals, total, page, perPage, locations, cur
             <td className="px-3 py-2 text-admin-body text-neutral-700">{h.rating_count > 0 ? <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-accent-400 text-accent-400" />{Number(h.rating_avg).toFixed(1)}</span> : <span className="text-neutral-400">—</span>}</td>
             <td className="px-3 py-2">
               <div className="relative">
-                <button onClick={() => setOpenId(openId === h.id ? null : h.id)} className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50"><MoreHorizontal className="h-4 w-4" /></button>
+                <button onClick={() => setOpenId(openId === h.id ? null : h.id)} aria-label={t('rowActions', { name: hospitalName(h) })} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50"><MoreHorizontal aria-hidden className="h-4 w-4" /></button>
                 {openId === h.id && (
                   <div className="absolute right-0 z-10 mt-1 w-44 rounded-lg border border-admin-border bg-white py-1 shadow-lg">
                     <a href={`/hospitals/${h.id}`} className="block px-3 py-1.5 text-admin-body text-neutral-700 hover:bg-neutral-50">✏️ এডিট</a>
