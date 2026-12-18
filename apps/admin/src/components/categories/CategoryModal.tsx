@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { autoSlug, slugify } from '@/lib/location-utils';
 import { CATEGORY_ICONS } from '@/lib/category-utils';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 type CatRow = {
   id: string;
@@ -70,6 +71,10 @@ export function CategoryModal({ open, category, onClose, onSaved }: Props) {
     if (next) setSlug(next);
   }, [nameBn, nameEn, slugTouched]);
 
+  const panelRef = useRef<HTMLFormElement>(null);
+  const titleId = `${useId().replace(/:/g, '')}-title`;
+  useDialogA11y(panelRef, open, onClose);
+
   if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -108,9 +113,9 @@ export function CategoryModal({ open, category, onClose, onSaved }: Props) {
   return (
     <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={onClose} />
-      <form onSubmit={handleSubmit} className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-admin-border bg-white shadow-xl">
+      <form ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} onSubmit={handleSubmit} className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-admin-border bg-white shadow-xl outline-none">
         <div className="flex items-center justify-between border-b border-admin-border px-5 py-3">
-          <h2 className="text-admin-h2 text-neutral-900">{isEdit ? 'বিভাগ সম্পাদনা' : 'নতুন বিভাগ যোগ করুন'}</h2>
+          <h2 id={titleId} className="text-admin-h2 text-neutral-900">{isEdit ? 'বিভাগ সম্পাদনা' : 'নতুন বিভাগ যোগ করুন'}</h2>
           <button type="button" onClick={onClose} className="rounded p-1 text-neutral-500 hover:bg-neutral-50" aria-label="বন্ধ করুন">
             <X className="h-5 w-5" />
           </button>

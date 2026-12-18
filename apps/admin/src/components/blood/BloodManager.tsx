@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Search, Pencil } from 'lucide-react';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 type VerificationStatus = 'pending' | 'verified' | 'rejected' | 'suspended';
 type Donor = { id: string; name: string; phone: string; blood_group: string; location_id: string; location_name: string; last_donated_at: string | null; verification_status: VerificationStatus };
@@ -59,6 +60,9 @@ export function BloodManager({
   // a phoned-in donor manually) — create/edit modal, same
   // undefined/null/Row pattern as AmbulanceManager for consistency.
   const [modal, setModal] = useState<Donor | null | undefined>(undefined);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = `${useId().replace(/:/g, '')}-title`;
+  useDialogA11y(panelRef, modal !== undefined, () => setModal(undefined));
   const [fName, setFName] = useState('');
   const [fPhone, setFPhone] = useState('');
   const [fGroup, setFGroup] = useState<string>('A+');
@@ -244,8 +248,8 @@ export function BloodManager({
           {modal !== undefined && (
             <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
               <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={() => setModal(undefined)} />
-              <div className="relative w-full max-w-md rounded-xl border border-admin-border bg-white p-5 shadow-xl">
-                <h2 className="text-admin-h2 text-neutral-900">{modal ? 'রক্তদাতা সম্পাদনা' : 'নতুন রক্তদাতা'}</h2>
+              <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className="relative w-full max-w-md rounded-xl border border-admin-border bg-white p-5 shadow-xl outline-none">
+                <h2 id={titleId} className="text-admin-h2 text-neutral-900">{modal ? 'রক্তদাতা সম্পাদনা' : 'নতুন রক্তদাতা'}</h2>
                 {!modal && (
                   <p className="mt-1 text-admin-small text-neutral-500">
                     ফোনে যোগাযোগ করা দাতার তথ্য সরাসরি এখানে যোগ করুন — সম্মতি (consent) নেওয়া ধরে নেওয়া হচ্ছে।
