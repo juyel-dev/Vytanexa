@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { AutosaveStatus } from '@/components/ui/AutosaveStatus';
+import { networkFailureOutcome, outcomeFromHttpStatus, type SaveOutcome } from '@/lib/autosave-state';
+import { useAutosave } from '@/lib/use-autosave';
 
 type Block = { type: string; [k: string]: unknown };
 type Page = { id: string; slug: string; title: string; blocks: Block[]; is_published: boolean; show_in_menu: boolean; menu_icon: string | null; menu_order: number; meta_title: string | null; meta_description: string | null; og_image: string | null };
@@ -34,23 +37,45 @@ export function PageBuilder({ initialPage, polls, questions, doctors, hospitals 
   const [metaTitle, setMetaTitle] = useState(initialPage.meta_title ?? '');
   const [metaDesc, setMetaDesc] = useState(initialPage.meta_description ?? '');
   const [ogImage, setOgImage] = useState(initialPage.og_image ?? '');
-  const [saving, setSaving] = useState(false);
   const [publishConfirm, setPublishConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const lastSaveErrorRef = useRef<string | null>(null);
 
-  // autosave every 30s
-  useEffect(() => {
-    const id = setInterval(async () => {
-      setSaving(true);
-      await fetch(`/api/admin/custom-pages/${initialPage.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ blocks, title, slug, show_in_menu: showInMenu, menu_icon: menuIcon || null, meta_title: metaTitle || null, meta_description: metaDesc || null, og_image: ogImage || null }),
-      }).catch(() => null);
-      setSaving(false);
-    }, 30000);
-    return () => clearInterval(id);
-  }, [blocks, title, slug, showInMenu, menuIcon, metaTitle, metaDesc, ogImage, initialPage.id]);
+  const buildDraftPayload = () => ({
+    blocks,
+    title,
+    slug,
+    show_in_menu: showInMenu,
+    menu_icon: menuIcon || null,
+    meta_title: metaTitle || null,
+    meta_description: metaDesc || null,
+    og_image: ogImage || null,
+  });
+  const draftPayload = buildDraftPayload();
+  const autosave = useAutosave({
+    enabled: true,
+    signature: JSON.stringify(draftPayload),
+    save: async (): Promise<SaveOutcome> => {
+      let res: Response;
+      try {
+        res = await fetch(`/api/admin/custom-pages/${initialPage.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildDraftPayload()),
+        });
+      } catch {
+        lastSaveErrorRef.current = null;
+        return networkFailureOutcome();
+      }
+      if (!res.ok) {
+        const d = await res.json().catch(() => null);
+        lastSaveErrorRef.current = d?.error ?? null;
+      } else {
+        lastSaveErrorRef.current = null;
+      }
+      return outcomeFromHttpStatus(res.status, Date.now());
+    },
+  });
 
   const addBlock = (type: string) => {
     const lib = BLOCK_LIBRARY.find((b) => b.type === type);
@@ -92,16 +117,10 @@ export function PageBuilder({ initialPage, polls, questions, doctors, hospitals 
   };
 
   const handleSaveDraft = async () => {
-    setSaving(true);
-    const res = await fetch(`/api/admin/custom-pages/${initialPage.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ blocks, title, slug, show_in_menu: showInMenu, menu_icon: menuIcon || null, meta_title: metaTitle || null, meta_description: metaDesc || null, og_image: ogImage || null }),
-    }).catch(() => null);
-    setSaving(false);
-    if (!res || !res.ok) {
-      const d = res ? await res.json().catch(() => null) : null;
-      toast.push(d?.error ?? 'সংরক্ষণ করা যায়নি', 'error');
+    const outcome = await autosave.runSave({ force: true });
+    if (!outcome) return;
+    if (!outcome.ok) {
+      toast.push(lastSaveErrorRef.current ?? 'সংরক্ষণ করা যায়নি', 'error');
       return;
     }
     toast.push('খসড়া সংরক্ষিত হয়েছে ✅', 'success');
@@ -113,7 +132,7 @@ export function PageBuilder({ initialPage, polls, questions, doctors, hospitals 
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
         <h1 className="flex-1 text-admin-h1 text-neutral-900">পেজ বিল্ডার: {title}</h1>
-        <span className="text-admin-small text-neutral-400">{saving ? 'সংরক্ষণ হচ্ছে...' : 'স্বয়ংক্রিয় সংরক্ষণ ৩০সে'}</span>
+        <AutosaveStatus state={autosave.state} onRetry={() => void autosave.retry()} />
         <a href={`/page/${slug}?preview=true`} target="_blank" rel="noopener noreferrer" className="h-9 rounded-md border border-admin-border bg-white px-3 text-admin-body font-medium text-neutral-700 hover:bg-neutral-50">👁️ প্রিভিউ</a>
         <button onClick={() => setPublishConfirm(true)} disabled={busy} className="h-9 rounded-md bg-brand-600 px-4 text-admin-body font-semibold text-white hover:bg-brand-700 disabled:opacity-50">{isPublished ? 'পুনরায় প্রকাশ' : 'প্রকাশ করুন'}</button>
       </div>
