@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef } from 'react';
 import { Trash2, Plus } from 'lucide-react';
 import { sortLocationsHierarchically } from '@/lib/location-hierarchy';
+import { chamberRowKey, newChamberClientKey } from '@/lib/chamber-keys';
 import { ChamberPhotosPanel } from './ChamberPhotosPanel';
 
 type ScheduleEntry = { day: 'sat' | 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri'; open: string; close: string };
@@ -21,6 +22,9 @@ const DAY_SET = new Set(DAYS.map((d) => d.key));
 
 export type ChamberFormValue = {
   id?: string;
+  /** Client-only stable row key for rows without a DB id yet (issue #257).
+   *  Never saved: DoctorForm picks payload fields explicitly. */
+  _clientKey?: string;
   chamber_name: string;
   location_id: string;
   address_line: string;
@@ -43,6 +47,15 @@ type Props = {
 
 export function ChamberEditor({ chambers, onChange, locations }: Props) {
   const sortedLocations = sortLocationsHierarchically(locations);
+  // Last-resort stable keys for rows arriving with neither DB id nor
+  // _clientKey (should not happen via DoctorForm; kept so keys are never
+  // raw array indices — issue #257). Slots are filled once, per index.
+  const fallbackKeysRef = useRef<string[]>([]);
+  const fallbackKeyFor = (idx: number): string => {
+    const keys = fallbackKeysRef.current;
+    if (!keys[idx]) keys[idx] = newChamberClientKey();
+    return keys[idx] as string;
+  };
   const update = (idx: number, patch: Partial<ChamberFormValue>) => {
     const next = [...chambers];
     next[idx] = { ...next[idx]!, ...patch };
@@ -53,6 +66,7 @@ export function ChamberEditor({ chambers, onChange, locations }: Props) {
     onChange([
       ...chambers,
       {
+        _clientKey: newChamberClientKey(),
         chamber_name: '',
         location_id: '',
         address_line: '',
@@ -96,7 +110,7 @@ export function ChamberEditor({ chambers, onChange, locations }: Props) {
   return (
     <div className="flex flex-col gap-3">
       {chambers.map((ch, idx) => (
-        <div key={idx} className="rounded-lg border border-admin-border bg-white p-4">
+        <div key={chamberRowKey(ch, fallbackKeyFor(idx))} className="rounded-lg border border-admin-border bg-white p-4">
           <div className="flex items-center justify-between">
             <h4 className="text-admin-h3 text-neutral-900">
               চেম্বার {idx + 1}: {ch.chamber_name || 'নামহীন'} {ch.is_primary && <span className="ml-2 rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-medium text-brand-700">প্রধান ●</span>}
