@@ -27,6 +27,10 @@ export type AppRole = (typeof APP_ROLES)[number];
 export type AdminSession = {
   id: string;
   name: string;
+  // Auth email for account chrome (TopBar user menu header). Optional:
+  // delegated agent sessions are built from the admin_users row alone
+  // (agent-actions.ts), which has no email column to read.
+  email?: string;
   role: AppRole;
   permissions: Record<string, unknown>;
   isActive: true;
@@ -92,6 +96,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   return {
     id: data.id,
     name: data.name,
+    email: user.email ?? undefined,
     role: data.role as AppRole,
     permissions: (data.permissions ?? {}) as Record<string, unknown>,
     isActive: true,
@@ -204,6 +209,7 @@ export async function requireRoleApi(
   const session: AdminSession = {
     id: data.id,
     name: data.name,
+    email: user.email ?? undefined,
     role: data.role as AppRole,
     permissions: (data.permissions ?? {}) as Record<string, unknown>,
     isActive: true,

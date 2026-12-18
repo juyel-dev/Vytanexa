@@ -41,5 +41,22 @@
   "auditLog": "অডিট লগ",
   "settings": "সেটিংস",
   "signOut": "সাইন আউট",
-  "agent": "এজেন্ট কন্ট্রোল"
+  "agent": "এজেন্ট কন্ট্রোল",
+  "sidebarAria": "প্রশাসন সাইডবার",
+  "expandSidebar": "সাইডবার সম্প্রসারিত করুন",
+  "collapseSidebar": "সাইডবার সংকুচিত করুন",
+  "account": "অ্যাকাউন্ট",
+  "featurePreviews": "ফিচার প্রিভিউ",
+  "changelog": "চেঞ্জলগ",
+  "themeMode": "থিম",
+  "themeDark": "ডার্ক",
+  "themeLight": "লাইট",
+  "comingSoon": "শীঘ্রই আসছে",
+  "help": "সাহায্য",
+  "switchRole": "রোল বদলান",
+  "sidebarMode": "সাইডবার মোড",
+  "sidebarModeFull": "পূর্ণ",
+  "sidebarModeCollapsed": "আইকন",
+  "sidebarModeHover": "হোভার",
+  "sidebarControl": "সাইডবার নিয়ন্ত্রণ"
 }
