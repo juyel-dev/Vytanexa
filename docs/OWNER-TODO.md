@@ -50,4 +50,4 @@ Open the app on your phone, signed in as the QA doctor, and look at each. Tell C
 - The public review page labels admin-written replies as **"Doctor's response"**. That is a wrong claim; fix is a small PR.
 - Planner leftovers: native date input in "Repeat until", no early 31-date limit when picking dates, tab indicator colour.
 - Check whether the planner migration lost the seasonal-window check on cancel and change.
-- #297 nudges, once the scheduler choice above is settled.
+- #297 nudges: built and merged (PR #314). What is left is your step A3. Real push delivery to a phone is not tested yet.
