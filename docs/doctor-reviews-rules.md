@@ -43,7 +43,7 @@ Vocabulary: patients write to doctors through **contact requests** (`public.lead
 
 | # | Finding | Why it matters |
 |---|---|---|
-| F1 | Admin and agent text is presented as **"Doctor's response"** | Misattribution: words are put in a doctor's mouth. This exists today, independent of any new feature. |
+| F1 | Admin and agent text is presented as **"Doctor's response"** (**relabelled on 2026-12-18** to "Response from the Vytanexa team" in all three languages, for doctors and hospitals; the AI agent's `reviews.reply` capability is unchanged, see decision 2) | Misattribution: words are put in a doctor's mouth. This exists today, independent of any new feature. |
 | F2 | No report or takedown path for a review | A doctor or patient who sees abuse, a false claim or personal data has no remedy except contacting Admin out of band. |
 | F3 | No one-review-per-patient rule, no "had contact" requirement | Rating can be inflated or pushed down by one account or by people who never used the doctor. |
 | F4 | Review text survives account deletion | Interaction with erasure promises in the privacy policy (question L7). |
