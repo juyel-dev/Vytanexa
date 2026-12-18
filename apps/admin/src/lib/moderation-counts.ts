@@ -1,29 +1,46 @@
 import 'server-only';
+import { cache } from 'react';
 import { createServiceRoleClient } from './supabase/service-role';
+import { toBadgeCount } from './admin-badge-count';
 
 /**
- * TODO.md Phase 9.4. nav-config.ts's moderation items had
- * `badgeCount: 0` hardcoded literals — since NAV_GROUPS is a static
- * module-level const, that count could never have been anything but
- * 0, for any admin, ever, regardless of actual pending items. This
- * fetches the real counts (same three counts each moderation page
- * already computes for its own tabs) once per dashboard layout render,
- * keyed by href so Sidebar.tsx can merge them into NAV_GROUPS at
- * render time instead of trusting the static field.
+ * Single source of truth for the live attention counts used by navigation,
+ * the top-bar attention panel and Dashboard. Read failures remain unavailable
+ * (null), rather than being misrepresented as an empty queue.
  */
-export async function getModerationBadgeCounts(): Promise<Record<string, number>> {
+export const getAdminAttentionCounts = cache(async (): Promise<Record<string, number | null>> => {
   const supabase = createServiceRoleClient();
-  const [reviews, questions, answers, reports] = await Promise.all([
+  const [
+    claims,
+    profileChanges,
+    photos,
+    listings,
+    reviews,
+    questions,
+    answers,
+    reports,
+    leads,
+  ] = await Promise.all([
+    supabase.from('doctor_claims').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('doctor_profile_revisions').select('id', { count: 'exact', head: true }).eq('needs_review', true).is('reviewed_at', null),
+    supabase.from('doctor_photo_submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('doctor_listing_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('reviews').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('deleted_at', null),
     supabase.from('questions').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('deleted_at', null),
     supabase.from('answers').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('deleted_at', null),
     supabase.from('data_reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+    supabase.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new'),
   ]);
 
   return {
-    '/moderation/reviews': reviews.count ?? 0,
-    '/moderation/qa': questions.count ?? 0,
-    '/moderation/answers': answers.count ?? 0,
-    '/moderation/reports': reports.count ?? 0,
+    '/doctor-claims': toBadgeCount(claims.count, claims.error),
+    '/doctor-reviews': toBadgeCount(profileChanges.count, profileChanges.error),
+    '/doctor-photos': toBadgeCount(photos.count, photos.error),
+    '/doctor-listings': toBadgeCount(listings.count, listings.error),
+    '/moderation/reviews': toBadgeCount(reviews.count, reviews.error),
+    '/moderation/qa': toBadgeCount(questions.count, questions.error),
+    '/moderation/answers': toBadgeCount(answers.count, answers.error),
+    '/moderation/reports': toBadgeCount(reports.count, reports.error),
+    '/leads': toBadgeCount(leads.count, leads.error),
   };
-}
+});
