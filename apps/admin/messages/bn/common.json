@@ -9,5 +9,7 @@
   "error": "কিছু ভুল হয়েছে",
   "retry": "আবার চেষ্টা করুন",
   "noData": "কোনো তথ্য নেই",
-  "confirm": "নিশ্চিত করুন"
+  "confirm": "নিশ্চিত করুন",
+  "searchComingSoon": "খুঁজুন শীঘ্রই আসছে",
+  "notificationsComingSoon": "নোটিফিকেশন শীঘ্রই আসছে"
 }
