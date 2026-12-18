@@ -7,6 +7,7 @@ import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { PlannerCalendar } from '@/components/doctor-portal/PlannerCalendar';
+import { DatePickerSheet } from '@/components/doctor-portal/DatePickerSheet';
 import { DayChangeSheet, type DaySheetState } from '@/components/doctor-portal/DayChangeSheet';
 import { useResolvedLocale } from '@/lib/i18n-client';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
@@ -15,7 +16,7 @@ import { addDays, formatMinutes, istNow, weekdayKey, weekdayOf } from '@/lib/ist
 import { dayEditChamberOptions } from '@/lib/day-change-chambers';
 import { isExtraSession, resolveDay, validityFromInput, validityToInput, validityToDate, type ExceptionRow, type SessionRow } from '@/lib/doctor-schedule';
 import {
-  activeRoutines, dayMarks, defaultExtraTimes, groupPlannedChanges, monthKeyOf, repeatWeekdays, stopRoutineAction, upcomingChanges,
+  MAX_PLANNER_DATES, activeRoutines, addDatesWithinLimit, dayMarks, defaultExtraTimes, groupPlannedChanges, monthKeyOf, repeatWeekdays, stopRoutineAction, upcomingChanges,
   validatePlannerForm, type PlannedChange,
 } from '@/lib/planner';
 import { sessionRpcError } from '@/lib/session-manage';
@@ -73,6 +74,7 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
   const [note, setNote] = useState('');
   const [repeat, setRepeat] = useState<'once' | 'weekly'>('once');
   const [repeatUntil, setRepeatUntil] = useState('');
+  const [untilOpen, setUntilOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const chamberOptions = useMemo(() => dayEditChamberOptions(chambers), [chambers]);
@@ -95,11 +97,11 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
   const range = (a: number, b: number) => `${formatClock(formatMinutes(a))} – ${formatClock(formatMinutes(b))}`;
   const dayName = (weekday: number) => t(`days.${DAYS[weekday - 1]!}`);
 
-  const toggle = (key: string) => setSelected((cur) => (cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key].sort()));
+  const toggle = (key: string) => setSelected((cur) => (cur.includes(key) ? cur.filter((k) => k !== key) : addDatesWithinLimit(cur, [key])));
   const toggleWeekday = (_weekday: number, dateKeys: string[]) =>
     setSelected((cur) => {
       const all = dateKeys.every((k) => cur.includes(k));
-      return (all ? cur.filter((k) => !dateKeys.includes(k)) : [...new Set([...cur, ...dateKeys])]).sort();
+      return all ? cur.filter((k) => !dateKeys.includes(k)) : addDatesWithinLimit(cur, dateKeys);
     });
 
   const openAdd = () => {
@@ -230,7 +232,7 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
           marks={marks}
           dateLocale={dateLocale}
         />
-        <p className="mt-2 px-1 text-[12px] leading-4 text-dp-muted">{t('planner.hint')}</p>
+        <p className="mt-2 px-1 text-[12px] leading-4 text-dp-muted">{selected.length >= MAX_PLANNER_DATES ? t('planner.maxDates', { count: MAX_PLANNER_DATES }) : t('planner.hint')}</p>
       </div>
 
       {/* Selection → add */}
@@ -440,10 +442,28 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
                 <p className="text-[12px] leading-4 text-dp-muted">
                   {t('planner.repeat.summary', { days: repeatWeekdays(selected).map(dayName).join(', '), date: fmt.short.format(at(selected[0] ?? liveToday)) })}
                 </p>
-                <label className="mt-2 block">
-                  <span className="mb-1.5 block text-[12px] font-bold text-dp-body">{t('planner.repeat.until')}</span>
-                  <input type="date" value={repeatUntil} min={selected[0]} onChange={(e) => setRepeatUntil(e.target.value)} className={INPUT} />
-                </label>
+                <p className="mb-1.5 mt-2 text-[12px] font-bold text-dp-body">{t('planner.repeat.until')}</p>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setUntilOpen(true)} className={INPUT + ' flex-1 text-left ' + (repeatUntil ? 'text-dp-ink' : 'text-dp-muted')}>
+                    {repeatUntil ? fmt.short.format(at(repeatUntil)) : t('planner.repeat.pickEnd')}
+                  </button>
+                  {repeatUntil && (
+                    <button type="button" aria-label={t('planner.repeat.clearEnd')} onClick={() => setRepeatUntil('')} className={'dp-press flex h-12 w-12 shrink-0 items-center justify-center rounded-dp-sm border border-dp-line bg-white text-dp-muted hover:bg-dp-wash ' + FOCUS}>
+                      <X className="h-4 w-4" aria-hidden />
+                    </button>
+                  )}
+                </div>
+                <DatePickerSheet
+                  open={untilOpen}
+                  onClose={() => setUntilOpen(false)}
+                  onPick={setRepeatUntil}
+                  value={repeatUntil}
+                  monthHint={selected[0] ?? liveToday}
+                  minKey={selected[0] ?? liveToday}
+                  maxKey={addDays(liveToday, 730)}
+                  todayKey={liveToday}
+                  dateLocale={dateLocale}
+                />
                 <p className="mt-1 text-[12px] text-dp-muted">{t('planner.repeat.noEnd')}</p>
               </div>
             )}

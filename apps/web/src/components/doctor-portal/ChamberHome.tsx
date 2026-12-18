@@ -62,7 +62,7 @@ export function ChamberHome({ initialTab, chambers, areas, schedule }: Props) {
       <OverviewHeader />
 
       {/* Practice header: one slim band, no intro copy (the tabs explain themselves) */}
-      <section className="relative overflow-hidden rounded-dp-lg bg-gradient-to-br from-life-700 to-life-600 px-4 py-3 text-white shadow-dp-raised animate-dp-rise">
+      <section className="relative overflow-hidden rounded-dp-lg bg-gradient-to-br from-[#0A3D91] to-dp-primary px-4 py-3 text-white shadow-dp-raised animate-dp-rise">
         <div className="relative flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-dp-sm bg-white/15 ring-1 ring-white/20">
             <Building2 className="h-5 w-5" strokeWidth={1.8} aria-hidden />
