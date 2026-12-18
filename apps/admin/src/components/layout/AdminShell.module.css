@@ -525,6 +525,24 @@
   cursor: pointer;
 }
 
+.mobileBrandMark {
+  display: none;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #cbd8cd;
+  border-radius: 9px;
+  color: #20382a;
+  background: #e6f2e8;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+}
+
 .topbarActions {
   display: flex;
   flex: 0 0 auto;
@@ -1157,6 +1175,10 @@
   .mobileMenuButton {
     width: 32px;
     height: 32px;
+  }
+
+  .mobileBrandMark {
+    display: inline-flex;
   }
 
   .topbarActions {

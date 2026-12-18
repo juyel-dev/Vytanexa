@@ -520,6 +520,9 @@ export function AdminShell({
               >
                 <Menu size={19} />
               </button>
+              <Link href="/" className={styles.mobileBrandMark} aria-label="Vytanexa">
+                v
+              </Link>
               <span>{t(activeArea.labelKey)}</span>
               {activeArea.id !== 'overview' && <ChevronRight size={14} aria-hidden="true" />}
               <strong>{pageLabel}</strong>

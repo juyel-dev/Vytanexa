@@ -12,7 +12,7 @@ export default async function DashboardLayout({
 }) {
   const session = await getAdminSession();
   if (!session) redirect('/login');
-  const badgeCounts = await getModerationBadgeCounts();
+  const badgeCounts = await getAdminAttentionCounts();
 
   return (
     <AdminShell session={session} badgeCounts={badgeCounts}>

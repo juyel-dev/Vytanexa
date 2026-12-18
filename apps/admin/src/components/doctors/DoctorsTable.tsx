@@ -52,9 +52,8 @@ function buildUrl(filters: Props['currentFilters'] & { page?: number }) {
 }
 
 
-function DoctorQuickView({ doctor }: { doctor: DoctorRow }) {
+function DoctorQuickView({ doctor, specialty }: { doctor: DoctorRow; specialty: string }) {
   const status = VERIFICATION_LABEL[doctor.verification_status as keyof typeof VERIFICATION_LABEL] ?? VERIFICATION_LABEL.pending;
-  const specialty = doctor.categories ? categoryName(doctor.categories) : doctor.category_id;
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col items-center text-center">
@@ -368,7 +367,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
                   </button>
                   {openMenuId === doc.id && (
                     <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg border border-admin-border bg-white py-1 shadow-lg">
-                      <button onClick={() => { setOpenMenuId(null); openInspector('দ্রুত তথ্য', <DoctorQuickView doctor={doc} />); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-admin-body text-neutral-700 hover:bg-neutral-50">
+                      <button onClick={() => { setOpenMenuId(null); openInspector('দ্রুত তথ্য', <DoctorQuickView doctor={doc} specialty={doc.categories ? categoryName(doc.categories) : catMap.get(doc.category_id) ?? 'তথ্য নেই'} />); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-admin-body text-neutral-700 hover:bg-neutral-50">
                         <Eye className="h-4 w-4 text-neutral-500" /> দ্রুত তথ্য
                       </button>
                       <a href={`/doctors/${doc.id}`} className="block px-3 py-1.5 text-admin-body text-neutral-700 hover:bg-neutral-50">

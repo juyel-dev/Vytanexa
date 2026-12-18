@@ -10,7 +10,7 @@ export default async function DashboardPage() {
   const session = await requireAdmin();
   const supabase = createServiceRoleClient();
 
-  const [pending, doctorsRes, hospitalsRes, auditRes] = await Promise.all([
+  const [attentionCounts, doctorsRes, hospitalsRes, auditRes] = await Promise.all([
     getAdminAttentionCounts(),
     supabase.from('doctors').select('id', { count: 'exact', head: true }),
     supabase.from('hospitals').select('id', { count: 'exact', head: true }),
@@ -19,6 +19,18 @@ export default async function DashboardPage() {
       .order('created_at', { ascending: false })
       .limit(5),
   ]);
+
+  const pending = {
+    doctorClaims: attentionCounts['/doctor-claims'],
+    profileChanges: attentionCounts['/doctor-reviews'],
+    photos: attentionCounts['/doctor-photos'],
+    listings: attentionCounts['/doctor-listings'],
+    reviews: attentionCounts['/moderation/reviews'],
+    qa: attentionCounts['/moderation/qa'],
+    answers: attentionCounts['/moderation/answers'],
+    reports: attentionCounts['/moderation/reports'],
+    leads: attentionCounts['/leads'],
+  };
 
   const totals = {
     doctors: requireReadCount(doctorsRes.count, doctorsRes.error),

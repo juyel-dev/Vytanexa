@@ -167,7 +167,7 @@ export const ADMIN_AREAS: readonly AdminArea[] = [
         id: 'revenue-promotion',
         labelKey: 'nav.groupRevenuePromotion',
         items: [
-          { href: '/subscriptions', labelKey: 'nav.subscriptions', icon: 'credit-card', roles: adminOnly },
+          { href: '/subscriptions', labelKey: 'nav.subscriptions', icon: 'credit-card', roles: superOnly },
           { href: '/ads', labelKey: 'nav.ads', icon: 'megaphone', roles: adminOnly },
         ],
       },
@@ -219,7 +219,7 @@ export function canSeeAdminNavItem(
   permissions: Record<string, unknown> | undefined,
   item: AdminNavItem
 ): boolean {
-  if (!item.roles) return true;
+  if (!item.roles) return item.href === '/';
   if (item.roles.includes(role)) return true;
   const required = item.roles.includes('super_admin') ? 'super_admin' : 'admin';
   return permissions?.[required + '_access'] === true || permissions?.all_access === true;
@@ -241,7 +241,7 @@ export function getActiveAdminArea(pathname: string): AdminArea {
       }
     }
   }
-  return best?.area ?? ADMIN_AREAS[0];
+  return best?.area ?? ADMIN_AREAS[0]!;
 }
 
 export function getActiveAdminItem(pathname: string): AdminNavItem | null {
