@@ -58,7 +58,7 @@ export function ModerationShell<T>({
   const selectedCount = selectedIds.size;
 
   return (
-    <div className="flex flex-col gap-4 pb-16">
+    <div className="flex flex-col gap-4">
       <div>
         <h1 className="text-admin-h1 text-neutral-900">{title}</h1>
         <p className="mt-1 text-admin-body text-neutral-500">{description}</p>
@@ -105,7 +105,7 @@ export function ModerationShell<T>({
       )}
 
       {selectedCount > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-[200] flex items-center justify-between border-t border-admin-border bg-white px-6 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.06)] sm:left-[240px]">
+        <div className="sticky bottom-0 z-20 flex items-center justify-between gap-3 border-t border-admin-border bg-white px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.05)]">
           <span className="text-admin-body font-medium text-neutral-700">{selectedCount} টি নির্বাচিত</span>
           <div className="flex gap-2">
             {bulkActions.map((a) => (
