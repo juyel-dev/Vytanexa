@@ -1,3 +1,7 @@
+> **Superseded (2026-12-18):** Dated 2026-12-01 snapshot, kept for history;
+> findings may no longer match the code. The canonical admin plan is now
+> [`docs/design/FINAL-PLAN-ADMIN-APPLE-FEEL-AND-I18N.md`](../design/FINAL-PLAN-ADMIN-APPLE-FEEL-AND-I18N.md).
+
 # Vytanexa Admin App — Static Audit (2026-12)
 
 **Scope:** `apps/admin` and its relationship to user-facing data read by `apps/web`  
