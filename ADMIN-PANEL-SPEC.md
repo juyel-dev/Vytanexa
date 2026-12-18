@@ -1,3 +1,10 @@
+> **Superseded (2026-12-18):** Kept for history; no longer describes current
+> decisions. The canonical admin plan is now
+> [`docs/design/FINAL-PLAN-ADMIN-APPLE-FEEL-AND-I18N.md`](docs/design/FINAL-PLAN-ADMIN-APPLE-FEEL-AND-I18N.md).
+> Where this doc and the canonical plan disagree (e.g. compact-as-default
+> density — owner decision is Comfortable with a Compact switch), the
+> canonical plan wins.
+
 # Vytanexa Admin Panel — "Ultra God Mode"
 **Stack:** Next.js (TypeScript) · same Supabase project, service-role backend
 **Audience:** Non-technical admin operator (you) — every screen must be

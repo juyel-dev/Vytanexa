@@ -5,11 +5,15 @@
  * both use the SAME brand identity; density/spacing differs per-app
  * (see ADMIN-PANEL-SPEC.md § A01 for why admin diverges on spacing).
  *
- * These values are also written into `app_settings.theme_colors`
- * (DATABASE-SCHEMA.md § 1.5) as the DEFAULT — admin's Theme Editor
- * (ADMIN-PANEL-SPEC.md § A07) can override the brand/life/emergency/
- * accent colors at runtime without a redeploy. This file is the
- * fallback + the values seeded into that JSONB column initially.
+ * These values are build-time only: Tailwind compiles them into static
+ * utilities via packages/config/tailwind-preset.js. Although the same
+ * defaults were historically seeded into `app_settings.theme_colors`
+ * (DATABASE-SCHEMA.md § 1.5), no runtime code reads that column —
+ * apps/web's app-settings query selects only logo_url / favicon_url /
+ * homepage_settings. The admin Theme Editor therefore manages logo +
+ * favicon only; its earlier brand-colour pickers were removed as dead
+ * (see apps/admin/src/components/god-mode/ThemeEditor.tsx). Changing
+ * brand colours means editing this file and redeploying.
  */
 
 const colors = {

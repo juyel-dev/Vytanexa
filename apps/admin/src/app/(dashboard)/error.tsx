@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 /**
  * Dashboard Error Boundary — TODO.md Phase 8.6 / DEEPDIVE-REFACTOR-PLAN.md
  * H4. Same layout-scoped coverage as loading.tsx in this directory —
- * one file for all 33 dashboard routes. Before this, an unhandled
+ * one file for all 45 dashboard routes. Before this, an unhandled
  * error in any dashboard Server Component fell through to Next's
  * default unstyled error screen with no way back into the app except
  * a manual URL edit; this keeps the sidebar/TopBar chrome visible

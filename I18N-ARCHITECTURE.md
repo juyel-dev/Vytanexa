@@ -1,3 +1,9 @@
+> **Superseded (2026-12-18):** Kept for history; no longer describes current
+> decisions. The canonical admin plan is now
+> [`docs/design/FINAL-PLAN-ADMIN-APPLE-FEEL-AND-I18N.md`](docs/design/FINAL-PLAN-ADMIN-APPLE-FEEL-AND-I18N.md).
+> Where this doc and the canonical plan disagree (e.g. cookie-only web
+> routing assumptions), the canonical plan wins.
+
 # i18n — Architecture Decision Record
 
 > Supersedes the current `apps/web/src/lib/i18n.ts` + `apps/{web,admin}/src/i18n/*` +
