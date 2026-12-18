@@ -19,5 +19,7 @@
   "locked": "(लॉक)",
   "notifGeneralDesc": "Vytanexa की खबरें और अपडेट",
   "notifEmergencyDesc": "ज़रूरी स्वास्थ्य और सुरक्षा अलर्ट। हमेशा चालू।",
-  "notifArticlesDesc": "नए स्वास्थ्य लेख और टिप्स"
+  "notifArticlesDesc": "नए स्वास्थ्य लेख और टिप्स",
+  "notifDoctorNudges": "मरीज़ अनुरोध रिमाइंडर",
+  "notifDoctorNudgesDesc": "कोई अनुरोध 2 घंटे इंतज़ार में रहे तो एक याद दिलाना, और सुबह एक सारांश। केवल डॉक्टरों के लिए।"
 }

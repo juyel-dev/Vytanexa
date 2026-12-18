@@ -3042,6 +3042,17 @@ export type Database = {
       }
       doctor_set_day_status: { Args: { p_kind: string; p_late_minutes?: number | null }; Returns: undefined }
       doctor_clear_day_status: { Args: never; Returns: undefined }
+      enqueue_doctor_nudges: {
+        Args: { p_mode: string }
+        Returns: {
+          body: string
+          notification_id: string
+          target_url: string
+          target_user_id: string
+          title: string
+          type: string
+        }[]
+      }
       doctor_set_photo_frame: { Args: { p_frame: string }; Returns: undefined }
       admin_decide_doctor_photo: {
         Args: { p_id: string; p_decision: string; p_admin_id: string; p_photo_url?: string; p_note?: string }

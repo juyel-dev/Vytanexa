@@ -19,5 +19,7 @@
   "locked": "(লক)",
   "notifGeneralDesc": "Vytanexa-র খবর ও আপডেট",
   "notifEmergencyDesc": "জরুরি স্বাস্থ্য ও নিরাপত্তা সতর্কতা। সবসময় চালু।",
-  "notifArticlesDesc": "নতুন স্বাস্থ্য নিবন্ধ ও টিপস"
+  "notifArticlesDesc": "নতুন স্বাস্থ্য নিবন্ধ ও টিপস",
+  "notifDoctorNudges": "রোগীর অনুরোধের রিমাইন্ডার",
+  "notifDoctorNudgesDesc": "কোনো অনুরোধ ২ ঘণ্টা অপেক্ষায় থাকলে একটি মনে করানো, আর সকালে একটি সারাংশ। শুধু ডাক্তারদের জন্য।"
 }
