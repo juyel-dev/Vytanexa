@@ -105,7 +105,7 @@ export function ModerationShell<T>({
       )}
 
       {selectedCount > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-[200] flex items-center justify-between border-t border-admin-border bg-white px-6 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.06)] sm:left-[240px]">
+        <div className="fixed inset-x-0 bottom-0 z-[200] flex items-center justify-between border-t border-admin-border bg-white px-6 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.06)] sm:left-[var(--sidebar-w,240px)]">
           <span className="text-admin-body font-medium text-neutral-700">{selectedCount} টি নির্বাচিত</span>
           <div className="flex gap-2">
             {bulkActions.map((a) => (
