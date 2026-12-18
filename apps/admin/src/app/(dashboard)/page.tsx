@@ -21,15 +21,15 @@ export default async function DashboardPage() {
   ]);
 
   const pending = {
-    doctorClaims: attentionCounts['/doctor-claims'],
-    profileChanges: attentionCounts['/doctor-reviews'],
-    photos: attentionCounts['/doctor-photos'],
-    listings: attentionCounts['/doctor-listings'],
-    reviews: attentionCounts['/moderation/reviews'],
-    qa: attentionCounts['/moderation/qa'],
-    answers: attentionCounts['/moderation/answers'],
-    reports: attentionCounts['/moderation/reports'],
-    leads: attentionCounts['/leads'],
+    doctorClaims: attentionCounts['/doctor-claims'] ?? null,
+    profileChanges: attentionCounts['/doctor-reviews'] ?? null,
+    photos: attentionCounts['/doctor-photos'] ?? null,
+    listings: attentionCounts['/doctor-listings'] ?? null,
+    reviews: attentionCounts['/moderation/reviews'] ?? null,
+    qa: attentionCounts['/moderation/qa'] ?? null,
+    answers: attentionCounts['/moderation/answers'] ?? null,
+    reports: attentionCounts['/moderation/reports'] ?? null,
+    leads: attentionCounts['/leads'] ?? null,
   };
 
   const totals = {
