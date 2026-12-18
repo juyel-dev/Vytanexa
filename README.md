@@ -14,6 +14,9 @@ Read in this order:
 3. **`VYTANEXA-BLUEPRINT.md`** — full user-app UX/UI spec (S01–S22)
 4. **`DATABASE-SCHEMA.md`** — full Postgres/Supabase schema (37 tables)
 5. **`ADMIN-PANEL-SPEC.md`** — full admin ("God Mode") panel spec (A01–A15)
+6. **`docs/doctor-management/README.md`** — code-verified Doctor Management workflow, permissions, review rules, known gaps and source map
+
+For the weekly Doctor Management documentation audit, see **`docs/operations/weekly-doctor-management-doc-audit.md`**. GitHub Actions opens the weekly audit issue every Monday at 10:00 Asia/Kolkata.
 
 ## 🏗️ Monorepo Structure
 

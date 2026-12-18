@@ -2,6 +2,8 @@
 
 Written from the code and schema, not from an external process. Update it if the real process changes.
 
+For the complete Doctor Management lifecycle and Admin/Doctor responsibilities, see [Doctor Management — Current System of Record](doctor-management/README.md).
+
 ## Current standard (what the code supports today)
 
 | Mark | Meaning | Source of truth |
