@@ -41,5 +41,7 @@
   "auditLog": "অডিট লগ",
   "settings": "সেটিংস",
   "signOut": "সাইন আউট",
+  "collapseSidebar": "সাইডবার সংকুচিত করুন",
+  "expandSidebar": "সাইডবার সম্প্রসারিত করুন",
   "agent": "এজেন্ট কন্ট্রোল"
 }

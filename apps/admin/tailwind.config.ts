@@ -33,6 +33,13 @@ const config: Config = {
         'admin-body': ['14px', { fontWeight: '400' }],
         'admin-small': ['12px', { fontWeight: '400' }],
       },
+      fontFamily: {
+        /* Role-aware stacks: the loaded Latin face first, then the loaded
+           Bengali face for Bengali/Indic glyphs. Add future script fonts here. */
+        sans: ['var(--font-sans)', 'var(--font-bengali-body)', 'sans-serif'],
+        'bengali-body': ['var(--font-bengali-body)', 'var(--font-sans)', 'sans-serif'],
+        'bengali-display': ['var(--font-bengali-body)', 'var(--font-sans)', 'sans-serif'],
+      },
     },
   },
   plugins: [],

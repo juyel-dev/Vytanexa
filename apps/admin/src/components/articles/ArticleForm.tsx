@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
+import { AutosaveStatus } from '@/components/ui/AutosaveStatus';
+import { patchAutosave, useAutosave } from '@/lib/use-autosave';
 import { slugify } from '@/lib/location-utils';
 
 type Initial = {
@@ -52,7 +54,26 @@ export function ArticleForm({ mode, initial, doctors }: Props) {
   const [metaDesc, setMetaDesc] = useState(initial?.meta_description ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+
+  const buildEditPayload = () => ({
+    title_translations: { bn: titleBn.trim(), en: titleEn.trim(), hi: titleHi.trim() },
+    slug: slug.trim() ? slugify(slug.trim()) : undefined,
+    cover_image_url: cover.trim() || undefined,
+    category: category.trim() || undefined,
+    body_html: body,
+    tags,
+    read_time_minutes: Number(readTime) || 1,
+    author_name: authorMode === 'guest' ? authorName.trim() || undefined : undefined,
+    author_doctor_id: authorMode === 'doctor' ? authorDoctorId || null : null,
+    meta_title: metaTitle.trim() || null,
+    meta_description: metaDesc.trim() || null,
+  });
+  const editPayload = buildEditPayload();
+  const autosave = useAutosave({
+    enabled: mode === 'edit' && !!initial?.id,
+    signature: JSON.stringify(editPayload),
+    save: () => patchAutosave(`/api/admin/articles/${initial!.id}`, buildEditPayload()),
+  });
 
   useEffect(() => {
     if (slugTouched) return;
@@ -64,48 +85,13 @@ export function ArticleForm({ mode, initial, doctors }: Props) {
     setReadTime(String(calcReadTime(body)));
   }, [body]);
 
-  // autosave every 30s for edit
-  useEffect(() => {
-    if (mode !== 'edit' || !initial?.id) return;
-    const id = setInterval(async () => {
-      setSaving(true);
-      await fetch(`/api/admin/articles/${initial.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title_translations: { bn: titleBn, en: titleEn, hi: titleHi },
-          slug,
-          cover_image_url: cover || undefined,
-          category: category || undefined,
-          body_html: body,
-          tags,
-          read_time_minutes: Number(readTime) || 1,
-          author_name: authorMode === 'guest' ? authorName || undefined : undefined,
-          author_doctor_id: authorMode === 'doctor' ? authorDoctorId || null : null,
-        }),
-      }).catch(() => null);
-      setSaving(false);
-    }, 30000);
-    return () => clearInterval(id);
-  }, [mode, initial?.id, titleBn, titleEn, titleHi, slug, cover, category, body, tags, readTime, authorMode, authorName, authorDoctorId]);
-
   const handleSubmit = async (publish: boolean) => {
     if (publish && isEditor) { toast.push('প্রকাশ করার অনুমতি নেই, admin-কে জানান', 'error'); return; }
     setBusy(true);
     setError(null);
     const payload = {
-      title_translations: { bn: titleBn.trim(), en: titleEn.trim(), hi: titleHi.trim() },
-      slug: slug.trim() ? slugify(slug.trim()) : undefined,
-      cover_image_url: cover.trim() || undefined,
-      category: category.trim() || undefined,
-      body_html: body,
-      tags,
-      read_time_minutes: Number(readTime) || 1,
+      ...editPayload,
       is_published: publish,
-      author_name: authorMode === 'guest' ? authorName.trim() || undefined : undefined,
-      author_doctor_id: authorMode === 'doctor' ? authorDoctorId || null : null,
-      meta_title: metaTitle.trim() || null,
-      meta_description: metaDesc.trim() || null,
     };
     const url = mode === 'create' ? '/api/admin/articles' : `/api/admin/articles/${initial!.id}`;
     const method = mode === 'create' ? 'POST' : 'PATCH';
@@ -133,7 +119,7 @@ export function ArticleForm({ mode, initial, doctors }: Props) {
     <form onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-4">
       {error && <div className="rounded-lg border border-emergency-200 bg-emergency-50 px-4 py-3 text-admin-body text-emergency-700">{error}</div>}
       <div className="flex items-center gap-2 text-admin-small text-neutral-500">
-        <span>{saving ? 'স্বয়ংক্রিয় সংরক্ষণ হচ্ছে...' : 'স্বয়ংক্রিয় সংরক্ষণ ৩০সে'}</span>
+        {mode === 'edit' && <AutosaveStatus state={autosave.state} onRetry={() => void autosave.retry()} />}
         <span className="ml-auto text-neutral-400">আনুমানিক পড়ার সময়: {readTime} মিনিট (auto)</span>
       </div>
 

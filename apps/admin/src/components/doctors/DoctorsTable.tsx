@@ -3,6 +3,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, MoreHorizontal, Star } from 'lucide-react';
+import { useT } from '@vytanexa/i18n/client';
 import { useToast } from '@/components/ui/Toast';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -52,6 +53,7 @@ function buildUrl(filters: Props['currentFilters'] & { page?: number }) {
 }
 
 export function DoctorsTable({ doctors, total, page, perPage, categories, locations, currentFilters }: Props) {
+  const t = useT('common');
   const router = useRouter();
   const toast = useToast();
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -165,6 +167,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
           <input
             value={qInput}
             onChange={(e) => setQInput(e.target.value)}
+            aria-label={t('searchByNameSlug')}
             placeholder="খুঁজুন... (নাম / slug)"
             className="h-9 w-full rounded-md border border-admin-border pl-9 pr-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
           />
@@ -173,6 +176,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
         <select
           value={currentFilters.status}
           onChange={(e) => pushFilters({ status: e.target.value })}
+          aria-label={t('filterStatus')}
           className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body"
         >
           <option value="all">সব স্ট্যাটাস</option>
@@ -185,6 +189,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
         <select
           value={currentFilters.categoryId}
           onChange={(e) => pushFilters({ categoryId: e.target.value })}
+          aria-label={t('filterCategory')}
           className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body"
         >
           <option value="">সব বিভাগ</option>
@@ -198,6 +203,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
         <select
           value={currentFilters.locationId}
           onChange={(e) => pushFilters({ locationId: e.target.value })}
+          aria-label={t('filterLocation')}
           className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body"
         >
           <option value="">সব এলাকা</option>
@@ -240,7 +246,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
       {/* table */}
       <DataTable
         columns={[
-          <input key="select-all" type="checkbox" checked={allSelected} onChange={toggleAll} className="h-4 w-4 rounded border-admin-border" />,
+          <input key="select-all" type="checkbox" checked={allSelected} onChange={toggleAll} aria-label={t('selectAllRows')} className="h-4 w-4 rounded border-admin-border" />,
           'ফটো',
           'নাম',
           'বিভাগ',
@@ -265,7 +271,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
           return (
             <>
               <td className="px-3 py-2">
-                <input type="checkbox" checked={selected.has(doc.id)} onChange={() => toggleOne(doc.id)} className="h-4 w-4 rounded border-admin-border" />
+                <input type="checkbox" checked={selected.has(doc.id)} onChange={() => toggleOne(doc.id)} aria-label={t('selectRow', { name: doctorName(doc) })} className="h-4 w-4 rounded border-admin-border" />
               </td>
               <td className="px-3 py-2">
                 {doc.photo_url ? (
@@ -299,8 +305,8 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
               </td>
               <td className="px-3 py-2">
                 <div className="relative">
-                  <button onClick={() => setOpenMenuId(openMenuId === doc.id ? null : doc.id)} className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50" aria-label="একশন">
-                    <MoreHorizontal className="h-4 w-4" />
+                  <button onClick={() => setOpenMenuId(openMenuId === doc.id ? null : doc.id)} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50" aria-label={t('rowActions', { name: doctorName(doc) })}>
+                    <MoreHorizontal aria-hidden className="h-4 w-4" />
                   </button>
                   {openMenuId === doc.id && (
                     <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg border border-admin-border bg-white py-1 shadow-lg">
