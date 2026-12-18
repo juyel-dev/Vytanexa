@@ -2,8 +2,8 @@
   "basedOnCount": "{count, plural, one {based on # review} other {based on # reviews}}",
   "noReviews": "No reviews yet. Be the first to write one!",
   "responseFrom": {
-    "hospital": "Hospital's response",
-    "doctor": "Doctor's response"
+    "hospital": "Response from the Vytanexa team",
+    "doctor": "Response from the Vytanexa team"
   },
   "writeYourReview": "+ Write your review",
   "modalTitle": "Write a review",

@@ -2,8 +2,8 @@
   "basedOnCount": "{count, plural, other {# রিভিউ ভিত্তিতে}}",
   "noReviews": "এখনো কোনো রিভিউ নেই। প্রথম রিভিউ দিন!",
   "responseFrom": {
-    "hospital": "হাসপাতালের প্রতিক্রিয়া",
-    "doctor": "ডাক্তারের প্রতিক্রিয়া"
+    "hospital": "Vytanexa দলের উত্তর",
+    "doctor": "Vytanexa দলের উত্তর"
   },
   "writeYourReview": "+ আপনার রিভিউ দিন",
   "modalTitle": "রিভিউ দিন",

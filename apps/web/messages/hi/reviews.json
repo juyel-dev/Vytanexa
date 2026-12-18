@@ -2,8 +2,8 @@
   "basedOnCount": "{count, plural, one {# समीक्षा के आधार पर} other {# समीक्षाओं के आधार पर}}",
   "noReviews": "अभी तक कोई समीक्षा नहीं है। पहली समीक्षा दें!",
   "responseFrom": {
-    "hospital": "अस्पताल की प्रतिक्रिया",
-    "doctor": "डॉक्टर की प्रतिक्रिया"
+    "hospital": "Vytanexa टीम का जवाब",
+    "doctor": "Vytanexa टीम का जवाब"
   },
   "writeYourReview": "+ अपनी समीक्षा दें",
   "modalTitle": "समीक्षा दें",
