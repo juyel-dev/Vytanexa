@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useT } from '@vytanexa/i18n/client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/nav-config';
 import type { AppRole } from '@/lib/supabase/auth-verify';
@@ -48,6 +48,16 @@ export function AdminSidebar({
   const [collapsed, setCollapsed] = useState(false);
   const toggle = () => setCollapsed((c) => !c);
 
+  // Publish the sidebar width as a CSS variable so sibling chrome (the
+  // moderation bulk-action bar) aligns to the same edge without hard-coding
+  // 240px/64px literals (issue #256).
+  useEffect(() => {
+    document.documentElement.style.setProperty('--sidebar-w', collapsed ? '64px' : '240px');
+    return () => {
+      document.documentElement.style.removeProperty('--sidebar-w');
+    };
+  }, [collapsed]);
+
   // Sign-out goes through a POST Route Handler — a plain client-side
   // fetch so no navigation/frame interop is needed from the sidebar.
   const handleSignOut = async () => {
@@ -65,9 +75,7 @@ export function AdminSidebar({
 
   return (
     <aside
-      className={`sticky top-0 z-[300] flex h-dvh shrink-0 flex-col border-r border-admin-border bg-white transition-[width] duration-200 ${
-        collapsed ? 'w-[64px]' : 'w-[240px]'
-      }`}
+      className={`sticky top-0 z-[300] flex h-dvh shrink-0 flex-col border-r border-admin-border bg-white transition-[width] duration-200 w-[var(--sidebar-w,240px)]`}
       aria-label="প্রশাসন সাইডবার"
     >
       {/* Logo row */}
