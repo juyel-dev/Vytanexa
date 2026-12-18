@@ -19,5 +19,7 @@
   "locked": "(Locked)",
   "notifGeneralDesc": "News and updates from Vytanexa",
   "notifEmergencyDesc": "Critical health and safety alerts. Always on.",
-  "notifArticlesDesc": "New health articles and tips"
+  "notifArticlesDesc": "New health articles and tips",
+  "notifDoctorNudges": "Patient request reminders",
+  "notifDoctorNudgesDesc": "A nudge when a request has waited 2 hours and a morning summary. Doctors only."
 }

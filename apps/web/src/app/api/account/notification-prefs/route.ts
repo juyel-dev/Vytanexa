@@ -30,7 +30,7 @@ export async function PATCH(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: t('generic.invalidData') }, { status: 400 });
   }
-  const { general, articles } = parsed.data;
+  const { general, articles, doctor_nudges } = parsed.data;
 
   const { data: current } = await supabase
     .from('users')
@@ -43,6 +43,7 @@ export async function PATCH(request: NextRequest) {
     ...prefs,
     ...(general !== undefined && { general: !!general }),
     ...(articles !== undefined && { articles: !!articles }),
+    ...(doctor_nudges !== undefined && { doctor_nudges: !!doctor_nudges }),
     emergency: true, // always-on, never accepted from the client
   };
 

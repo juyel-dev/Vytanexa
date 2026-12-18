@@ -4,6 +4,7 @@ import { TopBarSection } from '@/components/layout/TopBar';
 import { SettingsClient } from '@/components/settings/SettingsClient';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
+import { getIsDoctor } from '@/lib/queries/doctor-portal';
 import { getT } from '@vytanexa/i18n/server';
 
 const PREFERENCE_ROUTES = {
@@ -30,7 +31,7 @@ export async function generateMetadata({
   return { title: (route ? t(route.label) : t('sections.preferences')) + ' | Vytanexa' };
 }
 
-const DEFAULT_PREFS = { general: true, emergency: true, articles: true };
+const DEFAULT_PREFS = { general: true, emergency: true, articles: true, doctor_nudges: true };
 
 /** Focused destination for one Preferences shortcut from the More menu. */
 export default async function PreferenceDetailPage({
@@ -43,6 +44,7 @@ export default async function PreferenceDetailPage({
 
   const supabase = createClient();
   const [currentUser, t] = await Promise.all([getCurrentUser(supabase), getT('more')]);
+  const isDoctor = currentUser ? await getIsDoctor(supabase) : false;
 
   return (
     <>
@@ -50,6 +52,7 @@ export default async function PreferenceDetailPage({
       <SettingsClient
         section={route.section}
         isSignedIn={!!currentUser}
+        isDoctor={isDoctor}
         initialPrefs={{
           ...DEFAULT_PREFS,
           ...((currentUser?.profile.notification_prefs as Partial<typeof DEFAULT_PREFS> | null) ?? {}),

@@ -18,7 +18,7 @@ const LocationPickerSheet = dynamic(
   { ssr: false }
 );
 
-type NotificationPrefs = { general: boolean; emergency: boolean; articles: boolean };
+type NotificationPrefs = { general: boolean; emergency: boolean; articles: boolean; doctor_nudges?: boolean };
 type SettingsSection = 'preferences' | 'language' | 'location' | 'notifications' | 'app-settings';
 
 /**
@@ -29,10 +29,13 @@ export function SettingsClient({
   section,
   isSignedIn,
   initialPrefs,
+  isDoctor = false,
 }: {
   section: SettingsSection;
   isSignedIn: boolean;
   initialPrefs: NotificationPrefs;
+  /** Shows the reminders switch, which only matters to a doctor with a console. */
+  isDoctor?: boolean;
 }) {
   const { districtName } = useLocationNames();
   const t = useT('settings');
@@ -52,8 +55,8 @@ export function SettingsClient({
   const showLocation = section === 'preferences' || section === 'location';
   const showNotifications = section === 'preferences' || section === 'notifications';
 
-  const handleToggle = async (key: 'general' | 'articles') => {
-    const nextValue = !prefs[key];
+  const handleToggle = async (key: 'general' | 'articles' | 'doctor_nudges') => {
+    const nextValue = key === 'doctor_nudges' ? prefs.doctor_nudges === false : !prefs[key];
     setToggleError(false);
     setPrefs((previous) => ({ ...previous, [key]: nextValue }));
 
@@ -140,6 +143,14 @@ export function SettingsClient({
                 checked={prefs.articles}
                 onChange={() => handleToggle('articles')}
               />
+              {isDoctor && (
+                <ToggleRow
+                  label={t('notifDoctorNudges')}
+                  description={t('notifDoctorNudgesDesc')}
+                  checked={prefs.doctor_nudges !== false}
+                  onChange={() => handleToggle('doctor_nudges')}
+                />
+              )}
               {toggleError && (
                 <p role="alert" className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>
               )}

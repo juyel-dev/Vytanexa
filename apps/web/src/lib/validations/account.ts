@@ -42,6 +42,7 @@ export type ProfileUpdateInput = z.infer<ReturnType<typeof profileUpdateSchema>>
 export const notificationPrefsUpdateSchema = z.object({
   general: z.boolean().optional(),
   articles: z.boolean().optional(),
+  doctor_nudges: z.boolean().optional(),
 });
 
 export type NotificationPrefsUpdateInput = z.infer<typeof notificationPrefsUpdateSchema>;
