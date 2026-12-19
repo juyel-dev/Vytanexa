@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useT } from '@vytanexa/i18n/client';
 
 /**
  * DataTable — TODO.md Phase 8.6 / DEEPDIVE-REFACTOR-PLAN.md H3.
@@ -43,6 +44,7 @@ export function DataTable<T>({
     itemLabel: string;
   };
 }) {
+  const t = useT('common');
   return (
     <div className="overflow-hidden rounded-xl border border-admin-border bg-white">
       <div className="overflow-x-auto">
@@ -84,9 +86,10 @@ export function DataTable<T>({
             <button
               disabled={pagination.page <= 1}
               onClick={pagination.onPrev}
-              className="rounded-md border border-admin-border px-2 py-1 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30"
+              aria-label={t('previousPage')}
+              className="flex h-8 min-w-8 items-center justify-center rounded-md border border-admin-border px-2 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30"
             >
-              ◂
+              <span aria-hidden>◂</span>
             </button>
             <span className="px-2 text-neutral-600">
               {pagination.page} / {pagination.totalPages}
@@ -94,9 +97,10 @@ export function DataTable<T>({
             <button
               disabled={pagination.page >= pagination.totalPages}
               onClick={pagination.onNext}
-              className="rounded-md border border-admin-border px-2 py-1 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30"
+              aria-label={t('nextPage')}
+              className="flex h-8 min-w-8 items-center justify-center rounded-md border border-admin-border px-2 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30"
             >
-              ▸
+              <span aria-hidden>▸</span>
             </button>
           </span>
         </div>

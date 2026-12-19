@@ -829,7 +829,9 @@
       "weekly": "Every week",
       "until": "Repeat until",
       "noEnd": "Leave empty to repeat until you stop it.",
-      "summary": "Repeats every {days} from {date}."
+      "summary": "Repeats every {days} from {date}.",
+      "pickEnd": "Choose end date",
+      "clearEnd": "Remove end date"
     },
     "err": {
       "noDates": "Select at least one date.",
@@ -855,6 +857,7 @@
     },
     "datePicker": {
       "title": "Choose date"
-    }
+    },
+    "maxDates": "You can pick up to {count} dates at a time."
   }
 }

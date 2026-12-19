@@ -1,4 +1,9 @@
-export type NudgeMode = 'nudge' | 'digest';
+export type NudgeMode = 'nudge' | 'digest' | 'personal';
+
+/** A personal notification older than this is never pushed: a late alert about an old event is noise. */
+export const PERSONAL_PUSH_WINDOW_MS = 3 * 60 * 60 * 1000;
+/** At most this many are sent per call; the rest go next minute. */
+export const PERSONAL_PUSH_BATCH = 50;
 
 export type NudgeSummary = {
   mode: NudgeMode;
@@ -14,7 +19,7 @@ export type NudgeSummary = {
 
 /** Only the two known modes are accepted; anything else is a caller mistake, not a default. */
 export function parseNudgeMode(raw: string | null | undefined): NudgeMode {
-  if (raw === 'nudge' || raw === 'digest') return raw;
+  if (raw === 'nudge' || raw === 'digest' || raw === 'personal') return raw;
   throw new Error('invalid_mode');
 }
 

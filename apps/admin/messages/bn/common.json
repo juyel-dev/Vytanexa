@@ -9,5 +9,27 @@
   "error": "কিছু ভুল হয়েছে",
   "retry": "আবার চেষ্টা করুন",
   "noData": "কোনো তথ্য নেই",
-  "confirm": "নিশ্চিত করুন"
+  "confirm": "নিশ্চিত করুন",
+  "autosave": {
+    "idle": "স্বয়ংক্রিয় সংরক্ষণ ৩০সে",
+    "unsaved": "অসংরক্ষিত পরিবর্তন",
+    "saving": "সংরক্ষণ হচ্ছে...",
+    "saved": "সংরক্ষিত ({time})",
+    "failed": "সংরক্ষণ ব্যর্থ হয়েছে"
+  },
+  "rowActions": "{name} এর অ্যাকশন",
+  "moveUp": "{name} উপরে সরান",
+  "moveDown": "{name} নিচে সরান",
+  "editItem": "{name} সম্পাদনা করুন",
+  "searchByNameSlug": "নাম বা slug দিয়ে খুঁজুন",
+  "filterStatus": "স্ট্যাটাস দিয়ে ফিল্টার করুন",
+  "filterCategory": "বিভাগ দিয়ে ফিল্টার করুন",
+  "filterType": "ধরন দিয়ে ফিল্টার করুন",
+  "filterLocation": "এলাকা দিয়ে ফিল্টার করুন",
+  "selectAllRows": "সব সারি নির্বাচন করুন",
+  "selectRow": "{name} নির্বাচন করুন",
+  "previousPage": "আগের পৃষ্ঠা",
+  "nextPage": "পরবর্তী পৃষ্ঠা",
+  "searchComingSoon": "খুঁজুন শীঘ্রই আসছে",
+  "notificationsComingSoon": "নোটিফিকেশন শীঘ্রই আসছে"
 }

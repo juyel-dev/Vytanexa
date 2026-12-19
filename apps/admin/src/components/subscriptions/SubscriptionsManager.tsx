@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import { useLocalizedField, useFormatter } from '@/lib/i18n-client';
 import { DataTable } from '@/components/ui/DataTable';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 type Plan = { id: string; tier: string; name_translations: { bn?: string; en?: string } | null; applies_to: string[]; price_monthly: number; price_yearly: number | null; benefits: Record<string, unknown> | null; is_active: boolean };
 type Sub = { id: string; entity_type: string; entity_id: string; entity_name: string; plan_id: string; status: string; expires_at: string | null; created_at: string; subscription_plans: { tier: string; name_translations: { bn?: string } | null } | null };
@@ -28,6 +29,11 @@ export function SubscriptionsManager({ plans, subscriptions, tab }: { plans: Pla
 
   // assignment
   const [assignOpen, setAssignOpen] = useState(false);
+  const planPanelRef = useRef<HTMLDivElement>(null);
+  const assignPanelRef = useRef<HTMLDivElement>(null);
+  const uid = useId().replace(/:/g, '');
+  useDialogA11y(planPanelRef, !!editPlan, () => setEditPlan(null));
+  useDialogA11y(assignPanelRef, assignOpen, () => setAssignOpen(false));
   const [entityType, setEntityType] = useState<'doctor' | 'hospital'>('doctor');
   const [entityId, setEntityId] = useState('');
   const [entityQuery, setEntityQuery] = useState('');
@@ -176,8 +182,8 @@ export function SubscriptionsManager({ plans, subscriptions, tab }: { plans: Pla
       {editPlan && (
         <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={() => setEditPlan(null)} />
-          <div className="relative w-full max-w-lg rounded-xl border border-admin-border bg-white p-5 shadow-xl">
-            <h2 className="text-admin-h2 text-neutral-900">প্ল্যান সম্পাদনা: {editPlan.tier}</h2>
+          <div ref={planPanelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={`${uid}-plan-title`} className="relative w-full max-w-lg rounded-xl border border-admin-border bg-white p-5 shadow-xl outline-none">
+            <h2 id={`${uid}-plan-title`} className="text-admin-h2 text-neutral-900">প্ল্যান সম্পাদনা: {editPlan.tier}</h2>
             <div className="mt-4 flex flex-col gap-3">
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1"><span className="text-admin-small font-medium text-neutral-700">মাসিক মূল্য *</span><input value={priceM} onChange={(e) => setPriceM(e.target.value)} inputMode="decimal" className="h-9 rounded-md border border-admin-border px-3 text-admin-body" /></label>
@@ -215,9 +221,9 @@ export function SubscriptionsManager({ plans, subscriptions, tab }: { plans: Pla
       {assignOpen && (
         <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={() => setAssignOpen(false)} />
-          <div className="relative w-full max-w-md rounded-xl border border-admin-border bg-white p-5 shadow-xl">
-            <h2 className="text-admin-h2 text-neutral-900">সাবস্ক্রিপশন যোগ করুন</h2>
-            <p className="mt-1 text-admin-small text-neutral-500">পেমেন্ট গেটওয়ের আগে ম্যানুয়াল গ্রান্ট — UPI/bank-এর পর এখানে যোগ করুন।</p>
+          <div ref={assignPanelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={`${uid}-assign-title`} aria-describedby={`${uid}-assign-desc`} className="relative w-full max-w-md rounded-xl border border-admin-border bg-white p-5 shadow-xl outline-none">
+            <h2 id={`${uid}-assign-title`} className="text-admin-h2 text-neutral-900">সাবস্ক্রিপশন যোগ করুন</h2>
+            <p id={`${uid}-assign-desc`} className="mt-1 text-admin-small text-neutral-500">পেমেন্ট গেটওয়ের আগে ম্যানুয়াল গ্রান্ট — UPI/bank-এর পর এখানে যোগ করুন।</p>
             <div className="mt-4 flex flex-col gap-3">
               <label className="flex flex-col gap-1"><span className="text-admin-small font-medium text-neutral-700">এন্টিটি ধরন</span>
                 <select

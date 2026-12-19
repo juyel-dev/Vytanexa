@@ -8,8 +8,9 @@
  * soft-delete + audit log. Usage: render `<ConfirmDialog open=... />`
  * with `onConfirm`/`onCancel`; the parent keeps its own state.
  */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 export type ConfirmVariant = 'danger' | 'warning' | 'info';
 
@@ -44,25 +45,18 @@ export function ConfirmDialog({
   // No existing caller passes this, so nothing else changes.
   children?: ReactNode;
 }) {
-  const ref = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const uid = useId().replace(/:/g, '');
+  const titleId = `${uid}-title`;
+  const descId = `${uid}-desc`;
 
-  useEffect(() => {
-    // Focus the CANCEL button (safe default) — a destructive dialog
-    // should never make it easy to confirm with a stray keypress.
-    if (open) ref.current?.focus();
-  }, [open]);
-
-  useEffect(() => {
-    // TODO.md Phase 10.12: standard modal keyboard expectation that
-    // was missing everywhere this dialog is used (delete/reject/
-    // suspend confirmations across the whole admin app).
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onCancel]);
+  // Focus trap, Escape, scroll lock and focus return come from the shared
+  // dialog hook (#254). Initial focus stays on CANCEL — a destructive
+  // dialog should never make it easy to confirm with a stray keypress.
+  useDialogA11y(panelRef, open, onCancel, {
+    initialFocus: () => cancelRef.current?.focus(),
+  });
 
   if (!open) return null;
 
@@ -81,26 +75,29 @@ export function ConfirmDialog({
         onClick={onCancel}
       />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="confirm-title"
-        className="relative w-full max-w-md rounded-xl border border-admin-border bg-white p-5 shadow-xl animate-scale-in"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        className="relative w-full max-w-md rounded-xl border border-admin-border bg-white p-5 shadow-xl outline-none animate-scale-in"
       >
         <div className="flex items-start gap-3">
           <div className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100`}>
             <AlertTriangle className={`h-5 w-5 ${s.icon}`} aria-hidden />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 id="confirm-title" className="text-admin-h2 text-neutral-900">
+            <h2 id={titleId} className="text-admin-h2 text-neutral-900">
               {title}
             </h2>
-            <p className="mt-1 text-admin-body text-neutral-600">{description}</p>
+            <p id={descId} className="mt-1 text-admin-body text-neutral-600">{description}</p>
             {children}
           </div>
         </div>
         <div className="mt-5 flex justify-end gap-2">
           <button
-            ref={ref}
+            ref={cancelRef}
             onClick={onCancel}
             disabled={busy}
             className="h-10 rounded-md border border-admin-border px-4 text-admin-body font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"

@@ -1,14 +1,16 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, MoreHorizontal, Star } from 'lucide-react';
+import { useT } from '@vytanexa/i18n/client';
 import { useToast } from '@/components/ui/Toast';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable } from '@/components/ui/DataTable';
 import { doctorName, VERIFICATION_LABEL } from '@/lib/doctor-utils';
 import { categoryName } from '@/lib/category-utils';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 type DoctorRow = {
   id: string;
@@ -51,6 +53,7 @@ function buildUrl(filters: Props['currentFilters'] & { page?: number }) {
 }
 
 export function DoctorsTable({ doctors, total, page, perPage, categories, locations, currentFilters }: Props) {
+  const t = useT('common');
   const router = useRouter();
   const toast = useToast();
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -58,6 +61,9 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DoctorRow | null>(null);
   const [verifyTarget, setVerifyTarget] = useState<DoctorRow | null>(null);
+  const verifyPanelRef = useRef<HTMLDivElement>(null);
+  const verifyUid = useId().replace(/:/g, '');
+  useDialogA11y(verifyPanelRef, !!verifyTarget, () => setVerifyTarget(null));
   const [busy, setBusy] = useState(false);
 
   const totalPages = Math.max(1, Math.ceil(total / perPage));
@@ -161,6 +167,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
           <input
             value={qInput}
             onChange={(e) => setQInput(e.target.value)}
+            aria-label={t('searchByNameSlug')}
             placeholder="খুঁজুন... (নাম / slug)"
             className="h-9 w-full rounded-md border border-admin-border pl-9 pr-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
           />
@@ -169,6 +176,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
         <select
           value={currentFilters.status}
           onChange={(e) => pushFilters({ status: e.target.value })}
+          aria-label={t('filterStatus')}
           className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body"
         >
           <option value="all">সব স্ট্যাটাস</option>
@@ -181,6 +189,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
         <select
           value={currentFilters.categoryId}
           onChange={(e) => pushFilters({ categoryId: e.target.value })}
+          aria-label={t('filterCategory')}
           className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body"
         >
           <option value="">সব বিভাগ</option>
@@ -194,6 +203,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
         <select
           value={currentFilters.locationId}
           onChange={(e) => pushFilters({ locationId: e.target.value })}
+          aria-label={t('filterLocation')}
           className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body"
         >
           <option value="">সব এলাকা</option>
@@ -236,7 +246,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
       {/* table */}
       <DataTable
         columns={[
-          <input key="select-all" type="checkbox" checked={allSelected} onChange={toggleAll} className="h-4 w-4 rounded border-admin-border" />,
+          <input key="select-all" type="checkbox" checked={allSelected} onChange={toggleAll} aria-label={t('selectAllRows')} className="h-4 w-4 rounded border-admin-border" />,
           'ফটো',
           'নাম',
           'বিভাগ',
@@ -261,7 +271,7 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
           return (
             <>
               <td className="px-3 py-2">
-                <input type="checkbox" checked={selected.has(doc.id)} onChange={() => toggleOne(doc.id)} className="h-4 w-4 rounded border-admin-border" />
+                <input type="checkbox" checked={selected.has(doc.id)} onChange={() => toggleOne(doc.id)} aria-label={t('selectRow', { name: doctorName(doc) })} className="h-4 w-4 rounded border-admin-border" />
               </td>
               <td className="px-3 py-2">
                 {doc.photo_url ? (
@@ -295,8 +305,8 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
               </td>
               <td className="px-3 py-2">
                 <div className="relative">
-                  <button onClick={() => setOpenMenuId(openMenuId === doc.id ? null : doc.id)} className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50" aria-label="একশন">
-                    <MoreHorizontal className="h-4 w-4" />
+                  <button onClick={() => setOpenMenuId(openMenuId === doc.id ? null : doc.id)} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50" aria-label={t('rowActions', { name: doctorName(doc) })}>
+                    <MoreHorizontal aria-hidden className="h-4 w-4" />
                   </button>
                   {openMenuId === doc.id && (
                     <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg border border-admin-border bg-white py-1 shadow-lg">
@@ -339,9 +349,9 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
       {verifyTarget && (
         <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={() => setVerifyTarget(null)} />
-          <div className="relative w-full max-w-sm rounded-xl border border-admin-border bg-white p-5 shadow-xl">
-            <h2 className="text-admin-h2 text-neutral-900">ভেরিফিকেশন স্ট্যাটাস পরিবর্তন</h2>
-            <p className="mt-1 text-admin-body text-neutral-500">বর্তমান: {VERIFICATION_LABEL[verifyTarget.verification_status as keyof typeof VERIFICATION_LABEL]?.bn ?? verifyTarget.verification_status}</p>
+          <div ref={verifyPanelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={`${verifyUid}-title`} aria-describedby={`${verifyUid}-desc`} className="relative w-full max-w-sm rounded-xl border border-admin-border bg-white p-5 shadow-xl outline-none">
+            <h2 id={`${verifyUid}-title`} className="text-admin-h2 text-neutral-900">ভেরিফিকেশন স্ট্যাটাস পরিবর্তন</h2>
+            <p id={`${verifyUid}-desc`} className="mt-1 text-admin-body text-neutral-500">বর্তমান: {VERIFICATION_LABEL[verifyTarget.verification_status as keyof typeof VERIFICATION_LABEL]?.bn ?? verifyTarget.verification_status}</p>
             <div className="mt-4 flex flex-col gap-2">
               <button onClick={() => handleVerify('verified')} disabled={busy} className="h-10 rounded-md bg-life-600 px-4 text-admin-body font-semibold text-white hover:bg-life-700 disabled:opacity-50">
                 ✅ ভেরিফাই করুন (পাবলিক অ্যাপে দেখা যাবে)
