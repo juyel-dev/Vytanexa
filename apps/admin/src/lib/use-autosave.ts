@@ -61,6 +61,10 @@ export function useAutosave({
   const lastSavedSignatureRef = useRef(signature);
   const queueRef = useRef(createSerialQueue());
   const lastOutcomeRef = useRef<SaveOutcome | null>(null);
+  // The exact task (autosave draft, manual save, or publish) that failed
+  // most recently, so Retry replays *that* operation instead of always
+  // falling back to a plain draft autosave (audit residual P2).
+  const lastFailedTaskRef = useRef<AutosaveRequest | null>(null);
 
   const update = useCallback((next: AutosaveState) => {
     stateRef.current = next;
@@ -90,6 +94,7 @@ export function useAutosave({
           outcome = networkFailureOutcome();
         }
         lastOutcomeRef.current = outcome;
+        lastFailedTaskRef.current = outcome.ok ? null : task;
         if (outcome.ok) lastSavedSignatureRef.current = savedSignature;
         update(finishSave(stateRef.current, outcome));
         return outcome;
@@ -117,7 +122,10 @@ export function useAutosave({
     [schedule],
   );
 
-  const retry = useCallback(() => runSave({ force: true }), [runSave]);
+  const retry = useCallback(() => {
+    const failedTask = lastFailedTaskRef.current;
+    return failedTask ? schedule(failedTask, true) : runSave({ force: true });
+  }, [runSave, schedule]);
 
   useEffect(() => {
     if (!enabled) return;

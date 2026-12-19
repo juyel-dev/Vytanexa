@@ -89,7 +89,7 @@ export function PageBuilder({ initialPage, polls, questions, doctors, hospitals 
       res = await fetch(`/api/admin/custom-pages/${initialPage.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ blocks, title, slug, is_published: true, show_in_menu: showInMenu, menu_icon: menuIcon || null }),
+        body: JSON.stringify({ ...buildDraftPayload(), is_published: true }),
       });
     } catch {
       lastSaveErrorRef.current = null;
