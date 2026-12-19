@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import { AutosaveStatus } from '@/components/ui/AutosaveStatus';
 import { patchAutosave, useAutosave } from '@/lib/use-autosave';
+import { networkFailureOutcome, outcomeFromHttpStatus, type SaveOutcome } from '@/lib/autosave-state';
 import { slugify } from '@/lib/location-utils';
 
 type Initial = {
@@ -75,6 +76,30 @@ export function ArticleForm({ mode, initial, doctors }: Props) {
     save: () => patchAutosave(`/api/admin/articles/${initial!.id}`, buildEditPayload()),
   });
 
+  // Manual Save/Publish goes through the autosave serial queue (audit P1)
+  // so it can never overlap an in-flight autosave PATCH. The builder is
+  // ref-held and refreshed every render, so a queued submit reads the
+  // latest form state when its turn comes.
+  const lastSubmitErrorRef = useRef<string | null>(null);
+  const submitRef = useRef<(publish: boolean) => Promise<SaveOutcome>>(async () => networkFailureOutcome());
+  submitRef.current = async (publish) => {
+    const payload = { ...buildEditPayload(), is_published: publish };
+    const url = mode === 'create' ? '/api/admin/articles' : `/api/admin/articles/${initial!.id}`;
+    const method = mode === 'create' ? 'POST' : 'PATCH';
+    let res: Response;
+    try {
+      res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    } catch {
+      lastSubmitErrorRef.current = null;
+      return networkFailureOutcome();
+    }
+    if (!res.ok) {
+      const d = await res.json().catch(() => null);
+      lastSubmitErrorRef.current = d?.error ?? null;
+    }
+    return outcomeFromHttpStatus(res.status, Date.now());
+  };
+
   useEffect(() => {
     if (slugTouched) return;
     const n = slugify(titleBn);
@@ -89,17 +114,10 @@ export function ArticleForm({ mode, initial, doctors }: Props) {
     if (publish && isEditor) { toast.push('প্রকাশ করার অনুমতি নেই, admin-কে জানান', 'error'); return; }
     setBusy(true);
     setError(null);
-    const payload = {
-      ...editPayload,
-      is_published: publish,
-    };
-    const url = mode === 'create' ? '/api/admin/articles' : `/api/admin/articles/${initial!.id}`;
-    const method = mode === 'create' ? 'POST' : 'PATCH';
-    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => null);
+    const outcome = await autosave.enqueueSave(() => submitRef.current(publish));
     setBusy(false);
-    if (!res || !res.ok) {
-      const d = res ? await res.json().catch(() => null) : null;
-      setError(d?.error ?? 'সংরক্ষণ করা যায়নি');
+    if (!outcome?.ok) {
+      setError(lastSubmitErrorRef.current ?? 'সংরক্ষণ করা যায়নি');
       return;
     }
     toast.push(publish ? '✅ প্রকাশিত হয়েছে' : 'খসড়া সংরক্ষিত হয়েছে ✅', 'success');
