@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { ChamberEditor, type ChamberFormValue } from './ChamberEditor';
 import { doctorSlugBase } from '@/lib/doctor-utils';
 import { slugify } from '@/lib/location-utils';
@@ -54,6 +55,7 @@ function Section({ title, children, defaultOpen = true }: { title: string; child
 }
 
 function TagInput({ value, onChange, placeholder }: { value: string[]; onChange: (next: string[]) => void; placeholder?: string }) {
+  const t = useT('common');
   const [input, setInput] = useState('');
   const add = () => {
     const t = input.trim();
@@ -68,7 +70,7 @@ function TagInput({ value, onChange, placeholder }: { value: string[]; onChange:
         {value.map((tag) => (
           <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-1 text-admin-small text-neutral-700">
             {tag}
-            <button type="button" onClick={() => onChange(value.filter((v) => v !== tag))} className="ml-1 text-neutral-400 hover:text-neutral-700">✕</button>
+            <button type="button" onClick={() => onChange(value.filter((v) => v !== tag))} aria-label={t('removeTag', { name: tag })} className="ml-1 inline-flex h-8 min-w-8 items-center justify-center text-neutral-400 hover:text-neutral-700"><span aria-hidden>✕</span></button>
           </span>
         ))}
       </div>

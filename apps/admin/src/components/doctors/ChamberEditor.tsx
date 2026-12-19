@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { useT } from '@vytanexa/i18n/client';
 import { Trash2, Plus } from 'lucide-react';
 import { sortLocationsHierarchically } from '@/lib/location-hierarchy';
 import { chamberRowKey, newChamberClientKey } from '@/lib/chamber-keys';
@@ -46,6 +47,7 @@ type Props = {
 };
 
 export function ChamberEditor({ chambers, onChange, locations }: Props) {
+  const t = useT('common');
   const sortedLocations = sortLocationsHierarchically(locations);
   // Last-resort stable keys for rows arriving with neither DB id nor
   // _clientKey (should not happen via DoctorForm; kept so keys are never
@@ -119,8 +121,8 @@ export function ChamberEditor({ chambers, onChange, locations }: Props) {
               <button type="button" onClick={() => setPrimary(idx)} className={`rounded-md border px-2 py-1 text-admin-small ${ch.is_primary ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-admin-border bg-white text-neutral-600 hover:bg-neutral-50'}`}>
                 প্রধান
               </button>
-              <button type="button" onClick={() => remove(idx)} className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50" aria-label="মুছুন">
-                <Trash2 className="h-3.5 w-3.5" />
+              <button type="button" onClick={() => remove(idx)} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50" aria-label={t('deleteItem', { name: ch.chamber_name.trim() || `চেম্বার ${idx + 1}` })}>
+                <Trash2 aria-hidden className="h-3.5 w-3.5" />
               </button>
             </span>
           </div>
@@ -210,7 +212,7 @@ export function ChamberEditor({ chambers, onChange, locations }: Props) {
                     <input type="time" value={row.open} onChange={(e) => { const next = [...ch.schedule]; next[rIdx] = { ...row, open: e.target.value }; update(idx, { schedule: next }); }} className="h-7 rounded border border-admin-border px-1 text-[12px]" />
                     <span className="text-admin-small text-neutral-400">—</span>
                     <input type="time" value={row.close} onChange={(e) => { const next = [...ch.schedule]; next[rIdx] = { ...row, close: e.target.value }; update(idx, { schedule: next }); }} className="h-7 rounded border border-admin-border px-1 text-[12px]" />
-                    <button type="button" onClick={() => { const next = ch.schedule.filter((_, i) => i !== rIdx); update(idx, { schedule: next }); }} className="ml-auto text-admin-small text-emergency-600 hover:text-emergency-700">✕</button>
+                    <button type="button" onClick={() => { const next = ch.schedule.filter((_, i) => i !== rIdx); update(idx, { schedule: next }); }} aria-label={t('removeScheduleEntry')} className="ml-auto inline-flex h-8 min-w-8 items-center justify-center text-admin-small text-emergency-600 hover:text-emergency-700"><span aria-hidden>✕</span></button>
                   </div>
                 ))}
                 <button

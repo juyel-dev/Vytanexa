@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { slugify } from '@/lib/location-utils';
 import { useDialogA11y } from '@/lib/use-dialog-a11y';
@@ -12,6 +13,7 @@ type PageRow = { id: string; slug: string; title: string; is_published: boolean;
 export function PagesList({ initialPages }: { initialPages: PageRow[] }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT('common');
   const pages = initialPages;
   const [showNew, setShowNew] = useState(false);
   const [title, setTitle] = useState('');
@@ -103,9 +105,9 @@ export function PagesList({ initialPages }: { initialPages: PageRow[] }) {
                   <td className="px-3 py-2 text-admin-small text-neutral-500">{new Date(p.updated_at).toLocaleDateString('bn-IN')}</td>
                   <td className="px-3 py-2">
                     <span className="flex gap-1">
-                      <a href={`/pages/${p.id}`} className="rounded-md border border-admin-border bg-white px-2 py-1 text-admin-small text-neutral-700 hover:bg-neutral-50">✏️</a>
-                      <button onClick={() => setDup(p)} className="rounded-md border border-admin-border bg-white px-2 py-1 text-admin-small text-neutral-700 hover:bg-neutral-50">⎘</button>
-                      <button onClick={() => setDel(p)} className="rounded-md border border-admin-border bg-white px-2 py-1 text-admin-small text-emergency-600 hover:bg-emergency-50">🗑️</button>
+                      <a href={`/pages/${p.id}`} aria-label={t('editItem', { name: p.title })} className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-admin-border bg-white px-2 text-admin-small text-neutral-700 hover:bg-neutral-50"><span aria-hidden>✏️</span></a>
+                      <button onClick={() => setDup(p)} aria-label={t('duplicateItem', { name: p.title })} className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-admin-border bg-white px-2 text-admin-small text-neutral-700 hover:bg-neutral-50"><span aria-hidden>⎘</span></button>
+                      <button onClick={() => setDel(p)} aria-label={t('deleteItem', { name: p.title })} className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-admin-border bg-white px-2 text-admin-small text-emergency-600 hover:bg-emergency-50"><span aria-hidden>🗑️</span></button>
                     </span>
                   </td>
                 </tr>

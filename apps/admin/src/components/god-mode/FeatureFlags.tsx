@@ -51,8 +51,8 @@ export function FeatureFlags({ initialFeatures }: { initialFeatures: Record<stri
             <button
               onClick={() => toggle(f.key)}
               disabled={busyKey === f.key}
-              className={`relative flex h-7 w-12 shrink-0 items-center rounded-full border px-0.5 transition ${on ? 'border-life-600 bg-life-600' : 'border-neutral-300 bg-neutral-200'} disabled:opacity-50`}
-              aria-label={on ? 'বন্ধ করুন' : 'চালু করুন'}
+              className={`relative flex h-8 w-12 shrink-0 items-center rounded-full border px-0.5 transition ${on ? 'border-life-600 bg-life-600' : 'border-neutral-300 bg-neutral-200'} disabled:opacity-50`}
+              aria-label={`${f.bn} — ${on ? 'বন্ধ করুন' : 'চালু করুন'}`}
             >
               <span className={`h-6 w-6 rounded-full bg-white shadow transition ${on ? 'translate-x-5' : 'translate-x-0'}`} />
             </button>

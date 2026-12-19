@@ -31,5 +31,16 @@
   "previousPage": "আগের পৃষ্ঠা",
   "nextPage": "পরবর্তী পৃষ্ঠা",
   "searchComingSoon": "খুঁজুন শীঘ্রই আসছে",
-  "notificationsComingSoon": "নোটিফিকেশন শীঘ্রই আসছে"
+  "notificationsComingSoon": "নোটিফিকেশন শীঘ্রই আসছে",
+  "deleteItem": "{name} মুছুন",
+  "removeItem": "{name} সরান",
+  "removeTag": "{name} ট্যাগ সরান",
+  "duplicateItem": "{name} ডুপ্লিকেট করুন",
+  "removeImage": "ছবি সরান",
+  "removeScheduleEntry": "সময়সূচির সারি সরান",
+  "suspendItem": "{name} স্থগিত করুন",
+  "activateItem": "{name} সক্রিয় করুন",
+  "expandItem": "{name} প্রসারিত করুন",
+  "collapseItem": "{name} সংকুচিত করুন",
+  "addChildUnder": "{name} এর নিচে যোগ করুন"
 }

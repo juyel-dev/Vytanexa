@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { hospitalSlugBase, FACILITY_OPTIONS } from '@/lib/hospital-utils';
 import { slugify } from '@/lib/location-utils';
 import { sortLocationsHierarchically } from '@/lib/location-hierarchy';
@@ -56,6 +57,7 @@ function Section({ title, children, defaultOpen = true }: { title: string; child
 export function HospitalForm({ mode, initial, locations, testCatalog }: Props) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT('common');
 
   const [nameBn, setNameBn] = useState(initial?.name_translations?.bn ?? '');
   const [nameEn, setNameEn] = useState(initial?.name_translations?.en ?? '');
@@ -197,7 +199,7 @@ export function HospitalForm({ mode, initial, locations, testCatalog }: Props) {
                 {gallery.map((url, i) => (
                   <span key={i} className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-1 text-admin-small text-neutral-700">
                     {url.slice(0, 24)}…
-                    <button type="button" onClick={() => setGallery(gallery.filter((_, idx) => idx !== i))} className="text-neutral-400 hover:text-neutral-700">✕</button>
+                    <button type="button" onClick={() => setGallery(gallery.filter((_, idx) => idx !== i))} aria-label={t('removeImage')} className="inline-flex h-8 min-w-8 items-center justify-center text-neutral-400 hover:text-neutral-700"><span aria-hidden>✕</span></button>
                   </span>
                 ))}
               </div>
@@ -296,7 +298,7 @@ export function HospitalForm({ mode, initial, locations, testCatalog }: Props) {
             )}
             {services.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {services.map((s) => <span key={s} className="inline-flex items-center gap-1 rounded-full bg-brand-100 px-2 py-1 text-admin-small text-brand-700">{s}<button type="button" onClick={() => toggleService(s)} className="text-brand-400 hover:text-brand-700">✕</button></span>)}
+                {services.map((s) => <span key={s} className="inline-flex items-center gap-1 rounded-full bg-brand-100 px-2 py-1 text-admin-small text-brand-700">{s}<button type="button" onClick={() => toggleService(s)} aria-label={t('removeItem', { name: s })} className="inline-flex h-8 min-w-8 items-center justify-center text-brand-400 hover:text-brand-700"><span aria-hidden>✕</span></button></span>)}
               </div>
             )}
             <div className="mt-3 rounded-md border border-dashed border-admin-border bg-neutral-50 p-3">
@@ -336,7 +338,7 @@ export function HospitalForm({ mode, initial, locations, testCatalog }: Props) {
                   <input type="time" value={row.open} onChange={(e) => { const n = [...schedule]; n[idx] = { ...row, open: e.target.value }; setSchedule(n); }} className="h-7 rounded border border-admin-border px-1 text-[12px]" />
                   <span className="text-admin-small text-neutral-400">—</span>
                   <input type="time" value={row.close} onChange={(e) => { const n = [...schedule]; n[idx] = { ...row, close: e.target.value }; setSchedule(n); }} className="h-7 rounded border border-admin-border px-1 text-[12px]" />
-                  <button type="button" onClick={() => setSchedule(schedule.filter((_, i) => i !== idx))} className="ml-auto text-admin-small text-emergency-600">✕</button>
+                  <button type="button" onClick={() => setSchedule(schedule.filter((_, i) => i !== idx))} aria-label={t('removeScheduleEntry')} className="ml-auto inline-flex h-8 min-w-8 items-center justify-center text-admin-small text-emergency-600"><span aria-hidden>✕</span></button>
                 </div>
               ))}
               <button type="button" onClick={() => setSchedule([...schedule, { day: 'sat', open: '09:00', close: '21:00' }])} className="self-start rounded-md border border-admin-border bg-white px-3 py-1 text-admin-small text-neutral-600 hover:bg-neutral-50">+ সময় যোগ করুন</button>

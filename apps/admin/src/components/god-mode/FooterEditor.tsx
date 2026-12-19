@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { ArrowUp, ArrowDown, Trash2 } from 'lucide-react';
 
 type LinkItem = { label: string; href: string };
@@ -19,6 +20,7 @@ type Props = {
 
 export function FooterEditor({ initial }: Props) {
   const toast = useToast();
+  const t = useT('common');
   const [tagline, setTagline] = useState(initial.tagline ?? '');
   const [facebook, setFacebook] = useState(initial.social_links?.facebook ?? '');
   const [instagram, setInstagram] = useState(initial.social_links?.instagram ?? '');
@@ -101,12 +103,12 @@ export function FooterEditor({ initial }: Props) {
           {links.length === 0 ? <p className="text-admin-body text-neutral-400">কোনো লিংক নেই।</p> : links.map((link, idx) => (
             <div key={idx} className="flex items-center gap-2">
               <span className="flex shrink-0 flex-col gap-0.5">
-                <button onClick={() => move(idx, -1)} disabled={idx === 0} className="flex h-6 w-6 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowUp className="h-3 w-3" /></button>
-                <button onClick={() => move(idx, 1)} disabled={idx === links.length - 1} className="flex h-6 w-6 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowDown className="h-3 w-3" /></button>
+                <button onClick={() => move(idx, -1)} disabled={idx === 0} aria-label={t('moveUp', { name: link.label.trim() || link.href.trim() || `লিংক ${idx + 1}` })} className="flex h-8 w-8 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowUp aria-hidden className="h-3 w-3" /></button>
+                <button onClick={() => move(idx, 1)} disabled={idx === links.length - 1} aria-label={t('moveDown', { name: link.label.trim() || link.href.trim() || `লিংক ${idx + 1}` })} className="flex h-8 w-8 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowDown aria-hidden className="h-3 w-3" /></button>
               </span>
               <input value={link.label} onChange={(e) => { const n = [...links]; n[idx] = { ...n[idx]!, label: e.target.value }; setLinks(n); }} placeholder="শর্তাবলী" className="h-9 flex-1 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
               <input value={link.href} onChange={(e) => { const n = [...links]; n[idx] = { ...n[idx]!, href: e.target.value }; setLinks(n); }} placeholder="/terms" className="h-9 flex-1 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
-              <button onClick={() => setLinks(links.filter((_, i) => i !== idx))} className="flex h-9 w-9 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50"><Trash2 className="h-4 w-4" /></button>
+              <button onClick={() => setLinks(links.filter((_, i) => i !== idx))} aria-label={t('removeItem', { name: link.label.trim() || link.href.trim() || `লিংক ${idx + 1}` })} className="flex h-9 w-9 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50"><Trash2 aria-hidden className="h-4 w-4" /></button>
             </div>
           ))}
         </div>

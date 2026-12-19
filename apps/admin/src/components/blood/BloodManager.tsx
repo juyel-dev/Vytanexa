@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -51,6 +52,7 @@ export function BloodManager({
 }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT('common');
   const [tab, setTab] = useState<'donors' | 'inventory'>('donors');
   const [qInput, setQInput] = useState(currentFilters.q);
   const [del, setDel] = useState<Donor | null>(null);
@@ -175,8 +177,8 @@ export function BloodManager({
                   placeholder="নাম বা ফোন দিয়ে খুঁজুন"
                   className="h-9 w-48 rounded-l-md border border-r-0 border-admin-border bg-white px-2 text-admin-body"
                 />
-                <button type="submit" className="flex h-9 w-9 items-center justify-center rounded-r-md border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50">
-                  <Search className="h-4 w-4" />
+                <button type="submit" aria-label={t('search')} className="flex h-9 w-9 items-center justify-center rounded-r-md border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50">
+                  <Search aria-hidden className="h-4 w-4" />
                 </button>
               </form>
               <select
@@ -231,7 +233,7 @@ export function BloodManager({
                 </td>
                 <td className="px-3 py-2">
                   <span className="flex gap-1">
-                    <button onClick={() => openEdit(d)} className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50"><Pencil className="h-3.5 w-3.5" /></button>
+                    <button onClick={() => openEdit(d)} aria-label={t('editItem', { name: d.name })} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50"><Pencil aria-hidden className="h-3.5 w-3.5" /></button>
                     {d.verification_status === 'verified' ? (
                       <button onClick={() => handleSetStatus(d, 'suspended')} className="rounded-md border border-admin-border bg-white px-2 py-1 text-admin-small text-neutral-700 hover:bg-neutral-50">স্থগিত করুন</button>
                     ) : (
