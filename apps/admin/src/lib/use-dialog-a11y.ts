@@ -4,11 +4,14 @@ import { useEffect, useRef, type RefObject } from 'react';
 import {
   FOCUSABLE_SELECTOR,
   acquireScrollLock,
+  inertBackground,
   isTopDialog,
   nextFocusIndex,
   pushDialog,
   releaseScrollLock,
   removeDialog,
+  restoreBackground,
+  type DialogNode,
 } from './dialog-a11y';
 
 function focusableElements(container: HTMLElement): HTMLElement[] {
@@ -18,13 +21,15 @@ function focusableElements(container: HTMLElement): HTMLElement[] {
 }
 
 /**
- * Shared dialog accessibility behaviour (issue #254): on open, remember the
- * trigger, lock body scroll, and move focus into the panel (first focusable
- * element, or `initialFocus` when given). While open, Escape closes and Tab
- * is trapped inside the panel — but only for the topmost dialog when
- * dialogs stack. On close/unmount, restore scroll and return focus to the
- * trigger. Pair with role="dialog" aria-modal and labelledby/describedby
- * on the panel element passed as `ref`.
+ * Shared dialog accessibility behaviour (issue #254, audit P2 isolation):
+ * on open, remember the trigger, lock body scroll, inert everything outside
+ * the panel, and move focus into it (first focusable element, or
+ * `initialFocus` when given). While open, Escape closes, Tab is trapped,
+ * and any focus that lands outside (mouse, programmatic) is redirected back
+ * inside — but only for the topmost dialog when dialogs stack. On
+ * close/unmount, un-inert, restore scroll and return focus to the trigger.
+ * Pair with role="dialog" aria-modal and labelledby/describedby on the
+ * panel element passed as `ref`.
  */
 export function useDialogA11y(
   ref: RefObject<HTMLElement | null>,
@@ -45,7 +50,9 @@ export function useDialogA11y(
     const id = Symbol('dialog');
     pushDialog(id);
     acquireScrollLock();
+    const inerted = inertBackground(container as unknown as DialogNode);
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    let lastInside: HTMLElement | null = null;
 
     if (initialFocusRef.current) {
       initialFocusRef.current();
@@ -72,8 +79,29 @@ export function useDialogA11y(
     };
     document.addEventListener('keydown', onKeyDown, true);
 
+    // Background isolation backstop (audit P2): Tab trapping alone cannot
+    // stop mouse/programmatic focus from landing outside the panel. Track
+    // the last focused element inside; redirect any outside focusin back.
+    const onFocusIn = (e: FocusEvent) => {
+      if (!isTopDialog(id)) return;
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      if (!target) return;
+      if (container.contains(target)) {
+        lastInside = target;
+        return;
+      }
+      const dest =
+        lastInside && lastInside.isConnected && container.contains(lastInside)
+          ? lastInside
+          : (focusableElements(container)[0] ?? container);
+      dest.focus();
+    };
+    document.addEventListener('focusin', onFocusIn, true);
+
     return () => {
       document.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('focusin', onFocusIn, true);
+      restoreBackground(inerted);
       removeDialog(id);
       releaseScrollLock();
       // Return focus to the trigger — unless it was inside this panel

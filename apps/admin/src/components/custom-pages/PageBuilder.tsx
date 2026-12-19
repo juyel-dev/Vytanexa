@@ -79,6 +79,31 @@ export function PageBuilder({ initialPage, polls, questions, doctors, hospitals 
     },
   });
 
+  // Publish goes through the autosave serial queue (audit P1) so it can
+  // never race an in-flight autosave PATCH. Ref-held builder = latest
+  // render state when the queued task runs.
+  const publishRef = useRef<() => Promise<SaveOutcome>>(async () => networkFailureOutcome());
+  publishRef.current = async () => {
+    let res: Response;
+    try {
+      res = await fetch(`/api/admin/custom-pages/${initialPage.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ blocks, title, slug, is_published: true, show_in_menu: showInMenu, menu_icon: menuIcon || null }),
+      });
+    } catch {
+      lastSaveErrorRef.current = null;
+      return networkFailureOutcome();
+    }
+    if (!res.ok) {
+      const d = await res.json().catch(() => null);
+      lastSaveErrorRef.current = d?.error ?? null;
+    } else {
+      lastSaveErrorRef.current = null;
+    }
+    return outcomeFromHttpStatus(res.status, Date.now());
+  };
+
   const addBlock = (type: string) => {
     const lib = BLOCK_LIBRARY.find((b) => b.type === type);
     if (!lib) return;
@@ -102,16 +127,11 @@ export function PageBuilder({ initialPage, polls, questions, doctors, hospitals 
 
   const handlePublish = async () => {
     setBusy(true);
-    const res = await fetch(`/api/admin/custom-pages/${initialPage.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ blocks, title, slug, is_published: true, show_in_menu: showInMenu, menu_icon: menuIcon || null }),
-    }).catch(() => null);
+    const outcome = await autosave.enqueueSave(() => publishRef.current());
     setBusy(false);
     setPublishConfirm(false);
-    if (!res || !res.ok) {
-      const d = res ? await res.json().catch(() => null) : null;
-      toast.push(d?.error ?? 'প্রকাশ করা যায়নি', 'error');
+    if (!outcome?.ok) {
+      toast.push(lastSaveErrorRef.current ?? 'প্রকাশ করা যায়নি', 'error');
       return;
     }
     setIsPublished(true);

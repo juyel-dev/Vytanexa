@@ -58,3 +58,48 @@ export function releaseScrollLock(): void {
     document.body.style.overflow = previousOverflow;
   }
 }
+
+/**
+ * Minimal node shape for background isolation, satisfied by real DOM
+ * elements as well as plain test doubles.
+ */
+export type DialogNode = {
+  parentElement: DialogNode | null;
+  children: ArrayLike<DialogNode>;
+  inert?: boolean;
+};
+
+/** Every sibling of the dialog panel and of each of its ancestors. */
+export function siblingsAlongPath(root: DialogNode): DialogNode[] {
+  const out: DialogNode[] = [];
+  let node: DialogNode | null = root;
+  while (node && node.parentElement) {
+    for (const sib of Array.from(node.parentElement.children)) {
+      if (sib !== node) out.push(sib);
+    }
+    node = node.parentElement;
+  }
+  return out;
+}
+
+/**
+ * Marks everything outside the dialog inert (audit P2): background content
+ * leaves the tab order, pointer interaction and the accessibility tree's
+ * actionable set — the enforcement behind aria-modal. Only newly-inerted
+ * nodes are returned/recorded, so nested dialogs restore correctly: an
+ * inner dialog never un-inerts what an outer dialog inerted.
+ */
+export function inertBackground(root: DialogNode): DialogNode[] {
+  const inerted: DialogNode[] = [];
+  for (const sib of siblingsAlongPath(root)) {
+    if (!sib.inert) {
+      sib.inert = true;
+      inerted.push(sib);
+    }
+  }
+  return inerted;
+}
+
+export function restoreBackground(inerted: DialogNode[]): void {
+  for (const el of inerted) el.inert = false;
+}
