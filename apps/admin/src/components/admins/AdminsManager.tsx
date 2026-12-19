@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable } from '@/components/ui/DataTable';
 import { useDialogA11y } from '@/lib/use-dialog-a11y';
@@ -19,6 +20,7 @@ const ROLE_OPTIONS: { value: string; label: string; desc: string }[] = [
 export function AdminsManager({ admins }: { admins: AdminRow[] }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT('common');
   const [showNew, setShowNew] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -111,8 +113,8 @@ export function AdminsManager({ admins }: { admins: AdminRow[] }) {
             <td className="px-3 py-2 text-admin-small text-neutral-500">{a.last_login_at ? new Date(a.last_login_at).toLocaleDateString('bn-IN') : '—'}</td>
             <td className="px-3 py-2">
               <span className="flex gap-1">
-                <button onClick={() => { setEdit(a); setEditRole(a.role); }} className="rounded-md border border-admin-border bg-white px-2 py-1 text-admin-small text-neutral-700 hover:bg-neutral-50">✏️</button>
-                <button onClick={() => setSuspendTarget(a)} className={`rounded-md border px-2 py-1 text-admin-small ${a.is_active ? 'border-emergency-200 bg-emergency-50 text-emergency-700 hover:bg-emergency-100' : 'border-life-200 bg-life-50 text-life-700 hover:bg-life-100'}`}>{a.is_active ? '🚫' : '✅'}</button>
+                <button onClick={() => { setEdit(a); setEditRole(a.role); }} aria-label={t('editItem', { name: a.name })} className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-admin-border bg-white px-2 text-admin-small text-neutral-700 hover:bg-neutral-50"><span aria-hidden>✏️</span></button>
+                <button onClick={() => setSuspendTarget(a)} aria-label={a.is_active ? t('suspendItem', { name: a.name }) : t('activateItem', { name: a.name })} className={`inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-admin-small ${a.is_active ? 'border-emergency-200 bg-emergency-50 text-emergency-700 hover:bg-emergency-100' : 'border-life-200 bg-life-50 text-life-700 hover:bg-life-100'}`}><span aria-hidden>{a.is_active ? '🚫' : '✅'}</span></button>
               </span>
             </td>
           </>

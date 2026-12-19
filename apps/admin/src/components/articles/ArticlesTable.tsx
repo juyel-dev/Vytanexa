@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Search, MoreHorizontal, Eye } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable } from '@/components/ui/DataTable';
 
@@ -17,6 +18,7 @@ function titleOf(r: Row) {
 export function ArticlesTable({ articles, total, page, perPage, categories, currentFilters }: { articles: Row[]; total: number; page: number; perPage: number; categories: string[]; currentFilters: { q: string; status: string; category: string } }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT('common');
   const [qInput, setQInput] = useState(currentFilters.q);
   const [openId, setOpenId] = useState<string | null>(null);
   const [del, setDel] = useState<Row | null>(null);
@@ -96,7 +98,7 @@ export function ArticlesTable({ articles, total, page, perPage, categories, curr
             <td className="px-3 py-2 text-admin-small text-neutral-500">{a.published_at ? new Date(a.published_at).toLocaleDateString('bn-IN') : new Date(a.created_at).toLocaleDateString('bn-IN')}</td>
             <td className="px-3 py-2">
               <div className="relative">
-                <button onClick={() => setOpenId(openId === a.id ? null : a.id)} className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50"><MoreHorizontal className="h-4 w-4" /></button>
+                <button onClick={() => setOpenId(openId === a.id ? null : a.id)} aria-label={t('rowActions', { name: titleOf(a) })} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50"><MoreHorizontal aria-hidden className="h-4 w-4" /></button>
                 {openId === a.id && (
                   <div className="absolute right-0 z-10 mt-1 w-40 rounded-lg border border-admin-border bg-white py-1 shadow-lg">
                     <a href={`/articles/${a.id}`} className="block px-3 py-1.5 text-admin-body text-neutral-700 hover:bg-neutral-50">✏️ এডিট</a>

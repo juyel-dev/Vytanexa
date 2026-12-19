@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Noto_Sans_Bengali, Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { getMessages } from 'next-intl/server';
 import { I18nProvider } from '@vytanexa/i18n/client';
 import './globals.css';
@@ -7,22 +7,26 @@ import { cookies } from 'next/headers';
 import { isValidLocale, defaultLocale, localeConfig } from '@/i18n/config';
 import { ToastProvider } from '@/components/ui/Toast';
 
-// Self-hosted via next/font (no external request at runtime). Exposed as CSS
-// variables consumed by globals.css and the admin Tailwind font stacks; add
-// later-script fonts the same way instead of hard-coding family names.
-// Bengali is the current default admin locale, so only Noto Sans Bengali is
-// preloaded. When English becomes the default locale, flip the preload flags.
-const notoSansBengali = Noto_Sans_Bengali({
-  subsets: ['bengali'],
-  weight: ['400', '500', '600', '700'],
+// Self-hosted variable fonts (SIL OFL 1.1, google/fonts repo) loaded via
+// next/font/local, so builds no longer depend on the Google Fonts API at
+// build time — that fetch failed a production build once (audit P2) with
+// "Cannot read properties of null (reading '1')" in the google loader.
+// Exposed as CSS variables consumed by globals.css and the admin Tailwind
+// font stacks; add later-script fonts the same way instead of hard-coding
+// family names. Bengali is the current default admin locale, so only Noto
+// Sans Bengali is preloaded. When English becomes the default locale,
+// flip the preload flags. Weight ranges mirror each file's fvar axes.
+const notoSansBengali = localFont({
+  src: './fonts/NotoSansBengali.ttf',
+  weight: '100 900',
   variable: '--font-bengali-body',
   display: 'swap',
   preload: true,
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const plusJakartaSans = localFont({
+  src: './fonts/PlusJakartaSans.ttf',
+  weight: '200 800',
   variable: '--font-sans',
   display: 'swap',
   preload: false,

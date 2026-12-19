@@ -4,6 +4,7 @@ import { useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable } from '@/components/ui/DataTable';
 import { useDialogA11y } from '@/lib/use-dialog-a11y';
@@ -25,6 +26,7 @@ type Row = {
 export function AdsManager({ ads }: { ads: Row[] }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT('common');
   const [modal, setModal] = useState<Row | null | undefined>(undefined);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = `${useId().replace(/:/g, '')}-title`;
@@ -108,8 +110,8 @@ export function AdsManager({ ads }: { ads: Row[] }) {
               <td className="px-3 py-2 text-admin-small text-neutral-600">{ctr}%</td>
               <td className="px-3 py-2">
                 <span className="flex gap-1">
-                  <button onClick={() => openEdit(r)} className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50"><Pencil className="h-3.5 w-3.5" /></button>
-                  <button onClick={() => setDel(r)} className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50"><Trash2 className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => openEdit(r)} aria-label={t('editItem', { name: r.sponsor_name })} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50"><Pencil aria-hidden className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => setDel(r)} aria-label={t('deleteItem', { name: r.sponsor_name })} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50"><Trash2 aria-hidden className="h-3.5 w-3.5" /></button>
                 </span>
               </td>
             </>

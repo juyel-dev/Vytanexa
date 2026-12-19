@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, ChevronRight, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { LocationModal } from './LocationModal';
 import { LocationImportDialog } from './LocationImportDialog';
@@ -51,6 +52,7 @@ function TreeRow({
   onAddChild: (n: AdminLocation) => void;
   onDelete: (n: AdminLocation) => void;
 }) {
+  const t = useT('common');
   const hasChildren = !!(node.children && node.children.length > 0);
   const isExpanded = expanded.has(node.id);
   const canAddChild = node.type !== 'ward';
@@ -65,10 +67,10 @@ function TreeRow({
         {hasChildren ? (
           <button
             onClick={() => onToggle(node.id)}
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded hover:bg-neutral-100"
-            aria-label={isExpanded ? 'সংকুচিত করুন' : 'প্রসারিত করুন'}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded hover:bg-neutral-100"
+            aria-label={isExpanded ? t('collapseItem', { name: locationName(node) }) : t('expandItem', { name: locationName(node) })}
           >
-            {isExpanded ? <ChevronDown className="h-4 w-4 text-neutral-500" /> : <ChevronRight className="h-4 w-4 text-neutral-500" />}
+            {isExpanded ? <ChevronDown aria-hidden className="h-4 w-4 text-neutral-500" /> : <ChevronRight aria-hidden className="h-4 w-4 text-neutral-500" />}
           </button>
         ) : (
           <span className="h-6 w-6 shrink-0" aria-hidden>
@@ -96,26 +98,26 @@ function TreeRow({
           {canAddChild && (
             <button
               onClick={() => onAddChild(node)}
-              title="চাইল্ড যোগ করুন"
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-brand-600 hover:bg-brand-50"
-              aria-label={`Add child under ${locationName(node)}`}
+              title={t('addChildUnder', { name: locationName(node) })}
+              className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-brand-600 hover:bg-brand-50"
+              aria-label={t('addChildUnder', { name: locationName(node) })}
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus aria-hidden className="h-3.5 w-3.5" />
             </button>
           )}
           <button
             onClick={() => onEdit(node)}
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50"
-            aria-label="সম্পাদনা"
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50"
+            aria-label={t('editItem', { name: locationName(node) })}
           >
-            <Pencil className="h-3.5 w-3.5" />
+            <Pencil aria-hidden className="h-3.5 w-3.5" />
           </button>
           <button
             onClick={() => onDelete(node)}
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50"
-            aria-label="মুছুন"
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50"
+            aria-label={t('deleteItem', { name: locationName(node) })}
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash2 aria-hidden className="h-3.5 w-3.5" />
           </button>
         </span>
       </div>

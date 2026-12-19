@@ -95,3 +95,26 @@ export function outcomeFromHttpStatus(status: number, savedAt: number): SaveOutc
 export function networkFailureOutcome(): SaveOutcome {
   return { ok: false, failure: { kind: 'network' } };
 }
+
+/**
+ * Serializes async save tasks so autosave and manual Save/Publish PATCHes
+ * can never overlap (audit P1 race): tasks run one at a time, in enqueue
+ * order, and each task reads the latest form state when it starts — so a
+ * slow autosave carrying older content can never land after (and overwrite)
+ * a newer manual save. A rejected task does not break the chain.
+ */
+export function createSerialQueue() {
+  let tail: Promise<unknown> = Promise.resolve();
+  return {
+    enqueue<T>(task: () => Promise<T>): Promise<T> {
+      const result = tail.then(task, task);
+      tail = result.then(
+        () => undefined,
+        () => undefined,
+      );
+      return result;
+    },
+  };
+}
+
+export type SerialQueue = ReturnType<typeof createSerialQueue>;

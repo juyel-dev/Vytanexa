@@ -3,12 +3,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 
 type Initial = { id: string; question: string; options: string[]; expires_at: string; total_votes: number; voteCounts: { text: string; count: number }[] } | null;
 
 export function PollForm({ mode, initial }: { mode: 'create' | 'edit'; initial?: Initial }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT('common');
   const [question, setQuestion] = useState(initial?.question ?? '');
   const [options, setOptions] = useState<string[]>(initial?.options ?? ['', '']);
   const [expires, setExpires] = useState(initial?.expires_at ?? '');
@@ -82,7 +84,7 @@ export function PollForm({ mode, initial }: { mode: 'create' | 'edit'; initial?:
               placeholder={`অপশন ${idx + 1}`}
               className="h-9 flex-1 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 disabled:bg-neutral-50 disabled:opacity-60"
             />
-            <button type="button" onClick={() => removeOption(idx)} disabled={hasVotes || options.length <= 2} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50 disabled:opacity-30">🗑️</button>
+            <button type="button" onClick={() => removeOption(idx)} disabled={hasVotes || options.length <= 2} aria-label={t('removeItem', { name: opt.trim() || `অপশন ${idx + 1}` })} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50 disabled:opacity-30"><span aria-hidden>🗑️</span></button>
           </div>
         ))}
         <button type="button" onClick={addOption} disabled={hasVotes || options.length >= 6} className="self-start rounded-md border border-admin-border bg-white px-3 py-1 text-admin-small font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-30">+ আরেকটি অপশন যোগ করুন</button>

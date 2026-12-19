@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowUp, Pencil, Search, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { CategoryModal } from './CategoryModal';
 import { categoryName, iconEmoji } from '@/lib/category-utils';
@@ -25,6 +26,7 @@ type Props = { initialCategories: CatRow[] };
 export function CategoriesManager({ initialCategories }: Props) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT('common');
   const [cats, setCats] = useState<CatRow[]>(() => [...initialCategories].sort((a, b) => a.display_order - b.display_order));
   const [query, setQuery] = useState('');
   const [modalCat, setModalCat] = useState<CatRow | null | undefined>(undefined); // undefined = closed, null = create, CatRow = edit
@@ -139,18 +141,18 @@ export function CategoriesManager({ initialCategories }: Props) {
                     <button
                       onClick={() => move(idx, -1)}
                       disabled={idx === 0 || reorderBusy}
-                      className="flex h-6 w-6 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"
-                      aria-label="উপরে সরান"
+                      className="flex h-8 w-8 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"
+                      aria-label={t('moveUp', { name: categoryName(cat) })}
                     >
-                      <ArrowUp className="h-3.5 w-3.5" />
+                      <ArrowUp aria-hidden className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={() => move(idx, 1)}
                       disabled={idx === cats.length - 1 || reorderBusy}
-                      className="flex h-6 w-6 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"
-                      aria-label="নিচে সরান"
+                      className="flex h-8 w-8 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"
+                      aria-label={t('moveDown', { name: categoryName(cat) })}
                     >
-                      <ArrowDown className="h-3.5 w-3.5" />
+                      <ArrowDown aria-hidden className="h-3.5 w-3.5" />
                     </button>
                   </span>
 
@@ -174,11 +176,11 @@ export function CategoriesManager({ initialCategories }: Props) {
                   {!cat.is_active && <span className="shrink-0 rounded-full bg-neutral-200 px-2 py-0.5 text-[11px] font-medium text-neutral-600">নিষ্ক্রিয়</span>}
 
                   <span className="ml-1 flex shrink-0 items-center gap-1">
-                    <button onClick={() => setModalCat(cat)} className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50" aria-label="সম্পাদনা">
-                      <Pencil className="h-3.5 w-3.5" />
+                    <button onClick={() => setModalCat(cat)} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-neutral-600 hover:bg-neutral-50" aria-label={t('editItem', { name: categoryName(cat) })}>
+                      <Pencil aria-hidden className="h-3.5 w-3.5" />
                     </button>
-                    <button onClick={() => setDeleteTarget(cat)} className="flex h-7 w-7 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50" aria-label="মুছুন">
-                      <Trash2 className="h-3.5 w-3.5" />
+                    <button onClick={() => setDeleteTarget(cat)} className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50" aria-label={t('deleteItem', { name: categoryName(cat) })}>
+                      <Trash2 aria-hidden className="h-3.5 w-3.5" />
                     </button>
                   </span>
                 </li>
