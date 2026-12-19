@@ -9,6 +9,7 @@ quiet hours, opt-out) live in the database, so calling too often is harmless.
 | Call | When | What a doctor gets |
 |---|---|---|
 | `mode=nudge` | every 30 minutes | one push when a patient request has waited 2+ hours with no reply. A request is nudged once, a doctor at most once per IST day, only between 08:00 and 21:00 IST, never for requests older than 7 days. |
+| `mode=personal` | every minute | pushes notifications that so far only appear in the bell: a new patient request (doctor), an approved answer, a request status change. Only ones created in the last 3 hours, at most 50 per call, each pushed once. |
 | `mode=digest` | once, around 08:00 IST | one push summarising how many requests are waiting. At most once per doctor per day, only between 06:00 and 12:00 IST, and only if something is waiting. |
 
 Doctors can switch both off in Preferences (the "Patient request reminders" switch, shown only to doctors).
@@ -30,6 +31,7 @@ Notification text never contains a patient name or phone number.
 7. Triggers (clock icon), Add Trigger:
    - function `nudge`, event source Time-driven, Minutes timer, every 30 minutes
    - function `digest`, event source Time-driven, Day timer, 7am to 8am
+   - function `personal`, event source Time-driven, Minutes timer, every minute
    - for both, failure notification settings: Notify me immediately
 8. Optional safety net: repeat the same steps in a second Google account. It is safe because the
    database refuses duplicates, so two schedulers never double-notify.
@@ -54,6 +56,7 @@ function call_(mode) {
   if (code !== 200) throw new Error(mode + ' failed with HTTP ' + code);
 }
 
+function personal() { call_('personal'); }
 function nudge() { call_('nudge'); }
 function digest() { call_('digest'); }
 ```

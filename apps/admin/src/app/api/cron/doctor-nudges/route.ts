@@ -16,7 +16,9 @@ function authorised(request: Request): boolean {
 }
 
 /**
- * GET /api/cron/doctor-nudges?mode=nudge|digest — pushes doctors about patient requests that need a reply.
+ * GET /api/cron/doctor-nudges?mode=nudge|digest|personal — pushes people about things that need them.
+ *   mode=personal pushes one-person notifications that are only in the bell so far (a new patient
+ *                request for a doctor, an approved answer, a request status change). Call every minute.
  *   mode=nudge   a request has waited 2+ hours (call about every 30 minutes)
  *   mode=digest  a morning summary of requests waiting (call once, around 08:00 IST)
  * Sends `Authorization: Bearer $CRON_SECRET`, like the other cron routes. Meant for an external
@@ -28,8 +30,8 @@ export async function GET(request: Request) {
   if (!process.env.CRON_SECRET) return NextResponse.json({ error: 'cron_not_configured' }, { status: 503 });
   if (!authorised(request)) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const mode = new URL(request.url).searchParams.get('mode');
-  if (mode !== 'nudge' && mode !== 'digest') {
-    return NextResponse.json({ error: 'invalid_mode', allowed: ['nudge', 'digest'] }, { status: 400 });
+  if (mode !== 'nudge' && mode !== 'digest' && mode !== 'personal') {
+    return NextResponse.json({ error: 'invalid_mode', allowed: ['nudge', 'digest', 'personal'] }, { status: 400 });
   }
   try {
     const summary = await runDoctorNudges(createServiceRoleClient(), mode);

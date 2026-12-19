@@ -5,6 +5,7 @@ import { parseNudgeMode, summariseNudgeOutcomes } from './doctor-nudges-core.ts'
 test('only nudge and digest are accepted', () => {
   assert.equal(parseNudgeMode('nudge'), 'nudge');
   assert.equal(parseNudgeMode('digest'), 'digest');
+  assert.equal(parseNudgeMode('personal'), 'personal');
   for (const bad of [null, undefined, '', 'NUDGE', 'all', 'digest ']) {
     assert.throws(() => parseNudgeMode(bad), /invalid_mode/);
   }
