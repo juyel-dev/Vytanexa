@@ -32,3 +32,16 @@ export function newChamberClientKey(): string {
 export function chamberRowKey(ch: ChamberKeySource, fallback: string): string {
   return ch.id ?? ch._clientKey ?? fallback;
 }
+
+/**
+ * Stamp a client key onto a row that has neither a DB id nor one yet
+ * (audit edge case on #326). Rows already keyed are returned untouched
+ * (same object), so this is safe to run over initial form state: after
+ * this, every row's key comes from its own identity, never from its
+ * array index — the ChamberEditor index fallback stays a last resort.
+ */
+export function ensureChamberClientKey<T>(ch: T): T {
+  const src = ch as ChamberKeySource;
+  if (src.id || src._clientKey) return ch;
+  return { ...ch, _clientKey: newChamberClientKey() } as T;
+}

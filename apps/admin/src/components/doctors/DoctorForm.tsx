@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
 import { ChamberEditor, type ChamberFormValue } from './ChamberEditor';
+import { ensureChamberClientKey } from '@/lib/chamber-keys';
 import { doctorSlugBase } from '@/lib/doctor-utils';
 import { slugify } from '@/lib/location-utils';
 
@@ -109,7 +110,7 @@ export function DoctorForm({ mode, initial, categories, locations }: Props) {
   const [isAvailable, setIsAvailable] = useState(initial?.is_available ?? true);
   const [isFeatured, setIsFeatured] = useState(initial?.is_featured ?? false);
   const [featuredPriority, setFeaturedPriority] = useState(String(initial?.featured_priority ?? '0'));
-  const [chambers, setChambers] = useState<ChamberFormValue[]>(initial?.chambers ?? []);
+  const [chambers, setChambers] = useState<ChamberFormValue[]>(() => (initial?.chambers ?? []).map(ensureChamberClientKey));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
