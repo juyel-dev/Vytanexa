@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chamberRowKey, newChamberClientKey } from './chamber-keys.ts';
+import { chamberRowKey, ensureChamberClientKey, newChamberClientKey } from './chamber-keys.ts';
 
 test('generated client keys are unique', () => {
   const seen = new Set<string>();
@@ -38,4 +38,23 @@ test('removing the middle row keeps the surviving rows on their own keys', () =>
   // With index keys, row "c" would have inherited row b's DOM state (key 1);
   // with stable keys it keeps its own.
   assert.deepEqual(afterRemoval, ['a', 'c']);
+});
+
+test('ensureChamberClientKey leaves already-keyed rows untouched (same object)', () => {
+  const withId = { id: 'db-1', chamber_name: 'A' };
+  const withClient = { _clientKey: 'client-1', chamber_name: 'B' };
+  assert.equal(ensureChamberClientKey(withId), withId);
+  assert.equal(ensureChamberClientKey(withClient), withClient);
+});
+
+test('ensureChamberClientKey stamps a unique client key only when neither id nor key exists', () => {
+  const bare = { chamber_name: 'New' };
+  const stamped = ensureChamberClientKey(bare) as typeof bare & { _clientKey?: string };
+  assert.ok(stamped._clientKey);
+  assert.equal(stamped.chamber_name, 'New');
+  assert.notEqual(stamped, bare);
+  const stamped2 = ensureChamberClientKey({ chamber_name: 'New2' }) as { chamber_name: string; _clientKey?: string };
+  assert.notEqual(stamped._clientKey, stamped2._clientKey);
+  // Stamping is idempotent: a stamped row keeps its key on re-run.
+  assert.equal(ensureChamberClientKey(stamped), stamped);
 });
