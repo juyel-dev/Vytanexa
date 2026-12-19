@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   beginSave,
+  createSerialQueue,
   finishSave,
   initialAutosaveState,
   markDirty,
@@ -33,6 +34,13 @@ export async function patchAutosave(url: string, payload: unknown): Promise<Save
  * `intervalMs`, and on demand (manual save / Retry). The actual request is
  * always the latest `save` callback, so autosave and manual save share the
  * same payload builder and endpoint.
+ *
+ * Every save — autosave tick, Retry, manual draft save, and publish via
+ * `enqueueSave` — goes through one serial queue (audit P1): requests never
+ * overlap, and a queued task builds its payload from the latest form state
+ * when it starts, so a slow autosave response can never land after and
+ * overwrite a newer manual save. Calling `runSave` while a save is in
+ * flight queues behind it instead of silently doing nothing.
  */
 export function useAutosave({
   enabled,
@@ -51,6 +59,8 @@ export function useAutosave({
   const saveRef = useRef(save);
   const enabledRef = useRef(enabled);
   const lastSavedSignatureRef = useRef(signature);
+  const queueRef = useRef(createSerialQueue());
+  const lastOutcomeRef = useRef<SaveOutcome | null>(null);
 
   const update = useCallback((next: AutosaveState) => {
     stateRef.current = next;
@@ -66,19 +76,45 @@ export function useAutosave({
     update(markDirty(stateRef.current));
   }, [signature, update]);
 
+  const schedule = useCallback(
+    (task: AutosaveRequest, force: boolean): Promise<SaveOutcome | null> => {
+      return queueRef.current.enqueue(async (): Promise<SaveOutcome | null> => {
+        const started = beginSave(stateRef.current, { force });
+        if (started === stateRef.current) return lastOutcomeRef.current;
+        const savedSignature = signatureRef.current;
+        update(started);
+        let outcome: SaveOutcome;
+        try {
+          outcome = await task();
+        } catch {
+          outcome = networkFailureOutcome();
+        }
+        lastOutcomeRef.current = outcome;
+        if (outcome.ok) lastSavedSignatureRef.current = savedSignature;
+        update(finishSave(stateRef.current, outcome));
+        return outcome;
+      });
+    },
+    [update],
+  );
+
   const runSave = useCallback(
     async (options?: { force?: boolean }): Promise<SaveOutcome | null> => {
       if (!enabledRef.current) return null;
-      const started = beginSave(stateRef.current, options);
-      if (started === stateRef.current) return null;
-      const savedSignature = signatureRef.current;
-      update(started);
-      const outcome = await saveRef.current();
-      if (outcome.ok) lastSavedSignatureRef.current = savedSignature;
-      update(finishSave(stateRef.current, outcome));
-      return outcome;
+      return schedule(() => saveRef.current(), options?.force ?? false);
     },
-    [update],
+    [schedule],
+  );
+
+  /**
+   * Serialize a caller-built save (e.g. publish, whose payload differs from
+   * the autosave payload) behind any in-flight autosave. Unlike `runSave`
+   * this is not gated by `enabled`, so create-mode manual submit can use it
+   * too. The task runs with the latest form state when its turn comes.
+   */
+  const enqueueSave = useCallback(
+    (task: AutosaveRequest): Promise<SaveOutcome | null> => schedule(task, true),
+    [schedule],
   );
 
   const retry = useCallback(() => runSave({ force: true }), [runSave]);
@@ -91,5 +127,5 @@ export function useAutosave({
     return () => clearInterval(id);
   }, [enabled, intervalMs, runSave]);
 
-  return { state, runSave, retry };
+  return { state, runSave, retry, enqueueSave };
 }

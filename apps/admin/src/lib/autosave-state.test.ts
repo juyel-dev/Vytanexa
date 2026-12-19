@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   beginSave,
+  createSerialQueue,
   finishSave,
   initialAutosaveState,
   markDirty,
@@ -101,4 +102,57 @@ test('a redirect or non-2xx status is never treated as saved', () => {
   const failed = finishSave(saving, outcomeFromHttpStatus(302, 9000));
   assert.equal(failed.status, 'failed');
   assert.equal(failed.dirty, true);
+});
+
+test('serial queue runs tasks one at a time in enqueue order, even when later tasks are faster', async () => {
+  const queue = createSerialQueue();
+  const order: string[] = [];
+  const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+  const first = queue.enqueue(async () => {
+    await delay(30);
+    order.push('first');
+    return 'first-result';
+  });
+  const second = queue.enqueue(async () => {
+    order.push('second');
+    return 'second-result';
+  });
+
+  assert.equal(await first, 'first-result');
+  assert.equal(await second, 'second-result');
+  assert.deepEqual(order, ['first', 'second']);
+});
+
+test('serial queue keeps running later tasks after a task rejects', async () => {
+  const queue = createSerialQueue();
+  const failing = queue.enqueue(async () => {
+    throw new Error('boom');
+  });
+  const after = queue.enqueue(async () => 'recovered');
+
+  await assert.rejects(failing, /boom/);
+  assert.equal(await after, 'recovered');
+});
+
+test('a queued task reads state at execution time, not enqueue time (stale-write guard)', async () => {
+  const queue = createSerialQueue();
+  let latest = 'v1-old-autosave';
+  const seenAtExecution: string[] = [];
+  const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+  const autosaveTask = queue.enqueue(async () => {
+    await delay(20);
+  });
+  const manualTask = queue.enqueue(async () => {
+    seenAtExecution.push(latest);
+    return latest;
+  });
+  // User edits while the autosave is still in flight; the manual publish
+  // queued behind it must carry the newer content, not the old snapshot.
+  latest = 'v2-after-edit';
+
+  await autosaveTask;
+  assert.equal(await manualTask, 'v2-after-edit');
+  assert.deepEqual(seenAtExecution, ['v2-after-edit']);
 });
