@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable } from '@/components/ui/DataTable';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 type AdminRow = { id: string; name: string; email: string; role: string; is_active: boolean; last_login_at: string | null; created_at: string };
 
@@ -26,6 +27,11 @@ export function AdminsManager({ admins }: { admins: AdminRow[] }) {
   const [editRole, setEditRole] = useState('editor');
   const [busy, setBusy] = useState(false);
   const [suspendTarget, setSuspendTarget] = useState<AdminRow | null>(null);
+  const newPanelRef = useRef<HTMLDivElement>(null);
+  const editPanelRef = useRef<HTMLDivElement>(null);
+  const uid = useId().replace(/:/g, '');
+  useDialogA11y(newPanelRef, showNew, () => setShowNew(false));
+  useDialogA11y(editPanelRef, !!edit, () => setEdit(null));
 
   const handleCreate = async () => {
     if (!name.trim() || !email.trim()) { toast.push('নাম ও ইমেইল দিন', 'error'); return; }
@@ -126,9 +132,9 @@ export function AdminsManager({ admins }: { admins: AdminRow[] }) {
       {showNew && (
         <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={() => setShowNew(false)} />
-          <div className="relative w-full max-w-md rounded-xl border border-admin-border bg-white p-5 shadow-xl">
-            <h2 className="text-admin-h2 text-neutral-900">নতুন অ্যাডমিন যোগ করুন</h2>
-            <p className="mt-1 text-admin-small text-neutral-500">ইমেইলে ইনভাইট যাবে — পাসওয়ার্ড Supabase Auth এ সেট হবে।</p>
+          <div ref={newPanelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={`${uid}-new-title`} aria-describedby={`${uid}-new-desc`} className="relative w-full max-w-md rounded-xl border border-admin-border bg-white p-5 shadow-xl outline-none">
+            <h2 id={`${uid}-new-title`} className="text-admin-h2 text-neutral-900">নতুন অ্যাডমিন যোগ করুন</h2>
+            <p id={`${uid}-new-desc`} className="mt-1 text-admin-small text-neutral-500">ইমেইলে ইনভাইট যাবে — পাসওয়ার্ড Supabase Auth এ সেট হবে।</p>
             <div className="mt-4 flex flex-col gap-3">
               <label className="flex flex-col gap-1"><span className="text-admin-small font-medium text-neutral-700">নাম *</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="রহিম" className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" /></label>
               <label className="flex flex-col gap-1"><span className="text-admin-small font-medium text-neutral-700">ইমেইল *</span><input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="rahim@example.com" className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" /></label>
@@ -149,8 +155,8 @@ export function AdminsManager({ admins }: { admins: AdminRow[] }) {
       {edit && (
         <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={() => setEdit(null)} />
-          <div className="relative w-full max-w-sm rounded-xl border border-admin-border bg-white p-5 shadow-xl">
-            <h2 className="text-admin-h2 text-neutral-900">রোল পরিবর্তন: {edit.name}</h2>
+          <div ref={editPanelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={`${uid}-edit-title`} className="relative w-full max-w-sm rounded-xl border border-admin-border bg-white p-5 shadow-xl outline-none">
+            <h2 id={`${uid}-edit-title`} className="text-admin-h2 text-neutral-900">রোল পরিবর্তন: {edit.name}</h2>
             <label className="mt-4 flex flex-col gap-1"><span className="text-admin-small font-medium text-neutral-700">রোল</span>
               <select value={editRole} onChange={(e) => setEditRole(e.target.value)} className="h-9 rounded-md border border-admin-border bg-white px-2 text-admin-body">
                 {ROLE_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}

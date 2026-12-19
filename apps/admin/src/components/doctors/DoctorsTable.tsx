@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, MoreHorizontal, Star } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable } from '@/components/ui/DataTable';
 import { doctorName, VERIFICATION_LABEL } from '@/lib/doctor-utils';
 import { categoryName } from '@/lib/category-utils';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 type DoctorRow = {
   id: string;
@@ -60,6 +61,9 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DoctorRow | null>(null);
   const [verifyTarget, setVerifyTarget] = useState<DoctorRow | null>(null);
+  const verifyPanelRef = useRef<HTMLDivElement>(null);
+  const verifyUid = useId().replace(/:/g, '');
+  useDialogA11y(verifyPanelRef, !!verifyTarget, () => setVerifyTarget(null));
   const [busy, setBusy] = useState(false);
 
   const totalPages = Math.max(1, Math.ceil(total / perPage));
@@ -345,9 +349,9 @@ export function DoctorsTable({ doctors, total, page, perPage, categories, locati
       {verifyTarget && (
         <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={() => setVerifyTarget(null)} />
-          <div className="relative w-full max-w-sm rounded-xl border border-admin-border bg-white p-5 shadow-xl">
-            <h2 className="text-admin-h2 text-neutral-900">ভেরিফিকেশন স্ট্যাটাস পরিবর্তন</h2>
-            <p className="mt-1 text-admin-body text-neutral-500">বর্তমান: {VERIFICATION_LABEL[verifyTarget.verification_status as keyof typeof VERIFICATION_LABEL]?.bn ?? verifyTarget.verification_status}</p>
+          <div ref={verifyPanelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={`${verifyUid}-title`} aria-describedby={`${verifyUid}-desc`} className="relative w-full max-w-sm rounded-xl border border-admin-border bg-white p-5 shadow-xl outline-none">
+            <h2 id={`${verifyUid}-title`} className="text-admin-h2 text-neutral-900">ভেরিফিকেশন স্ট্যাটাস পরিবর্তন</h2>
+            <p id={`${verifyUid}-desc`} className="mt-1 text-admin-body text-neutral-500">বর্তমান: {VERIFICATION_LABEL[verifyTarget.verification_status as keyof typeof VERIFICATION_LABEL]?.bn ?? verifyTarget.verification_status}</p>
             <div className="mt-4 flex flex-col gap-2">
               <button onClick={() => handleVerify('verified')} disabled={busy} className="h-10 rounded-md bg-life-600 px-4 text-admin-body font-semibold text-white hover:bg-life-700 disabled:opacity-50">
                 ✅ ভেরিফাই করুন (পাবলিক অ্যাপে দেখা যাবে)

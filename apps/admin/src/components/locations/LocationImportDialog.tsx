@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Download, FileUp, X } from 'lucide-react';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 type Props = { open: boolean; onClose: () => void; onImported: () => void };
 
@@ -90,6 +91,25 @@ export function LocationImportDialog({ open, onClose, onImported }: Props) {
   const [result, setResult] = useState<{ created: number; skipped: number; skippedRows: { row: number; reason: string }[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const reset = () => {
+    setFileName(null);
+    setPreview(null);
+    setParseError(null);
+    setResult(null);
+    setError(null);
+  };
+
+  const handleClose = () => {
+    reset();
+    onClose();
+  };
+
+  const panelRef = useRef<HTMLDivElement>(null);
+  const uid = useId().replace(/:/g, '');
+  const titleId = `${uid}-title`;
+  const descId = `${uid}-desc`;
+  useDialogA11y(panelRef, open, handleClose);
+
   if (!open) return null;
 
   const handleFile = async (file: File) => {
@@ -164,25 +184,12 @@ export function LocationImportDialog({ open, onClose, onImported }: Props) {
     if (data.created > 0) onImported();
   };
 
-  const reset = () => {
-    setFileName(null);
-    setPreview(null);
-    setParseError(null);
-    setResult(null);
-    setError(null);
-  };
-
-  const handleClose = () => {
-    reset();
-    onClose();
-  };
-
   return (
     <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={handleClose} />
-      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-admin-border bg-white shadow-xl">
+      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descId} className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-admin-border bg-white shadow-xl outline-none">
         <div className="flex items-center justify-between border-b border-admin-border px-5 py-3">
-          <h2 className="text-admin-h2 text-neutral-900">CSV থেকে আমদানি করুন</h2>
+          <h2 id={titleId} className="text-admin-h2 text-neutral-900">CSV থেকে আমদানি করুন</h2>
           <button onClick={handleClose} className="rounded p-1 text-neutral-500 hover:bg-neutral-50" aria-label="বন্ধ করুন">
             <X className="h-5 w-5" />
           </button>
@@ -190,7 +197,7 @@ export function LocationImportDialog({ open, onClose, onImported }: Props) {
 
         <div className="flex flex-col gap-4 overflow-y-auto px-5 py-4">
           <div className="rounded-lg border border-dashed border-admin-border bg-neutral-50 px-4 py-3">
-            <p className="text-admin-body text-neutral-700">
+            <p id={descId} className="text-admin-body text-neutral-700">
               টেমপ্লেট নামিয়ে স্প্রেডশিটে ভরুন, তারপর এখানে আপলোড করুন। প্রতিটি সারি একটি এলাকা — ফাঁকা কলাম মানেই সেই স্তর নেই। প্যারেন্টের নাম সব সারিতে একই বানানে লিখতে হবে।
             </p>
             <button
