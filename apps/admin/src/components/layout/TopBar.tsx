@@ -7,9 +7,10 @@ import { Bell, Search } from 'lucide-react';
 import { breadcrumbForPath } from '@/lib/breadcrumb';
 
 /**
- * Admin TopBar — ADMIN-PANEL-SPEC.md § A01 "Layout Shell":
+ * Admin TopBar — reconciled master plan A2 (amends D23):
  * breadcrumb-style page title (left), primary action button (right),
- * admin avatar + name/role (far right). 64px tall, desktop-first.
+ * admin avatar + name/role (far right). 60px tall, desktop-first. No
+ * repeated "Vytanexa" brand eyebrow in the breadcrumb (A2).
  *
  * Breadcrumb derives from the current route via the shared nav model
  * (`lib/breadcrumb.ts`, issue #255) instead of always showing Dashboard.
@@ -38,18 +39,15 @@ export function TopBar({
     .toUpperCase();
 
   return (
-    <header className="flex h-14 items-center border-b border-admin-border bg-white px-6">
+    <header className="flex h-[60px] items-center border-b border-admin-border bg-white px-6">
       <nav aria-label={tNav('breadcrumb')} className="text-admin-small text-neutral-500">
         <ol className="flex items-center gap-2">
-          <li>
-            <span>Vytanexa</span>
-          </li>
           {crumbs.map((crumb, i) => {
             const isLast = i === crumbs.length - 1;
             const label = crumb.labelKey ? tDynamic(crumb.labelKey) : crumb.text;
             return (
               <li key={`${crumb.labelKey ?? crumb.text}-${i}`} className="flex items-center gap-2">
-                <span aria-hidden>›</span>
+                {i > 0 && <span aria-hidden>›</span>}
                 {crumb.href && !isLast ? (
                   <Link href={crumb.href} className="hover:text-neutral-800">
                     {label}
