@@ -75,6 +75,7 @@ export function AdminSidebar({
 
   return (
     <aside
+      id="admin-sidebar"
       className={`sticky top-0 z-[300] flex h-dvh shrink-0 flex-col border-r border-admin-border bg-white transition-[width] duration-200 w-[var(--sidebar-w,240px)]`}
       aria-label="প্রশাসন সাইডবার"
     >
@@ -108,10 +109,12 @@ export function AdminSidebar({
       {/* Collapse toggle */}
       <button
         onClick={toggle}
-        aria-label={collapsed ? 'সাইডবার সম্প্রসারিত করুন' : 'সাইডবার সংকুচিত করুন'}
-        className="absolute -right-3 top-[58px] flex h-6 w-6 items-center justify-center rounded-full border border-admin-border bg-white text-neutral-500 hover:text-neutral-800"
+        aria-expanded={!collapsed}
+        aria-controls="admin-sidebar"
+        aria-label={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
+        className="absolute -right-4 top-[56px] flex h-8 w-8 items-center justify-center rounded-full border border-admin-border bg-white text-neutral-500 hover:text-neutral-800"
       >
-        <ChevronRight className={`h-3.5 w-3.5 transition-transform ${collapsed ? '' : 'rotate-180'}`} />
+        <ChevronRight aria-hidden className={`h-3.5 w-3.5 transition-transform ${collapsed ? '' : 'rotate-180'}`} />
       </button>
 
       {/* Nav groups */}

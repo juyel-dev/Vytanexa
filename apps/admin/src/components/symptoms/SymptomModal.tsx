@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { autoSlug, slugify } from '@/lib/location-utils';
 import {
@@ -15,6 +15,7 @@ import {
   type LocalizedText,
 } from '@/lib/symptoms';
 import type { CategoryOption, SymptomRow } from './SymptomsManager';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 const INPUT =
   'min-h-[44px] w-full rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100';
@@ -89,13 +90,12 @@ export function SymptomModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !busy) onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [busy, onClose]);
+  // Focus trap / scroll lock / focus return (#254). Escape stays
+  // busy-guarded, matching the backdrop click below.
+  const panelRef = useRef<HTMLFormElement>(null);
+  useDialogA11y(panelRef, true, () => {
+    if (!busy) onClose();
+  });
 
   useEffect(() => {
     if (slugTouched) return;
@@ -153,11 +153,13 @@ export function SymptomModal({
     <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={() => !busy && onClose()} />
       <form
+        ref={panelRef}
+        tabIndex={-1}
         onSubmit={submit}
         role="dialog"
         aria-modal="true"
         aria-labelledby="symptom-modal-title"
-        className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-admin-border bg-white shadow-xl"
+        className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-admin-border bg-white shadow-xl outline-none"
       >
         <div className="flex items-center justify-between border-b border-admin-border px-5 py-2">
           <h2 id="symptom-modal-title" className="text-admin-h2 text-neutral-900">

@@ -8,12 +8,15 @@ import { monthKeyOf, type DayMark } from '@/lib/planner';
 
 /** In-app "Choose date" calendar. Replaces the invisible native date input, which many phones never opened. */
 export function DatePickerSheet({
-  open, onClose, onPick, value, minKey, maxKey, todayKey, marks, dateLocale,
+  open, onClose, onPick, value, monthHint, minKey, maxKey, todayKey, marks, dateLocale,
 }: {
   open: boolean;
   onClose: () => void;
   onPick: (key: string) => void;
+  /** The chosen date, or '' when nothing is chosen yet (nothing is highlighted). */
   value: string;
+  /** Month to open on when `value` is empty. */
+  monthHint?: string;
   minKey: string;
   maxKey: string;
   todayKey: string;
@@ -21,8 +24,8 @@ export function DatePickerSheet({
   dateLocale: string;
 }) {
   const t = useT('doctorPortal');
-  const [month, setMonth] = useState(monthKeyOf(value));
-  useEffect(() => { if (open) setMonth(monthKeyOf(value)); }, [open, value]);
+  const [month, setMonth] = useState(monthKeyOf(value || monthHint || todayKey));
+  useEffect(() => { if (open) setMonth(monthKeyOf(value || monthHint || todayKey)); }, [open, value, monthHint, todayKey]);
 
   return (
     <BottomSheet open={open} onClose={onClose} title={t('planner.datePicker.title')}>
@@ -33,7 +36,7 @@ export function DatePickerSheet({
           minKey={minKey}
           maxKey={maxKey}
           todayKey={todayKey}
-          selected={[value]}
+          selected={value ? [value] : []}
           onToggle={(key) => { onPick(key); onClose(); }}
           marks={marks}
           dateLocale={dateLocale}

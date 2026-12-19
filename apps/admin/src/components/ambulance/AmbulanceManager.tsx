@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DataTable } from '@/components/ui/DataTable';
 import { sortLocationsHierarchically } from '@/lib/location-hierarchy';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 type Row = {
   id: string;
@@ -42,6 +43,9 @@ export function AmbulanceManager({ ambulances, locations, hospitals }: Props) {
   const router = useRouter();
   const toast = useToast();
   const [modal, setModal] = useState<Row | null | undefined>(undefined);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = `${useId().replace(/:/g, '')}-title`;
+  useDialogA11y(panelRef, modal !== undefined, () => setModal(undefined));
   const [del, setDel] = useState<Row | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -148,8 +152,8 @@ export function AmbulanceManager({ ambulances, locations, hospitals }: Props) {
       {modal !== undefined && (
         <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={() => setModal(undefined)} />
-          <div className="relative w-full max-w-lg rounded-xl border border-admin-border bg-white p-5 shadow-xl">
-            <h2 className="text-admin-h2 text-neutral-900">{modal ? 'অ্যাম্বুলেন্স সম্পাদনা' : 'নতুন অ্যাম্বুলেন্স'}</h2>
+          <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className="relative w-full max-w-lg rounded-xl border border-admin-border bg-white p-5 shadow-xl outline-none">
+            <h2 id={titleId} className="text-admin-h2 text-neutral-900">{modal ? 'অ্যাম্বুলেন্স সম্পাদনা' : 'নতুন অ্যাম্বুলেন্স'}</h2>
             <div className="mt-4 flex flex-col gap-3">
               <label className="flex flex-col gap-1"><span className="text-admin-small font-medium text-neutral-700">নাম (বাংলা) *</span><input value={bn} onChange={(e) => setBn(e.target.value)} placeholder="সিটি অ্যাম্বুলেন্স" className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" /></label>
               <label className="flex flex-col gap-1"><span className="text-admin-small font-medium text-neutral-700">Name (English)</span><input value={en} onChange={(e) => setEn(e.target.value)} placeholder="City Ambulance" className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" /></label>

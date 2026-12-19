@@ -16,6 +16,15 @@ html {
 
 body {
   @apply bg-canvas text-neutral-900;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  /* Latin uses Plus Jakarta Sans; Bengali glyphs fall through to Noto Sans
+     Bengali. Both families are self-hosted and exposed as CSS variables by
+     next/font in layout.tsx. Future scripts add their own variable here. */
+  font-family: var(--font-sans, 'Plus Jakarta Sans'), var(--font-bengali-body, 'Noto Sans Bengali'), sans-serif;
   font-size: 14px; /* admin-body is the workhorse size, A01 */
+}
+
+/* Shared Bengali display role wants the same loaded family until a dedicated
+   display face is added; keeps the shared tokens' shorthand resolvable. */
+:root {
+  --font-bengali-display: var(--font-bengali-body);
 }
