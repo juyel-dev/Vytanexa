@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 type Poll = {
@@ -24,6 +25,7 @@ function statusOf(p: Poll): { label: string; color: string } {
 export function PollsList({ polls }: { polls: Poll[] }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT('common');
   const [del, setDel] = useState<Poll | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -72,9 +74,9 @@ export function PollsList({ polls }: { polls: Poll[] }) {
                     <td className="px-3 py-2 text-admin-small text-neutral-500">{p.expires_at ? new Date(p.expires_at).toLocaleDateString('bn-IN') : '—'}</td>
                     <td className="px-3 py-2">
                       <span className="flex gap-1">
-                        <a href={`/polls/${p.id}`} className="rounded-md border border-admin-border bg-white px-2 py-1 text-admin-small text-neutral-700 hover:bg-neutral-50">✏️</a>
+                        <a href={`/polls/${p.id}`} aria-label={t('editItem', { name: p.question })} className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-admin-border bg-white px-2 text-admin-small text-neutral-700 hover:bg-neutral-50"><span aria-hidden>✏️</span></a>
                         {st.label === 'চলমান' && <button onClick={() => handleClose(p)} className="rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-admin-small text-amber-700 hover:bg-amber-100">এখনই বন্ধ</button>}
-                        <button onClick={() => setDel(p)} className="rounded-md border border-admin-border bg-white px-2 py-1 text-admin-small text-emergency-600 hover:bg-emergency-50">🗑️</button>
+                        <button onClick={() => setDel(p)} aria-label={t('deleteItem', { name: p.question })} className="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-admin-border bg-white px-2 text-admin-small text-emergency-600 hover:bg-emergency-50"><span aria-hidden>🗑️</span></button>
                       </span>
                     </td>
                   </tr>

@@ -166,8 +166,8 @@ export function LocationModal({ open, mode, parent, locationToEdit, onClose, onS
           <h2 id={titleId} className="text-admin-h2 text-neutral-900">
             {isEdit ? 'এলাকা সম্পাদনা' : 'নতুন এলাকা যোগ করুন'}
           </h2>
-          <button type="button" onClick={onClose} className="rounded p-1 text-neutral-500 hover:bg-neutral-50" aria-label="বন্ধ করুন">
-            <X className="h-5 w-5" />
+          <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded text-neutral-500 hover:bg-neutral-50" aria-label="বন্ধ করুন">
+            <X aria-hidden className="h-5 w-5" />
           </button>
         </div>
 

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { AutosaveStatus } from '@/components/ui/AutosaveStatus';
 import { networkFailureOutcome, outcomeFromHttpStatus, type SaveOutcome } from '@/lib/autosave-state';
@@ -27,6 +28,7 @@ const BLOCK_LIBRARY: { type: string; label: string; emoji: string; desc: string;
 
 export function PageBuilder({ initialPage, polls, questions, doctors, hospitals }: { initialPage: Page; polls: { id: string; question: string }[]; questions: { id: string; title: string }[]; doctors: { id: string; name_translations: { bn?: string } | null; slug: string }[]; hospitals: { id: string; name_translations: { bn?: string } | null; slug: string }[] }) {
   const toast = useToast();
+  const t = useT('common');
   const [blocks, setBlocks] = useState<Block[]>(initialPage.blocks ?? []);
   const [selected, setSelected] = useState<number | null>(null);
   const [title, setTitle] = useState(initialPage.title);
@@ -162,9 +164,9 @@ export function PageBuilder({ initialPage, polls, questions, doctors, hospitals 
                   <div className="flex items-center gap-1">
                     <span className="text-admin-small font-medium text-neutral-600">{BLOCK_LIBRARY.find((x) => x.type === b.type)?.emoji} {b.type}</span>
                     <span className="ml-auto flex gap-1">
-                      <button onClick={(e) => { e.stopPropagation(); move(idx, -1); }} className="h-6 w-6 rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50">↑</button>
-                      <button onClick={(e) => { e.stopPropagation(); move(idx, 1); }} className="h-6 w-6 rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50">↓</button>
-                      <button onClick={(e) => { e.stopPropagation(); setBlocks(blocks.filter((_, i) => i !== idx)); setSelected(null); }} className="h-6 w-6 rounded border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50">🗑️</button>
+                      <button onClick={(e) => { e.stopPropagation(); move(idx, -1); }} aria-label={t('moveUp', { name: BLOCK_LIBRARY.find((x) => x.type === b.type)?.label ?? b.type })} className="flex h-8 w-8 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50"><span aria-hidden>↑</span></button>
+                      <button onClick={(e) => { e.stopPropagation(); move(idx, 1); }} aria-label={t('moveDown', { name: BLOCK_LIBRARY.find((x) => x.type === b.type)?.label ?? b.type })} className="flex h-8 w-8 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50"><span aria-hidden>↓</span></button>
+                      <button onClick={(e) => { e.stopPropagation(); setBlocks(blocks.filter((_, i) => i !== idx)); setSelected(null); }} aria-label={t('deleteItem', { name: BLOCK_LIBRARY.find((x) => x.type === b.type)?.label ?? b.type })} className="flex h-8 w-8 items-center justify-center rounded border border-admin-border bg-white text-emergency-600 hover:bg-emergency-50"><span aria-hidden>🗑️</span></button>
                     </span>
                   </div>
                   <div className="mt-2 text-admin-small text-neutral-600">

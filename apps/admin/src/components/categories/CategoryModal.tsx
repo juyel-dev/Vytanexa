@@ -116,8 +116,8 @@ export function CategoryModal({ open, category, onClose, onSaved }: Props) {
       <form ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} onSubmit={handleSubmit} className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-admin-border bg-white shadow-xl outline-none">
         <div className="flex items-center justify-between border-b border-admin-border px-5 py-3">
           <h2 id={titleId} className="text-admin-h2 text-neutral-900">{isEdit ? 'বিভাগ সম্পাদনা' : 'নতুন বিভাগ যোগ করুন'}</h2>
-          <button type="button" onClick={onClose} className="rounded p-1 text-neutral-500 hover:bg-neutral-50" aria-label="বন্ধ করুন">
-            <X className="h-5 w-5" />
+          <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded text-neutral-500 hover:bg-neutral-50" aria-label="বন্ধ করুন">
+            <X aria-hidden className="h-5 w-5" />
           </button>
         </div>
 

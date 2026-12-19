@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField, useFormatter } from '@/lib/i18n-client';
 import { DataTable } from '@/components/ui/DataTable';
 import { useDialogA11y } from '@/lib/use-dialog-a11y';
@@ -15,6 +16,7 @@ const TIER_EMOJI: Record<string, string> = { free: '🆓', basic: '🟢', pro: '
 export function SubscriptionsManager({ plans, subscriptions, tab }: { plans: Plan[]; subscriptions: Sub[]; tab: 'plans' | 'entities' }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT('common');
   const localize = useLocalizedField();
   const format = useFormatter();
   const [editPlan, setEditPlan] = useState<Plan | null>(null);
@@ -201,7 +203,7 @@ export function SubscriptionsManager({ plans, subscriptions, tab }: { plans: Pla
                 <label className="flex items-center gap-2 text-admin-body text-neutral-700"><input type="checkbox" checked={!!benefits['priority_support']} onChange={(e) => setBenefits((prev) => ({ ...prev, priority_support: e.target.checked }))} className="h-4 w-4" /> প্রায়োরিটি সাপোর্ট</label>
                 <label className="flex flex-col gap-1"><span className="text-admin-small text-neutral-600">সর্বোচ্চ চেম্বার সংখ্যা</span><input value={String(benefits['max_chambers'] ?? '')} onChange={(e) => { const v = e.target.value === '' ? undefined : Number(e.target.value); setBenefits((prev) => { const n = { ...prev }; if (v == null || isNaN(v as number)) delete n['max_chambers']; else n['max_chambers'] = v; return n; }); }} inputMode="numeric" placeholder="যেমন 5" className="h-9 rounded-md border border-admin-border px-3 text-admin-body" /></label>
                 <div className="mt-2 flex flex-wrap gap-1">
-                  {Object.entries(benefits).map(([k, v]) => <span key={k} className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-1 text-[11px] text-neutral-700">{k}: {String(v)}<button onClick={() => setBenefits((prev) => { const n = { ...prev }; delete n[k]; return n; })} className="text-neutral-400 hover:text-neutral-700">✕</button></span>)}
+                  {Object.entries(benefits).map(([k, v]) => <span key={k} className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-1 text-[11px] text-neutral-700">{k}: {String(v)}<button onClick={() => setBenefits((prev) => { const n = { ...prev }; delete n[k]; return n; })} aria-label={t('removeItem', { name: k })} className="inline-flex h-8 min-w-8 items-center justify-center text-neutral-400 hover:text-neutral-700"><span aria-hidden>✕</span></button></span>)}
                 </div>
                 <div className="mt-2 flex gap-2">
                   <input value={customKey} onChange={(e) => setCustomKey(e.target.value)} placeholder="key (যেমন vip_badge)" className="h-8 flex-1 rounded-md border border-admin-border px-2 text-admin-small" />

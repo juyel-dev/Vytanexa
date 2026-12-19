@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
+import { useT } from '@vytanexa/i18n/client';
 import { AutosaveStatus } from '@/components/ui/AutosaveStatus';
 import { patchAutosave, useAutosave } from '@/lib/use-autosave';
 import { slugify } from '@/lib/location-utils';
@@ -33,6 +34,7 @@ function calcReadTime(html: string): number {
 export function ArticleForm({ mode, initial, doctors }: Props) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT('common');
   const isEditor = false; // role check could be passed from server; for MVP assume admin
 
   const [titleBn, setTitleBn] = useState(initial?.title_translations?.bn ?? '');
@@ -144,7 +146,7 @@ export function ArticleForm({ mode, initial, doctors }: Props) {
             <div>
               <span className="text-admin-small font-medium text-neutral-700">ট্যাগ</span>
               <div className="mt-1 flex flex-wrap gap-1">
-                {tags.map((t) => <span key={t} className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-1 text-admin-small text-neutral-700">{t}<button type="button" onClick={() => setTags(tags.filter((x) => x !== t))} className="text-neutral-400 hover:text-neutral-700">✕</button></span>)}
+                {tags.map((tgn) => <span key={tgn} className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-1 text-admin-small text-neutral-700">{tgn}<button type="button" onClick={() => setTags(tags.filter((x) => x !== tgn))} aria-label={t('removeTag', { name: tgn })} className="inline-flex h-8 min-w-8 items-center justify-center text-neutral-400 hover:text-neutral-700"><span aria-hidden>✕</span></button></span>)}
               </div>
               <div className="mt-1 flex gap-2">
                 <input value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); const v = tagInput.trim(); if (v && !tags.includes(v)) setTags([...tags, v]); setTagInput(''); } }} placeholder="ট্যাগ লিখে Enter" className="h-8 flex-1 rounded-md border border-admin-border px-2 text-admin-small" />
