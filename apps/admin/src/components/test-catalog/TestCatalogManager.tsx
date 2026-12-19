@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Pencil, Search, Star, X } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
@@ -14,6 +14,7 @@ import {
   MAX_ALIASES,
   MAX_DISPLAY_ORDER,
 } from '@/lib/test-catalog';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 export type TestRow = {
   id: string;
@@ -242,6 +243,11 @@ function TestModal({
   const aliases = parseAliasInput(aliasText);
   const keyClash = !isEdit && existingKeys.includes(key);
 
+  const panelRef = useRef<HTMLFormElement>(null);
+  useDialogA11y(panelRef, true, () => {
+    if (!busy) onClose();
+  });
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const orderNum = Number(order);
@@ -264,11 +270,13 @@ function TestModal({
     <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={() => !busy && onClose()} />
       <form
+        ref={panelRef}
+        tabIndex={-1}
         onSubmit={submit}
         role="dialog"
         aria-modal="true"
         aria-labelledby="test-modal-title"
-        className="relative flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-admin-border bg-white shadow-xl"
+        className="relative flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-admin-border bg-white shadow-xl outline-none"
       >
         <div className="flex items-center justify-between border-b border-admin-border px-5 py-2">
           <h2 id="test-modal-title" className="text-admin-h2 text-neutral-900">{isEdit ? 'টেস্ট সম্পাদনা' : 'নতুন টেস্ট যোগ করুন'}</h2>

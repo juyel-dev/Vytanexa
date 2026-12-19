@@ -1,6 +1,7 @@
 # Vytanexa: Final Plan for Admin "Apple Feel" and 12-Language i18n
 
 Status: **FINAL, canonical.** Implementation has not started. Date: 2026-12-10.
+**Amended 2026-12-18** by [`ADMIN-MASTER-PLAN-RECONCILED-2026-12-18.md`](ADMIN-MASTER-PLAN-RECONCILED-2026-12-18.md) (owner-approved): the two-panel workspace shell (A1–A13) and the incremental translation fallback (A14). Where that amendment conflicts with this document, the amendment wins; everything else stands.
 This file is written in parts (Part 0 to Part 11). Nothing here changes application code.
 
 ## Part 0. About this document

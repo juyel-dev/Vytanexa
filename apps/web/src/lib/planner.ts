@@ -5,6 +5,21 @@
 import { addDays, formatMinutes, parseHHMM, weekdayOf } from './ist-time.ts';
 import { resolveDay, sessionAppliesOn, type ExceptionRow, type SessionRow } from './doctor-schedule.ts';
 
+// ---------- selection limit ----------
+
+/** The database refuses more than 31 dates in one go; the calendar stops at the same number. */
+export const MAX_PLANNER_DATES = 31;
+
+/** Adds `incoming` dates to `current` (sorted, no repeats) without going past the limit. */
+export function addDatesWithinLimit(current: string[], incoming: string[]): string[] {
+  const out = [...current];
+  for (const d of incoming) {
+    if (out.length >= MAX_PLANNER_DATES) break;
+    if (!out.includes(d)) out.push(d);
+  }
+  return out.sort();
+}
+
 // ---------- calendar grid ----------
 
 /** 'YYYY-MM' of a date key. */

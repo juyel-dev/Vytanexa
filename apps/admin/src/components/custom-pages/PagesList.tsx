@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { slugify } from '@/lib/location-utils';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 
 type PageRow = { id: string; slug: string; title: string; is_published: boolean; show_in_menu: boolean; menu_order: number; submission_count: number; updated_at: string };
 
@@ -17,6 +18,9 @@ export function PagesList({ initialPages }: { initialPages: PageRow[] }) {
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [busy, setBusy] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = `${useId().replace(/:/g, '')}-title`;
+  useDialogA11y(panelRef, showNew, () => setShowNew(false));
   const [del, setDel] = useState<PageRow | null>(null);
   const [dup, setDup] = useState<PageRow | null>(null);
 
@@ -114,8 +118,8 @@ export function PagesList({ initialPages }: { initialPages: PageRow[] }) {
       {showNew && (
         <div className="fixed inset-0 z-[700] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-neutral-900/40 backdrop-blur-sm" aria-hidden onClick={() => setShowNew(false)} />
-          <div className="relative w-full max-w-md rounded-xl border border-admin-border bg-white p-5 shadow-xl">
-            <h2 className="text-admin-h2 text-neutral-900">নতুন পেজ তৈরি করুন</h2>
+          <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className="relative w-full max-w-md rounded-xl border border-admin-border bg-white p-5 shadow-xl outline-none">
+            <h2 id={titleId} className="text-admin-h2 text-neutral-900">নতুন পেজ তৈরি করুন</h2>
             <label className="mt-4 flex flex-col gap-1">
               <span className="text-admin-small font-medium text-neutral-700">শিরোনাম *</span>
               <input value={title} onChange={(e) => { setTitle(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)); }} placeholder="আমাদের সম্পর্কে" className="h-9 rounded-md border border-admin-border px-3 text-admin-body outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
