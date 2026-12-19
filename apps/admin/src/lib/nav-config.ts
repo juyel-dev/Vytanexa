@@ -8,7 +8,7 @@
  * both the nav item and its role gate come from it, so they can never
  * drift apart.
  *
- * 6 groups (not a flat list) match how the schema is organized
+ * 7 groups (35 items; not a flat list) match how the schema is organized
  * (Parts 1-5): "গড মোড কন্ট্রোল" is its own distinct group because these
  * are the highest-leverage, highest-blast-radius screens — visually
  * separated to make the operator pause and be deliberate.

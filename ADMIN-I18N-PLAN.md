@@ -1,3 +1,9 @@
+> **Superseded (2026-12-18):** Kept for history; no longer describes current
+> decisions. The canonical admin plan is now
+> [`docs/design/FINAL-PLAN-ADMIN-APPLE-FEEL-AND-I18N.md`](docs/design/FINAL-PLAN-ADMIN-APPLE-FEEL-AND-I18N.md).
+> Where this doc and the canonical plan disagree (e.g. Bengali-first admin
+> default), the canonical plan wins.
+
 # Admin panel i18n strand — research & execution plan
 
 **Status as of this writing: researched and planned, NOT started.**

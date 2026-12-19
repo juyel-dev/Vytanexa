@@ -1,7 +1,7 @@
 /**
  * Dashboard Loading — TODO.md Phase 8.6 / DEEPDIVE-REFACTOR-PLAN.md H4.
  * Placed at the `(dashboard)/` route-group level so Next's layout-scoped
- * boundary inheritance covers all 33 dashboard routes with this one
+ * boundary inheritance covers all 45 dashboard routes with this one
  * file — sidebar/TopBar chrome (rendered by the layout, outside
  * `{children}`) stays visible, only the `<main>` content area shows
  * this skeleton while a route's Server Component data-fetch is in
