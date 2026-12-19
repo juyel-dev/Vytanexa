@@ -50,3 +50,6 @@ coverage/
 
 # Generated local UI screenshots
 artifacts/screenshots/
+
+# Visual harness baseline captures (regenerate with tools/admin-visual-harness/run.mjs)
+tools/admin-visual-harness/baseline/
