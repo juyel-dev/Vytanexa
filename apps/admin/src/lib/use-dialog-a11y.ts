@@ -50,7 +50,17 @@ export function useDialogA11y(
     const id = Symbol('dialog');
     pushDialog(id);
     acquireScrollLock();
-    const inerted = inertBackground(container as unknown as DialogNode);
+    // Isolate from the overlay wrapper (the panel's parent), not the panel
+    // itself: the backdrop is the panel's sibling inside that wrapper and
+    // stays interactive (click-to-close), while everything outside the
+    // wrapper — sidebar, topbar, page — goes inert (audit residual P2).
+    // Focus trapping below still scopes to the panel.
+    const isolationRoot = (
+      container.parentElement && container.parentElement !== document.body
+        ? container.parentElement
+        : container
+    ) as unknown as DialogNode;
+    const inerted = inertBackground(isolationRoot);
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     let lastInside: HTMLElement | null = null;
 
