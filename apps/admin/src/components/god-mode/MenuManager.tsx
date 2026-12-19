@@ -2,11 +2,13 @@
 
 import { useState } from 'react';
 import { ArrowUp, ArrowDown } from 'lucide-react';
+import { useT } from '@vytanexa/i18n/client';
 import { useToast } from '@/components/ui/Toast';
 
 type PageRow = { id: string; slug: string; title: string; show_in_menu: boolean; menu_order: number; menu_icon: string | null; is_published: boolean };
 
 export function MenuManager({ initialPages }: { initialPages: PageRow[] }) {
+  const t = useT('common');
   const toast = useToast();
   const [pages, setPages] = useState<PageRow[]>(() => [...initialPages].sort((a, b) => a.menu_order - b.menu_order));
   const [busy, setBusy] = useState(false);
@@ -60,8 +62,8 @@ export function MenuManager({ initialPages }: { initialPages: PageRow[] }) {
             {pages.map((p, idx) => (
               <li key={p.id} className="flex items-center gap-2 rounded-lg border border-admin-border bg-white px-3 py-2">
                 <span className="flex shrink-0 flex-col gap-0.5">
-                  <button onClick={() => move(idx, -1)} disabled={idx === 0} className="flex h-6 w-6 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowUp className="h-3 w-3" /></button>
-                  <button onClick={() => move(idx, 1)} disabled={idx === pages.length - 1} className="flex h-6 w-6 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowDown className="h-3 w-3" /></button>
+                  <button onClick={() => move(idx, -1)} disabled={idx === 0} aria-label={t('moveUp', { name: p.title })} className="flex h-8 w-8 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowUp aria-hidden className="h-3 w-3" /></button>
+                  <button onClick={() => move(idx, 1)} disabled={idx === pages.length - 1} aria-label={t('moveDown', { name: p.title })} className="flex h-8 w-8 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowDown aria-hidden className="h-3 w-3" /></button>
                 </span>
                 <span className="text-[16px]">{p.menu_icon ?? '📄'}</span>
                 <span className="flex-1 truncate text-admin-body font-medium text-neutral-900">{p.title}</span>
@@ -70,7 +72,7 @@ export function MenuManager({ initialPages }: { initialPages: PageRow[] }) {
                   <input type="checkbox" checked={p.show_in_menu} onChange={() => toggle(p.id)} className="h-4 w-4 rounded border-admin-border" />
                   মেনুতে দেখাবে
                 </label>
-                <a href={`/pages/${p.id}`} className="ml-1 rounded-md border border-admin-border bg-white px-2 py-1 text-admin-small text-neutral-600 hover:bg-neutral-50">✏️</a>
+                <a href={`/pages/${p.id}`} aria-label={t('editItem', { name: p.title })} title={t('editItem', { name: p.title })} className="ml-1 flex h-8 w-8 items-center justify-center rounded-md border border-admin-border bg-white text-admin-small text-neutral-600 hover:bg-neutral-50"><span aria-hidden>✏️</span></a>
               </li>
             ))}
           </ul>

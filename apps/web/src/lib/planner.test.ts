@@ -139,3 +139,16 @@ test('cancels and changes are never grouped', () => {
   const out = groupPlannedChanges([cancel('a', '2026-12-16'), cancel('b', '2026-12-17')]);
   assert.deepEqual(out.map((e) => e.kind), ['single', 'single']);
 });
+
+test('selection stops at the database limit of 31 dates', async () => {
+  const { addDatesWithinLimit, MAX_PLANNER_DATES } = await import('./planner.ts');
+  assert.equal(MAX_PLANNER_DATES, 31);
+  const day = (n: number) => `2027-01-${String(n).padStart(2, '0')}`;
+  const thirty = Array.from({ length: 30 }, (_, i) => day(i + 1));
+  assert.equal(addDatesWithinLimit(thirty, [day(31)]).length, 31);
+  assert.equal(addDatesWithinLimit(addDatesWithinLimit(thirty, [day(31)]), ['2027-02-01']).length, 31);
+  // several weekdays at once only fill the room that is left
+  assert.deepEqual(addDatesWithinLimit(thirty, ['2027-02-01', '2027-02-08', '2027-02-15']), [...thirty, '2027-02-01']);
+  // repeats are ignored and the result stays sorted
+  assert.deepEqual(addDatesWithinLimit(['2027-01-05'], ['2027-01-02', '2027-01-05']), ['2027-01-02', '2027-01-05']);
+});

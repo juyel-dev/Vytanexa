@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ArrowUp, ArrowDown } from 'lucide-react';
+import { useT } from '@vytanexa/i18n/client';
 import { useToast } from '@/components/ui/Toast';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
@@ -24,6 +25,7 @@ const LABELS: Record<string, { bn: string; emoji: string }> = {
 const DEFAULT_IDS = ['announcement', 'hero_slider', 'quick_stats', 'quick_actions', 'categories', 'popular_docs', 'hospitals', 'symptoms', 'articles', 'qa_teaser', 'blood_cta'];
 
 export function HomepageControl({ initialSections }: { initialSections: Section[] | null }) {
+  const t = useT('common');
   const toast = useToast();
   const initial = useMemo<Section[]>(() => {
     if (initialSections && initialSections.length > 0) return [...initialSections].sort((a, b) => a.order - b.order);
@@ -88,8 +90,8 @@ export function HomepageControl({ initialSections }: { initialSections: Section[
               return (
                 <li key={s.id} className={`flex items-center gap-2 rounded-lg border px-2 py-2 ${s.visible ? 'border-admin-border bg-white' : 'border-dashed border-neutral-300 bg-neutral-50 opacity-60'}`}>
                   <span className="flex shrink-0 flex-col gap-0.5">
-                    <button onClick={() => move(idx, -1)} disabled={idx === 0} className="flex h-6 w-6 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowUp className="h-3 w-3" /></button>
-                    <button onClick={() => move(idx, 1)} disabled={idx === sections.length - 1} className="flex h-6 w-6 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowDown className="h-3 w-3" /></button>
+                    <button onClick={() => move(idx, -1)} disabled={idx === 0} aria-label={t('moveUp', { name: label.bn })} className="flex h-8 w-8 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowUp aria-hidden className="h-3 w-3" /></button>
+                    <button onClick={() => move(idx, 1)} disabled={idx === sections.length - 1} aria-label={t('moveDown', { name: label.bn })} className="flex h-8 w-8 items-center justify-center rounded border border-admin-border bg-white text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"><ArrowDown aria-hidden className="h-3 w-3" /></button>
                   </span>
                   <span className="text-[16px]">{label.emoji}</span>
                   <span className="flex-1 truncate text-admin-body font-medium text-neutral-800">{label.bn}</span>
