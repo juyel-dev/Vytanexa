@@ -15,17 +15,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DoctorRequestsPage() {
   const supabase = createClient();
-  const currentUser = await getCurrentUser(supabase);
-  if (!currentUser) redirect('/auth/login?returnUrl=%2Fdoctor%2Frequests');
-
-  // The profile ID comes from the signed-in owner's own database RPC.
-  const doctorHome = await getMyDoctorHome(supabase);
-  if (!doctorHome) redirect('/doctor');
-
-  const [requests, profile] = await Promise.all([
-    getMyDoctorLeads(supabase, doctorHome.doctor_id),
+  const [currentUser, doctorHome, profile] = await Promise.all([
+    getCurrentUser(supabase),
+    getMyDoctorHome(supabase),
     getMyDoctorProfile(supabase),
   ]);
+  if (!currentUser) redirect('/auth/login?returnUrl=%2Fdoctor%2Frequests');
+  // The profile ID comes from the signed-in owner's own database RPC.
+  if (!doctorHome) redirect('/doctor');
+  const requests = await getMyDoctorLeads(supabase, doctorHome.doctor_id);
 
   const chamberNames = Object.fromEntries((profile?.chambers ?? []).map((chamber) => [chamber.id, chamber.chamber_name]));
 

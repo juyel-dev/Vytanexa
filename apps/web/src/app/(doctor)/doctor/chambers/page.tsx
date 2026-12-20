@@ -20,12 +20,16 @@ const DAYS_AHEAD = 60;
 
 export default async function DoctorChambersPage({ searchParams }: { searchParams?: { tab?: string } }) {
   const supabase = createClient();
-  const currentUser = await getCurrentUser(supabase);
+  // Auth check and the profile read are independent; the redirect below still gates everything.
+  const [currentUser, mine, areaRows] = await Promise.all([
+    getCurrentUser(supabase),
+    getMyDoctorProfile(supabase),
+    getAreaOptions(supabase),
+  ]);
   if (!currentUser) redirect('/auth/login?returnUrl=%2Fdoctor%2Fchambers');
-  const mine = await getMyDoctorProfile(supabase);
   if (!mine) redirect('/doctor');
 
-  const areas = (await getAreaOptions(supabase)).map((l) => ({ id: l.id, label: getLocalizedField(l.name_translations) }));
+  const areas = areaRows.map((l) => ({ id: l.id, label: getLocalizedField(l.name_translations) }));
 
   const todayKey = istNow().dateKey;
   const startKey = addDays(todayKey, 1 - weekdayOf(todayKey));

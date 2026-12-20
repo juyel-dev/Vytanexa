@@ -35,30 +35,25 @@ export async function loadDoctorOverview(supabase: Client) {
 
   const publicVisible = home.verification_status === 'verified' && !home.hidden_by_doctor;
 
+  // The three reads below only need ids we already have, so run them together.
+  const [ratingResult, leadResult, latestPhoto] = await Promise.all([
+    publicVisible
+      ? supabase.from('doctors').select('rating_avg, rating_count').eq('id', mine.doctor.id).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+    // Same filter as the Requests inbox (spam excluded); RLS limits rows to this doctor.
+    supabase.from('leads').select('id', { count: 'exact', head: true }).eq('doctor_id', mine.doctor.id).neq('status', 'spam'),
+    getLatestPhotoSubmission(supabase),
+  ]);
+
   let ratingAvg: number | null = null;
   let ratingCount = 0;
-  if (publicVisible) {
-    const { data, error } = await supabase
-      .from('doctors')
-      .select('rating_avg, rating_count')
-      .eq('id', mine.doctor.id)
-      .maybeSingle();
-    if (error) throw new Error('Doctor rating query failed: ' + error.message);
-    if (data) {
-      ratingAvg = data.rating_avg === null ? null : Number(data.rating_avg);
-      ratingCount = data.rating_count ?? 0;
-    }
+  if (ratingResult.error) throw new Error('Doctor rating query failed: ' + ratingResult.error.message);
+  if (ratingResult.data) {
+    ratingAvg = ratingResult.data.rating_avg === null ? null : Number(ratingResult.data.rating_avg);
+    ratingCount = ratingResult.data.rating_count ?? 0;
   }
-
-  // Same filter as the Requests inbox (spam excluded); RLS limits rows to this doctor.
-  const { count, error: leadError } = await supabase
-    .from('leads')
-    .select('id', { count: 'exact', head: true })
-    .eq('doctor_id', mine.doctor.id)
-    .neq('status', 'spam');
-  if (leadError) throw new Error('Doctor request count failed: ' + leadError.message);
-
-  const latestPhoto = await getLatestPhotoSubmission(supabase);
+  if (leadResult.error) throw new Error('Doctor request count failed: ' + leadResult.error.message);
+  const count = leadResult.count;
 
   return {
     doctorId: mine.doctor.id,
