@@ -10,28 +10,28 @@ test('root path is just the current Dashboard crumb', () => {
 
 test('a top-level section resolves to group + current item', () => {
   assert.deepEqual(breadcrumbForPath('/hospitals'), [
-    { labelKey: 'nav.entities', text: null, href: null },
+    { labelKey: 'nav.areaDirectory', text: null, href: null },
     { labelKey: 'nav.hospitals', text: null, href: null },
   ]);
 });
 
 test('a nested moderation route resolves to its group + item', () => {
   assert.deepEqual(breadcrumbForPath('/moderation/reviews'), [
-    { labelKey: 'nav.moderation', text: null, href: null },
+    { labelKey: 'nav.areaModeration', text: null, href: null },
     { labelKey: 'nav.reviews', text: null, href: null },
   ]);
 });
 
 test('a god-mode route resolves to the god-mode group', () => {
   assert.deepEqual(breadcrumbForPath('/god-mode/flags'), [
-    { labelKey: 'nav.godMode', text: null, href: null },
+    { labelKey: 'nav.areaControl', text: null, href: null },
     { labelKey: 'nav.flags', text: null, href: null },
   ]);
 });
 
 test('a detail route links back to the section and shows the last segment', () => {
   assert.deepEqual(breadcrumbForPath('/doctors/doctor-1'), [
-    { labelKey: 'nav.entities', text: null, href: null },
+    { labelKey: 'nav.areaDirectory', text: null, href: null },
     { labelKey: 'nav.doctors', text: null, href: '/doctors' },
     { labelKey: null, text: 'doctor-1', href: null },
   ]);
