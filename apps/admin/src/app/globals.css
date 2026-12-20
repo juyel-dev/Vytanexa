@@ -7,11 +7,18 @@ html {
 }
 
 :root {
-  /* Single source for the sidebar width (issue #256): Sidebar.tsx sets this
-     to 64px/240px as it collapses/expands; the moderation bulk bar and any
-     other chrome that must clear the sidebar reads var(--sidebar-w)
-     instead of hard-coding a pixel offset. */
-  --sidebar-w: 240px;
+  color-scheme: light;
+}
+
+:focus-visible {
+  outline: 2px solid #1756c8;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
