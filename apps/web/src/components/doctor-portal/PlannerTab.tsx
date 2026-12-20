@@ -7,6 +7,7 @@ import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { PlannerCalendar } from '@/components/doctor-portal/PlannerCalendar';
+import { TimeRangeFields } from '@/components/doctor-portal/TimePickerSheet';
 import { DatePickerSheet } from '@/components/doctor-portal/DatePickerSheet';
 import { DayChangeSheet, type DaySheetState } from '@/components/doctor-portal/DayChangeSheet';
 import { useResolvedLocale } from '@/lib/i18n-client';
@@ -417,16 +418,7 @@ export function PlannerTab({ todayKey, startKey, dayCount, sessions, exceptions,
             </select>
           </label>
 
-          <div className="grid grid-cols-2 gap-2">
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-bold text-dp-body">{t('schedule.manageSessions.start')}</span>
-              <input type="time" value={start} onChange={(e) => setStart(e.target.value)} className={INPUT} />
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-bold text-dp-body">{t('schedule.manageSessions.end')}</span>
-              <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} className={INPUT} />
-            </label>
-          </div>
+          <TimeRangeFields start={start} end={end} onStart={setStart} onEnd={setEnd} startLabel={t('schedule.manageSessions.start')} endLabel={t('schedule.manageSessions.end')} />
 
           <div>
             <p className="mb-1.5 text-[12px] font-bold text-dp-body">{t('planner.repeat.label')}</p>
