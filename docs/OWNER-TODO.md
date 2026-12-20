@@ -11,7 +11,6 @@ Nothing here is an engineering task. Each line is a decision, an account action,
 |---|---|---|---|
 | A1 | Turn on **leaked password protection** in Supabase (issue #214) | Admin and user passwords found in public breaches are then refused. This is a Supabase setting, not code. I believe it needs a paid Supabase plan; check what the dashboard offers. | Supabase dashboard, Auth, password settings |
 | A2 | **Revoke the temporary GitHub token** that was shared for repo access | A shared token should not outlive the work. Claude must not do this for you. | GitHub, Settings, Developer settings, Personal access tokens |
-| A3 | Create the **Google Apps Script scheduler** for doctor nudges (issue #297). The endpoint is built; follow the steps and paste the script from `docs/operations/doctor-nudges-apps-script.md` | Vercel's free plan runs cron at most once a day; Apps Script can run every minute (needed so bell notifications such as a new patient request also arrive as push). Needs `CRON_SECRET` in the admin Vercel project and a time-driven trigger. | script.google.com and the admin project in Vercel |
 | A4 | **QA doctor clean-up**: remove the QA doctor and its pending photo through the admin flow, not by deleting rows | Keeps the audit trail intact. Do it before real doctors are listed. | Admin app |
 
 ## B. Decisions only you can make
@@ -47,7 +46,5 @@ Open the app on your phone, signed in as the QA doctor, and look at each. Tell C
 
 ## E. Things Claude owns (listed so you know they are not forgotten)
 
-- The public review page labels admin-written replies as **"Doctor's response"**. That is a wrong claim; fix is a small PR.
-- Planner leftovers: native date input in "Repeat until", no early 31-date limit when picking dates, tab indicator colour.
 - Check whether the planner migration lost the seasonal-window check on cancel and change.
-- #297 nudges: built and merged (PR #314). What is left is your step A3. Real push delivery to a phone is not tested yet.
+- #297 nudges and push: built and merged (#314, #329). Apps Script set up by the owner (A3 done, 2026-12-20). Server logs show 3 personal pushes delivered on 2026-12-19; still unconfirmed on a screen: the 2-hour nudge and the morning digest.
