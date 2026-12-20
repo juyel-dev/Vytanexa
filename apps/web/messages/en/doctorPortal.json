@@ -860,5 +860,21 @@
     },
     "maxDates": "You can pick up to {count} dates at a time."
   },
-  "loading": "Loading"
+  "loading": "Loading",
+  "timePicker": {
+    "title": "Choose time",
+    "hour": "Hour",
+    "minute": "Minute",
+    "period": "AM or PM",
+    "am": "AM",
+    "pm": "PM",
+    "cancel": "Cancel",
+    "done": "Done",
+    "set": "Set time",
+    "endAfterStart": "End time must be after the start time.",
+    "lasts": "Lasts {length}",
+    "lengthH": "{h} h",
+    "lengthM": "{m} min",
+    "lengthHM": "{h} h {m} min"
+  }
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { CalendarX2, Clock, RotateCcw, Trash2 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
+import { TimeRangeFields } from '@/components/doctor-portal/TimePickerSheet';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
 import { formatMinutes, istNow, parseHHMM } from '@/lib/ist-time';
@@ -197,16 +198,7 @@ function Body({ state, chambers, onClose, onDone }: { state: DaySheetState; cham
               {chamberOptions.map((c) => <option key={c.id} value={c.id}>{c.name}{c.active ? '' : ' · ' + t('chambers.hiddenTag')}</option>)}
             </select>
           </label>
-          <div className="grid grid-cols-2 gap-2">
-            <label className="block">
-              <span className="mb-1 block text-[12px] font-semibold text-neutral-700">{t('schedule.manageSessions.start')}</span>
-              <input type="time" value={start} onChange={(e) => setStart(e.target.value)} className={INPUT} />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-[12px] font-semibold text-neutral-700">{t('schedule.manageSessions.end')}</span>
-              <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} className={INPUT} />
-            </label>
-          </div>
+          <TimeRangeFields start={start} end={end} onStart={setStart} onEnd={setEnd} startLabel={t('schedule.manageSessions.start')} endLabel={t('schedule.manageSessions.end')} />
           <NoteField note={note} setNote={setNote} t={t} />
           <Footer
             secondary={state.kind === 'add' ? t('schedule.day.close') : t('schedule.day.back')}
