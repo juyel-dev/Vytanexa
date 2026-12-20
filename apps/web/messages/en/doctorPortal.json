@@ -859,5 +859,6 @@
       "title": "Choose date"
     },
     "maxDates": "You can pick up to {count} dates at a time."
-  }
+  },
+  "loading": "Loading"
 }
