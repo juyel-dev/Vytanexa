@@ -19,11 +19,11 @@ const LocationPickerSheet = dynamic(
 );
 
 type NotificationPrefs = { general: boolean; emergency: boolean; articles: boolean; doctor_nudges?: boolean };
-type SettingsSection = 'preferences' | 'language' | 'location' | 'notifications' | 'app-settings';
+type SettingsSection = 'preferences' | 'language' | 'location' | 'notifications';
 
 /**
  * Shared settings controls. Menu shortcuts may request one focused control;
- * the Preferences and App Settings routes retain their compact landing views.
+ * the Preferences route retains its compact landing view.
  */
 export function SettingsClient({
   section,
@@ -46,9 +46,6 @@ export function SettingsClient({
   const authMethods = useAuthMethods();
   const signInAvailable = !!authMethods && (authMethods.phone || authMethods.google);
   const [prefs, setPrefs] = useState(initialPrefs);
-  const [exportSent, setExportSent] = useState(false);
-  const [exporting, setExporting] = useState(false);
-  const [exportFailed, setExportFailed] = useState(false);
   const [toggleError, setToggleError] = useState(false);
 
   const showLanguage = section === 'preferences' || section === 'language';
@@ -69,22 +66,6 @@ export function SettingsClient({
     } catch {
       setPrefs((previous) => ({ ...previous, [key]: !nextValue }));
       setToggleError(true);
-    }
-  };
-
-  const handleDataExport = async () => {
-    if (exporting || exportSent) return;
-    setExporting(true);
-    setExportFailed(false);
-
-    try {
-      const response = await fetch('/api/account/data-export-request', { method: 'POST' });
-      if (!response.ok) throw new Error('Unable to request data export');
-      setExportSent(true);
-    } catch {
-      setExportFailed(true);
-    } finally {
-      setExporting(false);
     }
   };
 
@@ -167,31 +148,7 @@ export function SettingsClient({
         </Card>
       )}
 
-      {section === 'app-settings' && (
-        isSignedIn ? (
-          <Card id="download-data" title={t('privacy')}>
-            <button
-              type="button"
-              onClick={() => void handleDataExport()}
-              disabled={exportSent || exporting}
-              className="flex min-h-[52px] w-full items-center justify-between text-left disabled:opacity-60"
-            >
-              <span className="text-[15px] text-neutral-900">
-                {exportSent ? t('exportRequestSent') : exporting ? '…' : t('downloadMyData')}
-              </span>
-              {!exportSent && <ChevronRight className="h-4 w-4 text-neutral-300" />}
-            </button>
-            {exportFailed && <p role="alert" className="pb-2 text-[13px] text-emergency-600">{tCommon('error')}</p>}
-          </Card>
-        ) : signInAvailable ? (
-          <Link
-            href="/auth/login"
-            className="block rounded-lg bg-brand-50 px-3 py-3 text-[14px] font-semibold text-brand-700"
-          >
-            {t('signInForAppSettings')}
-          </Link>
-        ) : null
-      )}
+
     </div>
   );
 }
