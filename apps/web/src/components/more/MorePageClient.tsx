@@ -330,7 +330,7 @@ export function MorePageClient({
         {slot('copyright-notice', t('copyrightNotice'))}
       </MenuSection>
 
-      <MenuSection title={t('sections.appAndData')}>
+      <MenuSection title={t('sections.app')}>
         {canInstall && (
           <button type="button" onClick={() => void install()} className={ROW_CLASS}>
             <RowContent icon={Download} label={t('installApp')} />
