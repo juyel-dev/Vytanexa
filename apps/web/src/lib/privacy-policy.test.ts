@@ -68,6 +68,6 @@ test('privacy policy directs data copy and deletion to Account > Privacy & data'
     'অ্যাকাউন্ট &gt; প্রাইভেসি ও ডেটা &gt; আমার অ্যাকাউন্ট মুছে ফেলুন',
     'सेटिंग्स &gt; प्राइवेसी &gt; मेरा डेटा डाउनलोड करें',
     'अकाउंट &gt; प्राइवेसी और डेटा &gt; मेरे डेटा की कॉपी का अनुरोध करें',
-    'अकाउंट &gt; प्राइवेसी और डेटा &gt; मेरा अकाउंट हटाएं',
+    'खाता &gt; प्राइवेसी और डेटा &gt; मेरा अकाउंट हटाएं।',
   ]) assert.ok(accountPrivacyPathSql.includes(text), `migration includes ${text}`);
 });
