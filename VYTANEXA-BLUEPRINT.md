@@ -1313,8 +1313,8 @@ and emergency content — useful escape hatch for users reporting stale
 content, framed simply as "যদি অ্যাপ ঠিকমতো কাজ না করে" helper text.
 
 ### Guest vs Signed-in
-Settings page fully functional for guests (language/location/privacy
-all work) — only the notification toggles are irrelevant for guests
+Settings page fully functional for guests (language/location all work)
+— only the notification toggles are irrelevant for guests
 (hidden, replaced with "নোটিফিকেশন পেতে সাইন ইন করুন" prompt row).
 
 ---
