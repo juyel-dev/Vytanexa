@@ -5,6 +5,7 @@ import { richTextForLocale } from './rich-text-locale.ts';
 import { legalPageText } from './legal-pages.ts';
 
 const sql = readFileSync(new URL('../../../../supabase/migrations/20261209120000_privacy_policy_v1_1.sql', import.meta.url), 'utf8');
+const accountPrivacyPathSql = readFileSync(new URL('../../../../supabase/migrations/20261221180000_privacy_policy_account_data_path.sql', import.meta.url), 'utf8');
 const blocks = JSON.parse(sql.split('$pp$')[1]!) as { type: string; content_html: string; content_html_translations: Record<string, string> }[];
 const html = blocks[0]!.content_html_translations;
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
@@ -49,12 +50,24 @@ test('policy v1.1: names the processors and the real in-app paths', () => {
   for (const l of ['en', 'bn', 'hi']) {
     for (const p of ['Supabase', 'Vercel', 'Google']) assert.ok(html[l]!.includes(p), `${l} names ${p}`);
   }
-  assert.ok(html.en!.includes('Settings &gt; Privacy &gt; Download my data'));
-  assert.ok(html.en!.includes('Account &gt; Delete account'));
-  assert.ok(html.bn!.includes('সেটিংস &gt; প্রাইভেসি &gt; আমার ডেটা ডাউনলোড করুন'));
-  assert.ok(html.hi!.includes('सेटिंग्स &gt; प्राइवेसी &gt; मेरा डेटा डाउनलोड करें'));
+  assert.ok(html.en!.includes('Account &gt; Edit profile'));
+  assert.ok(html.bn!.includes('অ্যাকাউন্ট &gt; প্রোফাইল সম্পাদনা'));
 });
 
 test('policy v1.1: only simple HTML (no scripts, links, or event handlers)', () => {
   for (const l of Object.keys(html)) assert.ok(!/<script|<a |on\w+=|javascript:/i.test(html[l]!), l);
+});
+
+test('privacy policy directs data copy and deletion to Account > Privacy & data', () => {
+  for (const text of [
+    'Settings &gt; Privacy &gt; Download my data',
+    'Account &gt; Privacy &amp; data &gt; Request a copy of my data',
+    'Account &gt; Privacy &amp; data &gt; Delete my account',
+    'সেটিংস &gt; প্রাইভেসি &gt; আমার ডেটা ডাউনলোড করুন',
+    'অ্যাকাউন্ট &gt; প্রাইভেসি ও ডেটা &gt; আমার ডেটার কপি চাই',
+    'অ্যাকাউন্ট &gt; প্রাইভেসি ও ডেটা &gt; আমার অ্যাকাউন্ট মুছে ফেলুন',
+    'सेटिंग्स &gt; प्राइवेसी &gt; मेरा डेटा डाउनलोड करें',
+    'अकाउंट &gt; प्राइवेसी और डेटा &gt; मेरे डेटा की कॉपी का अनुरोध करें',
+    'अकाउंट &gt; प्राइवेसी और डेटा &gt; मेरा अकाउंट हटाएं',
+  ]) assert.ok(accountPrivacyPathSql.includes(text), `migration includes ${text}`);
 });
