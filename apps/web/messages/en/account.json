@@ -62,5 +62,19 @@
     "answerTo": "Answer to",
     "questionUnavailable": "This question is no longer available",
     "browseQuestions": "Browse questions"
+  },
+  "privacy": {
+    "title": "Privacy & data",
+    "description": "Manage your personal information and account.",
+    "dataTitle": "Your data",
+    "dataDescription": "Request a copy of the personal data associated with your Vytanexa account. We prepare these files manually and aim to respond within 30 days.",
+    "requestDataCopy": "Request a copy of my data",
+    "requestSending": "Sending request…",
+    "requestSent": "Your request has been sent. We will contact you when your copy is ready.",
+    "requestAlreadyPending": "You already have a data request pending. We will contact you when it is ready.",
+    "requestError": "Could not submit your request. Please try again.",
+    "deletionTitle": "Delete account",
+    "deletionDescription": "Permanently delete your Vytanexa account and associated personal data. This action cannot be undone.",
+    "deleteButton": "Delete my account"
   }
 }
