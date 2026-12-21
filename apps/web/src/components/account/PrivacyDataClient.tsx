@@ -99,7 +99,7 @@ export function PrivacyDataClient() {
               </button>
             ) : (
               <p role="status" className="rounded-xl bg-life-50 px-3.5 py-3 text-[13px] leading-5 text-life-700">
-                {exportState === 'pending' ? t('privacy.requestAlreadyPending') : t('privacy.requestSent')}
+                {exportState === 'pending' ? t('privacy.requestAlreadyReceived') : t('privacy.requestSent')}
               </p>
             )}
             {exportError && <p role="alert" className="mt-2 text-[13px] text-emergency-600">{t('privacy.requestError')}</p>}
