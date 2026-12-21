@@ -71,10 +71,10 @@
     "requestDataCopy": "Request a copy of my data",
     "requestSending": "Sending request…",
     "requestSent": "Your request has been sent. We will contact you when your copy is ready.",
-    "requestAlreadyPending": "You already have a data request pending. We will contact you when it is ready.",
     "requestError": "Could not submit your request. Please try again.",
     "deletionTitle": "Delete account",
     "deletionDescription": "Permanently delete your Vytanexa account and associated personal data. This action cannot be undone.",
-    "deleteButton": "Delete my account"
+    "deleteButton": "Delete my account",
+    "requestAlreadyReceived": "A data-copy request was already received recently. Please contact Support if you need an update."
   }
 }
