@@ -23,7 +23,7 @@ type SettingsSection = 'preferences' | 'language' | 'location' | 'notifications'
 
 /**
  * Shared settings controls. Menu shortcuts may request one focused control;
- * the Preferences and App Settings routes retain their compact landing views.
+ * the Preferences route retains its compact landing view.
  */
 export function SettingsClient({
   section,
