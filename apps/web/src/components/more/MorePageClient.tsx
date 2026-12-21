@@ -336,7 +336,6 @@ export function MorePageClient({
             <RowContent icon={Download} label={t('installApp')} />
           </button>
         )}
-        {currentUser && <MenuRow href="/app-settings" icon={Download} label={t('downloadMyData')} />}
         <button
           type="button"
           onClick={() => void handleClearCache()}
@@ -367,14 +366,6 @@ export function MorePageClient({
               <IconTile icon={LogOut} tone="emergency" />
               {t('signOut')}
             </button>
-          </div>
-          <div className="mt-4 text-center">
-            <Link
-              href="/account#delete-account"
-              className="inline-flex min-h-[44px] items-center px-3 text-[13px] font-medium text-emergency-600 underline underline-offset-2"
-            >
-              {t('deleteAccount')}
-            </Link>
           </div>
         </>
       )}
