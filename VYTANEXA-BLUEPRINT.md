@@ -1186,8 +1186,7 @@ Tap "সাইন আউট" → simple confirm dialog ("আপনি কি স
 │  📋 অ্যাপয়েন্টমেন্ট অনুরোধ হিস্টরি        (৩) → │
 │  🙋 আমার প্রশ্ন ও উত্তর                    (২) → │
 │  ⭐ আমার রিভিউ                              (৫) → │
-├─────────────────────────────────────────────────┤
-│  [অ্যাকাউন্ট মুছে ফেলুন]  ← muted, bottom, small │
+│  🔐 প্রাইভেসি ও ডেটা                           → │
 └─────────────────────────────────────────────────┘
 ```
 Each row → dedicated sub-page, count badge shows live total.
@@ -1236,10 +1235,21 @@ contacted → completed/cancelled, set by chamber/admin side — no
 patient self-update). Sets correct expectation: this is a request
 log, not a live booking calendar (matches the disclaimer set in S07).
 
-### Account Deletion
-Confirmation flow (type "মুছুন" to confirm, or simple double-confirm
-dialog) → soft-deletes account (anonymizes PII, retains aggregate
-analytics per data-retention policy) → signs out → toast confirmation.
+### Privacy & Data (/account/privacy)
+A dedicated, auth-guarded page linked from Account Home. Keep personal
+data controls together here rather than in the More page or app settings.
+
+- Request a copy of my data: calls POST /api/account/data-export-request.
+  The current workflow queues a request for manual fulfilment; the UI
+  explains the manual process and the 30-day response target. Do not label
+  this an instant download.
+- Delete my account: destructive action on the same page. Preserve
+  typed-word confirmation, call POST /api/account/delete, then sign the
+  user out. The current database RPC deletes the auth account and associated
+  personal records while anonymizing retained public community content;
+  it is not a soft-delete.
+
+The legacy /app-settings URL redirects to /account/privacy.
 
 ---
 
@@ -1286,17 +1296,21 @@ safety broadcast, not marketing. Toggle changes call
 `PATCH /api/user/notification-prefs`, optimistic UI update.
 
 ### Privacy Section
-Static content links (Terms/Privacy render `(static)` route group
-pages — S22). "আমার ডেটা ডাউনলোড করুন" — GDPR/data-portability-style
-export request (queues a job, emails/WhatsApps a data export link;
-lightweight compliance feature, low priority but included for
-completeness of privacy posture).
+Static Terms and Privacy Policy links render their (static) route
+group pages (S22). Account-specific data controls are not part of
+general app settings: users open Account → Privacy & data
+(/account/privacy) to request a personal-data copy or delete
+their account.
+
+### App & Data
+Only app-level actions belong here: install Vytanexa, clear disposable
+cache, and view the app version. Personal-data export and account
+deletion belong under Account → Privacy & data.
 
 ### Clear Cache
-Clears service-worker cache + IndexedDB offline data (does NOT clear
-account session or preferences) — useful escape hatch for users
-reporting stale content, framed simply as "যদি অ্যাপ ঠিকমতো কাজ না
-করে" helper text.
+Clears disposable browser caches while preserving precached app assets
+and emergency content — useful escape hatch for users reporting stale
+content, framed simply as "যদি অ্যাপ ঠিকমতো কাজ না করে" helper text.
 
 ### Guest vs Signed-in
 Settings page fully functional for guests (language/location/privacy
