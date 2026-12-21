@@ -13,7 +13,6 @@
   "guestAccount": "अतिथि खाता",
   "signInOrCreateAccount": "साइन इन / खाता बनाएं",
   "editProfile": "प्रोफ़ाइल संपादित करें",
-  "deleteAccount": "खाता हटाएं",
   "healthMagazine": "स्वास्थ्य पत्रिका",
   "communityQa": "कम्युनिटी प्रश्नोत्तर",
   "healthPolls": "स्वास्थ्य सर्वेक्षण",
@@ -31,7 +30,6 @@
   "whatsNew": "नया क्या है",
   "changelog": "परिवर्तन विवरण",
   "installApp": "Vytanexa इंस्टॉल करें",
-  "downloadMyData": "मेरा डेटा डाउनलोड करें",
   "clearCache": "कैश साफ़ करें",
   "appVersionLabel": "ऐप संस्करण",
   "signOutConfirm": "क्या आप साइन आउट करना चाहते हैं?",
@@ -52,7 +50,7 @@
     "about": "परिचय",
     "explore": "एक्सप्लोर",
     "legal": "कानूनी",
-    "appAndData": "ऐप और डेटा"
+    "app": "ऐप"
   },
   "notifications": "सूचनाएं",
   "statusOn": "चालू",
