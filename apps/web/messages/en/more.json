@@ -13,7 +13,6 @@
   "guestAccount": "Guest account",
   "signInOrCreateAccount": "Sign in / Create account",
   "editProfile": "Edit profile",
-  "deleteAccount": "Delete account",
   "healthMagazine": "Health magazine",
   "communityQa": "Community Q&A",
   "healthPolls": "Health polls",
@@ -31,7 +30,6 @@
   "whatsNew": "What's new",
   "changelog": "Changelog",
   "installApp": "Install Vytanexa",
-  "downloadMyData": "Download my data",
   "clearCache": "Clear cache",
   "appVersionLabel": "App version",
   "signOutConfirm": "Do you want to sign out?",
@@ -52,7 +50,7 @@
     "about": "About",
     "explore": "Explore",
     "legal": "Legal",
-    "appAndData": "App & data"
+    "app": "App"
   },
   "notifications": "Notifications",
   "statusOn": "On",
