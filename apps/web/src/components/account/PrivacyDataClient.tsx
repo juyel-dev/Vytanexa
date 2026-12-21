@@ -30,7 +30,11 @@ export function PrivacyDataClient() {
   useEffect(() => {
     if (!deleteOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !deleting) closeDelete();
+      if (event.key === 'Escape' && !deleting) {
+        setDeleteOpen(false);
+        setConfirmText('');
+        setDeleteError(false);
+      }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
