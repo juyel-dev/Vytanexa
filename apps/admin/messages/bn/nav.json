@@ -76,5 +76,13 @@
   "collapseContext": "সাইড প্যানেল গুটিয়ে নিন",
   "expandContext": "সাইড প্যানেল খুলুন",
   "navigationSearch": "এই অংশে খুঁজুন",
-  "navigationNoResults": "কোনো মিল পাওয়া যায়নি"
+  "navigationNoResults": "কোনো মিল পাওয়া যায়নি",
+  "accountMenu": "অ্যাকাউন্ট মেনু",
+  "account": "অ্যাকাউন্ট",
+  "featurePreviews": "ফিচার প্রিভিউ",
+  "changelog": "পরিবর্তনের বিবরণ",
+  "comingSoon": "শীঘ্রই আসছে",
+  "themeMode": "থিম মোড",
+  "themeDark": "ডার্ক",
+  "themeLight": "লাইট"
 }

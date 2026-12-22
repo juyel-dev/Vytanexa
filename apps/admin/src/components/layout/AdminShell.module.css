@@ -1297,40 +1297,69 @@
   background: #fbfcfd;
 }
 
-.signOutButton {
+/* Account menu additions (split step c, from #310 primitives). */
+.comingSoonTag {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #92400e;
+  background: #fff7e6;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.menuItemDisabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.menuItemLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountSection {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--admin-divider);
+}
+
+.accountSectionTitle {
   display: flex;
-  height: 36px;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border: 1px solid #e5e9ef;
-  border-radius: 8px;
-  color: #344054;
-  background: #ffffff;
-  font: inherit;
-  font-size: 12px;
+  margin: 0;
+  padding: 2px 8px 4px;
+  color: #8993a2;
+  font-size: 11px;
   font-weight: 600;
-  cursor: pointer;
-  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
 }
 
-.signOutButton:hover {
-  border-color: #c8d4e7;
-  color: #1d4f9c;
-  background: #f6f9ff;
+.themeDotActive,
+.themeDotSpacer {
+  display: inline-flex;
+  width: 15px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
 }
 
-.signOutButton:focus-visible {
-  outline: 2px solid #1756c8;
-  outline-offset: 2px;
+.themeDotActive {
+  height: 15px;
+}
+
+.themeDotActive::after {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #344054;
+  content: '';
 }
 
 @media (max-width: 640px) {
-  .signOutButton span {
+  .accountCopy {
     display: none;
-  }
-
-  .signOutButton {
-    padding: 0 9px;
   }
 }

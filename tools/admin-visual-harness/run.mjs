@@ -181,6 +181,35 @@ async function main() {
           await page.waitForSelector('aside', { timeout: 8000 }).catch(() => null);
           await page.waitForTimeout(900);
           await page.screenshot({ path: file });
+
+          // Shell account-menu interaction probe (#317 split c): open the
+          // menu on the dashboard route, screenshot it, verify the
+          // Coming-soon rows exist, then close via Escape and verify.
+          if (route === '/' && width >= 1200) {
+            const accountDir = join(args.out, String(width));
+            try {
+              const btn = page.getByRole('button', { name: 'অ্যাকাউন্ট মেনু' }).first();
+              await btn.click({ timeout: 5000 });
+              await page.waitForTimeout(400);
+              await page.screenshot({ path: join(accountDir, 'account-menu.png') });
+              const disabledCount = await page.locator('[role="menuitemradio"][aria-disabled="true"]').count();
+              const comingSoonTags = await page.getByText('শীঘ্রই আসছে').count();
+              manifest.push({
+                route: '/account-menu-probe', width, file: `${width}/account-menu.png`,
+                status: disabledCount >= 3 && comingSoonTags >= 3 ? 'ok' : 'error',
+                error: `disabledRadios=${disabledCount} comingSoonTags=${comingSoonTags}`,
+              });
+              await page.keyboard.press('Escape');
+              await page.waitForTimeout(300);
+              const closed = (await page.locator('[role="menuitemradio"]').count()) === 0;
+              manifest.push({
+                route: '/account-menu-escape', width, file: '',
+                status: closed ? 'ok' : 'error', error: closed ? undefined : 'menu still open after Escape',
+              });
+            } catch (probeErr) {
+              manifest.push({ route: '/account-menu-probe', width, file: '', status: 'error', error: String(probeErr).slice(0, 300) });
+            }
+          }
           manifest.push({
             route, width, file: `${width}/${slugFor(route)}.png`, status: 'ok',
             finalUrl: page.url().replace(APP_URL, ''), title: await page.title(),

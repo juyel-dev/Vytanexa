@@ -1,16 +1,15 @@
 'use client';
 
 /**
- * AdminShell — workspace shell base (#317 split step b, master plan A12).
+ * AdminShell — workspace shell (#317 split steps b+c, master plan A12).
  *
  * Layout: 64px primary rail (six work areas) + contextual second panel
  * (active area's groups) + slim topbar (breadcrumb header, disabled
- * search placeholder, sign-out) + optional right inspector.
+ * search placeholder, account menu) + optional right inspector.
  *
- * Deliberately NOT in this step (later split PRs): account menu (c,
- * porting #310's user-menu primitives), command palette + attention bell
- * (d), Doctors inspector consumers (e). The inspector context/provider
- * is kept here so (e) only adds consumers.
+ * Deliberately NOT here yet (later split PRs): command palette +
+ * attention bell (d), Doctors inspector consumers (e). The inspector
+ * context/provider is kept here so (e) only adds consumers.
  */
 import {
   createContext,
@@ -33,6 +32,7 @@ import {
   BriefcaseBusiness,
   Building2,
   BarChart3,
+  ChevronDown,
   ChevronRight,
   Circle,
   CreditCard,
@@ -61,6 +61,7 @@ import {
   PanelBottom,
   PanelLeft,
   PanelsTopLeft,
+  ScrollText,
   Search,
   Settings,
   ShieldCheck,
@@ -82,6 +83,7 @@ import {
 } from '@/lib/nav-config';
 import { breadcrumbForPath } from '@/lib/breadcrumb';
 import type { AppRole } from '@/lib/supabase/auth-verify';
+import { ComingSoonTag, DisabledMenuItem, signOutAdmin, useMenuDismiss } from './user-menu';
 import styles from './AdminShell.module.css';
 
 type SessionView = {
@@ -156,6 +158,28 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
   return <Component size={size} strokeWidth={1.8} aria-hidden="true" />;
 }
 
+function roleLabel(role: AppRole): string {
+  const labels: Record<AppRole, string> = {
+    super_admin: 'সুপার অ্যাডমিন',
+    admin: 'অ্যাডমিন',
+    moderator: 'মডারেটর',
+    editor: 'এডিটর',
+  };
+  return labels[role];
+}
+
+function roleInitials(name: string): string {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join('')
+      .toUpperCase() || 'A'
+  );
+}
+
 function getVisibleGroups(area: AdminArea, role: AppRole) {
   return area.groups
     .map((group) => ({
@@ -219,7 +243,9 @@ export function AdminShell({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [navQuery, setNavQuery] = useState('');
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set());
+  const [accountOpen, setAccountOpen] = useState(false);
   const [inspector, setInspector] = useState<{ title: string; content: ReactNode } | null>(null);
+  const accountRef = useMenuDismiss<HTMLDivElement>(accountOpen, () => setAccountOpen(false));
 
   const openInspector = useCallback((title: string, content: ReactNode) => {
     setInspector({ title, content });
@@ -232,6 +258,7 @@ export function AdminShell({
       .map((group) => group.id);
     setOpenGroups((current) => new Set([...current, ...activeGroupIds]));
     setMobileNavOpen(false);
+    setAccountOpen(false);
     setNavQuery('');
   }, [activeArea, pathname]);
 
@@ -256,16 +283,10 @@ export function AdminShell({
   };
 
   const signOut = async () => {
-    try {
-      const response = await fetch('/api/admin/sign-out', { method: 'POST' });
-      if (!response.ok) {
-        toast.push('সাইন আউট করা যায়নি। আবার চেষ্টা করুন।', 'error');
-        return;
-      }
-      router.replace('/login');
-      router.refresh();
-    } catch {
-      toast.push('সংযোগ পাওয়া যায়নি। আবার চেষ্টা করুন।', 'error');
+    const ok = await signOutAdmin(router);
+    if (!ok) {
+      setAccountOpen(false);
+      toast.push('সাইন আউট করা যায়নি। আবার চেষ্টা করুন।', 'error');
     }
   };
 
@@ -285,6 +306,8 @@ export function AdminShell({
     .filter((group) => group.filteredItems.length > 0);
 
   const crumbs = breadcrumbForPath(pathname);
+  const initials = roleInitials(session.name);
+  const comingSoon = t('nav.comingSoon');
 
   return (
     <InspectorContext.Provider value={{ openInspector, closeInspector }}>
@@ -478,16 +501,92 @@ export function AdminShell({
                 <Search size={16} aria-hidden="true" />
                 <span>{t('common.search')}</span>
               </button>
-              <button
-                type="button"
-                className={styles.signOutButton}
-                onClick={signOut}
-                aria-label={t('nav.signOut')}
-                title={t('nav.signOut')}
-              >
-                <LogOut size={16} aria-hidden="true" />
-                <span>{t('nav.signOut')}</span>
-              </button>
+              <div className={styles.popoverAnchor} ref={accountRef}>
+                <button
+                  type="button"
+                  className={styles.accountButton}
+                  onClick={() => setAccountOpen((value) => !value)}
+                  aria-haspopup="menu"
+                  aria-expanded={accountOpen}
+                  aria-label={t('nav.accountMenu')}
+                >
+                  <span className={styles.accountAvatar} aria-hidden="true">
+                    {initials}
+                  </span>
+                  <span className={styles.accountCopy}>
+                    <b>{session.name}</b>
+                    <small>{roleLabel(session.role)}</small>
+                  </span>
+                  <ChevronDown size={14} aria-hidden="true" />
+                </button>
+                {accountOpen && (
+                  <div className={cx(styles.popover, styles.accountPopover)} role="menu" aria-label={t('nav.accountMenu')}>
+                    <div className={styles.accountPopoverHeader}>
+                      <span className={styles.accountAvatarLarge} aria-hidden="true">
+                        {initials}
+                      </span>
+                      <span>
+                        <b>{session.name}</b>
+                        <small>{roleLabel(session.role)}</small>
+                      </span>
+                    </div>
+
+                    {session.role === 'super_admin' && (
+                      <Link href="/settings" role="menuitem" className={styles.accountMenuItem} onClick={() => setAccountOpen(false)}>
+                        <Settings size={15} aria-hidden="true" /> {t('nav.settings')}
+                      </Link>
+                    )}
+
+                    <DisabledMenuItem icon={UserRound} label={t('nav.account')} tag={comingSoon} />
+                    <DisabledMenuItem icon={FlaskConical} label={t('nav.featurePreviews')} tag={comingSoon} />
+                    <DisabledMenuItem icon={ScrollText} label={t('nav.changelog')} tag={comingSoon} />
+
+                    <div className={styles.accountSection}>
+                      <p className={styles.accountSectionTitle}>
+                        {t('nav.themeMode')}
+                        <ComingSoonTag label={comingSoon} />
+                      </p>
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        role="menuitemradio"
+                        aria-checked="true"
+                        className={`${styles.accountMenuItem} ${styles.menuItemDisabled}`}
+                      >
+                        <span className={styles.themeDotActive} aria-hidden="true" />
+                        {t('nav.system')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        role="menuitemradio"
+                        aria-checked="false"
+                        className={`${styles.accountMenuItem} ${styles.menuItemDisabled}`}
+                      >
+                        <span className={styles.themeDotSpacer} aria-hidden="true" />
+                        {t('nav.themeDark')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        role="menuitemradio"
+                        aria-checked="false"
+                        className={`${styles.accountMenuItem} ${styles.menuItemDisabled}`}
+                      >
+                        <span className={styles.themeDotSpacer} aria-hidden="true" />
+                        {t('nav.themeLight')}
+                      </button>
+                    </div>
+
+                    <button type="button" role="menuitem" className={styles.accountMenuItem} onClick={signOut}>
+                      <LogOut size={15} aria-hidden="true" /> {t('nav.signOut')}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </header>
 
