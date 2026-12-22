@@ -84,5 +84,13 @@
   "comingSoon": "শীঘ্রই আসছে",
   "themeMode": "থিম মোড",
   "themeDark": "ডার্ক",
-  "themeLight": "লাইট"
+  "themeLight": "লাইট",
+  "attentionTitle": "মনোযোগ দরকার",
+  "attentionDescription": "অপেক্ষমাণ কাজের সারসংক্ষেপ",
+  "attentionUnavailable": "পাওয়া যায়নি",
+  "attentionAllWork": "সব কাজের সারাংশ দেখুন",
+  "commandSearchPlaceholder": "রুট খুঁজুন…",
+  "commandSearchEmpty": "কোনো মিল পাওয়া যায়নি",
+  "commandNavigate": "চলাচল",
+  "commandOpen": "খুলুন"
 }

@@ -1242,9 +1242,9 @@
   }
 }
 
-/* Breadcrumb list + slim-header actions (shell base step b). Palette /
-   account / attention styles above belong to later split steps (c)/(d)
-   and are pruned when those land. */
+/* Breadcrumb list + slim-header actions (shell base step b);
+   palette/attention/account styles live above and are all wired as of
+   split step d. */
 .crumbList {
   display: flex;
   align-items: center;
@@ -1287,17 +1287,7 @@
   text-decoration: underline;
 }
 
-.searchButton:disabled {
-  cursor: not-allowed;
-  opacity: .6;
-}
-
-.searchButton:disabled:hover {
-  border-color: #e5e9ef;
-  background: #fbfcfd;
-}
-
-/* Account menu additions (split step c, from #310 primitives). */
+/* Header action + account menu additions (split steps c/d). */
 .comingSoonTag {
   margin-left: auto;
   padding: 1px 6px;
