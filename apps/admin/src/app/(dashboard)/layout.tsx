@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { AdminShell } from '@/components/layout/AdminShell';
 import { getAdminSession } from '@/lib/supabase/auth-verify';
-import { getModerationBadgeCounts } from '@/lib/moderation-counts';
+import { getAdminAttentionCounts } from '@/lib/moderation-counts';
 
 // The dashboard depends on the auth-cookie session (getAdminSession) —
 // force dynamic so Next never attempts to prerender it (which would
@@ -19,9 +19,9 @@ export const dynamic = 'force-dynamic';
  *
  * Shell: reconciled master plan A12 split step (b) — the #317 workspace
  * shell base (64px area rail + contextual panel + slim breadcrumb
- * header) replaces the old Sidebar + TopBar pair. Badge counts stay on
- * `getModerationBadgeCounts` here; the full attention-count contract
- * (doctor queues + leads, null-on-error) lands in split step (d).
+ * header) replaces the old Sidebar + TopBar pair. Badge counts use the
+ * full attention-count contract (split step d): doctor queues + leads
+ * as well, `null` when a queue could not be read.
  */
 export default async function DashboardLayout({
   children,
@@ -30,7 +30,7 @@ export default async function DashboardLayout({
 }) {
   const session = await getAdminSession();
   if (!session) redirect('/login');
-  const badgeCounts = await getModerationBadgeCounts();
+  const badgeCounts = await getAdminAttentionCounts();
 
   return (
     <AdminShell session={session} badgeCounts={badgeCounts}>

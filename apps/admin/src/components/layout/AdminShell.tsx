@@ -1,15 +1,14 @@
 'use client';
 
 /**
- * AdminShell — workspace shell (#317 split steps b+c, master plan A12).
+ * AdminShell — workspace shell (#317 split steps b–d, master plan A12).
  *
  * Layout: 64px primary rail (six work areas) + contextual second panel
- * (active area's groups) + slim topbar (breadcrumb header, disabled
- * search placeholder, account menu) + optional right inspector.
+ * (active area's groups) + slim topbar (breadcrumb header, route command
+ * palette, attention panel, account menu) + optional right inspector.
  *
- * Deliberately NOT here yet (later split PRs): command palette +
- * attention bell (d), Doctors inspector consumers (e). The inspector
- * context/provider is kept here so (e) only adds consumers.
+ * Still not here (last split step e): Doctors inspector consumers.
+ * The inspector context/provider is ready for them.
  */
 import {
   createContext,
@@ -17,6 +16,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -35,6 +35,7 @@ import {
   ChevronDown,
   ChevronRight,
   Circle,
+  Command,
   CreditCard,
   Droplet,
   FileEdit,
@@ -82,6 +83,7 @@ import {
   type AdminArea,
 } from '@/lib/nav-config';
 import { breadcrumbForPath } from '@/lib/breadcrumb';
+import { useDialogA11y } from '@/lib/use-dialog-a11y';
 import type { AppRole } from '@/lib/supabase/auth-verify';
 import { ComingSoonTag, DisabledMenuItem, signOutAdmin, useMenuDismiss } from './user-menu';
 import styles from './AdminShell.module.css';
@@ -222,17 +224,25 @@ export function AdminShell({
       ),
     [session.role]
   );
+  const visibleItems = useMemo(
+    () =>
+      ADMIN_AREAS.flatMap((area) =>
+        area.groups.flatMap((group) =>
+          group.items.filter((item) => canSeeNavItem(session.role, item))
+        )
+      ),
+    [session.role]
+  );
 
   // Rail notice dot for Moderation: shown when any moderation badge is
-  // pending or unavailable. Badge keys not present in badgeCounts yet
-  // (doctor queues, leads — full attention counts land in step d) are
-  // ignored rather than shown as permanently unavailable.
+  // pending or unavailable. Keys absent from badgeCounts are ignored so a
+  // future queue without a count can never light a permanent dot.
   const moderationNotice = useMemo(() => {
     const area = ADMIN_AREAS.find((a) => a.id === 'moderation');
     if (!area) return false;
     return area.groups
       .flatMap((g) => g.items)
-      .filter((item) => item.badgeKey && canSeeNavItem(session.role, item))
+      .filter((item) => item.badgeKey && item.badgeKey in badgeCounts && canSeeNavItem(session.role, item))
       .some((item) => {
         const count = badgeCounts[item.badgeKey as string];
         return count === null || (typeof count === 'number' && count > 0);
@@ -244,8 +254,20 @@ export function AdminShell({
   const [navQuery, setNavQuery] = useState('');
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set());
   const [accountOpen, setAccountOpen] = useState(false);
+  const [attentionOpen, setAttentionOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [commandQuery, setCommandQuery] = useState('');
+  const [commandIndex, setCommandIndex] = useState(0);
   const [inspector, setInspector] = useState<{ title: string; content: ReactNode } | null>(null);
   const accountRef = useMenuDismiss<HTMLDivElement>(accountOpen, () => setAccountOpen(false));
+  const attentionRef = useMenuDismiss<HTMLDivElement>(attentionOpen, () => setAttentionOpen(false));
+  const commandInput = useRef<HTMLInputElement>(null);
+  const commandPanel = useRef<HTMLDivElement>(null);
+
+  const closeCommand = useCallback(() => setCommandOpen(false), []);
+  useDialogA11y(commandPanel, commandOpen, closeCommand, {
+    initialFocus: () => commandInput.current?.focus(),
+  });
 
   const openInspector = useCallback((title: string, content: ReactNode) => {
     setInspector({ title, content });
@@ -264,14 +286,28 @@ export function AdminShell({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandOpen(true);
+        setCommandQuery('');
+        setCommandIndex(0);
+        setAttentionOpen(false);
+        setAccountOpen(false);
+      }
       if (event.key === 'Escape') {
         setMobileNavOpen(false);
         setInspector(null);
+        setAttentionOpen(false);
+        setAccountOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  useEffect(() => {
+    setCommandIndex(0);
+  }, [commandQuery, commandOpen]);
 
   const toggleGroup = (id: string) => {
     setOpenGroups((current) => {
@@ -308,6 +344,65 @@ export function AdminShell({
   const crumbs = breadcrumbForPath(pathname);
   const initials = roleInitials(session.name);
   const comingSoon = t('nav.comingSoon');
+
+  const attentionItems = useMemo(
+    () =>
+      visibleItems
+        .filter((item) => item.badgeKey && item.badgeKey in badgeCounts)
+        .map((item) => ({
+          ...item,
+          label: t(item.labelKey),
+          count: badgeCounts[item.badgeKey as string] ?? null,
+        })),
+    [visibleItems, badgeCounts, translate]
+  );
+  const attentionTotal = attentionItems.reduce(
+    (sum, item) => sum + (typeof item.count === 'number' ? item.count : 0),
+    0
+  );
+  const attentionUnavailable = attentionItems.some((item) => item.count === null);
+  const attentionTotalLabel = attentionUnavailable
+    ? '—'
+    : attentionTotal > 99
+      ? '99+'
+      : String(attentionTotal);
+
+  const commandItems = useMemo(() => {
+    const query = commandQuery.trim().toLocaleLowerCase();
+    return visibleItems
+      .map((item) => {
+        const area = ADMIN_AREAS.find((candidate) =>
+          candidate.groups.some((group) => group.items.some((entry) => entry.href === item.href))
+        );
+        return {
+          ...item,
+          label: t(item.labelKey),
+          areaLabel: t(area?.labelKey ?? 'nav.areaOverview'),
+        };
+      })
+      .filter(
+        (item) =>
+          !query ||
+          item.label.toLocaleLowerCase().includes(query) ||
+          item.areaLabel.toLocaleLowerCase().includes(query)
+      )
+      .slice(0, 10);
+  }, [visibleItems, commandQuery, translate]);
+
+  const openCommandPalette = () => {
+    setCommandQuery('');
+    setCommandIndex(0);
+    setCommandOpen(true);
+    setAttentionOpen(false);
+    setAccountOpen(false);
+  };
+
+  const navigateTo = (href: string) => {
+    setCommandOpen(false);
+    setMobileNavOpen(false);
+    setNavQuery('');
+    router.push(href);
+  };
 
   return (
     <InspectorContext.Provider value={{ openInspector, closeInspector }}>
@@ -494,13 +589,76 @@ export function AdminShell({
               <button
                 type="button"
                 className={styles.searchButton}
-                disabled
-                aria-disabled="true"
-                title={t('common.searchComingSoon')}
+                onClick={openCommandPalette}
+                aria-label={t('nav.commandSearchPlaceholder')}
+                title={t('nav.commandSearchPlaceholder')}
               >
                 <Search size={16} aria-hidden="true" />
                 <span>{t('common.search')}</span>
+                <kbd>Ctrl K</kbd>
               </button>
+
+              {attentionItems.length > 0 && (
+                <div className={styles.popoverAnchor} ref={attentionRef}>
+                  <button
+                    type="button"
+                    className={cx(styles.iconButton, attentionOpen && styles.iconButtonActive)}
+                    onClick={() => {
+                      setAttentionOpen((value) => !value);
+                      setAccountOpen(false);
+                    }}
+                    aria-label={t('nav.attentionTitle')}
+                    aria-expanded={attentionOpen}
+                    aria-haspopup="dialog"
+                  >
+                    <Bell size={18} aria-hidden="true" />
+                    {attentionTotal > 0 && <i className={styles.bellDot} />}
+                    {attentionUnavailable && <i className={styles.bellUnavailable} />}
+                  </button>
+                  {attentionOpen && (
+                    <div
+                      className={cx(styles.popover, styles.attentionPopover)}
+                      role="dialog"
+                      aria-label={t('nav.attentionTitle')}
+                    >
+                      <div className={styles.popoverHeader}>
+                        <div>
+                          <b>{t('nav.attentionTitle')}</b>
+                          <small>{t('nav.attentionDescription')}</small>
+                        </div>
+                        <span className={styles.attentionTotal}>{attentionTotalLabel}</span>
+                      </div>
+                      <div className={styles.attentionList}>
+                        {attentionItems.map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            className={styles.attentionItem}
+                            onClick={() => setAttentionOpen(false)}
+                          >
+                            <span className={styles.attentionItemLabel}>{item.label}</span>
+                            {item.count === null ? (
+                              <span className={styles.unavailableLabel}>
+                                {t('nav.attentionUnavailable')}
+                              </span>
+                            ) : (
+                              <b>{item.count}</b>
+                            )}
+                          </Link>
+                        ))}
+                      </div>
+                      <Link
+                        href="/"
+                        className={styles.popoverFooter}
+                        onClick={() => setAttentionOpen(false)}
+                      >
+                        {t('nav.attentionAllWork')}
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className={styles.popoverAnchor} ref={accountRef}>
                 <button
                   type="button"
@@ -618,6 +776,81 @@ export function AdminShell({
         >
           <PanelLeft size={17} />
         </button>
+      )}
+
+      {commandOpen && (
+        <div
+          className={styles.commandVeil}
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setCommandOpen(false);
+          }}
+        >
+          <div
+            ref={commandPanel}
+            className={styles.commandDialog}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('nav.commandSearchPlaceholder')}
+          >
+            <div className={styles.commandInputRow}>
+              <Command size={17} aria-hidden="true" />
+              <input
+                ref={commandInput}
+                value={commandQuery}
+                onChange={(event) => setCommandQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    setCommandIndex((index) => Math.min(index + 1, Math.max(0, commandItems.length - 1)));
+                  } else if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    setCommandIndex((index) => Math.max(0, index - 1));
+                  } else if (event.key === 'Enter' && commandItems[commandIndex]) {
+                    event.preventDefault();
+                    navigateTo(commandItems[commandIndex].href);
+                  }
+                }}
+                placeholder={t('nav.commandSearchPlaceholder')}
+                aria-label={t('nav.commandSearchPlaceholder')}
+              />
+              <kbd>Esc</kbd>
+            </div>
+            <div className={styles.commandResults}>
+              {commandItems.length === 0 ? (
+                <p className={styles.noCommandResults}>{t('nav.commandSearchEmpty')}</p>
+              ) : (
+                commandItems.map((item, index) => (
+                  <button
+                    type="button"
+                    key={item.href}
+                    className={cx(
+                      styles.commandResult,
+                      index === commandIndex && styles.commandResultActive
+                    )}
+                    onMouseEnter={() => setCommandIndex(index)}
+                    onClick={() => navigateTo(item.href)}
+                  >
+                    <span className={styles.commandResultIcon}>
+                      <Icon name={item.icon} size={16} />
+                    </span>
+                    <span>{t(item.labelKey)}</span>
+                    <small>{item.areaLabel}</small>
+                  </button>
+                ))
+              )}
+            </div>
+            <div className={styles.commandFooter}>
+              <span>
+                <kbd>↑</kbd>
+                <kbd>↓</kbd> {t('nav.commandNavigate')}
+              </span>
+              <span>
+                <kbd>Enter</kbd> {t('nav.commandOpen')}
+              </span>
+            </div>
+          </div>
+        </div>
       )}
     </InspectorContext.Provider>
   );

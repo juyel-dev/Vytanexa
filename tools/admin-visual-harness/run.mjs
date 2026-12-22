@@ -206,6 +206,41 @@ async function main() {
                 route: '/account-menu-escape', width, file: '',
                 status: closed ? 'ok' : 'error', error: closed ? undefined : 'menu still open after Escape',
               });
+
+              // Command palette (split d): Ctrl+K opens, typing filters,
+              // Enter navigates, Escape restores the page.
+              await page.keyboard.press('Control+k');
+              await page.waitForTimeout(400);
+              await page.screenshot({ path: join(accountDir, 'command-palette.png') });
+              const paletteOpen = await page.locator('[role="dialog"][aria-modal="true"]').count();
+              const totalResults = await page.locator('[class*="commandResult"]').count();
+              await page.keyboard.type('ডাক্তার');
+              await page.waitForTimeout(400);
+              const filtered = await page.locator('[class*="commandResult"]').count();
+              const filteredLabels = await page.locator('[class*="commandResult"]').allInnerTexts();
+              await page.keyboard.press('Enter');
+              await page.waitForTimeout(1500);
+              const navigatedTo = page.url().replace(APP_URL, '');
+              manifest.push({
+                route: '/command-palette', width, file: `${width}/command-palette.png`,
+                status: paletteOpen === 1 && totalResults > 5 && filtered >= 1 && navigatedTo.startsWith('/doctors') ? 'ok' : 'error',
+                error: `open=${paletteOpen} results=${totalResults} filtered=${filtered} url=${navigatedTo} labels=${filteredLabels.slice(0, 3).join('|')}`,
+              });
+
+              // Attention panel (split d): open the bell, verify counted rows.
+              await page.goto(APP_URL + '/', { waitUntil: 'domcontentloaded' });
+              await page.waitForTimeout(1200);
+              await page.getByRole('button', { name: 'মনোযোগ দরকার' }).first().click({ timeout: 5000 });
+              await page.waitForTimeout(400);
+              await page.screenshot({ path: join(accountDir, 'attention-panel.png') });
+              const attentionRows = await page.locator('[class*="attentionItem"]').count();
+              const unavailableRows = await page.getByText('পাওয়া যায়নি').count();
+              manifest.push({
+                route: '/attention-panel', width, file: `${width}/attention-panel.png`,
+                status: attentionRows >= 5 ? 'ok' : 'error',
+                error: `rows=${attentionRows} unavailable=${unavailableRows}`,
+              });
+              await page.keyboard.press('Escape');
             } catch (probeErr) {
               manifest.push({ route: '/account-menu-probe', width, file: '', status: 'error', error: String(probeErr).slice(0, 300) });
             }
