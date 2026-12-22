@@ -40,11 +40,12 @@ export function DayChangeSheet({
   onClose: () => void;
   onDone: () => void;
 }) {
+  const t = useT('doctorPortal');
   return (
     <BottomSheet
       open={state !== null}
       onClose={onClose}
-      title={state?.kind === 'add' ? undefined : undefined}
+      ariaLabel={t(state?.kind === 'add' ? 'schedule.day.addExtra' : 'schedule.day.change')}
     >
       {state && <Body key={state.kind === 'item' ? state.item.key : 'add'} state={state} chambers={chambers} onClose={onClose} onDone={onDone} />}
     </BottomSheet>
