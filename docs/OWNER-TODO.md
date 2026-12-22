@@ -1,7 +1,7 @@
 # Owner to-do list (things only the owner can do)
 
 Kept by Claude. Ask "what do I still have to do?" and this list is the answer.
-Last updated: 18 Dec 2026. Tick items off or tell Claude, and it will update this file.
+Last updated: 22 Dec 2026. Tick items off or tell Claude, and it will update this file.
 
 Nothing here is an engineering task. Each line is a decision, an account action, or a check on a real device that Claude cannot do from its sandbox.
 
@@ -13,38 +13,42 @@ Nothing here is an engineering task. Each line is a decision, an account action,
 | A2 | **Revoke the temporary GitHub token** that was shared for repo access | A shared token should not outlive the work. Claude must not do this for you. | GitHub, Settings, Developer settings, Personal access tokens |
 | A4 | **QA doctor clean-up**: remove the QA doctor and its pending photo through the admin flow, not by deleting rows | Keeps the audit trail intact. Do it before real doctors are listed. | Admin app |
 
+(A3, the Google Apps Script scheduler, is done as of 20 Dec 2026.)
+
 ## B. Decisions only you can make
 
-| # | Decision | What Claude does after you decide |
+| # | Decision | Status and what Claude does next |
 |---|---|---|
-| B1 | **Will someone really check registration numbers by hand** on the WBMC / NMC council websites? (issue #204 part C, and the ABDM research #302) | Yes: Claude builds the admin record (who checked, which council, number, result, date). No: the public wording stays at "listing reviewed", which is what the app says now. |
-| B2 | **Go for the Next.js 15 upgrade?** (issue #209) You wanted to wait for the OpenCode report. | Claude does the upgrade in small steps. It touches next-intl, the PWA setup and the OAuth consent page, so it needs a calm day. |
-| B3 | **Privacy promise "we respond within 30 days"**: can you keep it? There is one data-download request waiting and no admin screen to see it yet. | If yes, Claude adds the admin screen. If no, the policy wording changes to a longer time. |
-| B4 | **How long to keep contact requests** (suggestion: 1 year) | Claude adds automatic deletion after that time. |
-| B5 | **Privacy v1.2 and the consent line on the request form** | Claude drafts both once you confirm the retention time and the 30-day promise. |
+| B1 | **Manual registration-number checks** on the WBMC / NMC council websites (issue #204 part C) | You said YES (21 Dec). Claude builds the admin record (who checked, which council, number, result, date). The admin screen is in OpenCode's area, so Claude will coordinate. Public wording stays "listing reviewed" until it exists. |
+| B3 | **Privacy promise "we respond within 30 days"** | You said YES, to be discussed. One data-download request is waiting and there is no admin screen for it yet. Claude waits for the discussion. |
+| B4 | **How long to keep patient contact requests.** These are the name, phone and message a patient sends to a doctor. Claude suggests **1 year**, then automatic deletion. | **Open.** Reply "1 year" or another time. Shorter limits the damage if data leaks; longer helps if a patient or doctor disputes something later. |
+| B5 | **Privacy v1.2 and the consent line on the request form** | Claude drafts both once B3 and B4 are settled. |
 | B6 | **Staff (receptionist) access**: answer the 18 open decisions in `docs/doctor-staff-access.md` | Claude builds the first slice (requests only). Nothing is built until you decide. |
 | B7 | **Doctor reviews and replies**: answer the 16 open decisions in `docs/doctor-reviews-rules.md` | Claude builds the first, smallest change (show reviews read-only to the doctor). |
 | B8 | **ABDM / HPR**: decide whether to pursue ABDM integration (research is in `docs/abdm-hpr-feasibility.md`; there is no confirmed API a directory app can use) | Likely next step is an enquiry to ABDM, which only you or your organisation can make. |
+
+(B2, the Next.js 15 upgrade, is done: PR #348, merged 22 Dec 2026.)
 
 ## C. Lawyer
 
 | # | What |
 |---|---|
-| C1 | Have a lawyer read the **Privacy Policy and Terms**. |
 | C2 | Give the lawyer the **12 questions in `docs/doctor-reviews-rules.md`** (reviews, replies, takedowns). |
 
-## D. Check on a real phone (Claude can only test in a desktop browser)
+(C1, the lawyer reading the Privacy Policy and Terms, is done.)
 
-Open the app on your phone, signed in as the QA doctor, and look at each. Tell Claude anything that looks wrong or feels odd, with a screenshot.
+## D. Real-phone checks
 
-1. Doctor Home: the waiting-requests card, the **This week** card, the attention list.
-2. Requests: the list, Call and WhatsApp buttons (the WhatsApp message should already be written), the detail page, and the **How did it go?** card after marking a request contacted.
-3. Chambers tab: Schedule day pager (swipe between days), **Running late** and **Not sitting today** on today's card, Planner tab, Change and Add extra session.
-4. Public side: a doctor card and profile of a doctor who is running late today.
-5. Bengali and Hindi: every screen above in both languages. Ask a native speaker to read the wording.
-6. Vercel preview builds often show "rate limited" on the free plan. That is not a code failure, but it means previews are not reliable. Upgrading the plan or building less often would fix it.
+You checked the doctor screens on a phone on 21 Dec 2026 and said all good. Still worth a look when convenient:
+
+1. After the Next.js 15 upgrade, click through the doctor console and the user app once on production and tell Claude if anything feels slower or odd.
+2. Push: leave a request unanswered for 2 hours between 8am and 9pm to see the nudge arrive, and watch for the 7-8am digest.
+3. Vercel preview builds often show "rate limited" on the free plan. That is not a code failure, but it means previews are not reliable. Upgrading the plan or building less often would fix it.
 
 ## E. Things Claude owns (listed so you know they are not forgotten)
 
-- Check whether the planner migration lost the seasonal-window check on cancel and change.
-- #297 nudges and push: built and merged (#314, #329). Apps Script set up by the owner (A3 done, 2026-12-20). Server logs show 3 personal pushes delivered on 2026-12-19; still unconfirmed on a screen: the 2-hour nudge and the morning digest.
+- #264 (database types missing for two tables, code uses `as never`) and #259 (`user_lang()` returns English for locales other than bn and hi).
+- #281 Chambers tab UX review: re-read and fix what remains.
+- #346 (make `cookies()` fully async before Next 16) and #347 (upgrade next-intl to 4.x).
+- #293 doctor tab speed: skeletons and parallel reads merged (#339); real timings still to be measured. A per-request dedupe of the auth user read is a follow-up.
+- B1 admin record of manual registration checks, once the OpenCode admin work is coordinated.
