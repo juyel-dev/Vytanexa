@@ -15,7 +15,8 @@ import { donorPatchSchema as patchSchema } from '@/lib/validations/blood';
  * DELETE — soft-delete (spam/fake)
  * Gate: admin (requireRoleApi — see its comment for why not requireRole here)
  */
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const gate = await requireRoleApi('admin');
   if ('error' in gate) return gate.error;
   const session = gate.session;
@@ -36,7 +37,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const gate = await requireRoleApi('admin');
   if ('error' in gate) return gate.error;
   const session = gate.session;

@@ -9,21 +9,20 @@ import { cookies } from 'next/headers';
  * navigates to /login after the response (Sidebar handleSignOut).
  */
 export async function POST() {
+  const cookieStore = await cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
         getAll() {
-          return cookies().getAll();
+          return cookieStore.getAll();
         },
         // setAll writes the cleared session cookie into the response —
         // note: in a Route Handler (not a Server Component), cookies()
         // set() is legitimate because there's an active response object.
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookies().set(name, value, options)
-          );
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
         },
       },
     }

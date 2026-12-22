@@ -25,10 +25,8 @@ const ATTACHED_TABLES = [
  * Empty leaf locations soft-delete freely (deleted_at, not a hard
  * DELETE — preserves the audit trail + referential integrity).
  */
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   const { session } = guard;
@@ -90,10 +88,8 @@ export async function DELETE(
   return NextResponse.json({ ok: true });
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   const { session } = guard;

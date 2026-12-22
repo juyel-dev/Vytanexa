@@ -17,7 +17,8 @@ type SP = { status?: string; page?: string };
  * questions_select RLS requires status='approved' — same bug class
  * as reviews, confirmed nothing anywhere ever set it before this.
  */
-export default async function QuestionsModerationPage({ searchParams }: { searchParams: SP }) {
+export default async function QuestionsModerationPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
 

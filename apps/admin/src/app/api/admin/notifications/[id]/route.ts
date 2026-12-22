@@ -31,7 +31,8 @@ async function load(id: string) {
  * Editing text changes what users see in the app; a push already delivered to a device is not recalled.
  * Personal (system or per-user) notifications are not editable here.
  */
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   const { session } = guard;
@@ -98,7 +99,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
 }
 
 /** DELETE /api/admin/notifications/[id] — remove a broadcast (users' read marks go with it). Audited with the full before-image. */
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   const { session } = guard;

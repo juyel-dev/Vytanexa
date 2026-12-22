@@ -15,7 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('requests.detailTitle') + ' | Vytanexa', robots: { index: false, follow: false } };
 }
 
-export default async function DoctorRequestDetailPage({ params }: { params: { id: string } }) {
+export default async function DoctorRequestDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (!UUID.test(params.id)) notFound();
 
   const supabase = createClient();

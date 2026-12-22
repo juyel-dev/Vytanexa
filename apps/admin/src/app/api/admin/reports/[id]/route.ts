@@ -17,7 +17,8 @@ import { writeAudit } from '@/lib/audit';
  */
 const schema = z.object({ status: z.enum(['resolved', 'dismissed']) });
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   const { session } = guard;

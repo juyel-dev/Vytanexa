@@ -5,7 +5,8 @@ import { HospitalForm } from '@/components/hospitals/HospitalForm';
 
 export const dynamic = 'force-dynamic';
 
-export default async function EditHospitalPage({ params }: { params: { id: string } }) {
+export default async function EditHospitalPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireAdmin();
   const supabase = createServiceRoleClient();
   const [{ data: hospital }, { data: locations }, { data: testCatalog }] = await Promise.all([

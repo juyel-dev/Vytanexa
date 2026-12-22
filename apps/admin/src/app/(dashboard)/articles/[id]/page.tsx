@@ -5,7 +5,8 @@ import { ArticleForm } from '@/components/articles/ArticleForm';
 
 export const dynamic = 'force-dynamic';
 
-export default async function EditArticlePage({ params }: { params: { id: string } }) {
+export default async function EditArticlePage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
   const [{ data: article }, { data: doctors }] = await Promise.all([

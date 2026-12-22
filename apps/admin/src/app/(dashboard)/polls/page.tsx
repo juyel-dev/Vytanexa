@@ -7,7 +7,8 @@ import { AdminPagination } from '@/components/ui/AdminPagination';
 
 export const dynamic = 'force-dynamic';
 
-export default async function PollsPage({ searchParams }: { searchParams: { page?: string } }) {
+export default async function PollsPage(props: { searchParams: Promise<{ page?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
   const fetchPolls = (page: number) => {

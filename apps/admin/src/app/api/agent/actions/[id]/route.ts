@@ -6,7 +6,8 @@ import { publicAction, type ActionRow } from '@/lib/agent-actions';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** GET /api/agent/actions/:id — status/result of one of this token's actions. Scope: read. */
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const auth = await requireAgent(request, 'read');
   if ('error' in auth) return auth.error;
   if (!UUID.test(params.id)) return NextResponse.json({ error: 'invalid_id' }, { status: 400 });

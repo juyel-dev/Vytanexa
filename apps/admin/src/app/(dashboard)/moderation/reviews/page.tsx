@@ -20,7 +20,8 @@ type SP = { status?: string; page?: string };
  * become publicly visible (reviews_select RLS requires
  * status='approved', and nothing anywhere ever set it).
  */
-export default async function ReviewsModerationPage({ searchParams }: { searchParams: SP }) {
+export default async function ReviewsModerationPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
 

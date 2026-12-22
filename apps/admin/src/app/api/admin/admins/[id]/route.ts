@@ -6,7 +6,8 @@ import { writeAudit } from '@/lib/audit';
 import { adminUpdateSchema } from '@/lib/validations/admins';
 import { lockoutProblem } from '@/lib/admin-lockout';
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('super_admin');
   if ('error' in guard) return guard.error;
   const { session } = guard;

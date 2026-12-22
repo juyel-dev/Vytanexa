@@ -16,7 +16,8 @@ const idSchema = z.string().uuid();
  * public search already ignores inactive tests) and it can be switched back on.
  * `canonical_key` is immutable because hospital services reference it. Last write wins.
  */
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const gate = await requireRoleApi('admin');
   if ('error' in gate) return gate.error;
 

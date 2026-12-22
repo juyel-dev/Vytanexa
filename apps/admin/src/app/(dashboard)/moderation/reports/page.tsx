@@ -23,7 +23,8 @@ type SP = { status?: string; page?: string };
  * safe fallback for the other three, so this doesn't silently break
  * if the report sheet is ever wired to a third entity type later.
  */
-export default async function ReportsModerationPage({ searchParams }: { searchParams: SP }) {
+export default async function ReportsModerationPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
 

@@ -21,7 +21,9 @@ type SP = { filter?: string | string[]; page?: string | string[] };
  * read), so this page reads them with the service role. Newest first, paginated, filter
  * New / Handled / All. Field labels come from the page's `report_form` block.
  */
-export default async function PageSubmissionsPage({ params, searchParams }: { params: { id: string }; searchParams: SP }) {
+export default async function PageSubmissionsPage(props: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   await requireRole('admin');
   if (!z.string().uuid().safeParse(params.id).success) notFound();
   const supabase = createServiceRoleClient();

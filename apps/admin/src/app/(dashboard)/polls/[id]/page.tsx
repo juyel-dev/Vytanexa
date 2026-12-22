@@ -5,7 +5,8 @@ import { PollForm } from '@/components/polls/PollForm';
 
 export const dynamic = 'force-dynamic';
 
-export default async function EditPollPage({ params }: { params: { id: string } }) {
+export default async function EditPollPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
   const { data: poll } = await supabase

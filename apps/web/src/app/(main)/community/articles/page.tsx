@@ -17,11 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * Article List Page — VYTANEXA-BLUEPRINT.md § S13. SSR first page +
  * client infinite scroll, same architecture as S06/S08.
  */
-export default async function ArticlesPage({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | undefined };
-}) {
+export default async function ArticlesPage(
+  props: {
+    searchParams: Promise<{ [key: string]: string | undefined }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   const [{ data: articles, count, error }, categories, t] = await Promise.all([
     queryArticleList(supabase, { category: searchParams.category, page: 0 }),

@@ -44,7 +44,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   // See apps/web/src/app/layout.tsx's comment — identical pattern.
-  const rawLocale = cookies().get('locale')?.value;
+  const rawLocale = (await cookies()).get('locale')?.value;
   const locale = isValidLocale(rawLocale) ? rawLocale : defaultLocale;
   const messages = await getMessages();
 

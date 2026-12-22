@@ -16,7 +16,7 @@ async function loadMessages(locale: Locale) {
 }
 
 export default getRequestConfig(async () => {
-  const cookieLocale = cookies().get('locale')?.value;
+  const cookieLocale = (await cookies()).get('locale')?.value;
   const locale = isValidLocale(cookieLocale) ? cookieLocale : defaultLocale;
 
   return {

@@ -18,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Days the schedule tab can move back and forward from today. */
 const DAYS_AHEAD = 60;
 
-export default async function DoctorChambersPage({ searchParams }: { searchParams?: { tab?: string } }) {
+export default async function DoctorChambersPage(props: { searchParams?: Promise<{ tab?: string }> }) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   // Auth check and the profile read are independent; the redirect below still gates everything.
   const [currentUser, mine, areaRows] = await Promise.all([

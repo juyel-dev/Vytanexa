@@ -6,11 +6,12 @@ import { getQuestionById, getAnswers } from '@/lib/queries/qa-detail';
 import { QuestionDetailClient } from '@/components/qa/QuestionDetailClient';
 import { getT } from '@vytanexa/i18n/server';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { id: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ id: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const supabase = createClient();
   const [featureEnabled, tCommon, tQa] = await Promise.all([
     isFeatureEnabled(supabase, 'community_qa'),
@@ -28,7 +29,8 @@ export async function generateMetadata({
   };
 }
 
-export default async function QuestionDetailPage({ params }: { params: { id: string } }) {
+export default async function QuestionDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const supabase = createClient();
 
   if (!(await isFeatureEnabled(supabase, 'community_qa'))) {

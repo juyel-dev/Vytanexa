@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 
 type SP = { q?: string; admin?: string; action?: string; entity?: string; actor?: string; page?: string };
 
-export default async function AuditLogPage({ searchParams }: { searchParams: SP }) {
+export default async function AuditLogPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
   // Untyped: actor_type / agent_* columns are not in the generated types yet.

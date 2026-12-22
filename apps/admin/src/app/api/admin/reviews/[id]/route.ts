@@ -25,7 +25,8 @@ import { agentReplyRefusal, reviewPatchSchema } from '@/lib/validations/reviews'
  * `admin_reply` (approve or already-approved reviews only, per S07)
  * is a separate optional field, settable independently of status.
  */
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   const { session } = guard;

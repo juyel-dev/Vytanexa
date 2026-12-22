@@ -13,7 +13,8 @@ export const dynamic = 'force-dynamic';
  * Approve links the requester to an existing profile (created first with the doctor tools) that has
  * no owner. Gate: admin. Audited.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   if (!isUuid(params.id)) return NextResponse.json({ error: 'Invalid request id' }, { status: 400 });

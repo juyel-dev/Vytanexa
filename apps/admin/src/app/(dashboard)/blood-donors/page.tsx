@@ -22,7 +22,8 @@ const PER_PAGE = 50;
  * options that could never match any donor (silently empty results,
  * no explanation). Now fetches districts only.
  */
-export default async function BloodPage({ searchParams }: { searchParams: SP }) {
+export default async function BloodPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
   await requireAdmin();
   const supabase = createServiceRoleClient();
 

@@ -31,7 +31,8 @@ type SubmitPollVoteRpc = {
  * derived from auth.uid(); a client-provided voterKey is only used for
  * anonymous device-level deduplication.
  */
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const t = await getT('validation');
   const supabase = createClient();
 

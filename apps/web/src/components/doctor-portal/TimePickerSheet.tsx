@@ -28,7 +28,7 @@ function Wheel<V extends string | number>({
   onChange: (v: V) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const settle = useRef<ReturnType<typeof setTimeout>>();
+  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const index = Math.max(0, items.findIndex((i) => i.value === value));
 
   const scrollToIndex = useCallback((i: number, smooth: boolean) => {

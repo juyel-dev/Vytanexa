@@ -21,11 +21,12 @@ function getPreferenceRoute(value: string) {
     : null;
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { preference: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ preference: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const route = getPreferenceRoute(params.preference);
   const t = await getT('more');
   return { title: (route ? t(route.label) : t('sections.preferences')) + ' | Vytanexa' };
@@ -34,11 +35,12 @@ export async function generateMetadata({
 const DEFAULT_PREFS = { general: true, emergency: true, articles: true, doctor_nudges: true };
 
 /** Focused destination for one Preferences shortcut from the More menu. */
-export default async function PreferenceDetailPage({
-  params,
-}: {
-  params: { preference: string };
-}) {
+export default async function PreferenceDetailPage(
+  props: {
+    params: Promise<{ preference: string }>;
+  }
+) {
+  const params = await props.params;
   const route = getPreferenceRoute(params.preference);
   if (!route) notFound();
 

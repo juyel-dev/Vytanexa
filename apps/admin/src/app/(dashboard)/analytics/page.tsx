@@ -18,7 +18,8 @@ async function nameMap(supabase: ReturnType<typeof createServiceRoleClient>, tab
   return names;
 }
 
-export default async function AnalyticsPage({ searchParams }: { searchParams: SP }) {
+export default async function AnalyticsPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
   const range = searchParams.range === '7d' ? '7d' : searchParams.range === '90d' ? '90d' : '30d';

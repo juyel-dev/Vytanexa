@@ -62,11 +62,12 @@ const loadDistrict = cache(async (stateSlug: string, districtSlug: string) => {
   };
 });
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { state: string; district: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ state: string; district: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const data = await loadDistrict(params.state, params.district);
   if (!data) {
     const t = await getT('seo.notFound');
@@ -99,11 +100,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function DistrictHubPage({
-  params,
-}: {
-  params: { state: string; district: string };
-}) {
+export default async function DistrictHubPage(
+  props: {
+    params: Promise<{ state: string; district: string }>;
+  }
+) {
+  const params = await props.params;
   const data = await loadDistrict(params.state, params.district);
   if (!data) notFound();
 

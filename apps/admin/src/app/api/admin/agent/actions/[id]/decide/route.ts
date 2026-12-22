@@ -20,7 +20,8 @@ const schema = z.object({
  * cannot reach this route). Approving runs the real admin handler under the
  * approver's own role; critical operations need a super_admin.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (!isSameOrigin(request)) return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
   const gate = await requireRoleApi('admin');
   if ('error' in gate) return gate.error;

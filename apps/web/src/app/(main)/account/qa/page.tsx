@@ -57,11 +57,12 @@ function TabLink({ href, active, label }: { href: string; active: boolean; label
  * active view is fetched; a failed fetch renders an error state with a retry
  * link instead of looking like an empty list.
  */
-export default async function MyQaPage({
-  searchParams,
-}: {
-  searchParams: { tab?: string | string[] };
-}) {
+export default async function MyQaPage(
+  props: {
+    searchParams: Promise<{ tab?: string | string[] }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=/account/qa');
