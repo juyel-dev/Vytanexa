@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const days = parsed.data.days;
 
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-  const { data, error } = await db.rpc('admin_analytics_summary' as never, { p_since: since, p_top: 10 } as never);
+  const { data, error } = await db.rpc('admin_analytics_summary', { p_since: since, p_top: 10 });
   if (error) return NextResponse.json({ error: 'query_failed' }, { status: 500 });
 
   let summary;
