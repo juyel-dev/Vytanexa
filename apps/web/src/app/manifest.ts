@@ -19,7 +19,7 @@ import { brandIcon as iconUrl } from '@/lib/brand-assets';
  */
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const [t, tNav, tEm] = await Promise.all([getT('common'), getT('nav'), getT('emergency')]);
-  const rawLocale = cookies().get('locale')?.value;
+  const rawLocale = (await cookies()).get('locale')?.value;
   const lang = rawLocale === 'en' || rawLocale === 'hi' || rawLocale === 'bn' ? rawLocale : 'bn';
 
   return {

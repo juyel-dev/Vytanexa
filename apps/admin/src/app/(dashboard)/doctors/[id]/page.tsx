@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 /**
  * Edit Doctor — A05. Fetches doctor + chambers.
  */
-export default async function EditDoctorPage({ params }: { params: { id: string } }) {
+export default async function EditDoctorPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireAdmin();
   const supabase = createServiceRoleClient();
 

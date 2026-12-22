@@ -6,7 +6,8 @@ import { writeAudit } from '@/lib/audit';
 import { CHAMBER_PHOTO_BUCKET, isSeedPhotoPath, isUuid } from '@/lib/chamber-photos';
 
 /** DELETE /api/admin/chamber-photos/[id] — remove one photo (row, then file). Gate: admin. Audited. */
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   if (!isUuid(params.id)) return NextResponse.json({ error: 'আইডি সঠিক নয়' }, { status: 400 });

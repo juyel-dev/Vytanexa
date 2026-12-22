@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
  * Q&A Management — A10 "answer on behalf of verified doctor".
  * Lists questions (unanswered first), lets admin pick a verified doctor and publish an approved answer.
  */
-export default async function QaManagerPage({ searchParams }: { searchParams: { tab?: string } }) {
+export default async function QaManagerPage(props: { searchParams: Promise<{ tab?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
   const tab = searchParams.tab === 'all' ? 'all' : 'unanswered';

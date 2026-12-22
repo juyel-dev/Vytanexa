@@ -10,7 +10,8 @@ export const dynamic = 'force-dynamic';
 /**
  * Custom Pages List — A09. Server fetches pages + submission counts for delete warning.
  */
-export default async function CustomPagesPage({ searchParams }: { searchParams: { page?: string } }) {
+export default async function CustomPagesPage(props: { searchParams: Promise<{ page?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
 

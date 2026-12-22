@@ -24,7 +24,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default async function ConsentPage({ searchParams }: { searchParams: { request?: string; failed?: string } }) {
+export default async function ConsentPage(props: { searchParams: Promise<{ request?: string; failed?: string }> }) {
+  const searchParams = await props.searchParams;
   const requestId = searchParams.request ?? '';
   if (!UUID.test(requestId)) {
     return (

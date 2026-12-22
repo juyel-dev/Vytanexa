@@ -23,10 +23,8 @@ const privateHeaders = {
  * Mobile uses a tel: redirect. Desktop uses ?format=json so it can render
  * a copyable number; both responses are private and never cacheable.
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const t = await getT('validation');
 
   if (!idSchema.safeParse(params.id).success) {

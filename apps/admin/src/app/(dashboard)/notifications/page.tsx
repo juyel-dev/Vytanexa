@@ -8,7 +8,8 @@ import { AdminPagination } from '@/components/ui/AdminPagination';
 
 export const dynamic = 'force-dynamic';
 
-export default async function NotificationsPage({ searchParams }: { searchParams: { tab?: string; page?: string } }) {
+export default async function NotificationsPage(props: { searchParams: Promise<{ tab?: string; page?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
   const tab = searchParams.tab === 'personal' ? 'personal' : 'broadcasts';

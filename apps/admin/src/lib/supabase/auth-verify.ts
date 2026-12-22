@@ -16,7 +16,7 @@
  */
 import 'server-only';
 import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { cookies, type UnsafeUnwrappedCookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { Database } from '@vytanexa/database';
 import { currentAgentExecution } from '@/lib/agent-context';
@@ -32,6 +32,7 @@ export type AdminSession = {
   isActive: true;
 };
 
+// Next 15: cookies() is a Promise; synchronous access stays supported until Next 16 (see follow-up issue).
 function createSessionClient() {
   return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -39,12 +40,12 @@ function createSessionClient() {
     {
       cookies: {
         getAll() {
-          return cookies().getAll();
+          return (cookies() as unknown as UnsafeUnwrappedCookies).getAll();
         },
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookies().set(name, value, options)
+              (cookies() as unknown as UnsafeUnwrappedCookies).set(name, value, options)
             );
           } catch {
             // Called from a Server Component (getAdminSession in the

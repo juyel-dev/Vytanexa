@@ -1,11 +1,7 @@
 import { MainChrome } from '@/components/layout/MainChrome';
 import { FirstRunGate } from '@/components/layout/FirstRunGate';
-import dynamic from 'next/dynamic';
+import { EmergencyFABLazy } from '@/components/layout/EmergencyFABLazy';
 
-const EmergencyFAB = dynamic(
-  () => import('@/components/layout/EmergencyFAB').then((m) => m.EmergencyFAB),
-  { ssr: false }
-);
 
 /**
  * (seo) route group layout — VYTANEXA-BLUEPRINT.md § S21.
@@ -19,7 +15,7 @@ export default function SeoLayout({ children }: { children: React.ReactNode }) {
     <>
       <FirstRunGate />
       <MainChrome>{children}</MainChrome>
-      <EmergencyFAB />
+      <EmergencyFABLazy />
     </>
   );
 }

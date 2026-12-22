@@ -13,11 +13,12 @@ import { getT } from '@vytanexa/i18n/server';
  * JS needed for first paint; DoctorListClient handles filter/sort navigation
  * and the numbered pagination links.
  */
-export default async function DoctorsPage({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | undefined };
-}) {
+export default async function DoctorsPage(
+  props: {
+    searchParams: Promise<{ [key: string]: string | undefined }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   const page = parsePageParam(searchParams.page);
 

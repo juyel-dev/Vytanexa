@@ -6,7 +6,8 @@ export const dynamic = 'force-dynamic';
 
 type SP = { q?: string; status?: string; category?: string; page?: string };
 
-export default async function ArticlesPage({ searchParams }: { searchParams: SP }) {
+export default async function ArticlesPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
 

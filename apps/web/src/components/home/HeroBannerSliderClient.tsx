@@ -35,7 +35,7 @@ export function HeroBannerSliderClient({ ads }: { ads: Ad[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const isInteracting = useRef(false);
   const virtualIndex = useRef(n); // index into `items`; starts on the first real slide
-  const settleTimer = useRef<ReturnType<typeof setTimeout>>();
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   /** Scroll position that centers child `i` in the track. */
   const centerOffset = useCallback((i: number) => {

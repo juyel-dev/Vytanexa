@@ -14,7 +14,8 @@ export const dynamic = 'force-dynamic';
  * already has an owner the call is refused unless `replace` is true (explicit transfer).
  * Gate: admin. Audited.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   if (!isUuid(params.id)) return NextResponse.json({ error: 'Invalid claim id' }, { status: 400 });

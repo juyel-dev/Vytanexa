@@ -1,5 +1,5 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { cookies, type UnsafeUnwrappedCookies } from 'next/headers';
 import type { Database } from '@vytanexa/database';
 
 /**
@@ -13,7 +13,8 @@ import type { Database } from '@vytanexa/database';
  * app should never hold that credential at all.
  */
 export function createClient() {
-  const cookieStore = cookies();
+  // Next 15: cookies() is a Promise; synchronous access stays supported until Next 16 (see follow-up issue).
+  const cookieStore = cookies() as unknown as UnsafeUnwrappedCookies;
 
   return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

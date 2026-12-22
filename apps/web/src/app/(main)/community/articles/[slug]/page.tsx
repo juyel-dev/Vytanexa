@@ -17,11 +17,12 @@ async function loadArticle(slug: string) {
   return getArticleBySlug(supabase, slug);
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const [article, t] = await Promise.all([loadArticle(params.slug), getT('articles')]);
   if (!article) return { title: t('notFoundTitle') };
 
@@ -41,7 +42,8 @@ export async function generateMetadata({
   };
 }
 
-export default async function ArticleDetailPage({ params }: { params: { slug: string } }) {
+export default async function ArticleDetailPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const article = await loadArticle(params.slug);
   if (!article) notFound();
 

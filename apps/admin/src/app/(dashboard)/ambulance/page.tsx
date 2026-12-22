@@ -7,7 +7,8 @@ import { AmbulanceManager } from '@/components/ambulance/AmbulanceManager';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AmbulancePage({ searchParams }: { searchParams: { page?: string } }) {
+export default async function AmbulancePage(props: { searchParams: Promise<{ page?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireAdmin();
   const supabase = createServiceRoleClient();
 

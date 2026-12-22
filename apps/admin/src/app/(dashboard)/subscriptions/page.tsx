@@ -7,7 +7,8 @@ import { AdminPagination } from '@/components/ui/AdminPagination';
 
 export const dynamic = 'force-dynamic';
 
-export default async function SubscriptionsPage({ searchParams }: { searchParams: { tab?: string; page?: string } }) {
+export default async function SubscriptionsPage(props: { searchParams: Promise<{ tab?: string; page?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRole('super_admin');
   const supabase = createServiceRoleClient();
   const tab = searchParams.tab === 'entities' ? 'entities' : 'plans';

@@ -12,7 +12,8 @@ const schema = z.object({ status: z.enum(['new', 'contacted', 'completed', 'canc
  * Allowed: new → contacted → completed/cancelled/spam. Admin can set any.
  * Also sets contacted_at when moving to contacted.
  */
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   const { session } = guard;

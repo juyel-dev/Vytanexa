@@ -105,11 +105,12 @@ const loadSeoData = cache(async (stateSlug: string, districtSlug: string, specia
   };
 });
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { state: string; district: string; specialty: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ state: string; district: string; specialty: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const data = await loadSeoData(params.state, params.district, params.specialty);
   if (!data) {
     const t = await getT('seo.notFound');
@@ -149,11 +150,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function DistrictSpecialtyLandingPage({
-  params,
-}: {
-  params: { state: string; district: string; specialty: string };
-}) {
+export default async function DistrictSpecialtyLandingPage(
+  props: {
+    params: Promise<{ state: string; district: string; specialty: string }>;
+  }
+) {
+  const params = await props.params;
   const data = await loadSeoData(params.state, params.district, params.specialty);
   if (!data) notFound();
 

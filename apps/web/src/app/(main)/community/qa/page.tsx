@@ -22,11 +22,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * level (not just hidden in nav) so the route is genuinely
  * unreachable, not just unlinked.
  */
-export default async function QAPage({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | undefined };
-}) {
+export default async function QAPage(
+  props: {
+    searchParams: Promise<{ [key: string]: string | undefined }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
 
   if (!(await isFeatureEnabled(supabase, 'community_qa'))) {

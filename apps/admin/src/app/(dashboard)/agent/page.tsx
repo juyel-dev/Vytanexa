@@ -24,7 +24,10 @@ export const dynamic = 'force-dynamic';
  * (lib/agent-page.ts), data from lib/agent-page-data.ts, copy from
  * components/agent/copy.ts.
  */
-export default async function AgentPage({ searchParams }: { searchParams: { tab?: string | string[]; page?: string | string[] } }) {
+export default async function AgentPage(
+  props: { searchParams: Promise<{ tab?: string | string[]; page?: string | string[] }> }
+) {
+  const searchParams = await props.searchParams;
   const session = await requireRole('admin');
   const isSuper = session.role === 'super_admin';
   const tab = parseTab(searchParams.tab, isSuper);

@@ -15,7 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const SLUG_RE = /^[a-z0-9-]{1,120}$/;
 
-export default async function DoctorClaimPage({ searchParams }: { searchParams: { doctor?: string } }) {
+export default async function DoctorClaimPage(props: { searchParams: Promise<{ doctor?: string }> }) {
+  const searchParams = await props.searchParams;
   const t = await getT('doctorPortal');
   const slug = typeof searchParams.doctor === 'string' && SLUG_RE.test(searchParams.doctor) ? searchParams.doctor : null;
 

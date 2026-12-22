@@ -105,7 +105,7 @@ export default async function RootLayout({
   // Components cannot — see I18N-ARCHITECTURE.md § 4 for why these are two
   // symmetric implementations of one fallback chain, not two disconnected
   // locale sources (which was the original bug).
-  const rawLocale = cookies().get('locale')?.value;
+  const rawLocale = (await cookies()).get('locale')?.value;
   const locale = isValidLocale(rawLocale) ? rawLocale : defaultLocale;
   const messages = await getMessages();
 

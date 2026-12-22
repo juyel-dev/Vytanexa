@@ -20,7 +20,8 @@ const idSchema = z.string().uuid();
  * survive, and a cleared field is removed rather than stored as '' (which the web would
  * render as blank text). Last write wins if two admins edit the same symptom at once.
  */
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const gate = await requireRoleApi('admin');
   if ('error' in gate) return gate.error;
   const session = gate.session;

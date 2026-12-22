@@ -16,7 +16,8 @@ const PUBLIC = 'doctor-photos';
  * Approve copies the photo from the private submissions bucket to the public bucket and then
  * sets the doctor's photo (DB function). Gate: admin. Audited.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   if (!isUuid(params.id)) return NextResponse.json({ error: 'Invalid photo id' }, { status: 400 });

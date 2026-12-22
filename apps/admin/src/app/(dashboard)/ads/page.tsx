@@ -7,7 +7,8 @@ import { AdsManager } from '@/components/ads/AdsManager';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdsPage({ searchParams }: { searchParams: { page?: string } }) {
+export default async function AdsPage(props: { searchParams: Promise<{ page?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
   const fetchAds = (page: number) => {

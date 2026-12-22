@@ -5,7 +5,8 @@ import { PageBuilder } from '@/components/custom-pages/PageBuilder';
 
 export const dynamic = 'force-dynamic';
 
-export default async function PageBuilderPage({ params }: { params: { id: string } }) {
+export default async function PageBuilderPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
 

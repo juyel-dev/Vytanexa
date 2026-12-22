@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 
 const PER_PAGE = 50;
 
-export default async function DoctorReviewsPage({ searchParams }: { searchParams: { status?: string } }) {
+export default async function DoctorReviewsPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
   const status = searchParams.status === 'reviewed' ? 'reviewed' : 'pending';

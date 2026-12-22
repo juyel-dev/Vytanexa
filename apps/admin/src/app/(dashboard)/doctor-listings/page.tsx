@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 const PER_PAGE = 50;
 const DECIDED = ['approved', 'rejected', 'withdrawn'];
 
-export default async function DoctorListingsPage({ searchParams }: { searchParams: { status?: string } }) {
+export default async function DoctorListingsPage(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
   const status = searchParams.status === 'decided' ? 'decided' : 'pending';

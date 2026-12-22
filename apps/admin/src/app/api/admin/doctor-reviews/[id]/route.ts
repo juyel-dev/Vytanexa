@@ -12,7 +12,8 @@ export const dynamic = 'force-dynamic';
  * Reviews one flagged doctor self-edit. `revert` puts the flagged fields back to their previous
  * values; `restoreBadge` clears the "registration under review" state. Gate: admin. Audited.
  */
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   const revisionId = parseRevisionId(params.id);

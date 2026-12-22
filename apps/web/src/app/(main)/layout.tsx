@@ -9,18 +9,8 @@ import { DoctorAccessProvider } from '@/components/doctor-portal/DoctorAccessPro
 import { FirstRunGate } from '@/components/layout/FirstRunGate';
 import { LogoProvider } from '@/components/layout/LogoContext';
 import { getPublicAppSettings } from '@/lib/app-settings';
-import dynamic from 'next/dynamic';
+import { EmergencyFABLazy } from '@/components/layout/EmergencyFABLazy';
 
-// Code-split: EmergencyFAB pulls in the browser Supabase client for its
-// on-demand sheet queries, which pushed the home page's first-load JS
-// past S22's 150KB budget (measured: 175KB with a static import).
-// The FAB button itself doesn't need to be part of the critical
-// first-paint bundle -- it loads asynchronously right after, which is
-// imperceptible to the user but keeps the initial bundle lean.
-const EmergencyFAB = dynamic(
-  () => import('@/components/layout/EmergencyFAB').then((m) => m.EmergencyFAB),
-  { ssr: false }
-);
 
 /**
  * (main) route group layout — VYTANEXA-BLUEPRINT.md § S02 § 3.1
@@ -42,8 +32,8 @@ export default async function MainLayout({
     getCurrentUser(supabase),
   ]);
   const isDoctor = currentUser ? await getIsDoctor(supabase) : false;
-  const selectedMode = cookies().get(ACTIVE_MODE_COOKIE)?.value ?? null;
-  const pathname = headers().get('x-vytanexa-pathname');
+  const selectedMode = (await cookies()).get(ACTIVE_MODE_COOKIE)?.value ?? null;
+  const pathname = (await headers()).get('x-vytanexa-pathname');
 
   if (shouldDefaultToDoctorMode(isDoctor, currentUser?.authUser.id ?? '', selectedMode, pathname)) {
     redirect('/doctor-mode');
@@ -56,7 +46,7 @@ export default async function MainLayout({
       <LogoProvider logoUrl={logoUrl}>
         <FirstRunGate />
         <MainChrome>{children}</MainChrome>
-        <EmergencyFAB />
+        <EmergencyFABLazy />
       </LogoProvider>
     </DoctorAccessProvider>
   );

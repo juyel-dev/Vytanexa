@@ -27,7 +27,8 @@ type ToggleUpvoteRpc = {
  * browser request's client-IP bucket; the RPC must not infer client IP from
  * its own server-to-server request headers.
  */
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const t = await getT('validation');
 
   if (!z.string().uuid().safeParse(params.id).success) {

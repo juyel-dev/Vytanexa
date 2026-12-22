@@ -26,11 +26,12 @@ function toBlocks(raw: unknown): PageBlock[] {
     : [];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const [page, t, tMore] = await Promise.all([loadPage(params.slug), getT('common'), getT('more')]);
   if (!page) return { title: t('notFoundTitle') };
 
@@ -71,7 +72,8 @@ export async function generateMetadata({
  * "doesn't exist" and "exists but unpublished" without needing to
  * distinguish them.
  */
-export default async function CustomPage({ params }: { params: { slug: string } }) {
+export default async function CustomPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const [page, tMore] = await Promise.all([loadPage(params.slug), getT('more')]);
   if (!page) notFound();
 

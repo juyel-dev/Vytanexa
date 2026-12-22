@@ -28,7 +28,8 @@ type Row = {
  * unhandled, so two admins clicking at once do not overwrite each other's name and time.
  * Gate: admin via `requireRoleApi` (real 401/403 for fetch(), not a redirect to /login).
  */
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const gate = await requireRoleApi('admin');
   if ('error' in gate) return gate.error;
   const session = gate.session;
@@ -72,7 +73,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
  * audit-redact masks the phone, email and name-like values for the `page_submission` entity,
  * so the log does not become a second copy of the visitor's personal data.
  */
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const gate = await requireRoleApi('admin');
   if ('error' in gate) return gate.error;
   const session = gate.session;

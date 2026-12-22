@@ -11,7 +11,8 @@ import { slugify } from '@/lib/location-utils';
  * DELETE /api/admin/categories/[id] — soft-delete (blocked if doctors reference it)
  */
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   const { session } = guard;
@@ -55,7 +56,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   return NextResponse.json({ category: updated });
 }
 
-export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireRoleApi('admin');
   if ('error' in guard) return guard.error;
   const { session } = guard;

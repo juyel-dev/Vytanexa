@@ -1,5 +1,5 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { cookies, type UnsafeUnwrappedCookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { createFormatter, type Formatter } from './format';
 import { resolveLocale, resolveLocalizedArray, resolveLocalizedField } from './resolve-field';
@@ -26,12 +26,14 @@ export const getT = getTranslations;
 /**
  * Resolves the current request's locale from the `locale` cookie
  * (identical precedence to `i18n/request.ts`: cookie → `defaultLocale`).
- * Synchronous — `cookies()` is sync in Next 14, so this never requires
+ * Synchronous — uses the temporary sync access Next 15 still allows, so this never requires
  * `await`, which is what keeps `getLocalizedField` below a drop-in,
  * same-signature replacement at every existing Server-Component call site.
  */
 export function getResolvedLocale<L extends string>(config: LocaleConfig<L>): L {
-  return resolveLocale(cookies().get('locale')?.value, config);
+  // Next 15 returns a Promise from cookies(); synchronous access is still supported (dev warning only) and
+  // is removed in Next 16. Callers are synchronous across the app; see the follow-up issue for going async.
+  return resolveLocale((cookies() as unknown as UnsafeUnwrappedCookies).get('locale')?.value, config);
 }
 
 /**

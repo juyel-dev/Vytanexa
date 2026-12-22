@@ -18,11 +18,12 @@ async function loadHospital(slug: string) {
   return getHospitalBySlug(supabase, slug);
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const [hospital, t] = await Promise.all([loadHospital(params.slug), getT('hospital')]);
   // Resolve missing profiles before Next.js 14 starts streaming the route.
   // Otherwise the parent (main)/loading.tsx boundary can make a soft 404 (200).
@@ -45,7 +46,8 @@ export async function generateMetadata({
   };
 }
 
-export default async function HospitalProfilePage({ params }: { params: { slug: string } }) {
+export default async function HospitalProfilePage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const hospital = await loadHospital(params.slug);
   if (!hospital) notFound();
 

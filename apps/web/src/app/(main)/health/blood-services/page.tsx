@@ -34,11 +34,12 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 const VALID_GROUPS = new Set(['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']);
 
-export default async function BloodServicesPage({
-  searchParams,
-}: {
-  searchParams: { group?: string };
-}) {
+export default async function BloodServicesPage(
+  props: {
+    searchParams: Promise<{ group?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient();
   if (!(await isFeatureEnabled(supabase, 'blood_services'))) {
     notFound();

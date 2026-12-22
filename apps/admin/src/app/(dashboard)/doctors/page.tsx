@@ -19,7 +19,8 @@ type SP = {
  * filterable list via service-role. Client table handles URL-driven filters,
  * bulk actions and row menus.
  */
-export default async function DoctorsPage({ searchParams }: { searchParams: SP }) {
+export default async function DoctorsPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
   await requireAdmin();
   const supabase = createServiceRoleClient();
 

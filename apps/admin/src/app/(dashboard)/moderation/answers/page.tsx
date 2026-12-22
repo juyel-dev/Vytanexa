@@ -17,7 +17,8 @@ type SP = { status?: string | string[]; page?: string };
  * OFFICIAL answer on behalf of a verified doctor. answers_public_read RLS only
  * exposes status='approved', so nothing shows publicly until approved here.
  */
-export default async function AnswersModerationPage({ searchParams }: { searchParams: SP }) {
+export default async function AnswersModerationPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
   await requireRole('admin');
   const supabase = createServiceRoleClient();
 
