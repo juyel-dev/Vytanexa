@@ -26,6 +26,7 @@ Nothing here is an engineering task. Each line is a decision, an account action,
 | B6 | **Staff (receptionist) access**: answer the 18 open decisions in `docs/doctor-staff-access.md` | Claude builds the first slice (requests only). Nothing is built until you decide. |
 | B7 | **Doctor reviews and replies**: answer the 16 open decisions in `docs/doctor-reviews-rules.md` | Claude builds the first, smallest change (show reviews read-only to the doctor). |
 | B8 | **ABDM / HPR**: decide whether to pursue ABDM integration (research is in `docs/abdm-hpr-feasibility.md`; there is no confirmed API a directory app can use) | Likely next step is an enquiry to ABDM, which only you or your organisation can make. |
+| B9 | **Apply the language-tag database change (#259) to the live database?** It is merged and tested but not applied, because the issue asked not to. | Yes: Claude applies it. It converts stored `bn` / `en` / `hi` to `bn-IN` / `en-IN` / `hi-IN`. Nothing visible changes today; it matters when more languages are added. |
 
 (B2, the Next.js 15 upgrade, is done: PR #348, merged 22 Dec 2026.)
 
@@ -47,8 +48,7 @@ You checked the doctor screens on a phone on 21 Dec 2026 and said all good. Stil
 
 ## E. Things Claude owns (listed so you know they are not forgotten)
 
-- #264 (database types missing for two tables, code uses `as never`) and #259 (`user_lang()` returns English for locales other than bn and hi).
-- #281 Chambers tab UX review: re-read and fix what remains.
+- #281 Chambers tab: still open are a warning before browser Back discards chamber edits, and a searchable location picker.
 - #346 (make `cookies()` fully async before Next 16) and #347 (upgrade next-intl to 4.x).
 - #293 doctor tab speed: skeletons and parallel reads merged (#339); real timings still to be measured. A per-request dedupe of the auth user read is a follow-up.
 - B1 admin record of manual registration checks, once the OpenCode admin work is coordinated.
