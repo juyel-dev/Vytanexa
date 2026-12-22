@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useT } from '@vytanexa/i18n/client';
 
 /**
  * Bottom sheet shared by location, language and emergency flows.
@@ -14,13 +15,17 @@ export function BottomSheet({
   open,
   onClose,
   title,
+  ariaLabel,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title?: string;
+  /** Spoken name for a sheet that shows no heading. */
+  ariaLabel?: string;
   children: React.ReactNode;
 }) {
+  const tCommon = useT('common');
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -69,12 +74,15 @@ export function BottomSheet({
 
   if (!open || typeof document === 'undefined') return null;
 
+  const name = title ?? ariaLabel;
+  const closeLabel = name ? `${tCommon('close')}: ${name}` : tCommon('close');
+
   return createPortal(
     <div className="fixed inset-0 z-sheet flex items-end justify-center">
       <button
         type="button"
         tabIndex={-1}
-        aria-label={title ? `Close ${title}` : 'Close dialog'}
+        aria-label={closeLabel}
         className="absolute inset-0 cursor-default bg-neutral-950/45 backdrop-blur-[2px]"
         onClick={onClose}
       />
@@ -83,7 +91,7 @@ export function BottomSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
-        aria-label={title ? undefined : 'Dialog'}
+        aria-label={title ? undefined : ariaLabel ?? tCommon('dialog')}
         tabIndex={-1}
         className="relative z-10 flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl animate-slide-up sm:max-w-[480px]"
       >
@@ -97,7 +105,7 @@ export function BottomSheet({
           <button
             type="button"
             onClick={onClose}
-            aria-label={title ? `Close ${title}` : 'Close dialog'}
+            aria-label={closeLabel}
             className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 md:right-4"
           >
             <X className="h-5 w-5" />

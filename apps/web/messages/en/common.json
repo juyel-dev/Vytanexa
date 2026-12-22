@@ -40,5 +40,6 @@
   "backToHome": "Go back home",
   "postingAs": "Posting as",
   "anonymous": "Anonymous",
-  "publicNameNote": "Shown publicly as your first name and last initial."
+  "publicNameNote": "Shown publicly as your first name and last initial.",
+  "dialog": "Dialog"
 }
