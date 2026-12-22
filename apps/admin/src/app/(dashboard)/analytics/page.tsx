@@ -39,8 +39,8 @@ export default async function AnalyticsPage(props: { searchParams: Promise<SP> }
 
   // Daily traffic and the top lists are grouped inside the database over the WHOLE window
   // (#144), never from a capped row sample, so rankings and CSV exports stay exact.
-  const summaryRes = await supabase.rpc('admin_analytics_summary' as never, { p_since: since, p_top: 5 } as never);
-  const summary = parseAnalyticsSummary(requireReadData(summaryRes.data as unknown, summaryRes.error));
+  const summaryRes = await supabase.rpc('admin_analytics_summary', { p_since: since, p_top: 5 });
+  const summary = parseAnalyticsSummary(requireReadData(summaryRes.data, summaryRes.error));
   const daily = fillDaily(summary.daily, days);
 
   const topDocIds = summary.top_doctors.map((d) => d.id);

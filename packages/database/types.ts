@@ -921,6 +921,33 @@ export type Database = {
           },
         ]
       }
+      data_export_requests: {
+        Row: {
+          id: string
+          user_id: string
+          status: string
+          requested_at: string
+          handled_at: string | null
+          note: string | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          status?: string
+          requested_at?: string
+          handled_at?: string | null
+          note?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          status?: string
+          requested_at?: string
+          handled_at?: string | null
+          note?: string | null
+        }
+        Relationships: []
+      }
       doctor_accounts: {
         Row: {
           consent_version: string
@@ -2899,6 +2926,10 @@ export type Database = {
       }
     }
     Functions: {
+      admin_analytics_summary: {
+        Args: { p_since: string; p_top?: number }
+        Returns: Json
+      }
       admin_decide_doctor_listing: {
         Args: {
           p_admin_id: string
