@@ -689,11 +689,7 @@ export function AdminShell({
                       </span>
                     </div>
 
-                    {session.role === 'super_admin' && (
-                      <Link href="/settings" role="menuitem" className={styles.accountMenuItem} onClick={() => setAccountOpen(false)}>
-                        <Settings size={15} aria-hidden="true" /> {t('nav.settings')}
-                      </Link>
-                    )}
+                    <DisabledMenuItem icon={Settings} label={t('nav.settings')} tag={comingSoon} />
 
                     <DisabledMenuItem icon={UserRound} label={t('nav.account')} tag={comingSoon} />
                     <DisabledMenuItem icon={FlaskConical} label={t('nav.featurePreviews')} tag={comingSoon} />
