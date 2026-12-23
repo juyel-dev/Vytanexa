@@ -1237,6 +1237,30 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      doctor_day_status: {
+        Row: {
+          doctor_id: string
+          on_date: string
+          kind: string
+          late_minutes: number | null
+          created_at: string
+        }
+        Insert: {
+          doctor_id?: string
+          on_date?: string
+          kind?: string
+          late_minutes?: number | null
+          created_at?: string
+        }
+        Update: {
+          doctor_id?: string
+          on_date?: string
+          kind?: string
+          late_minutes?: number | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       chamber_session_exceptions: {
         Row: {
           id: string

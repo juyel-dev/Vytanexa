@@ -112,7 +112,6 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
         latitude: c.latitude ?? null,
         longitude: c.longitude ?? null,
         consultation_fee: c.consultation_fee ?? null,
-        schedule: (c.schedule ?? []) as unknown as never,
         is_primary: isPrimary,
         display_order: c.display_order ?? idx,
         is_active: c.is_active ?? true,
@@ -122,7 +121,9 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
         const { error } = await supabase.from('chambers').update(payload as never).eq('id', c.id).eq('doctor_id', id);
         if (error) return NextResponse.json({ error: 'চেম্বার আপডেট করা যায়নি: ' + error.message }, { status: 500 });
       } else {
-        const { error } = await supabase.from('chambers').insert(payload as never);
+        // Hours of an existing chamber are edited only in the schedule manager: writing the legacy
+        // chambers.schedule column would delete every session missing from it.
+        const { error } = await supabase.from('chambers').insert({ ...payload, schedule: c.schedule ?? [] } as never);
         if (error) return NextResponse.json({ error: 'চেম্বার যোগ করা যায়নি: ' + error.message }, { status: 500 });
       }
     }
