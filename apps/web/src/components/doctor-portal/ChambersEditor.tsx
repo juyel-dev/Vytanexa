@@ -20,9 +20,11 @@ import {
 } from '@/lib/doctor-edit';
 import { rupees } from '@/components/doctor-portal/overview-ui';
 import { StickyActionBar, ToggleCard } from '@/components/doctor-portal/form-ui';
+import { useLeaveGuard } from '@/components/doctor-portal/useLeaveGuard';
+import { BottomSheet } from '@/components/ui/BottomSheet';
 
 type Option = { id: string; label: string };
-type Editing = { id: string | null; draft: ChamberDraft };
+type Editing = { id: string | null; draft: ChamberDraft; initial: ChamberDraft };
 
 const TILE_TONES = [
   'bg-life-50 text-life-700',
@@ -54,10 +56,17 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
     return (q ? areas.filter((a) => a.label.toLocaleLowerCase().includes(q)) : areas).slice(0, 8);
   }, [areaQuery, areas]);
 
+  const dirty = editing !== null && JSON.stringify(editing.draft) !== JSON.stringify(editing.initial);
+  const guard = useLeaveGuard({
+    open: editing !== null,
+    dirty,
+    onClose: () => { setEditing(null); setErrorKey(null); setAreaQuery(''); setAreaOpen(false); },
+  });
+
   useEffect(() => {
     if (!awaiting) return;
     // New props arrived: the list now reflects the server state.
-    setEditing(null);
+    if (editing) guard.close();
     setConfirmId(null);
     setNote(t(awaiting === 'saved' ? 'chambers.saved' : 'chambers.deleted'));
     setAwaiting(null);
@@ -68,7 +77,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
   useEffect(() => {
     if (!awaiting) return;
     const timer = setTimeout(() => {
-      setEditing(null);
+      guard.close();
       setConfirmId(null);
       setAwaiting(null);
       setErrorKey('generic');
@@ -82,7 +91,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
     setAreaOpen(false);
     setNote(null);
     setErrorKey(null);
-    setEditing({ id, draft });
+    setEditing({ id, draft, initial: draft });
   };
 
   const setField = <K extends keyof ChamberDraft>(key: K, value: ChamberDraft[K]) =>
@@ -277,7 +286,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             <button
               type="button"
               disabled={busy}
-              onClick={() => { setEditing(null); setErrorKey(null); setAreaQuery(''); setAreaOpen(false); }}
+              onClick={guard.ask}
               className="h-12 shrink-0 rounded-xl border border-dp-line bg-white px-4 text-[14px] font-semibold text-dp-body shadow-sm disabled:opacity-40"
             >
               {t('chambers.cancel')}
@@ -288,6 +297,25 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
             </button>
           </StickyActionBar>
         </form>
+        <BottomSheet open={guard.pending !== null} onClose={guard.keep} title={t('chambers.leave.title')}>
+          <div className="flex flex-col gap-3 p-4">
+            <p className="text-[14px] leading-6 text-dp-body">{t('chambers.leave.body')}</p>
+            <button type="button" onClick={guard.keep} className="h-12 rounded-xl bg-dp-action text-[14px] font-bold text-white">{t('chambers.leave.keep')}</button>
+            <button
+              type="button"
+              onClick={() => {
+                const href = guard.pending?.href;
+                if (!href) return guard.close();
+                guard.forget();
+                setEditing(null);
+                router.replace(href);
+              }}
+              className="h-12 rounded-xl border border-dp-line bg-white text-[14px] font-semibold text-rose-600"
+            >
+              {t('chambers.leave.discard')}
+            </button>
+          </div>
+        </BottomSheet>
       </div>
     );
   }
