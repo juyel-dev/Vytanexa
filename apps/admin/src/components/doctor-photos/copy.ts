@@ -12,6 +12,8 @@ export const COPY = {
   reject: 'Reject',
   approveTitle: 'Approve this photo?',
   approveBody: 'It replaces the current photo on the public profile.',
+  approveChamberBody: 'Patients see it on this chamber. Check that no patient face or paper is visible.',
+  chamberTitle: 'Chamber photos waiting',
   rejectTitle: 'Reject this photo?',
   rejectBody: 'The doctor sees that it was not approved and can upload another.',
   notePlaceholder: 'Reason shown to the doctor (optional)',
