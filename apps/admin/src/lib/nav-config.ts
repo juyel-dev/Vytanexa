@@ -54,7 +54,10 @@ export const ADMIN_AREAS: readonly AdminArea[] = [
       {
         id: 'overview',
         labelKey: 'nav.groupOverview',
-        items: [{ href: '/', labelKey: 'nav.dashboardHome', icon: 'house' }],
+        items: [
+          { href: '/', labelKey: 'nav.dashboardHome', icon: 'house' },
+          { href: '/data-health', labelKey: 'nav.dataHealth', icon: 'heart-pulse', roles: adminOnly },
+        ],
       },
     ],
   },
