@@ -3156,9 +3156,9 @@ export type Database = {
       record_analytics_event: {
         Args: {
           p_event_type: string
-          p_entity_type?: string
-          p_entity_id?: string
-          p_location_id?: string
+          p_entity_type: string | null
+          p_entity_id: string | null
+          p_location_id: string | null
           p_metadata: Json
           p_device_type: string
           p_ts: number
@@ -3171,7 +3171,7 @@ export type Database = {
           p_page_id: string
           p_block_index: number
           p_data: Json
-          p_phone?: string
+          p_phone: string | null
           p_ts: number
           p_sig: string
         }

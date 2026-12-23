@@ -106,6 +106,9 @@ export async function GET(request: NextRequest) {
       void supabase
         .rpc('record_analytics_event', {
           p_event_type: 'search',
+          p_entity_type: null,
+          p_entity_id: null,
+          p_location_id: null,
           p_metadata: { query: q.slice(0, 200), result_count: totalResults },
           p_device_type: request.headers.get('user-agent')?.includes('Mobile') ? 'mobile' : 'desktop',
           ...serverProof('analytics'),

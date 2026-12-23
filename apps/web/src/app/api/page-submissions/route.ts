@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     p_page_id: page_id,
     p_block_index: block_index,
     p_data: submission_data as unknown as Json,
-    p_phone: submitter_phone?.trim() || undefined,
+    p_phone: submitter_phone?.trim() || null,
     ...serverProof('page_form'),
   });
 
