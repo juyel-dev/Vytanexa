@@ -184,7 +184,10 @@ export function ChamberEditor({ chambers, onChange, locations }: Props) {
               </label>
             </div>
 
-            {/* schedule */}
+            {/* schedule: only for a new chamber; saved ones use the schedule manager */}
+            {ch.id ? (
+              <p className="text-admin-small text-neutral-500">সময়সূচি পাতার নিচের “সময়সূচি” অংশ থেকে বদলান।</p>
+            ) : (
             <div className="rounded-md border border-admin-border bg-neutral-50 p-3">
               <p className="text-admin-small font-medium text-neutral-700">সময়সূচি</p>
               <div className="mt-2 flex flex-col gap-2">
@@ -224,6 +227,7 @@ export function ChamberEditor({ chambers, onChange, locations }: Props) {
                 </button>
               </div>
             </div>
+            )}
           </div>
 
           {ch.id ? (

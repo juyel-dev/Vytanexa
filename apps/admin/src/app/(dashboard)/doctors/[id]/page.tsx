@@ -2,6 +2,9 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase/auth-verify';
 import { createServiceRoleClient } from '@/lib/supabase/service-role';
 import { DoctorForm } from '@/components/doctors/DoctorForm';
+import { ScheduleManager } from '@/components/doctors/ScheduleManager';
+import { requireReadData } from '@/lib/admin-read';
+import { istToday } from '@/lib/admin-schedule';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +30,14 @@ export default async function EditDoctorPage(props: { params: Promise<{ id: stri
     .eq('doctor_id', params.id)
     .is('deleted_at', null)
     .order('display_order');
+
+  const today = istToday();
+  const [sessionsRes, exceptionsRes, dayRes] = await Promise.all([
+    supabase.from('chamber_sessions').select('id, chamber_id, weekday, start_min, end_min, effective_from, effective_to').eq('doctor_id', params.id).eq('is_active', true),
+    supabase.from('chamber_session_exceptions').select('id, on_date, kind, session_id, start_min, end_min').eq('doctor_id', params.id).gte('on_date', today).order('on_date'),
+    supabase.from('doctor_day_status').select('kind, late_minutes').eq('doctor_id', params.id).eq('on_date', today).maybeSingle(),
+  ]);
+  if (dayRes.error) throw new Error('day status read failed: ' + dayRes.error.message);
 
   const initial = {
     id: (doctor as { id: string }).id,
@@ -74,6 +85,14 @@ export default async function EditDoctorPage(props: { params: Promise<{ id: stri
       <p className="mt-1 text-admin-body text-neutral-500">সব সেকশন খুলে এডিট করুন — সংরক্ষণের পর তালিকায় ফিরে যাবেন।</p>
       <div className="mt-4">
         <DoctorForm mode="edit" initial={initial as never} categories={(categories ?? []) as never} locations={(locations ?? []) as never} />
+        <ScheduleManager
+          doctorId={params.id}
+          today={today}
+          chambers={(chambers ?? []) as unknown as { id: string; chamber_name: string }[]}
+          sessions={requireReadData(sessionsRes.data, sessionsRes.error)}
+          exceptions={requireReadData(exceptionsRes.data, exceptionsRes.error)}
+          dayStatus={dayRes.data}
+        />
       </div>
     </div>
   );
