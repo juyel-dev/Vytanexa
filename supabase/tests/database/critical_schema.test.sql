@@ -543,7 +543,7 @@ SELECT ok(
 SELECT ok(
   has_function_privilege(
     'anon',
-    'public.submit_patient_lead(uuid,uuid,text,text,text,text)'::regprocedure,
+    'public.submit_patient_lead(uuid,uuid,text,text,text,text,date)'::regprocedure,
     'EXECUTE'
   ),
   'anonymous callers can submit leads through the guarded public RPC'
@@ -552,7 +552,7 @@ SELECT ok(
 SELECT ok(
   has_function_privilege(
     'authenticated',
-    'public.submit_patient_lead(uuid,uuid,text,text,text,text)'::regprocedure,
+    'public.submit_patient_lead(uuid,uuid,text,text,text,text,date)'::regprocedure,
     'EXECUTE'
   ),
   'authenticated callers can submit leads through the guarded public RPC'
@@ -561,7 +561,7 @@ SELECT ok(
 SELECT ok(
   has_function_privilege(
     'anon',
-    'private.submit_patient_lead_impl(uuid,uuid,text,text,text,text)'::regprocedure,
+    'private.submit_patient_lead_impl(uuid,uuid,text,text,text,text,date)'::regprocedure,
     'EXECUTE'
   ),
   'anonymous wrapper callers can execute the one granted private lead implementation'
@@ -570,7 +570,7 @@ SELECT ok(
 SELECT ok(
   has_function_privilege(
     'authenticated',
-    'private.submit_patient_lead_impl(uuid,uuid,text,text,text,text)'::regprocedure,
+    'private.submit_patient_lead_impl(uuid,uuid,text,text,text,text,date)'::regprocedure,
     'EXECUTE'
   ),
   'authenticated wrapper callers can execute the one granted private lead implementation'
@@ -580,7 +580,7 @@ SELECT ok(
   NOT (
     SELECT prosecdef
     FROM pg_proc
-    WHERE oid = 'public.submit_patient_lead(uuid,uuid,text,text,text,text)'::regprocedure
+    WHERE oid = 'public.submit_patient_lead(uuid,uuid,text,text,text,text,date)'::regprocedure
   ),
   'public patient lead wrapper is SECURITY INVOKER'
 );
@@ -589,7 +589,7 @@ SELECT ok(
   (
     SELECT prosecdef
     FROM pg_proc
-    WHERE oid = 'private.submit_patient_lead_impl(uuid,uuid,text,text,text,text)'::regprocedure
+    WHERE oid = 'private.submit_patient_lead_impl(uuid,uuid,text,text,text,text,date)'::regprocedure
   ),
   'private patient lead implementation is SECURITY DEFINER'
 );
