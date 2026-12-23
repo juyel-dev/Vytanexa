@@ -1,7 +1,7 @@
 # Owner to-do list (things only the owner can do)
 
 Kept by Claude. Ask "what do I still have to do?" and this list is the answer.
-Last updated: 22 Dec 2026. Tick items off or tell Claude, and it will update this file.
+Last updated: 23 Dec 2026. Tick items off or tell Claude, and it will update this file.
 
 Nothing here is an engineering task. Each line is a decision, an account action, or a check on a real device that Claude cannot do from its sandbox.
 
@@ -21,14 +21,12 @@ Nothing here is an engineering task. Each line is a decision, an account action,
 |---|---|---|
 | B1 | **Manual registration-number checks** on the WBMC / NMC council websites (issue #204 part C) | You said YES (21 Dec). Claude builds the admin record (who checked, which council, number, result, date). The admin screen is in OpenCode's area, so Claude will coordinate. Public wording stays "listing reviewed" until it exists. |
 | B3 | **Privacy promise "we respond within 30 days"** | You said YES, to be discussed. One data-download request is waiting and there is no admin screen for it yet. Claude waits for the discussion. |
-| B4 | **How long to keep patient contact requests.** These are the name, phone and message a patient sends to a doctor. Claude suggests **1 year**, then automatic deletion. | **Open.** Reply "1 year" or another time. Shorter limits the damage if data leaks; longer helps if a patient or doctor disputes something later. |
-| B5 | **Privacy v1.2 and the consent line on the request form** | Claude drafts both once B3 and B4 are settled. |
+| B5 | **Privacy v1.2 and the consent line on the request form.** The policy does not yet say that requests are deleted after one year. | Claude drafts both once you have discussed B3. You can ask for the one-year line to be drafted sooner. |
 | B6 | **Staff (receptionist) access**: answer the 18 open decisions in `docs/doctor-staff-access.md` | Claude builds the first slice (requests only). Nothing is built until you decide. |
 | B7 | **Doctor reviews and replies**: answer the 16 open decisions in `docs/doctor-reviews-rules.md` | Claude builds the first, smallest change (show reviews read-only to the doctor). |
 | B8 | **ABDM / HPR**: decide whether to pursue ABDM integration (research is in `docs/abdm-hpr-feasibility.md`; there is no confirmed API a directory app can use) | Likely next step is an enquiry to ABDM, which only you or your organisation can make. |
-| B9 | **Apply the language-tag database change (#259) to the live database?** It is merged and tested but not applied, because the issue asked not to. | Yes: Claude applies it. It converts stored `bn` / `en` / `hi` to `bn-IN` / `en-IN` / `hi-IN`. Nothing visible changes today; it matters when more languages are added. |
 
-(B2, the Next.js 15 upgrade, is done: PR #348, merged 22 Dec 2026.)
+(Done: B2, Next.js 15 upgrade, PR #348. B4, contact requests are deleted after one year, live 23 Dec 2026. B9, full language tags, live 23 Dec 2026.)
 
 ## C. Lawyer
 
@@ -48,7 +46,7 @@ You checked the doctor screens on a phone on 21 Dec 2026 and said all good. Stil
 
 ## E. Things Claude owns (listed so you know they are not forgotten)
 
-- #281 Chambers tab: still open are a warning before browser Back discards chamber edits, and a searchable location picker.
+- #281 Chambers tab: the Back warning is done (#361). Other review points were not re-verified one by one.
 - #346 (make `cookies()` fully async before Next 16) and #347 (upgrade next-intl to 4.x).
 - #293 doctor tab speed: skeletons and parallel reads merged (#339); real timings still to be measured. A per-request dedupe of the auth user read is a follow-up.
 - B1 admin record of manual registration checks, once the OpenCode admin work is coordinated.
