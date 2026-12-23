@@ -1,10 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { Phone, MapPin as MapPinIcon } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { useT } from '@vytanexa/i18n/client';
 import { useFormatter } from '@/lib/i18n-client';
 import { ChamberPhotoStrip } from './ChamberPhotoStrip';
+import { ChamberDayView } from './ChamberDayView';
+import { chamberMapUrl } from '@/lib/chamber-map';
 import { toChamberPhotos } from '@/lib/chamber-photos';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
 import type { PublicEffectiveScheduleRow } from '@/lib/queries/doctor-schedule-public';
@@ -32,6 +35,7 @@ export function ChambersTab({ chambers, doctorId, effectiveSchedule }: { chamber
   const dayLabels = tc.raw('day' as Parameters<typeof tc.raw>[0]) as Record<string, string>;
   const closedSuffix = tc('closedSuffix');
   const currentIst = istNow();
+  const [chamberFilter, setChamberFilter] = useState<string | null>(null);
 
   const trackClick = (event_type: string, chamberId: string) => {
     fetch('/api/analytics', {
@@ -60,9 +64,31 @@ export function ChambersTab({ chambers, doctorId, effectiveSchedule }: { chamber
     return a.display_order - b.display_order;
   });
 
+  const shown = chamberFilter ? sorted.filter((c) => c.id === chamberFilter) : sorted;
+  const chip = (active: boolean) =>
+    `min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold ${
+      active ? 'bg-brand-600 text-white' : 'border border-neutral-200 bg-white text-neutral-700'
+    }`;
+
   return (
     <div className="px-4 py-3">
-      {sorted.map((chamber) => {
+      {sorted.length > 1 && (
+        <div role="group" aria-label={t('dayView.chamberFilter')} className="mb-3 flex gap-2 overflow-x-auto pb-1">
+          <button type="button" aria-pressed={chamberFilter === null} className={chip(chamberFilter === null)} onClick={() => setChamberFilter(null)}>
+            {t('dayView.allChambers')}
+          </button>
+          {sorted.map((c) => (
+            <button key={c.id} type="button" aria-pressed={chamberFilter === c.id} className={chip(chamberFilter === c.id)} onClick={() => setChamberFilter(c.id)}>
+              {c.chamber_name}
+            </button>
+          ))}
+        </div>
+      )}
+      {effectiveSchedule !== null && (
+        <ChamberDayView chambers={sorted} rows={effectiveSchedule} chamberId={chamberFilter} onCall={(id) => trackClick('call_click', id)} />
+      )}
+      <h2 className="mb-2 text-[14px] font-bold text-neutral-900">{t('dayView.allDetails')}</h2>
+      {shown.map((chamber) => {
         const schedule = (chamber.schedule as unknown as ScheduleEntry[]) ?? [];
         const validSchedule = schedule.filter((s) => s && s.day && s.open && s.close);
         const grouped = groupSchedule(validSchedule, dayLabels);
@@ -221,16 +247,9 @@ export function ChambersTab({ chambers, doctorId, effectiveSchedule }: { chamber
               ) : (
                 <span />
               )}
-              {chamber.map_link || (chamber.latitude && chamber.longitude) || chamber.address_line ? (
+              {chamberMapUrl(chamber) ? (
                 <a
-                  href={
-                    chamber.map_link ??
-                    `https://www.google.com/maps/search/?api=1&query=${
-                      chamber.latitude && chamber.longitude
-                        ? `${chamber.latitude},${chamber.longitude}`
-                        : encodeURIComponent(chamber.address_line)
-                    }`
-                  }
+                  href={chamberMapUrl(chamber)!}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex h-9 items-center justify-center rounded-md border border-neutral-200 text-[12px] font-semibold text-neutral-700"

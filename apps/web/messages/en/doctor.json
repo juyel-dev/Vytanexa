@@ -65,7 +65,26 @@
     "updateAdded": "Extra visit",
     "updateMoved": "Moved",
     "updateMovedTo": "Moved to {chamber} · {time}",
-    "updateChangedFrom": "Changed from {chamber} · {time}"
+    "updateChangedFrom": "Changed from {chamber} · {time}",
+    "dayView": {
+      "label": "Visits by day",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "prev": "Previous day",
+      "next": "Next day",
+      "pickDate": "Choose date",
+      "empty": "No visit scheduled on this day.",
+      "chamberFilter": "Filter by chamber",
+      "allChambers": "All chambers",
+      "allDetails": "Chamber details",
+      "note": "Based on the published timetable. Please call to confirm before you travel.",
+      "state": {
+        "now": "Scheduled now",
+        "upcoming": "Upcoming",
+        "past": "Over",
+        "cancelled": "Cancelled"
+      }
+    }
   },
   "hospitalsTab": {
     "noHospitalLink": "This doctor is not affiliated with any hospital. Sees patients at a private chamber.",

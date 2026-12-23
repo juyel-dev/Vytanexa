@@ -65,7 +65,26 @@
     "updateAdded": "अतिरिक्त विज़िट",
     "updateMoved": "दूसरे चेंबर में स्थानांतरित",
     "updateMovedTo": "अब {chamber} में · {time}",
-    "updateChangedFrom": "पहले {chamber} में था · {time}"
+    "updateChangedFrom": "पहले {chamber} में था · {time}",
+    "dayView": {
+      "label": "दिन के अनुसार समय",
+      "today": "आज",
+      "tomorrow": "कल",
+      "prev": "पिछला दिन",
+      "next": "अगला दिन",
+      "pickDate": "तारीख चुनें",
+      "empty": "इस दिन कोई विज़िट तय नहीं है।",
+      "chamberFilter": "चैम्बर के अनुसार देखें",
+      "allChambers": "सभी चैम्बर",
+      "allDetails": "चैम्बर की जानकारी",
+      "note": "प्रकाशित समय-सारणी के अनुसार। जाने से पहले फ़ोन करके पुष्टि करें।",
+      "state": {
+        "now": "अभी तय समय",
+        "upcoming": "आगे",
+        "past": "समाप्त",
+        "cancelled": "रद्द"
+      }
+    }
   },
   "hospitalsTab": {
     "noHospitalLink": "यह डॉक्टर किसी अस्पताल से जुड़े नहीं हैं। निजी चेंबर में मरीज़ देखते हैं।",
