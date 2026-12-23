@@ -31,6 +31,8 @@ export function DoctorRequestDetail({ lead, chamberName, doctorName, outcome = n
   const initials = lead.patient_name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();
   const when = new Intl.DateTimeFormat(dateLocale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(lead.created_at));
   const preferred = ({ morning: t('requests.preferredTime.morning'), afternoon: t('requests.preferredTime.afternoon'), evening: t('requests.preferredTime.evening'), any: t('requests.preferredTime.any') } as Record<string, string>)[lead.preferred_time ?? ''] ?? null;
+  const preferredDate = lead.preferred_date ? new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${lead.preferred_date}T12:00:00Z`)) : null;
+  const preferredWhen = [preferredDate, preferred].filter(Boolean).join(' · ');
   const statusText = ({ new: t('requests.status.new'), contacted: t('requests.status.contacted'), completed: t('requests.status.completed'), cancelled: t('requests.status.cancelled'), spam: t('requests.status.spam') } as const)[lead.status];
   const stepLabel = { received: t('requests.progressReceived'), contacted: t('requests.progressContacted'), handled: t('requests.progressHandled') };
   // index of the last step reached: 0 received, 1 contacted, 2 handled
@@ -93,10 +95,10 @@ export function DoctorRequestDetail({ lead, chamberName, doctorName, outcome = n
       </section>
 
       <section className={CARD + ' divide-y divide-neutral-100 px-4'} aria-label={t('requests.detailTitle')}>
-        {preferred && (
+        {preferredWhen && (
           <div className="flex min-h-12 items-center justify-between gap-3">
             <span className="text-[13px] text-neutral-600">{t('requests.preferredLabel')}</span>
-            <span className="text-[14px] font-semibold text-neutral-900">{preferred}</span>
+            <span className="text-[14px] font-semibold text-neutral-900">{preferredWhen}</span>
           </div>
         )}
         <div className="flex min-h-12 items-center justify-between gap-3">

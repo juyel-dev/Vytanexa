@@ -13,6 +13,8 @@ export type DoctorListParams = {
   feeMax?: number;
   rating?: string; // '4.5' | '4.0' | 'any'
   languages?: string; // comma-separated
+  /** Only doctors with a visit still to come (or running) today, IST. */
+  today?: boolean;
   sort?: 'rating' | 'reviews' | 'fee_asc' | 'experience';
   /** Zero-based offset page; the URL uses 1-based pages (see doctor-pagination.ts). */
   page?: number;
@@ -21,18 +23,34 @@ export type DoctorListParams = {
 export { PAGE_SIZE };
 
 /**
+ * Resolved through the effective schedule so leave and one-day changes count.
+ * ponytail: scans up to 1000 verified doctors; move into SQL when the directory grows past a few hundred.
+ */
+async function doctorIdsVisitingToday(supabase: SupabaseClient<Database>): Promise<string[] | null> {
+  const { data, error } = await supabase
+    .from('doctors')
+    .select('id')
+    .eq('verification_status', 'verified')
+    .limit(1000);
+  if (error) return null;
+  const now = istNow();
+  const ids: string[] = [];
+  for (let i = 0; i < data.length; i += 100) {
+    const rows = await getPublicDoctorEffectiveSchedule(
+      supabase, data.slice(i, i + 100).map((d) => d.id), now.dateKey, now.dateKey
+    );
+    if (rows === null) return null;
+    ids.push(...rows.filter((r) => r.is_available && r.end_min > now.minutes).map((r) => r.doctor_id));
+  }
+  return [...new Set(ids)];
+}
+
+/**
  * Shared query builder for the Doctor List — VYTANEXA-BLUEPRINT.md §
  * S06 "DATA QUERY (Reference)" and "URL STATE MANAGEMENT". One
  * implementation used by both the SSR page (first page, server
  * component) and the infinite-scroll API route (subsequent pages) so
  * the two can never drift out of sync with each other.
- *
- * `availableToday` (S06 spec) is intentionally not implemented yet —
- * it requires joining chambers.schedule and computing live open/closed
- * status, which is meaningful once chamber data actually exists.
- * Filtering on it today would just always return zero rows, which is
- * technically correct but not worth the query complexity until there's
- * real chamber data to test against.
  */
 export async function queryDoctorList(
   supabase: SupabaseClient<Database>,
@@ -84,6 +102,14 @@ export async function queryDoctorList(
   // district filtering needs a chambers join (chambers.location_id),
   // deferred alongside availableToday for the same reason — no
   // meaningful chamber data exists yet to filter against.
+
+  if (params.today) {
+    const ids = await doctorIdsVisitingToday(supabase);
+    if (ids === null) {
+      return { data: [], error: { message: 'today schedule unavailable' }, count: 0, pageSize: PAGE_SIZE };
+    }
+    query = query.in('id', ids);
+  }
 
   for (const k of doctorOrder(params.sort)) {
     query = query.order(k.column, k.nullsFirst === undefined ? { ascending: k.ascending } : { ascending: k.ascending, nullsFirst: k.nullsFirst });

@@ -16,6 +16,7 @@ type SubmitLeadRpc = {
       p_patient_phone: string;
       p_preferred_time: string | null;
       p_message: string | null;
+      p_preferred_date?: string;
     }
   ) => Promise<{
     data: unknown;
@@ -50,6 +51,7 @@ export async function POST(request: NextRequest) {
     patient_phone,
     preferred_time,
     message,
+    preferred_date,
   } = parsed.data;
 
   const supabase = createClient();
@@ -81,6 +83,7 @@ export async function POST(request: NextRequest) {
     p_patient_phone: patient_phone,
     p_preferred_time: preferred_time ?? null,
     p_message: message ?? null,
+    ...(preferred_date ? { p_preferred_date: preferred_date } : {}),
   });
 
   if (error) {
@@ -113,6 +116,7 @@ export async function POST(request: NextRequest) {
     result.error === 'invalid_phone' ||
     result.error === 'invalid_preferred_time' ||
     result.error === 'invalid_message' ||
+    result.error === 'invalid_preferred_date' ||
     result.error === 'invalid_chamber'
   ) {
     return NextResponse.json({ error: t('generic.validationFailed') }, { status: 400 });

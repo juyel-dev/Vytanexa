@@ -54,7 +54,7 @@ export async function getIsDoctor(supabase: Client): Promise<boolean> {
 
 export type DoctorLead = Pick<
   Database['public']['Tables']['leads']['Row'],
-  'id' | 'chamber_id' | 'patient_name' | 'patient_phone' | 'preferred_time' | 'message' | 'status' | 'created_at'
+  'id' | 'chamber_id' | 'patient_name' | 'patient_phone' | 'preferred_time' | 'preferred_date' | 'message' | 'status' | 'created_at'
 >;
 
 /**
@@ -65,7 +65,7 @@ export type DoctorLead = Pick<
 export async function getMyDoctorLeads(supabase: Client, doctorId: string): Promise<DoctorLead[]> {
   const { data, error } = await supabase
     .from('leads')
-    .select('id, chamber_id, patient_name, patient_phone, preferred_time, message, status, created_at')
+    .select('id, chamber_id, patient_name, patient_phone, preferred_time, preferred_date, message, status, created_at')
     .eq('doctor_id', doctorId)
     .neq('status', 'spam')
     .order('created_at', { ascending: false })
@@ -79,7 +79,7 @@ export async function getMyDoctorLeads(supabase: Client, doctorId: string): Prom
 export async function getMyDoctorLead(supabase: Client, doctorId: string, leadId: string): Promise<DoctorLead | null> {
   const { data, error } = await supabase
     .from('leads')
-    .select('id, chamber_id, patient_name, patient_phone, preferred_time, message, status, created_at')
+    .select('id, chamber_id, patient_name, patient_phone, preferred_time, preferred_date, message, status, created_at')
     .eq('id', leadId)
     .eq('doctor_id', doctorId)
     .neq('status', 'spam')

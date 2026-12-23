@@ -141,6 +141,7 @@ export function DoctorRequestsList({ requests, chamberNames, doctorName }: Props
             const wa = whatsappHref(item.patient_phone, doctorName ? t('requests.whatsappPrefill', { patient: item.patient_name, doctor: doctorDisplayName(doctorName, t('requests.doctorPrefix')) }) : undefined);
             const chamber = item.chamber_id ? chamberNames[item.chamber_id] ?? t('requests.chamberUnavailable') : t('requests.anyChamber');
             const when = new Intl.DateTimeFormat(dateLocale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(item.created_at));
+            const preferredDate = item.preferred_date ? new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${item.preferred_date}T12:00:00Z`)) : null;
             const busy = updatingId === item.id;
 
             return (
@@ -151,7 +152,7 @@ export function DoctorRequestsList({ requests, chamberNames, doctorName }: Props
                     <span className={'shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ' + REQUEST_STATUS_STYLE[item.status]}>{statusLabel(item.status)}</span>
                   </span>
                   <span className="mt-1.5 block text-[13px] leading-[18px] text-neutral-600">
-                    {[when, preferredTime, chamber].filter(Boolean).join(' · ')}
+                    {[when, preferredDate && `📅 ${preferredDate}`, preferredTime, chamber].filter(Boolean).join(' · ')}
                   </span>
                   {item.message && <span className="mt-2 line-clamp-2 block whitespace-pre-wrap break-words text-[14px] leading-[22px] text-neutral-800">{item.message}</span>}
                 </Link>
