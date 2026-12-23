@@ -65,7 +65,26 @@
     "updateAdded": "অতিরিক্ত ভিজিট",
     "updateMoved": "অন্য চেম্বারে সরানো হয়েছে",
     "updateMovedTo": "এখন {chamber}-এ · {time}",
-    "updateChangedFrom": "আগে {chamber}-এ ছিল · {time}"
+    "updateChangedFrom": "আগে {chamber}-এ ছিল · {time}",
+    "dayView": {
+      "label": "দিন অনুযায়ী সময়সূচি",
+      "today": "আজ",
+      "tomorrow": "আগামীকাল",
+      "prev": "আগের দিন",
+      "next": "পরের দিন",
+      "pickDate": "তারিখ বাছুন",
+      "empty": "এই দিনে কোনো ভিজিট নির্ধারিত নেই।",
+      "chamberFilter": "চেম্বার অনুযায়ী দেখুন",
+      "allChambers": "সব চেম্বার",
+      "allDetails": "চেম্বারের বিস্তারিত",
+      "note": "প্রকাশিত সময়সূচি অনুযায়ী। যাওয়ার আগে ফোন করে নিশ্চিত হয়ে নিন।",
+      "state": {
+        "now": "এখন নির্ধারিত সময়",
+        "upcoming": "পরে",
+        "past": "শেষ",
+        "cancelled": "বাতিল"
+      }
+    }
   },
   "hospitalsTab": {
     "noHospitalLink": "এই ডাক্তার কোনো হাসপাতালের সাথে যুক্ত নেই। ব্যক্তিগত চেম্বারে চিকিৎসা দেন।",
