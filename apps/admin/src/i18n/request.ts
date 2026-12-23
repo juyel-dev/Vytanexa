@@ -1,5 +1,6 @@
 import { getRequestConfig } from 'next-intl/server';
 import { cookies } from 'next/headers';
+import { APP_TIME_ZONE } from '@vytanexa/i18n/time-zone';
 import { defaultLocale, isValidLocale, type Locale } from './config';
 
 // One entry per apps/admin/messages/{locale}/<namespace>.json file — see
@@ -21,6 +22,7 @@ export default getRequestConfig(async () => {
 
   return {
     locale,
+    timeZone: APP_TIME_ZONE,
     messages: await loadMessages(locale),
     // See apps/web/src/i18n/request.ts's comment on this block.
     onError(error) {

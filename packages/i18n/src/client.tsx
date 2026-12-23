@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, type ReactNode } from 
 import { NextIntlClientProvider, useTranslations, type AbstractIntlMessages } from 'next-intl';
 import { createFormatter, type Formatter } from './format';
 import { resolveLocalizedArray, resolveLocalizedField } from './resolve-field';
+import { APP_TIME_ZONE } from './time-zone';
 import type { Json, LocaleConfig, Messages } from './types';
 
 /**
@@ -48,7 +49,7 @@ export function I18nProvider<L extends string>({
           a recursive `string | AbstractIntlMessages` — structurally
           compatible at runtime (they're plain JSON), not something
           `unknown` can express to TS without this one contained cast. */}
-      <NextIntlClientProvider locale={locale} messages={messages as AbstractIntlMessages}>
+      <NextIntlClientProvider locale={locale} timeZone={APP_TIME_ZONE} messages={messages as AbstractIntlMessages}>
         {children}
       </NextIntlClientProvider>
     </LocaleCtx.Provider>
