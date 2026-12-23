@@ -49,6 +49,7 @@ export function AppointmentSheet({
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [preferredTime, setPreferredTime] = useState('any');
+  const [preferredDate, setPreferredDate] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +67,11 @@ export function AppointmentSheet({
     )
     .sort((a, b) => a.on_date.localeCompare(b.on_date) || a.start_min - b.start_min);
   const upcomingDays = Array.from(new Set(selectedChamberSchedule.map((row) => row.on_date))).slice(0, 7);
+  const selectableDays = upcomingDays.filter((day) =>
+    selectedChamberSchedule.some((row) => row.on_date === day && row.is_available)
+  );
+  // A date picked for another chamber must not be sent.
+  const chosenDate = selectableDays.includes(preferredDate) ? preferredDate : '';
 
   // TODO.md Phase 9.1: the direct-call button below used to always
   // dial chambers[0]'s number regardless of which chamber the person
@@ -91,6 +97,7 @@ export function AppointmentSheet({
         patient_name: name,
         patient_phone: phone,
         preferred_time: preferredTime,
+        preferred_date: chosenDate || null,
         message: message || null,
       }),
     });
@@ -214,6 +221,25 @@ export function AppointmentSheet({
               </div>
               <p className="mt-2 text-[10px] leading-4 text-neutral-500">{t('hoursNote')}</p>
             </section>
+          )}
+
+          {selectableDays.length > 0 && (
+            <fieldset className="mb-3">
+              <legend className="mb-1 text-[13px] font-medium text-neutral-700">{t('preferredDate')}</legend>
+              <div className="flex flex-wrap gap-2">
+                {['', ...selectableDays].map((day) => (
+                  <button
+                    key={day || 'any'}
+                    type="button"
+                    aria-pressed={chosenDate === day}
+                    onClick={() => setPreferredDate(day)}
+                    className={`h-11 rounded-full px-3 text-[12px] ${chosenDate === day ? 'bg-brand-600 text-white' : 'border border-neutral-200 text-neutral-700'}`}
+                  >
+                    {day ? dateFormatter.format(new Date(`${day}T12:00:00Z`)) : t('anyDate')}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
           )}
 
           <label className="mb-1 block text-[13px] font-medium text-neutral-700">

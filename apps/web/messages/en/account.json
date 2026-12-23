@@ -48,7 +48,11 @@
   },
   "history": {
     "noHistoryYet": "No appointment requests yet",
-    "requestedAgo": "Requested {time}"
+    "requestedAgo": "Requested {time}",
+    "cancelRequest": "Cancel request",
+    "confirmCancel": "Yes, cancel",
+    "keepRequest": "Keep it",
+    "cancelFailed": "Could not cancel. Please try again."
   },
   "myReviews": {
     "noReviewsYet": "You haven't written any reviews yet",

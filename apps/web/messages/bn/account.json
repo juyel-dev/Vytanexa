@@ -48,7 +48,11 @@
   },
   "history": {
     "noHistoryYet": "এখনো কোনো অ্যাপয়েন্টমেন্ট অনুরোধ নেই",
-    "requestedAgo": "{time} অনুরোধ করা হয়েছে"
+    "requestedAgo": "{time} অনুরোধ করা হয়েছে",
+    "cancelRequest": "অনুরোধ বাতিল করুন",
+    "confirmCancel": "হ্যাঁ, বাতিল করুন",
+    "keepRequest": "থাক",
+    "cancelFailed": "বাতিল করা গেল না। আবার চেষ্টা করুন।"
   },
   "myReviews": {
     "noReviewsYet": "আপনি এখনো কোনো রিভিউ দেননি",

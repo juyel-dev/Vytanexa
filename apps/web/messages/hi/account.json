@@ -48,7 +48,11 @@
   },
   "history": {
     "noHistoryYet": "अभी तक कोई अपॉइंटमेंट अनुरोध नहीं है",
-    "requestedAgo": "{time} अनुरोध किया गया"
+    "requestedAgo": "{time} अनुरोध किया गया",
+    "cancelRequest": "अनुरोध रद्द करें",
+    "confirmCancel": "हाँ, रद्द करें",
+    "keepRequest": "रहने दें",
+    "cancelFailed": "रद्द नहीं हो सका। फिर कोशिश करें।"
   },
   "myReviews": {
     "noReviewsYet": "आपने अभी तक कोई समीक्षा नहीं लिखी है",

@@ -29,7 +29,9 @@
     "changed": "Changed",
     "extra": "Extra",
     "hoursNote": "These are the doctor's listed visiting hours, not a confirmed appointment. Contact the chamber to confirm.",
-    "changedFrom": "Changed from {chamber} · {time}"
+    "changedFrom": "Changed from {chamber} · {time}",
+    "preferredDate": "Preferred date",
+    "anyDate": "Any day"
   },
   "chambers": {
     "empty": "No chamber information added yet. Please contact directly.",
@@ -150,5 +152,6 @@
     "opensLater": "Opens today · {time}",
     "closedToday": "No visit today",
     "runningLate": "Running about {minutes} min late today"
-  }
+  },
+  "visitingToday": "Visiting today"
 }

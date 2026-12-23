@@ -21,6 +21,7 @@ export function leadSchema(t: Translator) {
     patient_name: z.string().trim().min(2, t('name.min')).max(80, t('name.max')),
     patient_phone: z.string().trim().regex(/^[6-9]\d{9}$/, t('phone.invalid')),
     preferred_time: z.enum(['any', 'morning', 'afternoon', 'evening']).nullable().optional(),
+    preferred_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
     message: z.string().max(200, t('leads.messageMax')).nullable().optional(),
   });
 }

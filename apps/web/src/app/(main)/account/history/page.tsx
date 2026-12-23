@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CalendarClock } from 'lucide-react';
+import { CancelRequestButton } from '@/components/account/CancelRequestButton';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { TopBarSection } from '@/components/layout/TopBar';
 import { createClient } from '@/lib/supabase/server';
@@ -25,7 +26,7 @@ const STATUS_DOTS: Record<string, string> = {
 
 /**
  * Appointment History — VYTANEXA-BLUEPRINT.md § S17: "Read-only log
- * of the user's own leads submissions ... no patient self-update.
+ * of the user's own leads submissions". Since 23 Dec 2026 a patient may also cancel an open request.
  * Sets correct expectation: this is a request log, not a live booking
  * calendar." Status changes only ever happen chamber/admin-side.
  */
@@ -80,6 +81,7 @@ export default async function HistoryPage() {
                 <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-1 text-[13px] font-medium text-neutral-800">
                   {dot} {label}
                 </p>
+                {(lead.status === 'new' || lead.status === 'contacted') && <CancelRequestButton leadId={lead.id} />}
               </div>
             );
           })

@@ -43,6 +43,8 @@ export function FilterSheet({
     currentParams.get('languages')?.split(',').filter(Boolean) ?? []
   );
 
+  const [today, setToday] = useState(currentParams.get('today') === '1');
+
   const toggle = (list: string[], setList: (v: string[]) => void, value: string) => {
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   };
@@ -58,6 +60,7 @@ export function FilterSheet({
     languages.length > 0
       ? params.set('languages', languages.join(','))
       : params.delete('languages');
+    today ? params.set('today', '1') : params.delete('today');
     router.push(`${pathname}?${params.toString()}`);
     onClose();
   };
@@ -67,6 +70,7 @@ export function FilterSheet({
     setFeeMax(2000);
     setRating('any');
     setLanguages([]);
+    setToday(false);
   };
 
   return (
@@ -150,6 +154,11 @@ export function FilterSheet({
           })}
         </div>
       </div>
+
+      <label className="mb-4 flex h-11 items-center gap-2 text-[13px] font-semibold text-neutral-700">
+        <input type="checkbox" checked={today} onChange={(e) => setToday(e.target.checked)} className="h-5 w-5" />
+        {t('visitingToday')}
+      </label>
 
       <div className="flex gap-2 border-t border-neutral-100 pt-3">
         <button

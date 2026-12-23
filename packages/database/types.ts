@@ -1709,6 +1709,7 @@ export type Database = {
           message: string | null
           patient_name: string
           patient_phone: string
+          preferred_date: string | null
           preferred_time: string | null
           source: string
           status: Database["public"]["Enums"]["lead_status"]
@@ -1724,6 +1725,7 @@ export type Database = {
           message?: string | null
           patient_name: string
           patient_phone: string
+          preferred_date?: string | null
           preferred_time?: string | null
           source?: string
           status?: Database["public"]["Enums"]["lead_status"]
@@ -1739,6 +1741,7 @@ export type Database = {
           message?: string | null
           patient_name?: string
           patient_phone?: string
+          preferred_date?: string | null
           preferred_time?: string | null
           source?: string
           status?: Database["public"]["Enums"]["lead_status"]
@@ -3270,6 +3273,7 @@ export type Database = {
         }
         Returns: Json
       }
+      user_cancel_lead: { Args: { p_lead_id: string }; Returns: boolean }
       submit_patient_lead: {
         Args: {
           p_chamber_id: string
@@ -3277,6 +3281,7 @@ export type Database = {
           p_message?: string
           p_patient_name: string
           p_patient_phone: string
+          p_preferred_date?: string
           p_preferred_time?: string
         }
         Returns: Json

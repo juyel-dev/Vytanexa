@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
     feeMax: sp.get('feeMax') ? Number(sp.get('feeMax')) : undefined,
     rating: sp.get('rating') ?? undefined,
     languages: sp.get('languages') ?? undefined,
+    today: sp.get('today') === '1',
     sort: (sp.get('sort') as DoctorListParams['sort']) ?? undefined,
     page: sp.get('page') ? Number(sp.get('page')) : 0,
   };

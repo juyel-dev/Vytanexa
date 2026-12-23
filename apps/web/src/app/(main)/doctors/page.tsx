@@ -28,6 +28,7 @@ export default async function DoctorsPage(
     feeMax: searchParams.feeMax ? Number(searchParams.feeMax) : undefined,
     rating: searchParams.rating,
     languages: searchParams.languages,
+    today: searchParams.today === '1',
     sort: searchParams.sort as never,
   };
 
