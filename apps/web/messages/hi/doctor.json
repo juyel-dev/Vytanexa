@@ -83,7 +83,8 @@
         "upcoming": "आगे",
         "past": "समाप्त",
         "cancelled": "रद्द"
-      }
+      },
+      "confirmedOn": "डॉक्टर ने आखिरी बार पुष्टि की: {date}"
     }
   },
   "hospitalsTab": {

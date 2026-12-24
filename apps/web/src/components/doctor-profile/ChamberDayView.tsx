@@ -27,12 +27,14 @@ export function ChamberDayView({
   rows,
   chamberId,
   onCall,
+  confirmedAt,
 }: {
   chambers: DoctorDetail['chambers'];
   rows: PublicEffectiveScheduleRow[];
   /** null = every chamber. */
   chamberId: string | null;
   onCall: (chamberId: string) => void;
+  confirmedAt?: string | null;
 }) {
   const t = useT('doctor.chambers');
   const format = useFormatter();
@@ -143,6 +145,11 @@ export function ChamberDayView({
         })}
       </ol>
       <p className="mt-2 text-[11px] leading-4 text-neutral-500">{t('dayView.note')}</p>
+      {confirmedAt && (
+        <p className="mt-1 text-[11px] font-semibold leading-4 text-neutral-600">
+          {t('dayView.confirmedOn', { date: format.dateTime(new Date(confirmedAt), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }) })}
+        </p>
+      )}
     </section>
   );
 }

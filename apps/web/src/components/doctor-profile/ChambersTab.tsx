@@ -28,7 +28,7 @@ type Chamber = DoctorDetail['chambers'][number];
  * Uses the schedule grouping + live-status algorithm from
  * lib/chamber-schedule.ts.
  */
-export function ChambersTab({ chambers, doctorId, effectiveSchedule }: { chambers: Chamber[]; doctorId: string; effectiveSchedule: PublicEffectiveScheduleRow[] | null }) {
+export function ChambersTab({ chambers, doctorId, effectiveSchedule, confirmedAt }: { chambers: Chamber[]; doctorId: string; effectiveSchedule: PublicEffectiveScheduleRow[] | null; confirmedAt?: string | null }) {
   const t = useT('doctor.chambers');
   const tc = useT('common');
   const format = useFormatter();
@@ -85,7 +85,7 @@ export function ChambersTab({ chambers, doctorId, effectiveSchedule }: { chamber
         </div>
       )}
       {effectiveSchedule !== null && (
-        <ChamberDayView chambers={sorted} rows={effectiveSchedule} chamberId={chamberFilter} onCall={(id) => trackClick('call_click', id)} />
+        <ChamberDayView confirmedAt={confirmedAt} chambers={sorted} rows={effectiveSchedule} chamberId={chamberFilter} onCall={(id) => trackClick('call_click', id)} />
       )}
       <h2 className="mb-2 text-[14px] font-bold text-neutral-900">{t('dayView.allDetails')}</h2>
       {shown.map((chamber) => {

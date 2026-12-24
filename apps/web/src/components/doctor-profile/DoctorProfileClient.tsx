@@ -42,12 +42,14 @@ export function DoctorProfileClient({
   reviews,
   pageUrl,
   effectiveSchedule,
+  scheduleConfirmedAt,
   lateMinutes = null,
 }: {
   doctor: DoctorDetail;
   reviews: Review[];
   pageUrl: string;
   effectiveSchedule: PublicEffectiveScheduleRow[] | null;
+  scheduleConfirmedAt: string | null;
   lateMinutes?: number | null;
 }) {
   const localize = useLocalizedField();
@@ -221,7 +223,7 @@ export function DoctorProfileClient({
 
       {/* Tab content */}
       {activeTab === 'info' && <InfoTab doctor={doctor} />}
-      {activeTab === 'chambers' && <ChambersTab chambers={doctor.chambers} doctorId={doctor.id} effectiveSchedule={effectiveSchedule} />}
+      {activeTab === 'chambers' && <ChambersTab chambers={doctor.chambers} doctorId={doctor.id} effectiveSchedule={effectiveSchedule} confirmedAt={scheduleConfirmedAt} />}
       {activeTab === 'reviews' && (
         <ReviewsTab
           entityType="doctor"

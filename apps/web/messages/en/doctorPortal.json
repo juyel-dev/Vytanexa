@@ -897,5 +897,13 @@
       "approved": "Visible to patients",
       "rejected": "Not approved"
     }
+  },
+  "confirmSchedule": {
+    "title": "Is your schedule still correct?",
+    "body": "Patients plan their visit around it. We ask about once a month.",
+    "yes": "Yes, it is correct",
+    "change": "I need to change it",
+    "done": "Schedule confirmed on {date}",
+    "failed": "Could not save. Please try again."
   }
 }

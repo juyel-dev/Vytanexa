@@ -75,6 +75,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
 import {
   ADMIN_AREAS,
@@ -118,6 +119,7 @@ const ICONS: Record<string, LucideIcon> = {
   'sliders-horizontal': SlidersHorizontal,
   'user-round': UserRound,
   'badge-check': BadgeCheck,
+  'calendar-days': CalendarDays,
   'file-pen-line': FileEdit,
   images: Image,
   'list-plus': ListPlus,
