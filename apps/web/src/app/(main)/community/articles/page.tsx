@@ -23,7 +23,7 @@ export default async function ArticlesPage(
   }
 ) {
   const searchParams = await props.searchParams;
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: articles, count, error }, categories, t] = await Promise.all([
     queryArticleList(supabase, { category: searchParams.category, page: 0 }),
     getArticleCategories(supabase),

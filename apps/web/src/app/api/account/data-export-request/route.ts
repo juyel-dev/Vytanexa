@@ -17,7 +17,7 @@ import { consumeRateLimit } from '@/lib/rate-limit';
 export async function POST() {
   const tCommon = await getT('common');
   const t = await getT('validation');
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

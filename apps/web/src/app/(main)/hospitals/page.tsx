@@ -15,7 +15,7 @@ export default async function HospitalsPage(
   }
 ) {
   const searchParams = await props.searchParams;
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const [{ data: hospitals, count, error }, t] = await Promise.all([
     queryHospitalList(supabase, {

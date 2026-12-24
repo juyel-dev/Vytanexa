@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'invalid_endpoint' }, { status: 400 });
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { endpoint, auth } = parsed.data;
   const { error } = auth
     ? await supabase.rpc('unregister_push_subscription', { p_endpoint: endpoint, p_auth: auth })

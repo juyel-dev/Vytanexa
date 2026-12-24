@@ -13,7 +13,7 @@ import type { MagazineGridBlock, DoctorGridBlock, HospitalGridBlock } from '@/li
  * S13's list page needs, since this is a fixed-count curated grid.
  */
 export async function MagazineGridBlockView({ block }: { block: MagazineGridBlock }) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const articles = await getArticlesForGrid(supabase, {
     category: typeof block.category === 'string' ? block.category : undefined,
     tags: Array.isArray(block.tags) ? block.tags.filter((t) => typeof t === 'string') : undefined,
@@ -44,7 +44,7 @@ export async function MagazineGridBlockView({ block }: { block: MagazineGridBloc
 export async function DoctorGridBlockView({ block }: { block: DoctorGridBlock }) {
   const ids = Array.isArray(block.doctor_ids) ? block.doctor_ids.filter((x) => typeof x === 'string').slice(0, 30) : [];
   if (ids.length === 0) return null;
-  const supabase = createClient();
+  const supabase = await createClient();
   const doctors = await getDoctorsByIds(supabase, ids);
   if (doctors.length === 0) return null;
 
@@ -63,7 +63,7 @@ export async function DoctorGridBlockView({ block }: { block: DoctorGridBlock })
 export async function HospitalGridBlockView({ block }: { block: HospitalGridBlock }) {
   const ids = Array.isArray(block.hospital_ids) ? block.hospital_ids.filter((x) => typeof x === 'string').slice(0, 30) : [];
   if (ids.length === 0) return null;
-  const supabase = createClient();
+  const supabase = await createClient();
   const hospitals = await getHospitalsByIds(supabase, ids);
   if (hospitals.length === 0) return null;
 

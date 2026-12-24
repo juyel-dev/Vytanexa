@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Auth-guarded account privacy controls. */
 export default async function AccountPrivacyPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
 
   if (!currentUser) {

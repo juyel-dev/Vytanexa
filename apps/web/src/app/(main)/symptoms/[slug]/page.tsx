@@ -11,7 +11,7 @@ import { safeJsonLd } from '@/lib/json-ld';
 export const revalidate = 21600;
 
 async function loadSymptom(slug: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   return getSymptomBySlug(supabase, slug);
 }
 
@@ -46,7 +46,7 @@ export default async function SymptomDetailPage(props: { params: Promise<{ slug:
   const symptom = await loadSymptom(params.slug);
   if (!symptom) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const categoryIds = symptom.symptom_categories
     .map((l) => l.categories?.id)
     .filter((id): id is string => Boolean(id));

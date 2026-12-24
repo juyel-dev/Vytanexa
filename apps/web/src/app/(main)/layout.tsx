@@ -26,7 +26,7 @@ export default async function MainLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const [settings, currentUser] = await Promise.all([
     getPublicAppSettings(),
     getCurrentUser(supabase),

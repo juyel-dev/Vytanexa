@@ -46,7 +46,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     );
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
 
   // Keep the existing feature check for a localized early response. The
   // database repeats this check so direct RPC callers cannot bypass it.

@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   if (!cursor) return NextResponse.json({ error: 'invalid cursor' }, { status: 400 });
 
   try {
-    const result = await getNotifications(createClient(), cursor);
+    const result = await getNotifications(await createClient(), cursor);
     return NextResponse.json(result, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (err) {
     console.error('notifications page failed:', err instanceof Error ? err.message : err);

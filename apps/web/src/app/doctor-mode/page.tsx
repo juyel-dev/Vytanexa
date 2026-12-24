@@ -14,7 +14,7 @@ export const metadata: Metadata = {
  * /doctor URLs so existing links remain valid.
  */
 export default async function DoctorModeEntryPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=%2Fdoctor-mode');
   if (!(await getIsDoctor(supabase))) redirect('/doctor');

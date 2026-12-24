@@ -34,7 +34,7 @@ type SubmitPollVoteRpc = {
 export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const t = await getT('validation');
-  const supabase = createClient();
+  const supabase = await createClient();
 
   if (!(await isFeatureEnabled(supabase, 'polls'))) {
     return NextResponse.json({ error: t('polls.featureDisabled') }, { status: 404 });

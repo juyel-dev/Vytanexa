@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get('code');
   const next = safeNext(searchParams.get('next'));
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const failed = `${origin}/auth/login?error=oauth&returnUrl=${encodeURIComponent(next)}`;
 
   // A one-time code can be delivered twice (retry, double navigation). The first call signs the

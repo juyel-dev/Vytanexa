@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** My Reviews — VYTANEXA-BLUEPRINT.md § S17 "⭐ আমার রিভিউ". Uses `reviews_own_read` (migration 0014). */
 export default async function MyReviewsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=/account/reviews');
 

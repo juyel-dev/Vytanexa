@@ -14,7 +14,7 @@ import { safeJsonLd } from '@/lib/json-ld';
 export const revalidate = 3600;
 
 async function loadHospital(slug: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   return getHospitalBySlug(supabase, slug);
 }
 
@@ -51,7 +51,7 @@ export default async function HospitalProfilePage(props: { params: Promise<{ slu
   const hospital = await loadHospital(params.slug);
   if (!hospital) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: reviews } = await supabase
     .from('reviews')
     .select('id, reviewer_name, rating, review_text, admin_reply, created_at')

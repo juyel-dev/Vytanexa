@@ -31,7 +31,7 @@ const STATUS_DOTS: Record<string, string> = {
  * calendar." Status changes only ever happen chamber/admin-side.
  */
 export default async function HistoryPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=/account/history');
 

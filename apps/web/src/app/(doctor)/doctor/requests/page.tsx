@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DoctorRequestsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const [currentUser, doctorHome, profile] = await Promise.all([
     getCurrentUser(supabase),
     getMyDoctorHome(supabase),

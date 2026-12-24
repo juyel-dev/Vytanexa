@@ -15,7 +15,7 @@ import { getT } from '@vytanexa/i18n/server';
 export async function PATCH(request: NextRequest) {
   const t = await getT('validation');
   const tCommon = await getT('common');
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

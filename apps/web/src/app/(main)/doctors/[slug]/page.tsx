@@ -19,7 +19,7 @@ import { getPublicRegularSessions, withRegularHours } from '@/lib/queries/chambe
 export const revalidate = 3600;
 
 async function loadDoctor(slug: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   return getDoctorBySlug(supabase, slug);
 }
 
@@ -62,7 +62,7 @@ export default async function DoctorProfilePage(props: { params: Promise<{ slug:
   const doctor = await loadDoctor(params.slug);
   if (!doctor) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const todayKey = istNow().dateKey;
   const [reviewsResult, effectiveSchedule, regularSessions, lateByDoctor, confirmation] = await Promise.all([
     supabase

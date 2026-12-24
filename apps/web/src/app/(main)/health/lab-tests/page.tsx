@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * `/api/test-search`.
  */
 export default async function LabTestsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const [popularTests, supportWhatsapp, t] = await Promise.all([
     getPopularTests(supabase),
     getSupportWhatsapp(supabase),

@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * claim or an explanation of how to claim.
  */
 export default async function DoctorDashboardPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=%2Fdoctor');
 

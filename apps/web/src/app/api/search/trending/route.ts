@@ -11,7 +11,7 @@ import { getSupportWhatsapp } from '@/lib/support-contact';
  * pattern as /api/search.
  */
 export async function GET() {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const [trendingRes, categoriesRes, voiceSearchEnabled, supportWhatsapp] = await Promise.all([
     supabase.rpc('get_trending_searches', { p_limit: 8 }),

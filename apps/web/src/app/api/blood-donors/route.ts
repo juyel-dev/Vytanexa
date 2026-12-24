@@ -35,7 +35,7 @@ import { getT } from '@vytanexa/i18n/server';
  */
 export async function POST(request: NextRequest) {
   const t = await getT('validation');
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const {
     data: { user },

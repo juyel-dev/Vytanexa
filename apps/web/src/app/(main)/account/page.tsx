@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * with the guard rather than split across a layout + page boundary.
  */
 export default async function AccountPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
 
   if (!currentUser) {
