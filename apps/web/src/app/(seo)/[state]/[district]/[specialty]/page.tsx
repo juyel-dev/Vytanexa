@@ -19,7 +19,6 @@ import {
   getDoctorCountForCategory,
   getSiblingDistricts,
   getOtherCategories,
-  seoDisplayName,
 } from '@/lib/queries/seo';
 import {
   buildDistrictSpecialtySeo,
@@ -29,7 +28,7 @@ import {
   buildFaqItems,
   buildFaqJsonLd,
 } from '@/lib/seo-helpers';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 import { safeJsonLd } from '@/lib/json-ld';
 
@@ -110,6 +109,7 @@ export async function generateMetadata(
     params: Promise<{ state: string; district: string; specialty: string }>;
   }
 ): Promise<Metadata> {
+  const { getLocalizedField, getLocalizedField: seoDisplayName } = await getLocalizer();
   const params = await props.params;
   const data = await loadSeoData(params.state, params.district, params.specialty);
   if (!data) {
@@ -155,6 +155,7 @@ export default async function DistrictSpecialtyLandingPage(
     params: Promise<{ state: string; district: string; specialty: string }>;
   }
 ) {
+  const { getLocalizedField, getLocalizedField: seoDisplayName } = await getLocalizer();
   const params = await props.params;
   const data = await loadSeoData(params.state, params.district, params.specialty);
   if (!data) notFound();

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MediaPlaceholder } from '@/components/shared/MediaPlaceholder';
 import { createPublicClient } from '@/lib/supabase/public';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 
 /**
@@ -14,6 +14,7 @@ import { getT } from '@vytanexa/i18n/server';
  * red-flagged treatment per spec.
  */
 export async function SymptomQuickAccess() {
+  const { getLocalizedField } = await getLocalizer();
   const supabase = createPublicClient();
   const t = await getT('home.symptomQuickAccessSection');
   const tCommon = await getT('common');

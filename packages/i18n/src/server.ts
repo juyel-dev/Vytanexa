@@ -1,5 +1,5 @@
 import 'server-only';
-import { cookies, type UnsafeUnwrappedCookies } from 'next/headers';
+import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { createFormatter, type Formatter } from './format';
 import { resolveLocale, resolveLocalizedArray, resolveLocalizedField } from './resolve-field';
@@ -26,33 +26,23 @@ export const getT = getTranslations;
 /**
  * Resolves the current request's locale from the `locale` cookie
  * (identical precedence to `i18n/request.ts`: cookie → `defaultLocale`).
- * Synchronous — uses the temporary sync access Next 15 still allows, so this never requires
- * `await`, which is what keeps `getLocalizedField` below a drop-in,
- * same-signature replacement at every existing Server-Component call site.
  */
-export function getResolvedLocale<L extends string>(config: LocaleConfig<L>): L {
-  // Next 15 returns a Promise from cookies(); synchronous access is still supported (dev warning only) and
-  // is removed in Next 16. Callers are synchronous across the app; see the follow-up issue for going async.
-  return resolveLocale((cookies() as unknown as UnsafeUnwrappedCookies).get('locale')?.value, config);
+export async function getResolvedLocale<L extends string>(config: LocaleConfig<L>): Promise<L> {
+  return resolveLocale((await cookies()).get('locale')?.value, config);
 }
 
 /**
- * Resolves a `*_translations` JSONB field for the current request's locale.
- * THIS is the fix for the original bug (see I18N-ARCHITECTURE.md § "why
- * this doc exists"): the exact same one-argument-plus-config call shape as
- * before, but it now actually reads the request's locale instead of
- * silently defaulting to `'bn'` every time.
+ * Helpers bound to the current request's locale. Await once at the top of a
+ * Server Component, then call them synchronously (inside JSX and `.map`).
  */
-export function getLocalizedField(translations: Json | null | undefined, config: LocaleConfig): string {
-  return resolveLocalizedField(translations, getResolvedLocale(config), config);
-}
-
-/** Array variant of `getLocalizedField` — see `resolve-field.ts`. */
-export function getLocalizedArray(translations: Json | null | undefined, config: LocaleConfig): string[] {
-  return resolveLocalizedArray(translations, getResolvedLocale(config), config);
-}
-
-/** Number/date/currency/relative-time formatting for the current request's locale. */
-export function getFormatter(config: LocaleConfig): Formatter {
-  return createFormatter(getResolvedLocale(config), config);
+export async function getLocalizer<L extends string>(config: LocaleConfig<L>) {
+  const locale = await getResolvedLocale(config);
+  return {
+    locale,
+    /** Resolves a `*_translations` JSONB field — see `resolve-field.ts`. */
+    getLocalizedField: (translations: Json | null | undefined): string => resolveLocalizedField(translations, locale, config),
+    getLocalizedArray: (translations: Json | null | undefined): string[] => resolveLocalizedArray(translations, locale, config),
+    /** Number/date/currency/relative-time formatting. */
+    formatter: createFormatter(locale, config) as Formatter,
+  };
 }

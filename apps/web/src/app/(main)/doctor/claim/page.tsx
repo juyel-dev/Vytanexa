@@ -5,7 +5,7 @@ import { ClaimForm } from '@/components/doctor-portal/ClaimForm';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getDoctorForClaim, getMyDoctorHome, getMyOpenClaim } from '@/lib/queries/doctor-portal';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const SLUG_RE = /^[a-z0-9-]{1,120}$/;
 
 export default async function DoctorClaimPage(props: { searchParams: Promise<{ doctor?: string }> }) {
+  const { getLocalizedField } = await getLocalizer();
   const searchParams = await props.searchParams;
   const t = await getT('doctorPortal');
   const slug = typeof searchParams.doctor === 'string' && SLUG_RE.test(searchParams.doctor) ? searchParams.doctor : null;

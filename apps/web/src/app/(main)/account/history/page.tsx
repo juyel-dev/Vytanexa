@@ -8,7 +8,7 @@ import { TopBarSection } from '@/components/layout/TopBar';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getLeadsHistory } from '@/lib/queries/account';
-import { getLocalizedField, formatRelativeTimeBn, getResolvedLocale } from '@/lib/i18n';
+import { formatRelativeTimeBn, getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,6 +31,7 @@ const STATUS_DOTS: Record<string, string> = {
  * calendar." Status changes only ever happen chamber/admin-side.
  */
 export default async function HistoryPage() {
+  const { getLocalizedField, locale: contentLocale } = await getLocalizer();
   const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=/account/history');
@@ -76,7 +77,7 @@ export default async function HistoryPage() {
                   </Link>
                 )}
                 <p className="mt-1 text-[12px] text-neutral-500">
-                  📅 {t('history.requestedAgo', { time: formatRelativeTimeBn(lead.created_at, getResolvedLocale()) })}
+                  📅 {t('history.requestedAgo', { time: formatRelativeTimeBn(lead.created_at, contentLocale) })}
                 </p>
                 <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-1 text-[13px] font-medium text-neutral-800">
                   {dot} {label}

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { getDoctorBySlug } from '@/lib/queries/doctor-detail';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 import { DoctorProfileClient } from '@/components/doctor-profile/DoctorProfileClient';
 import { safeJsonLd } from '@/lib/json-ld';
@@ -28,6 +28,7 @@ export async function generateMetadata(
     params: Promise<{ slug: string }>;
   }
 ): Promise<Metadata> {
+  const { getLocalizedField } = await getLocalizer();
   const params = await props.params;
   const [doctor, t] = await Promise.all([loadDoctor(params.slug), getT('doctor')]);
   // Resolve missing profiles before Next.js 14 starts streaming the route.
@@ -58,6 +59,7 @@ export async function generateMetadata(
 }
 
 export default async function DoctorProfilePage(props: { params: Promise<{ slug: string }> }) {
+  const { getLocalizedField } = await getLocalizer();
   const params = await props.params;
   const doctor = await loadDoctor(params.slug);
   if (!doctor) notFound();

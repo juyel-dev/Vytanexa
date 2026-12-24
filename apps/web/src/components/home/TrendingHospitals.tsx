@@ -3,13 +3,14 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MediaPlaceholder } from '@/components/shared/MediaPlaceholder';
 import { createPublicClient } from '@/lib/supabase/public';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 
 /**
  * Trending Hospitals — VYTANEXA-BLUEPRINT.md § S04 SEC-08
  */
 export async function TrendingHospitals() {
+  const { getLocalizedField } = await getLocalizer();
   const supabase = createPublicClient();
   const t = await getT('home.trendingHospitalsSection');
   const tCommon = await getT('common');

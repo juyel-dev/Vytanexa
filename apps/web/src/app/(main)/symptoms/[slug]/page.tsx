@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { getSymptomBySlug, getSpecialtyDoctorCounts } from '@/lib/queries/symptom-detail';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 import { SymptomDetailClient } from '@/components/symptoms/SymptomDetailClient';
 import { safeJsonLd } from '@/lib/json-ld';
@@ -20,6 +20,7 @@ export async function generateMetadata(
     params: Promise<{ slug: string }>;
   }
 ): Promise<Metadata> {
+  const { getLocalizedField } = await getLocalizer();
   const params = await props.params;
   const [symptom, t] = await Promise.all([loadSymptom(params.slug), getT('symptoms')]);
   if (!symptom) return { title: t('notFoundTitle') };
@@ -42,6 +43,7 @@ export async function generateMetadata(
 }
 
 export default async function SymptomDetailPage(props: { params: Promise<{ slug: string }> }) {
+  const { getLocalizedField } = await getLocalizer();
   const params = await props.params;
   const symptom = await loadSymptom(params.slug);
   if (!symptom) notFound();

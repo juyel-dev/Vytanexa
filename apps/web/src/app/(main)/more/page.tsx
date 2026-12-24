@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { providerProfile } from '@/lib/auth-profile';
 import { getIsDoctor, getMyDoctorHome } from '@/lib/queries/doctor-portal';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getInformationSupportPages, getMenuCustomPages } from '@/lib/queries/more-page';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { getT } from '@vytanexa/i18n/server';
@@ -22,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * the client component itself needs no data fetching of its own.
  */
 export default async function MorePage() {
+  const { getLocalizedField } = await getLocalizer();
   const supabase = await createClient();
   const t = await getT('nav');
 

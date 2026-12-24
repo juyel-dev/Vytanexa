@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { SeoLocation, SeoCategory } from '@/lib/queries/seo';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 
 export async function NearbyDistricts({
@@ -10,6 +10,7 @@ export async function NearbyDistricts({
   stateSlug: string;
   districts: SeoLocation[];
 }) {
+  const { getLocalizedField } = await getLocalizer();
   if (districts.length === 0) return null;
   const t = await getT('seo');
   return (
@@ -39,6 +40,7 @@ export async function OtherSpecialties({
   districtSlug: string;
   categories: SeoCategory[];
 }) {
+  const { getLocalizedField } = await getLocalizer();
   if (categories.length === 0) return null;
   const t = await getT('seo');
   return (
@@ -66,6 +68,7 @@ export async function StateDistrictList({
   stateSlug: string;
   districts: SeoLocation[];
 }) {
+  const { getLocalizedField } = await getLocalizer();
   const t = await getT('seo');
   if (districts.length === 0) {
     return (
@@ -97,6 +100,7 @@ export async function StateSpecialtyGrid({
 }: {
   categories: SeoCategory[];
 }) {
+  const { getLocalizedField } = await getLocalizer();
   // Generic specialty quick-links from a state / district hub — links to
   // the specialist search filtered nationally (district-specialty pages
   // themselves are per-district; this is a shortcut overview).
