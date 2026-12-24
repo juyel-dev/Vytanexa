@@ -6,7 +6,7 @@ import { TopBarSection } from '@/components/layout/TopBar';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getMyReviews, resolveReviewEntityNames } from '@/lib/queries/account';
-import { getLocalizedField, formatRelativeTimeBn, getResolvedLocale } from '@/lib/i18n';
+import { formatRelativeTimeBn, getLocalizer } from '@/lib/i18n';
 import { Star } from 'lucide-react';
 import { getT } from '@vytanexa/i18n/server';
 
@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** My Reviews — VYTANEXA-BLUEPRINT.md § S17 "⭐ আমার রিভিউ". Uses `reviews_own_read` (migration 0014). */
 export default async function MyReviewsPage() {
+  const { getLocalizedField, locale: contentLocale } = await getLocalizer();
   const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=/account/reviews');
@@ -72,7 +73,7 @@ export default async function MyReviewsPage() {
                   {t.has(`status.moderation.${r.status}` as Parameters<typeof t>[0])
                     ? t(`status.moderation.${r.status}` as Parameters<typeof t>[0])
                     : r.status}{' '}
-                  · {formatRelativeTimeBn(r.created_at, getResolvedLocale())}
+                  · {formatRelativeTimeBn(r.created_at, contentLocale)}
                 </p>
               </div>
             );

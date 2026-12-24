@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { getArticleBySlug, getRelatedArticles } from '@/lib/queries/article-detail';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 import { ArticleDetailClient } from '@/components/articles/ArticleDetailClient';
 import { safeJsonLd } from '@/lib/json-ld';
@@ -22,6 +22,7 @@ export async function generateMetadata(
     params: Promise<{ slug: string }>;
   }
 ): Promise<Metadata> {
+  const { getLocalizedField } = await getLocalizer();
   const params = await props.params;
   const [article, t] = await Promise.all([loadArticle(params.slug), getT('articles')]);
   if (!article) return { title: t('notFoundTitle') };
@@ -43,6 +44,7 @@ export async function generateMetadata(
 }
 
 export default async function ArticleDetailPage(props: { params: Promise<{ slug: string }> }) {
+  const { getLocalizedField } = await getLocalizer();
   const params = await props.params;
   const article = await loadArticle(params.slug);
   if (!article) notFound();

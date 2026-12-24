@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { safeHref } from '@/lib/safe-url';
-import { getResolvedLocale } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { richTextForLocale } from '@/lib/rich-text-locale';
 import type {
   HeroBlock,
@@ -33,8 +33,9 @@ export function HeroBlockView({ block }: { block: HeroBlock }) {
  * `body_html` — admin-authored, sanitized server-side on write (Admin
  * Panel's job, not built yet).
  */
-export function RichTextBlockView({ block }: { block: RichTextBlock }) {
-  const html = richTextForLocale(block, getResolvedLocale());
+export async function RichTextBlockView({ block }: { block: RichTextBlock }) {
+  const { locale: contentLocale } = await getLocalizer();
+  const html = richTextForLocale(block, contentLocale);
   if (!html) return null;
   return (
     <div className="px-4 py-4">

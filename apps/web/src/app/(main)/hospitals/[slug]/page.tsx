@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { getHospitalBySlug, getHospitalServices } from '@/lib/queries/hospital-detail';
 import { getFreshBloodStock } from '@/lib/queries/blood-services';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 import { HospitalProfileClient } from '@/components/hospital-profile/HospitalProfileClient';
 import { safeJsonLd } from '@/lib/json-ld';
@@ -23,6 +23,7 @@ export async function generateMetadata(
     params: Promise<{ slug: string }>;
   }
 ): Promise<Metadata> {
+  const { getLocalizedField } = await getLocalizer();
   const params = await props.params;
   const [hospital, t] = await Promise.all([loadHospital(params.slug), getT('hospital')]);
   // Resolve missing profiles before Next.js 14 starts streaming the route.
@@ -47,6 +48,7 @@ export async function generateMetadata(
 }
 
 export default async function HospitalProfilePage(props: { params: Promise<{ slug: string }> }) {
+  const { getLocalizedField } = await getLocalizer();
   const params = await props.params;
   const hospital = await loadHospital(params.slug);
   if (!hospital) notFound();

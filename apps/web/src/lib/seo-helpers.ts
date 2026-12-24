@@ -30,7 +30,7 @@
  */
 
 import { getT } from '@vytanexa/i18n/server';
-import { getFormatter } from './i18n';
+import { getLocalizer } from './i18n';
 
 export type SeoVars = {
   state: string;
@@ -61,7 +61,7 @@ export async function buildDistrictSeo(vars: SeoVars) {
 
 export async function buildDistrictSpecialtySeo(vars: SeoVars) {
   const t = await getT('seo.districtSpecialty');
-  const format = getFormatter();
+  const { formatter: format } = await getLocalizer();
   const doctorCount = format.number(vars.doctor_count);
   return {
     h1: t('h1', { district: vars.district, specialty: vars.specialty }),
@@ -147,7 +147,7 @@ export function buildItemListJsonLd(
 // non-thin even when doctor data is sparse.
 export async function buildFaqItems(vars: SeoVars): Promise<{ question: string; answer: string }[]> {
   const t = await getT('seo.faq');
-  const format = getFormatter();
+  const { formatter: format } = await getLocalizer();
   const doctorCount = format.number(vars.doctor_count);
   return [
     {

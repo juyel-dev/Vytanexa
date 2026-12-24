@@ -6,7 +6,7 @@ import { getCurrentUser } from '@/lib/current-user';
 import { getMyDoctorHome, getMyDoctorLeads } from '@/lib/queries/doctor-portal';
 import { getMyDoctorProfile } from '@/lib/queries/doctor-edit';
 import { getT } from '@vytanexa/i18n/server';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT('doctorPortal');
@@ -14,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DoctorRequestsPage() {
+  const { getLocalizedField } = await getLocalizer();
   const supabase = await createClient();
   const [currentUser, doctorHome, profile] = await Promise.all([
     getCurrentUser(supabase),

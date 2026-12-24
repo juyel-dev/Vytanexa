@@ -7,7 +7,7 @@ import { getAreaOptions, getMyDoctorProfile } from '@/lib/queries/doctor-edit';
 import { getMyDayStatus } from '@/lib/queries/day-status';
 import { getMyScheduleData } from '@/lib/queries/doctor-portal';
 import { addDays, istNow, weekdayOf } from '@/lib/ist-time';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const DAYS_AHEAD = 60;
 
 export default async function DoctorChambersPage(props: { searchParams?: Promise<{ tab?: string }> }) {
+  const { getLocalizedField } = await getLocalizer();
   const searchParams = await props.searchParams;
   const supabase = await createClient();
   // Auth check and the profile read are independent; the redirect below still gates everything.

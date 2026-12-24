@@ -83,7 +83,7 @@ export default async function MyQaPage(
     failed = true;
   }
 
-  const locale = getResolvedLocale();
+  const locale = await getResolvedLocale();
   const selfHref = tab === 'answers' ? '/account/qa?tab=answers' : '/account/qa';
   const browseAction = (label: string) => (
     <Link

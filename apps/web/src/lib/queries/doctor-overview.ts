@@ -3,7 +3,7 @@ import type { Database } from '@vytanexa/database';
 import { getMyDoctorHome } from '@/lib/queries/doctor-portal';
 import { getLatestPhotoSubmission, getMyDoctorProfile, getSpecialtyOptions } from '@/lib/queries/doctor-edit';
 import { profileCompleteness } from '@/lib/doctor-portal';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { asPhotoFrame } from '@/lib/photo-frames';
 
 type Client = SupabaseClient<Database>;
@@ -15,6 +15,7 @@ type Client = SupabaseClient<Database>;
  * Returns null when the signed-in user does not manage a doctor profile.
  */
 export async function loadDoctorOverview(supabase: Client) {
+  const { getLocalizedField } = await getLocalizer();
   const [home, mine, specialtyRows] = await Promise.all([
     getMyDoctorHome(supabase),
     getMyDoctorProfile(supabase),

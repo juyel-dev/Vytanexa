@@ -11,9 +11,9 @@ import {
   getDistrictsForState,
   getAllStates,
   getAllActiveCategories,
-  seoDisplayName,
 } from '@/lib/queries/seo';
 import { buildStateSeo, buildSeoUrls, buildBreadcrumbJsonLd } from '@/lib/seo-helpers';
+import { getLocalizer } from '@/lib/i18n';
 import { getT } from '@vytanexa/i18n/server';
 import { safeJsonLd } from '@/lib/json-ld';
 
@@ -47,6 +47,7 @@ export async function generateMetadata(
     params: Promise<{ state: string }>;
   }
 ): Promise<Metadata> {
+  const { getLocalizedField: seoDisplayName } = await getLocalizer();
   const params = await props.params;
   const data = await loadState(params.state);
   if (!data) {
@@ -76,6 +77,7 @@ export async function generateMetadata(
 }
 
 export default async function StateHubPage(props: { params: Promise<{ state: string }> }) {
+  const { getLocalizedField: seoDisplayName } = await getLocalizer();
   const params = await props.params;
   const data = await loadState(params.state);
   if (!data) notFound();

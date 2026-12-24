@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getResolvedLocale } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { getPollById } from '@/lib/queries/polls';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@vytanexa/i18n/server';
@@ -20,13 +20,14 @@ import type { PollBlock } from '@/lib/custom-page-blocks';
  * scope line for a page-builder embed block.
  */
 export async function PollEmbedBlockView({ block }: { block: PollBlock }) {
+  const { locale: contentLocale } = await getLocalizer();
   if (!block.poll_id) return null;
   const supabase = await createClient();
   const poll = await getPollById(supabase, block.poll_id);
   if (!poll) return null;
   const t = await getT('polls');
 
-  const pctFmt = new Intl.NumberFormat(getResolvedLocale(), { style: 'percent' });
+  const pctFmt = new Intl.NumberFormat(contentLocale, { style: 'percent' });
   const options = [...poll.poll_options].sort((a, b) => a.display_order - b.display_order);
 
   return (

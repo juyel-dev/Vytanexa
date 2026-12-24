@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { SectionHeader } from './SectionHeader';
 import { createPublicClient } from '@/lib/supabase/public';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { CategoryIcon } from '@/lib/category-icons';
 import { getT } from '@vytanexa/i18n/server';
 import { fetchVerifiedDoctorCounts } from '@/lib/queries/verified-doctor-counts';
@@ -17,6 +17,7 @@ import { fetchVerifiedDoctorCounts } from '@/lib/queries/verified-doctor-counts'
  * intent (S04: "Empty-data sections auto-hide").
  */
 export async function CategoryGrid() {
+  const { getLocalizedField } = await getLocalizer();
   const supabase = createPublicClient();
   const t = await getT('home.categoryGrid');
   const tCommon = await getT('common');

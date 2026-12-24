@@ -8,7 +8,7 @@ import { DashboardHome } from '@/components/doctor-portal/DashboardHome';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/current-user';
 import { getDoctorHomeStats, getMyDoctorHome, getMyWeeklySummary, getMyOpenClaim, getMyOpenListing } from '@/lib/queries/doctor-portal';
-import { getLocalizedField } from '@/lib/i18n';
+import { getLocalizer } from '@/lib/i18n';
 import { profileCompleteness } from '@/lib/doctor-portal';
 import { getT } from '@vytanexa/i18n/server';
 import { BTN_PRIMARY } from '@/components/auth/ui';
@@ -24,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * claim or an explanation of how to claim.
  */
 export default async function DoctorDashboardPage() {
+  const { getLocalizedField } = await getLocalizer();
   const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=%2Fdoctor');
