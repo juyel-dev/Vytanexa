@@ -5,10 +5,10 @@ import { clampDayKey, lastDayKey, visitsOn, visitState } from './day-view.ts';
 const row = (start_min: number, end_min: number, chamber_id = 'a', on_date = '2026-12-23', is_available = true) =>
   ({ on_date, chamber_id, start_min, end_min, is_available });
 
-test('window is today plus 13 days and picks are clamped into it', () => {
-  assert.equal(lastDayKey('2026-12-23'), '2027-01-05');
+test('window is today plus 30 days and picks are clamped into it', () => {
+  assert.equal(lastDayKey('2026-12-23'), '2027-01-22');
   assert.equal(clampDayKey('2026-12-01', '2026-12-23'), '2026-12-23');
-  assert.equal(clampDayKey('2027-03-01', '2026-12-23'), '2027-01-05');
+  assert.equal(clampDayKey('2027-03-01', '2026-12-23'), '2027-01-22');
   assert.equal(clampDayKey('2026-12-30', '2026-12-23'), '2026-12-30');
 });
 

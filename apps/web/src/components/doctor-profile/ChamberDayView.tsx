@@ -10,7 +10,7 @@ import { chamberMapUrl } from '@/lib/chamber-map';
 import { addDays, formatMinutes, istNow } from '@/lib/ist-time';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
 import { chambersTabUrl, visitShareText, whatsappShareUrl } from '@/lib/visit-share';
-import { clampDayKey, lastDayKey, visitsOn, visitState, type VisitState } from '@/lib/day-view';
+import { clampDayKey, DAY_VIEW_DAYS, lastDayKey, visitsOn, visitState, type VisitState } from '@/lib/day-view';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
 import type { PublicEffectiveScheduleRow } from '@/lib/queries/doctor-schedule-public';
 
@@ -163,7 +163,7 @@ export function ChamberDayView({
           );
         })}
       </ol>
-      <p className="mt-2 text-[11px] leading-4 text-neutral-500">{t('dayView.note')}</p>
+      <p className="mt-2 text-[11px] leading-4 text-neutral-500">{t('dayView.note', { days: DAY_VIEW_DAYS - 1 })}</p>
       {confirmedAt && (
         <p className="mt-1 text-[11px] font-semibold leading-4 text-neutral-600">
           {t('dayView.confirmedOn', { date: format.dateTime(new Date(confirmedAt), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }) })}

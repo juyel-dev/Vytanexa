@@ -10,6 +10,7 @@ import { safeJsonLd } from '@/lib/json-ld';
 import { addDays, istNow } from '@/lib/ist-time';
 import { getPublicDoctorEffectiveSchedule } from '@/lib/queries/doctor-schedule-public';
 import { getPublicRegularSessions, withRegularHours } from '@/lib/queries/chamber-regular-hours';
+import { DAY_VIEW_DAYS } from '@/lib/day-view';
 
 // ISR: revalidate hourly per S02 § 3.2 ("revalidate: 1 hour for
 // profiles"). Combined with `cookies()` usage inside createClient()
@@ -75,7 +76,7 @@ export default async function DoctorProfilePage(props: { params: Promise<{ slug:
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
       .limit(20),
-    getPublicDoctorEffectiveSchedule(supabase, [doctor.id], todayKey, addDays(todayKey, 13)),
+    getPublicDoctorEffectiveSchedule(supabase, [doctor.id], todayKey, addDays(todayKey, DAY_VIEW_DAYS - 1)),
     getPublicRegularSessions(supabase, doctor.id),
     getPublicLateMinutes(supabase, [doctor.id], todayKey),
     // An error (for example before the migration) only means no date is shown.

@@ -79,7 +79,7 @@
       "chamberFilter": "Filter by chamber",
       "allChambers": "All chambers",
       "allDetails": "Chamber details",
-      "note": "Based on the published timetable. Please call to confirm before you travel.",
+      "note": "Based on the published timetable for the next {days} days. Please call to confirm before you travel.",
       "state": {
         "now": "Scheduled now",
         "upcoming": "Upcoming",

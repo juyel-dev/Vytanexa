@@ -14,8 +14,8 @@ export type DayViewRow = {
 
 export type VisitState = 'cancelled' | 'past' | 'now' | 'upcoming';
 
-/** The page loads today plus 13 more days. */
-export const DAY_VIEW_DAYS = 14;
+/** The page loads today plus 30 more days (one month of exceptions visible). */
+export const DAY_VIEW_DAYS = 31;
 
 export function lastDayKey(todayKey: string): string {
   return addDays(todayKey, DAY_VIEW_DAYS - 1);
