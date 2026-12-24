@@ -51,11 +51,13 @@ export async function POST(request: NextRequest) {
       // user-facing error; we just silently drop the excess.
       return new NextResponse(null, { status: 204 });
     }
+    // The function has no parameter defaults: send null, never undefined.
+    // An undefined key is dropped from the request and the call is not found.
     const { error } = await supabase.rpc('record_analytics_event', {
       p_event_type: event_type,
-      p_entity_type: entity_type ?? undefined,
-      p_entity_id: entity_id ?? undefined,
-      p_location_id: location_id ?? undefined,
+      p_entity_type: entity_type ?? null,
+      p_entity_id: entity_id ?? null,
+      p_location_id: location_id ?? null,
       p_metadata: (metadata ?? {}) as unknown as Json,
       p_device_type: request.headers.get('user-agent')?.includes('Mobile') ? 'mobile' : 'desktop',
       ...serverProof('analytics'),
