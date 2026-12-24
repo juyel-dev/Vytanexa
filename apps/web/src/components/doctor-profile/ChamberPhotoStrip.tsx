@@ -21,7 +21,7 @@ export function ChamberPhotoStrip({ photos, chamberName }: { photos: ChamberPhot
   return (
     <div className="mt-3">
       <p className="text-[12px] font-semibold text-neutral-700">{t('label')}</p>
-      <ul className="mt-1.5 grid grid-cols-3 gap-2">
+      <ul className="mt-1.5 grid grid-cols-2 gap-2 min-[380px]:grid-cols-3">
         {photos.map((p) => (
           <li key={p.id} className="min-w-0">
             <button
@@ -35,7 +35,7 @@ export function ChamberPhotoStrip({ photos, chamberName }: { photos: ChamberPhot
                 alt={alt(p)}
                 width={320}
                 height={240}
-                sizes="(max-width: 480px) 33vw, 160px"
+                sizes="(max-width: 379px) 50vw, (max-width: 480px) 33vw, 160px"
                 loading="lazy"
                 className="aspect-[4/3] w-full rounded-lg border border-neutral-200 object-cover"
               />
