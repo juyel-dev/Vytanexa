@@ -93,7 +93,7 @@ export function formatRelativeTimeBn(isoDate: string, locale: string = 'bn'): st
     if (h < 24) return rtf.format(-h, 'hour');
     const d = Math.floor(h / 24);
     if (d < 30) return rtf.format(-d, 'day');
-    return new Date(isoDate).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
+    return new Date(isoDate).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Kolkata' });
   }
 
   if (diffSec < 60) return 'এইমাত্র';
@@ -110,5 +110,6 @@ export function formatRelativeTimeBn(isoDate: string, locale: string = 'bn'): st
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'Asia/Kolkata',
   });
 }

@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./server": "./src/server.ts",
-    "./client": "./src/client.tsx"
+    "./client": "./src/client.tsx",
+    "./time-zone": "./src/time-zone.ts"
   },
   "dependencies": {
     "next-intl": "^3.26.5",
