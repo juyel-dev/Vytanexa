@@ -22,6 +22,7 @@ import { rupees } from '@/components/doctor-portal/overview-ui';
 import { StickyActionBar, ToggleCard } from '@/components/doctor-portal/form-ui';
 import { useLeaveGuard } from '@/components/doctor-portal/useLeaveGuard';
 import { BottomSheet } from '@/components/ui/BottomSheet';
+import { ChamberPhotoSlots } from './ChamberPhotoSlots';
 
 type Option = { id: string; label: string };
 type Editing = { id: string | null; draft: ChamberDraft; initial: ChamberDraft };
@@ -424,6 +425,7 @@ export function ChambersEditor({ chambers, areas }: { chambers: ChamberEditData[
                 <p className="mt-1 truncate text-[15px] font-bold tabular-nums text-dp-ink">{c.phone || '—'}</p>
               </div>
             </div>
+            <ChamberPhotoSlots chamberId={c.id} />
             {confirmId === c.id ? (
               <div className="border-t border-rose-100 bg-rose-50/70 p-4">
                 <p className="text-[14px] font-bold text-rose-900">{t('chambers.deleteTitle')}</p>

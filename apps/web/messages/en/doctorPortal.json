@@ -882,5 +882,20 @@
     "lengthH": "{h} h",
     "lengthM": "{m} min",
     "lengthHM": "{h} h {m} min"
+  },
+  "chamberPhotos": {
+    "title": "Chamber photos",
+    "hint": "Help patients find the place. No patient faces or papers. Our team approves each photo.",
+    "add": "Tap to add",
+    "kind": {
+      "signboard": "Signboard",
+      "entrance": "Entrance",
+      "inside": "Waiting area"
+    },
+    "status": {
+      "pending": "Waiting for approval",
+      "approved": "Visible to patients",
+      "rejected": "Not approved"
+    }
   }
 }
