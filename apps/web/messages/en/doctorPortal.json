@@ -904,6 +904,7 @@
     "body": "Patients plan their visit around it. We ask about once a month.",
     "yes": "Yes, it is correct",
     "change": "I need to change it",
+    "later": "Remind me later",
     "done": "Schedule confirmed on {date}",
     "failed": "Could not save. Please try again."
   }

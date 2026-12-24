@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/client';
 import { useFormatter } from '@/lib/i18n-client';
 
 const ASK_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
+const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+const snoozeKey = 'scheduleConfirmSnoozedUntil';
 
 /** Monthly one-tap "my schedule is still right". Hidden if the table cannot be read. */
 export function ScheduleConfirmCard({ onChange }: { onChange: () => void }) {
@@ -14,9 +16,14 @@ export function ScheduleConfirmCard({ onChange }: { onChange: () => void }) {
   const [state, setState] = useState<{ at: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [snoozed, setSnoozed] = useState(false);
 
   useEffect(() => {
     let live = true;
+    try {
+      const until = Number(window.localStorage.getItem(snoozeKey) ?? 0);
+      if (until > Date.now()) setSnoozed(true);
+    } catch {}
     void (async () => {
       const supabase = createClient();
       const account = await supabase.from('doctor_accounts').select('doctor_id').limit(1).maybeSingle();
@@ -30,7 +37,7 @@ export function ScheduleConfirmCard({ onChange }: { onChange: () => void }) {
     };
   }, []);
 
-  if (!state) return null;
+  if (!state || snoozed) return null;
 
   const date = state.at
     ? format.dateTime(new Date(state.at), { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })
@@ -49,6 +56,13 @@ export function ScheduleConfirmCard({ onChange }: { onChange: () => void }) {
     else setState({ at: data });
   };
 
+  const remindLater = () => {
+    try {
+      window.localStorage.setItem(snoozeKey, String(Date.now() + SNOOZE_MS));
+    } catch {}
+    setSnoozed(true);
+  };
+
   return (
     <section className="mt-3 rounded-dp-lg border border-dp-line bg-white p-4 shadow-dp-rest">
       <h2 className="text-[15px] font-bold text-dp-ink">{t('confirmSchedule.title')}</h2>
@@ -61,6 +75,9 @@ export function ScheduleConfirmCard({ onChange }: { onChange: () => void }) {
           {t('confirmSchedule.change')}
         </button>
       </div>
+      <button type="button" onClick={remindLater} className="mt-2 h-11 w-full rounded-dp-md text-[13px] font-semibold text-dp-muted hover:text-dp-ink">
+        {t('confirmSchedule.later')}
+      </button>
       {failed && <p role="alert" className="mt-2 text-[12px] font-semibold text-rose-700">{t('confirmSchedule.failed')}</p>}
     </section>
   );
