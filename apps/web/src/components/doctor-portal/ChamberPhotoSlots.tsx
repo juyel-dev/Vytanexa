@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Camera } from 'lucide-react';
+import { Camera, Loader2 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { createClient } from '@/lib/supabase/client';
 import { fitWebp, photoErrorOf } from '@/lib/image-resize';
@@ -58,10 +58,10 @@ export function ChamberPhotoSlots({ chamberId }: { chamberId: string }) {
       const up = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/webp', upsert: false });
       if (up.error) throw new Error('upload');
       const { error: rpcError } = await supabase.rpc('doctor_submit_chamber_photo', { p_chamber_id: chamberId, p_kind: kind, p_path: path });
-      if (rpcError) throw new Error(rpcError.message.trim() === 'too_many_photos' ? 'tooMany' : 'upload');
+      if (rpcError) throw new Error(rpcError.message.trim() === 'too_many_photos' ? 'tooMany' : 'saveFailed');
       await load();
     } catch (e) {
-      const known = photoErrorOf(e) ?? (e instanceof Error && e.message === 'tooMany' ? 'tooMany' : 'upload');
+      const known = photoErrorOf(e) ?? (e instanceof Error && e.message === 'tooMany' ? 'tooMany' : e instanceof Error && e.message === 'saveFailed' ? 'saveFailed' : 'upload');
       setError(t(`photo.errors.${known}`));
     } finally {
       setBusy(null);
@@ -93,7 +93,9 @@ export function ChamberPhotoSlots({ chamberId }: { chamberId: string }) {
                 }}
               />
               <label htmlFor={id} className="flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-dp-md border border-dashed border-dp-line bg-dp-wash text-dp-muted peer-focus-visible:ring-2 peer-focus-visible:ring-dp-action peer-disabled:opacity-40">
-                {slot?.url ? (
+                {busy === kind ? (
+                  <Loader2 className="h-6 w-6 animate-spin" aria-hidden />
+                ) : slot?.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={slot.url} alt={t(`chamberPhotos.kind.${kind}`)} className="h-full w-full object-cover" />
                 ) : (
