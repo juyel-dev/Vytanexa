@@ -143,7 +143,7 @@ export function ChamberDayView({
                       </div>
                       <a
                         href={whatsappShareUrl(visitShareText([
-                          `${doctorName} · ${v.chamber_name}`,
+                          `*${doctorName} · ${v.chamber_name}*`,
                           `${dateLabel}, ${clock(v.start_min)} – ${clock(v.end_min)}`,
                           chamber.address_line,
                           mapUrl && `${t('directions')}: ${mapUrl}`,
