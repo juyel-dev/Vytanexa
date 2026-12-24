@@ -18,6 +18,7 @@ export const getAdminAttentionCounts = cache(
       claims,
       profileChanges,
       photos,
+      chamberPhotos,
       listings,
       reviews,
       questions,
@@ -28,6 +29,7 @@ export const getAdminAttentionCounts = cache(
       supabase.from('doctor_claims').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       supabase.from('doctor_profile_revisions').select('id', { count: 'exact', head: true }).eq('needs_review', true).is('reviewed_at', null),
       supabase.from('doctor_photo_submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      supabase.from('chamber_photo_submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       supabase.from('doctor_listing_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
       supabase.from('reviews').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('deleted_at', null),
       supabase.from('questions').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('deleted_at', null),
@@ -39,7 +41,8 @@ export const getAdminAttentionCounts = cache(
     return {
       '/doctor-claims': toBadgeCount(claims.count, claims.error),
       '/doctor-reviews': toBadgeCount(profileChanges.count, profileChanges.error),
-      '/doctor-photos': toBadgeCount(photos.count, photos.error),
+      // A failed chamber-photo read (migration not applied yet) must not hide the profile-photo count.
+      '/doctor-photos': toBadgeCount((photos.count ?? 0) + (chamberPhotos.count ?? 0), photos.error),
       '/doctor-listings': toBadgeCount(listings.count, listings.error),
       '/moderation/reviews': toBadgeCount(reviews.count, reviews.error),
       '/moderation/qa': toBadgeCount(questions.count, questions.error),

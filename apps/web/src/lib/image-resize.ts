@@ -52,3 +52,29 @@ export async function regionToWebp(source: Blob, rect: { sx: number; sy: number;
   if (!bitmap) throw new Error('unreadable');
   return encodeSquare(bitmap, rect, size, maxBytes);
 }
+
+/** Chamber photos keep their shape: longest edge scaled down, WebP under `maxBytes`, no EXIF/GPS. */
+export async function fitWebp(file: File, maxEdge = 1280, maxBytes = 300 * 1024): Promise<Blob> {
+  if (!file.type.startsWith('image/')) throw new Error('notImage');
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
+  if (!bitmap) throw new Error('unreadable');
+  try {
+    let scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    for (let attempt = 0; attempt < 5; attempt++, scale *= 0.8) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('unreadable');
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.82, 0.7, 0.55]) {
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+        if (!blob || blob.type !== 'image/webp') throw new Error('noWebp');
+        if (blob.size <= maxBytes) return blob;
+      }
+    }
+    throw new Error('tooLarge');
+  } finally {
+    bitmap.close();
+  }
+}
