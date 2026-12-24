@@ -12,10 +12,11 @@
  */
 
 import { istNow, parseHHMM, weekdayKey } from './ist-time.ts';
+import { formatClock } from './doctor-chamber-schedule.ts';
 
 export type ScheduleEntry = { day: string; open: string; close: string };
 
-const DAY_ORDER = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
+const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const DEFAULT_DAY_LABELS: Record<string, string> = {
   sat: 'শনি',
   sun: 'রবি',
@@ -38,9 +39,9 @@ export type GroupedSchedule = {
   close: string;
 };
 
-/** "10:00 – 13:00, 17:00 – 20:00" */
+/** "10:00 AM – 1:00 PM, 5:00 PM – 8:00 PM" — 12-hour, matching the status pill. */
 export function formatRanges(ranges: TimeRange[]): string {
-  return ranges.map((r) => `${r.open} – ${r.close}`).join(', ');
+  return ranges.map((r) => `${formatClock(r.open)} – ${formatClock(r.close)}`).join(', ');
 }
 
 /**

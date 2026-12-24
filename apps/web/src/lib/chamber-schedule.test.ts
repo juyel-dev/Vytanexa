@@ -15,7 +15,7 @@ test('groupSchedule keeps every session of a day and groups identical days', () 
   const g = groupSchedule(two, labels);
   assert.equal(g.length, 2);
   assert.equal(g[0]!.daysLabel, 'Mon, Tue');
-  assert.equal(formatRanges(g[0]!.ranges), '10:00 – 13:00, 17:00 – 20:00');
+  assert.equal(formatRanges(g[0]!.ranges), '10:00 AM – 1:00 PM, 5:00 PM – 8:00 PM');
   assert.equal(g[1]!.daysLabel, 'Wed');
   assert.equal(g[1]!.ranges.length, 1);
 });
