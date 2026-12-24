@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Phone, Share2 } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, MoreVertical, Phone, Share2 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useFormatter } from '@/lib/i18n-client';
 import { ChamberPhotoStrip } from './ChamberPhotoStrip';
@@ -42,9 +42,11 @@ export function ChamberDayView({
   pageUrl: string;
 }) {
   const t = useT('doctor.chambers');
+  const tShared = useT('shared');
   const format = useFormatter();
   const [now, setNow] = useState(() => istNow());
   const [picked, setPicked] = useState<string | null>(null);
+  const [menuKey, setMenuKey] = useState<string | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(istNow()), 60_000);
@@ -104,18 +106,54 @@ export function ChamberDayView({
           const relatedTime = v.related_start_min != null && v.related_end_min != null
             ? `${clock(v.related_start_min)} – ${clock(v.related_end_min)}`
             : null;
+          const visitKey = `${v.chamber_id}:${v.source}:${v.start_min}:${v.end_min}`;
+          const canShare = Boolean(chamber && v.is_available && state !== 'past');
+          const menuOpen = canShare && menuKey === visitKey;
+          const shareHref = canShare && chamber ? whatsappShareUrl(visitShareText([
+            `*${doctorName} · ${v.chamber_name}*`,
+            `${dateLabel}, ${clock(v.start_min)} – ${clock(v.end_min)}`,
+            chamber.address_line,
+            mapUrl && `${t('directions')}: ${mapUrl}`,
+            `${t('dayView.shareCheck')} ${chambersTabUrl(pageUrl)}`,
+          ])) : null;
           return (
             <li
-              key={`${v.chamber_id}:${v.source}:${v.start_min}:${v.end_min}`}
+              key={visitKey}
               className={`rounded-xl border bg-white p-3 shadow-sm ${state === 'now' ? 'border-2 border-life-600' : 'border-neutral-200'}`}
             >
               <div className="flex items-center justify-between gap-2">
                 <p className={`text-[15px] font-bold ${v.is_available ? 'text-neutral-900' : 'text-neutral-400 line-through'}`}>
                   {clock(v.start_min)} – {clock(v.end_min)}
                 </p>
-                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${STATE_STYLE[state]}`}>
-                  {state === 'cancelled' && v.source === 'moved' ? t('updateMoved') : t(`dayView.state.${state}`)}
-                </span>
+                <div className="flex shrink-0 items-center gap-1">
+                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${STATE_STYLE[state]}`}>
+                    {state === 'cancelled' && v.source === 'moved' ? t('updateMoved') : t(`dayView.state.${state}`)}
+                  </span>
+                  {shareHref && (
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setMenuKey(menuOpen ? null : visitKey)}
+                        aria-haspopup="menu"
+                        aria-expanded={menuOpen}
+                        aria-label={tShared('moreOptions.title')}
+                        className="flex h-11 w-11 items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                      >
+                        <MoreVertical className="h-5 w-5" aria-hidden />
+                      </button>
+                      {menuOpen && (
+                        <>
+                          <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => setMenuKey(null)} className="fixed inset-0 z-20 cursor-default bg-transparent" />
+                          <div role="menu" aria-label={tShared('moreOptions.title')} className="absolute right-0 top-11 z-30 w-56 overflow-hidden rounded-xl border border-neutral-200 bg-white py-1.5 shadow-lg">
+                            <a href={shareHref} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={() => setMenuKey(null)} className="flex min-h-11 items-center gap-2 px-4 text-[13px] font-semibold text-neutral-700 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600">
+                              <Share2 className="h-4 w-4 shrink-0" aria-hidden /> {t('dayView.share')}
+                            </a>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
               <p className="mt-1 text-[14px] font-semibold text-neutral-800 [overflow-wrap:anywhere]">{v.chamber_name}</p>
               {v.source === 'added' && <p className="text-[12px] text-amber-900">{t('updateAdded')}</p>}
@@ -142,20 +180,6 @@ export function ChamberDayView({
                           </a>
                         )}
                       </div>
-                      <a
-                        href={whatsappShareUrl(visitShareText([
-                          `*${doctorName} · ${v.chamber_name}*`,
-                          `${dateLabel}, ${clock(v.start_min)} – ${clock(v.end_min)}`,
-                          chamber.address_line,
-                          mapUrl && `${t('directions')}: ${mapUrl}`,
-                          `${t('dayView.shareCheck')} ${chambersTabUrl(pageUrl)}`,
-                        ]))}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2 flex h-11 items-center justify-center gap-1 rounded-md border border-neutral-200 text-[13px] font-semibold text-neutral-700"
-                      >
-                        <Share2 className="h-4 w-4" aria-hidden /> {t('dayView.share')}
-                      </a>
                     </>
                   )}
                 </>
