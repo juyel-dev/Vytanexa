@@ -1131,6 +1131,18 @@ export type Database = {
         }
         Relationships: []
       }
+      chamber_photo_submissions: {
+        Row: { chamber_id: string; created_at: string; decided_at: string | null; decided_by: string | null; decision_note: string | null; doctor_id: string; id: string; kind: string; status: string; storage_path: string; user_id: string }
+        Insert: { chamber_id: string; created_at?: string; decided_at?: string | null; decided_by?: string | null; decision_note?: string | null; doctor_id: string; id?: string; kind: string; status?: string; storage_path: string; user_id: string }
+        Update: { chamber_id?: string; created_at?: string; decided_at?: string | null; decided_by?: string | null; decision_note?: string | null; doctor_id?: string; id?: string; kind?: string; status?: string; storage_path?: string; user_id?: string }
+        Relationships: []
+      }
+      doctor_schedule_confirmations: {
+        Row: { confirmed_at: string; doctor_id: string }
+        Insert: { confirmed_at?: string; doctor_id: string }
+        Update: { confirmed_at?: string; doctor_id?: string }
+        Relationships: []
+      }
       doctor_photo_submissions: {
         Row: {
           created_at: string
@@ -3019,6 +3031,9 @@ export type Database = {
         Returns: string
       }
       doctor_submit_photo: { Args: { p_path: string }; Returns: string }
+      doctor_confirm_schedule: { Args: Record<PropertyKey, never>; Returns: string }
+      doctor_submit_chamber_photo: { Args: { p_chamber_id: string; p_kind: string; p_path: string }; Returns: string }
+      admin_decide_chamber_photo: { Args: { p_id: string; p_decision: string; p_admin_id: string; p_note?: string }; Returns: string | null }
       doctor_delete_photo: { Args: Record<PropertyKey, never>; Returns: string | null }
       doctor_save_session: {
         Args: { p_session_id: string | null; p_chamber_id: string; p_weekday: number; p_start: string; p_end: string }

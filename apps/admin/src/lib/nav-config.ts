@@ -70,6 +70,7 @@ export const ADMIN_AREAS: readonly AdminArea[] = [
         labelKey: 'nav.groupDoctorWork',
         items: [
           { href: '/doctors', labelKey: 'nav.doctors', icon: 'user-round' },
+          { href: '/today', labelKey: 'nav.todayBoard', icon: 'calendar-days' },
           { href: '/doctor-claims', labelKey: 'nav.doctorClaims', icon: 'badge-check', badgeKey: '/doctor-claims' },
           { href: '/doctor-reviews', labelKey: 'nav.doctorReviews', icon: 'file-pen-line', badgeKey: '/doctor-reviews' },
           { href: '/doctor-photos', labelKey: 'nav.doctorPhotos', icon: 'images', badgeKey: '/doctor-photos' },

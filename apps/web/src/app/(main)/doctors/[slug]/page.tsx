@@ -64,7 +64,7 @@ export default async function DoctorProfilePage(props: { params: Promise<{ slug:
 
   const supabase = createClient();
   const todayKey = istNow().dateKey;
-  const [reviewsResult, effectiveSchedule, regularSessions, lateByDoctor] = await Promise.all([
+  const [reviewsResult, effectiveSchedule, regularSessions, lateByDoctor, confirmation] = await Promise.all([
     supabase
       .from('reviews')
       .select('id, reviewer_name, rating, review_text, admin_reply, created_at')
@@ -76,6 +76,8 @@ export default async function DoctorProfilePage(props: { params: Promise<{ slug:
     getPublicDoctorEffectiveSchedule(supabase, [doctor.id], todayKey, addDays(todayKey, 13)),
     getPublicRegularSessions(supabase, doctor.id),
     getPublicLateMinutes(supabase, [doctor.id], todayKey),
+    // An error (for example before the migration) only means no date is shown.
+    supabase.from('doctor_schedule_confirmations').select('confirmed_at').eq('doctor_id', doctor.id).maybeSingle(),
   ]);
   const reviews = reviewsResult.data ?? [];
 
@@ -103,7 +105,7 @@ export default async function DoctorProfilePage(props: { params: Promise<{ slug:
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <DoctorProfileClient doctor={{ ...doctor, chambers: withRegularHours(doctor.chambers, regularSessions, todayKey) }} reviews={reviews} pageUrl={pageUrl} effectiveSchedule={effectiveSchedule} lateMinutes={lateByDoctor.get(doctor.id) ?? null} />
+      <DoctorProfileClient doctor={{ ...doctor, chambers: withRegularHours(doctor.chambers, regularSessions, todayKey) }} reviews={reviews} pageUrl={pageUrl} effectiveSchedule={effectiveSchedule} lateMinutes={lateByDoctor.get(doctor.id) ?? null} scheduleConfirmedAt={confirmation.data?.confirmed_at ?? null} />
     </>
   );
 }

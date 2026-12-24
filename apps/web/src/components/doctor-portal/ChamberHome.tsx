@@ -7,6 +7,7 @@ import { OverviewHeader } from '@/components/doctor-portal/overview-ui';
 import { SlidingTabs } from '@/components/doctor-portal/SlidingTabs';
 import { ChambersEditor } from '@/components/doctor-portal/ChambersEditor';
 import { DoctorDayTimeline } from '@/components/doctor-portal/DoctorDayTimeline';
+import { ScheduleConfirmCard } from '@/components/doctor-portal/ScheduleConfirmCard';
 import { PlannerTab } from '@/components/doctor-portal/PlannerTab';
 import type { ChamberEditData } from '@/lib/doctor-edit';
 import type { ExceptionRow, SessionRow } from '@/lib/doctor-schedule';
@@ -84,6 +85,8 @@ export function ChamberHome({ initialTab, chambers, areas, schedule }: Props) {
           ]}
         />
       </div>
+
+      {tab === 'schedule' && <ScheduleConfirmCard onChange={() => switchTab('planner')} />}
 
       <div key={tab} className="mt-3 min-w-0 animate-dp-fade">
         {tab === 'planner' ? (

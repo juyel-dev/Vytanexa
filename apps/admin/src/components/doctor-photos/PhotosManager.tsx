@@ -17,6 +17,8 @@ export type PhotoRow = {
   newUrl: string | null;
   currentUrl: string | null;
   note: string | null;
+  /** Set for a chamber photo; absent for a profile photo. */
+  chamberLabel?: string;
 };
 
 type Action = { row: PhotoRow; kind: 'approve' | 'reject' };
@@ -27,7 +29,7 @@ function formatDate(iso: string): string {
 
 const STATUS_LABEL: Record<string, string> = { approved: COPY.statusApproved, rejected: COPY.statusRejected, replaced: COPY.statusReplaced };
 
-export function PhotosManager({ rows, status, counts }: { rows: PhotoRow[]; status: string; counts: Record<string, number> }) {
+export function PhotosManager({ rows, status, counts, endpoint = '/api/admin/doctor-photos', showTabs = true }: { rows: PhotoRow[]; status: string; counts: Record<string, number>; endpoint?: string; showTabs?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const [action, setAction] = useState<Action | null>(null);
@@ -37,7 +39,7 @@ export function PhotosManager({ rows, status, counts }: { rows: PhotoRow[]; stat
   const submit = async () => {
     if (!action) return;
     setBusy(true);
-    const res = await fetch(`/api/admin/doctor-photos/${action.row.id}`, {
+    const res = await fetch(`${endpoint}/${action.row.id}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ decision: action.kind, note: action.kind === 'reject' ? note : '' }),
@@ -56,12 +58,13 @@ export function PhotosManager({ rows, status, counts }: { rows: PhotoRow[]; stat
 
   const dialog = action
     ? action.kind === 'approve'
-      ? { title: COPY.approveTitle, description: COPY.approveBody, label: COPY.approve, variant: 'info' as const }
+      ? { title: COPY.approveTitle, description: action.row.chamberLabel ? COPY.approveChamberBody : COPY.approveBody, label: COPY.approve, variant: 'info' as const }
       : { title: COPY.rejectTitle, description: COPY.rejectBody, label: COPY.reject, variant: 'danger' as const }
     : null;
 
   return (
     <div className="flex flex-col gap-4">
+      {showTabs && (
       <nav className="flex flex-wrap gap-2" aria-label="Photo status">
         {Object.keys(COPY.tabs).map((key) => (
           <Link
@@ -75,6 +78,7 @@ export function PhotosManager({ rows, status, counts }: { rows: PhotoRow[]; stat
           </Link>
         ))}
       </nav>
+      )}
 
       {rows.length === 0 ? (
         <div className="rounded-lg border border-neutral-200 bg-white p-6 text-admin-body text-neutral-500">{COPY.empty}</div>
@@ -84,7 +88,7 @@ export function PhotosManager({ rows, status, counts }: { rows: PhotoRow[]; stat
             <li key={row.id} className="rounded-lg border border-neutral-200 bg-white p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="text-admin-body font-medium text-neutral-900">{row.doctorName}</p>
+                  <p className="text-admin-body font-medium text-neutral-900">{row.doctorName}{row.chamberLabel ? ` · ${row.chamberLabel}` : ''}</p>
                   <p className="text-[13px] text-neutral-500">
                     {COPY.submittedBy}: {row.uploaderEmail ?? 'unknown'} · {COPY.when} {formatDate(row.createdAt)}
                   </p>
