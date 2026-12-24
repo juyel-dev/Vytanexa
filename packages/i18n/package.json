@@ -11,7 +11,7 @@
     "./time-zone": "./src/time-zone.ts"
   },
   "dependencies": {
-    "next-intl": "^3.26.5",
+    "next-intl": "^4.17.5",
     "server-only": "^0.0.1"
   }
 }
