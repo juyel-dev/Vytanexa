@@ -13,8 +13,10 @@ INSERT INTO public.doctors (id, slug, category_id, name_translations, verificati
   ('00000000-0000-4000-8000-0000000007d1', 'pgtap-cp-one', '00000000-0000-4000-8000-0000000007c1', '{"en":"One"}'::jsonb, 'verified'::public.verification_status);
 INSERT INTO public.doctor_accounts (doctor_id, user_id, consent_version, source)
 VALUES ('00000000-0000-4000-8000-0000000007d1', '00000000-0000-0000-0000-0000000007a1', 'v1', 'invite');
-INSERT INTO public.chambers (id, doctor_id, chamber_name, address_line, phone)
-VALUES ('00000000-0000-4000-8000-0000000007e1', '00000000-0000-4000-8000-0000000007d1', 'A', 'Road 1', '9000000000');
+INSERT INTO public.locations (id, type, slug, name_translations)
+VALUES ('00000000-0000-4000-8000-0000000007c2', 'state'::public.location_type, 'pgtap-cp-state', '{"en":"State"}'::jsonb);
+INSERT INTO public.chambers (id, doctor_id, chamber_name, location_id, address_line, phone)
+VALUES ('00000000-0000-4000-8000-0000000007e1', '00000000-0000-4000-8000-0000000007d1', 'A', '00000000-0000-4000-8000-0000000007c2', '1 Road', '9876543201');
 
 SELECT ok(NOT has_function_privilege('anon', 'public.doctor_submit_chamber_photo(uuid, text, text)', 'EXECUTE'), 'anon cannot submit');
 SELECT ok(NOT has_function_privilege('authenticated', 'public.admin_decide_chamber_photo(uuid, text, uuid, text)', 'EXECUTE'), 'users cannot decide');
