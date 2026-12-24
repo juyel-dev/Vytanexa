@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     preferred_date,
   } = parsed.data;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const ip = getClientIp(request);
 
   // This is the browser-facing request, so the original client IP is

@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Doctor notifications reuse the same personal notification store and read-state model. */
 export default async function DoctorNotificationsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=%2Fdoctor%2Fnotifications');
 

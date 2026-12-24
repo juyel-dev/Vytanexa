@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'metadata too large' }, { status: 400 });
     }
 
-    const supabase = createClient();
+    const supabase = await createClient();
     const ip = getClientIp(request);
 
     const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'analytics', `${ip}`);

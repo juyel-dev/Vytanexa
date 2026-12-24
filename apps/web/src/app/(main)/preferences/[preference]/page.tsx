@@ -44,7 +44,7 @@ export default async function PreferenceDetailPage(
   const route = getPreferenceRoute(params.preference);
   if (!route) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [currentUser, t] = await Promise.all([getCurrentUser(supabase), getT('more')]);
   const isDoctor = currentUser ? await getIsDoctor(supabase) : false;
 

@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SymptomsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const [symptoms, t] = await Promise.all([queryAllSymptoms(supabase), getT('symptoms')]);
 
   return (

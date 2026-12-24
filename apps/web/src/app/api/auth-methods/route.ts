@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
  * ended in an error. Guest mode needs no flag (always available).
  */
 export async function GET() {
-  const flags = await getFeatureFlags(createClient());
+  const flags = await getFeatureFlags(await createClient());
   return NextResponse.json({
     phone: flags.phone_auth === true,
     google: flags.google_auth === true,

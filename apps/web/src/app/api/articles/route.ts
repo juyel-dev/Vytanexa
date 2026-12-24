@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     page: sp.get('page') ? Number(sp.get('page')) : 0,
   };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error, count, pageSize } = await queryArticleList(supabase, params);
 
   if (error) {

@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * unlinked from nav — see MorePageClient's `showPolls`).
  */
 export default async function PollsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   if (!(await isFeatureEnabled(supabase, 'polls'))) {
     notFound();

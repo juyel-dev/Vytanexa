@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ doctors: [], hospitals: [], categories: [], symptoms: [] });
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   // Escape ILIKE wildcards so a user typing % or _ can't inject their
   // own wildcards (broken/unexpected results, slow scans on big tables).
   // Also neutralize ,()" — PostgREST's `or=` param uses commas/parens

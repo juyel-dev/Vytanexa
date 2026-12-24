@@ -15,7 +15,7 @@ const DEFAULT_PREFS = { general: true, emergency: true, articles: true, doctor_n
 
 /** User-facing preferences: language, location and notification controls. */
 export default async function PreferencesPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const [currentUser, t] = await Promise.all([getCurrentUser(supabase), getT('more')]);
   const isDoctor = currentUser ? await getIsDoctor(supabase) : false;
 

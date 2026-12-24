@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'invalid_mode' }, { status: 400 });
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) {
     return NextResponse.json({ error: 'not_authenticated' }, { status: 401 });

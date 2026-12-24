@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: 'invalid_subscription' }, { status: 400 });
 
   const { subscription, locale } = parsed.data;
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.rpc('register_push_subscription', {
     p_endpoint: subscription.endpoint,
     p_p256dh: subscription.keys.p256dh,

@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
   }
   const { page_id, block_index, submission_data, submitter_phone } = parsed.data;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const ip = getClientIp(request);
 
   // Global per-IP key (no page_id) — a per-page key lets a script

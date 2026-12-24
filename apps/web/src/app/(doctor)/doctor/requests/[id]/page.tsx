@@ -19,7 +19,7 @@ export default async function DoctorRequestDetailPage(props: { params: Promise<{
   const params = await props.params;
   if (!UUID.test(params.id)) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=' + encodeURIComponent('/doctor/requests/' + params.id));
 

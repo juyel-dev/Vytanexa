@@ -34,7 +34,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
     );
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
     error: authError,

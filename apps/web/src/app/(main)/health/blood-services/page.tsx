@@ -40,7 +40,7 @@ export default async function BloodServicesPage(
   }
 ) {
   const searchParams = await props.searchParams;
-  const supabase = createClient();
+  const supabase = await createClient();
   if (!(await isFeatureEnabled(supabase, 'blood_services'))) {
     notFound();
   }

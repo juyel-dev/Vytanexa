@@ -16,7 +16,7 @@ import type { PageBlock } from '@/lib/custom-page-blocks';
 export const revalidate = 60;
 
 // generateMetadata and the page body share one query per request.
-const loadPage = cache(async (slug: string) => getCustomPageBySlug(createClient(), slug));
+const loadPage = cache(async (slug: string) => getCustomPageBySlug(await createClient(), slug));
 
 // blocks is untyped JSONB: anything but an array (or non-object entries)
 // would crash .map / the renderer, so normalize once.

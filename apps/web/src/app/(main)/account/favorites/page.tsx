@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * undo system.
  */
 export default async function FavoritesPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) redirect('/auth/login?returnUrl=/account/favorites');
 

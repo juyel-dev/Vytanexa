@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * the client component itself needs no data fetching of its own.
  */
 export default async function MorePage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const t = await getT('nav');
 
   const [currentUser, customPages, infoSupportPages, showQA, showPolls] = await Promise.all([

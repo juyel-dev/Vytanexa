@@ -22,7 +22,7 @@ import { getLocationSubtreeIds } from '@/lib/queries/location-subtree';
  */
 export async function GET(request: NextRequest) {
   const districtId = request.nextUrl.searchParams.get('district') || undefined;
-  const supabase = createClient();
+  const supabase = await createClient();
 
   let hospitalQuery = supabase
     .from('hospitals')

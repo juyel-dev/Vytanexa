@@ -12,7 +12,7 @@ import { ACTIVE_MODE_COOKIE } from '@/lib/doctor-mode';
  * story). A plain `fetch()` POST is all the client needs.
  */
 export async function POST() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.auth.signOut();
   // Don't report success when sign-out failed: the client closes its
   // dialog and shows the guest state, leaving someone on a shared phone

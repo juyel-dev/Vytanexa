@@ -28,7 +28,7 @@ export default async function QAPage(
   }
 ) {
   const searchParams = await props.searchParams;
-  const supabase = createClient();
+  const supabase = await createClient();
 
   if (!(await isFeatureEnabled(supabase, 'community_qa'))) {
     notFound();

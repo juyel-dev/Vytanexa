@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   const bloodGroup = rawGroup && VALID_GROUPS.has(rawGroup) ? rawGroup : undefined;
 
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     // Donor rows are for signed-in users only (list_blood_donors requires auth). Guests get the
     // public blood banks and an empty donor list, same as the SSR page.
     const currentUser = await getCurrentUser(supabase);

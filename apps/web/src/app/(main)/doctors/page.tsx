@@ -19,7 +19,7 @@ export default async function DoctorsPage(
   }
 ) {
   const searchParams = await props.searchParams;
-  const supabase = createClient();
+  const supabase = await createClient();
   const page = parsePageParam(searchParams.page);
 
   const listParams = {

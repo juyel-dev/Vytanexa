@@ -13,7 +13,7 @@ import { safeJsonLd } from '@/lib/json-ld';
 export const revalidate = 3600;
 
 async function loadArticle(slug: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   return getArticleBySlug(supabase, slug);
 }
 
@@ -47,7 +47,7 @@ export default async function ArticleDetailPage(props: { params: Promise<{ slug:
   const article = await loadArticle(params.slug);
   if (!article) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const related = await getRelatedArticles(supabase, article.category, article.id);
 
   const title = getLocalizedField(article.title_translations);

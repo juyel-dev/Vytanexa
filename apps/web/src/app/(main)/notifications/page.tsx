@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Notifications — VYTANEXA-BLUEPRINT.md § S20 (`/notifications`). Works for guests and signed-in users both. */
 export default async function NotificationsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   const t = await getT('common');
 

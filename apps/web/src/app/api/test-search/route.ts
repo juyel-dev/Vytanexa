@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { results, matchedTests } = await searchTests(supabase, q, district);
     return NextResponse.json({ results, matchedTests });
   } catch (err) {

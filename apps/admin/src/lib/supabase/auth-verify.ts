@@ -16,7 +16,7 @@
  */
 import 'server-only';
 import { createServerClient } from '@supabase/ssr';
-import { cookies, type UnsafeUnwrappedCookies } from 'next/headers';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { Database } from '@vytanexa/database';
 import { currentAgentExecution } from '@/lib/agent-context';
@@ -32,20 +32,20 @@ export type AdminSession = {
   isActive: true;
 };
 
-// Next 15: cookies() is a Promise; synchronous access stays supported until Next 16 (see follow-up issue).
-function createSessionClient() {
+async function createSessionClient() {
+  const cookieStore = await cookies();
   return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
         getAll() {
-          return (cookies() as unknown as UnsafeUnwrappedCookies).getAll();
+          return cookieStore.getAll();
         },
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              (cookies() as unknown as UnsafeUnwrappedCookies).set(name, value, options)
+              cookieStore.set(name, value, options)
             );
           } catch {
             // Called from a Server Component (getAdminSession in the
@@ -73,7 +73,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   const delegated = currentAgentExecution();
   if (delegated) return delegated.session;
 
-  const supabase = createSessionClient();
+  const supabase = await createSessionClient();
   const {
     data: { user },
     error: userError,
@@ -183,7 +183,7 @@ export async function requireRoleApi(
       : { error: Response.json({ error: 'এই কাজের অনুমতি নেই' }, { status: 403 }) };
   }
 
-  const supabase = createSessionClient();
+  const supabase = await createSessionClient();
   const {
     data: { user },
     error: userError,

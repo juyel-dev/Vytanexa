@@ -9,7 +9,7 @@ import { getRecentUnreadCandidateIds } from '@/lib/queries/notifications';
  * the browser subtracts its localStorage read-state (`signedIn: false` says to do so).
  */
 export async function GET() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   try {
     const ids = await getRecentUnreadCandidateIds(supabase, currentUser?.authUser.id ?? null);

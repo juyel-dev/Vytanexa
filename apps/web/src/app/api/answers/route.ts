@@ -32,7 +32,7 @@ type SubmitAnswerRpc = {
  */
 export async function POST(request: NextRequest) {
   const t = await getT('validation');
-  const supabase = createClient();
+  const supabase = await createClient();
 
   if (!(await isFeatureEnabled(supabase, 'community_qa'))) {
     return NextResponse.json({ error: t('questions.featureDisabled') }, { status: 404 });

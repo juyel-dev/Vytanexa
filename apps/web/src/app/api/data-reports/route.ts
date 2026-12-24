@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const ip = getClientIp(request);
   const ipHash = createHash('sha256').update(ip).digest('hex');
   const { data: allowed, error: rateLimitError } = await consumeRateLimit(supabase, 'data_report_ip', `${ipHash}`);

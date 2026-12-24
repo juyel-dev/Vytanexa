@@ -15,7 +15,7 @@ import type { QAEmbedBlock } from '@/lib/custom-page-blocks';
  */
 export async function QAEmbedBlockView({ block }: { block: QAEmbedBlock }) {
   if (!block.question_id) return null;
-  const supabase = createClient();
+  const supabase = await createClient();
   const question = await getQuestionById(supabase, block.question_id);
   if (!question) return null;
 

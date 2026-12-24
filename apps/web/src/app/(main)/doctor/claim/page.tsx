@@ -20,7 +20,7 @@ export default async function DoctorClaimPage(props: { searchParams: Promise<{ d
   const t = await getT('doctorPortal');
   const slug = typeof searchParams.doctor === 'string' && SLUG_RE.test(searchParams.doctor) ? searchParams.doctor : null;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const currentUser = await getCurrentUser(supabase);
   if (!currentUser) {
     const back = slug ? `/doctor/claim?doctor=${slug}` : '/doctor/claim';

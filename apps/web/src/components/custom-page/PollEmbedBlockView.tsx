@@ -21,7 +21,7 @@ import type { PollBlock } from '@/lib/custom-page-blocks';
  */
 export async function PollEmbedBlockView({ block }: { block: PollBlock }) {
   if (!block.poll_id) return null;
-  const supabase = createClient();
+  const supabase = await createClient();
   const poll = await getPollById(supabase, block.poll_id);
   if (!poll) return null;
   const t = await getT('polls');

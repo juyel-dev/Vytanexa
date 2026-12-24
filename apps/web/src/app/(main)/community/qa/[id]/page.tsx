@@ -12,7 +12,7 @@ export async function generateMetadata(
   }
 ): Promise<Metadata> {
   const params = await props.params;
-  const supabase = createClient();
+  const supabase = await createClient();
   const [featureEnabled, tCommon, tQa] = await Promise.all([
     isFeatureEnabled(supabase, 'community_qa'),
     getT('common'),
@@ -31,7 +31,7 @@ export async function generateMetadata(
 
 export default async function QuestionDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const supabase = createClient();
+  const supabase = await createClient();
 
   if (!(await isFeatureEnabled(supabase, 'community_qa'))) {
     notFound();

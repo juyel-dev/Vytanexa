@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: t('generic.incompleteData') }, { status: 400 });
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   // Reviews need a signed-in account; the public name comes from the account, never from the request.
   const viewer = await getViewer(supabase);
   if (!viewer) return NextResponse.json({ error: t('generic.notSignedIn'), code: 'auth_required' }, { status: 401 });
