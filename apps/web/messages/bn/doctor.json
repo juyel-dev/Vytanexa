@@ -83,7 +83,8 @@
         "upcoming": "পরে",
         "past": "শেষ",
         "cancelled": "বাতিল"
-      }
+      },
+      "confirmedOn": "ডাক্তার শেষ নিশ্চিত করেছেন: {date}"
     }
   },
   "hospitalsTab": {

@@ -83,7 +83,8 @@
         "upcoming": "Upcoming",
         "past": "Over",
         "cancelled": "Cancelled"
-      }
+      },
+      "confirmedOn": "Last confirmed by the doctor: {date}"
     }
   },
   "hospitalsTab": {
