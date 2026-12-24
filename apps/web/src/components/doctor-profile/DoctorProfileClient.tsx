@@ -43,6 +43,7 @@ export function DoctorProfileClient({
   pageUrl,
   effectiveSchedule,
   scheduleConfirmedAt,
+  regularSessionsFailed = false,
   lateMinutes = null,
 }: {
   doctor: DoctorDetail;
@@ -50,6 +51,8 @@ export function DoctorProfileClient({
   pageUrl: string;
   effectiveSchedule: PublicEffectiveScheduleRow[] | null;
   scheduleConfirmedAt: string | null;
+  /** True when the date-aware regular-hours read failed (RPC error). */
+  regularSessionsFailed?: boolean;
   lateMinutes?: number | null;
 }) {
   const localize = useLocalizedField();
@@ -228,7 +231,7 @@ export function DoctorProfileClient({
 
       {/* Tab content */}
       {activeTab === 'info' && <InfoTab doctor={doctor} />}
-      {activeTab === 'chambers' && <ChambersTab chambers={doctor.chambers} doctorId={doctor.id} effectiveSchedule={effectiveSchedule} confirmedAt={scheduleConfirmedAt} doctorName={name} pageUrl={pageUrl} />}
+      {activeTab === 'chambers' && <ChambersTab chambers={doctor.chambers} doctorId={doctor.id} effectiveSchedule={effectiveSchedule} confirmedAt={scheduleConfirmedAt} regularSessionsFailed={regularSessionsFailed} doctorName={name} pageUrl={pageUrl} />}
       {activeTab === 'reviews' && (
         <ReviewsTab
           entityType="doctor"

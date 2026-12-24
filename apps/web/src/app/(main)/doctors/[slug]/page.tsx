@@ -107,7 +107,7 @@ export default async function DoctorProfilePage(props: { params: Promise<{ slug:
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <DoctorProfileClient doctor={{ ...doctor, chambers: withRegularHours(doctor.chambers, regularSessions, todayKey) }} reviews={reviews} pageUrl={pageUrl} effectiveSchedule={effectiveSchedule} lateMinutes={lateByDoctor.get(doctor.id) ?? null} scheduleConfirmedAt={confirmation.data?.confirmed_at ?? null} />
+      <DoctorProfileClient doctor={{ ...doctor, chambers: withRegularHours(doctor.chambers, regularSessions, todayKey) }} reviews={reviews} pageUrl={pageUrl} effectiveSchedule={effectiveSchedule} lateMinutes={lateByDoctor.get(doctor.id) ?? null} scheduleConfirmedAt={confirmation.data?.confirmed_at ?? null} regularSessionsFailed={regularSessions === null} />
     </>
   );
 }

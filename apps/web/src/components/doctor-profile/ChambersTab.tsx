@@ -28,7 +28,7 @@ type Chamber = DoctorDetail['chambers'][number];
  * Uses the schedule grouping + live-status algorithm from
  * lib/chamber-schedule.ts.
  */
-export function ChambersTab({ chambers, doctorId, effectiveSchedule, confirmedAt, doctorName, pageUrl }: { chambers: Chamber[]; doctorId: string; effectiveSchedule: PublicEffectiveScheduleRow[] | null; confirmedAt?: string | null; doctorName: string; pageUrl: string }) {
+export function ChambersTab({ chambers, doctorId, effectiveSchedule, confirmedAt, regularSessionsFailed = false, doctorName, pageUrl }: { chambers: Chamber[]; doctorId: string; effectiveSchedule: PublicEffectiveScheduleRow[] | null; confirmedAt?: string | null; regularSessionsFailed?: boolean; doctorName: string; pageUrl: string }) {
   const t = useT('doctor.chambers');
   const tc = useT('common');
   const format = useFormatter();
@@ -140,7 +140,13 @@ export function ChambersTab({ chambers, doctorId, effectiveSchedule, confirmedAt
             <ChamberPhotoStrip photos={toChamberPhotos(chamber.chamber_photos)} chamberName={chamber.chamber_name} />
 
             {grouped.length === 0 && (
-              <p className="mt-3 text-[13px] text-neutral-500">{t('timeNotAvailable')}</p>
+              <p className="mt-3 text-[13px] text-neutral-500">
+                {regularSessionsFailed
+                  ? t('timeLoadFailed')
+                  : effectiveSchedule === null
+                    ? t('timeNotAvailable')
+                    : t('timeNotGiven')}
+              </p>
             )}
             {grouped.length > 0 && (
               <div className="mt-3">

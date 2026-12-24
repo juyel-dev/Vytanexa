@@ -47,6 +47,8 @@
     "callShort": "Call",
     "directions": "Directions",
     "timeNotAvailable": "Visiting time not available",
+    "timeNotGiven": "The doctor has not given visiting hours for this chamber yet.",
+    "timeLoadFailed": "Visiting hours could not be loaded. Please call the chamber to confirm.",
     "updatedOn": "Updated {date}",
     "photos": {
       "label": "Photos to help you find it",
