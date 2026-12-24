@@ -122,11 +122,11 @@ export function DoctorProfileClient({
         moreLabel={tShared('moreOptions.title')}
       />
 
-      {/* Hero */}
-      <div className="-mt-topbar bg-gradient-to-br from-brand-600 to-brand-700 px-6 pb-6 pt-16 text-center">
+      {/* Hero — kept compact so it stays in the upper part of a phone screen. */}
+      <div className="-mt-topbar bg-gradient-to-br from-brand-600 to-brand-700 px-5 pb-3 pt-16 text-center">
         <div
           className={
-            'relative mx-auto flex h-28 w-28 items-center justify-center rounded-full text-3xl font-bold text-white shadow-lg ' +
+            'relative mx-auto flex h-20 w-20 items-center justify-center rounded-full text-2xl font-bold text-white shadow-lg ' +
             (frame === 'none' ? 'border-4 border-white bg-brand-500' : 'p-1 ' + FRAME_RING[frame])
           }
         >
@@ -143,33 +143,33 @@ export function DoctorProfileClient({
               role="img"
               aria-label={t('verifiedBadgeLabel')}
               title={t('verifiedBadgeLabel')}
-              className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-life-600 text-white"
+              className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-life-600 text-[12px] text-white"
             >
               ✓
             </span>
           )}
         </div>
 
-        <h1 className="mt-3 text-[22px] font-bold text-white">{name}</h1>
-        {specialty && <p className="text-[15px] text-white/90">{specialty}</p>}
+        <h1 className="mt-2 text-[20px] font-bold leading-tight text-white">{name}</h1>
+        {specialty && <p className="text-[14px] text-white/90">{specialty}</p>}
         {doctor.degree.length > 0 && (
-          <p className="text-[13px] text-white/75">{doctor.degree.slice(0, 3).join(', ')}</p>
+          <p className="text-[12px] text-white/75">{doctor.degree.slice(0, 3).join(', ')}</p>
         )}
 
         {doctor.rating_count > 0 && (
-          <div className="mt-2 flex items-center justify-center gap-1.5">
+          <div className="mt-1 flex items-center justify-center gap-1">
             <Star className="h-4 w-4 fill-accent-400 text-accent-400" />
-            <span className="text-[16px] font-bold text-white">{doctor.rating_avg}</span>
+            <span className="text-[15px] font-bold text-white">{doctor.rating_avg}</span>
             <button
               onClick={() => setActiveTab('reviews')}
-              className="inline-flex min-h-11 items-center px-1 text-[13px] text-white/80 underline"
+              className="inline-flex min-h-11 items-center px-2 text-[12px] text-white/80 underline"
             >
               {t('seeReviewsCount', { count: doctor.rating_count })}
             </button>
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-1.5">
           {doctor.is_featured && (
             <span title={t('proTitle')} className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand-600">
               PRO
@@ -183,15 +183,17 @@ export function DoctorProfileClient({
           <span className="rounded-full border border-white/30 bg-white/15 px-2.5 py-1 text-[11px] text-white">
             {t('experience', { years: doctor.experience_years })}
           </span>
+          {lateMinutes && effectiveSchedule?.some((r) => r.on_date === istNow().dateKey && r.is_available && r.end_min > istNow().minutes) && (
+            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-900">
+              {t('availability.runningLate', { minutes: lateMinutes })}
+            </span>
+          )}
         </div>
-        {lateMinutes && effectiveSchedule?.some((r) => r.on_date === istNow().dateKey && r.is_available && r.end_min > istNow().minutes) && (
-          <p className="mt-2 inline-flex min-h-7 items-center rounded-full bg-amber-100 px-3 text-[12px] font-semibold text-amber-900">
-            {t('availability.runningLate', { minutes: lateMinutes })}
-          </p>
-        )}
-        <Link href="/verification" className="mt-1 inline-flex min-h-11 items-center text-[12px] text-white/80 underline underline-offset-2">
-          {t('verifiedInfoLink')}
-        </Link>
+        <div className="flex justify-center">
+          <Link href="/verification" className="inline-flex min-h-11 items-center text-[12px] text-white/80 underline underline-offset-2">
+            {t('verifiedInfoLink')}
+          </Link>
+        </div>
       </div>
 
       {/* Trust strip */}
