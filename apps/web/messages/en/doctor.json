@@ -84,7 +84,9 @@
         "past": "Over",
         "cancelled": "Cancelled"
       },
-      "confirmedOn": "Last confirmed by the doctor: {date}"
+      "confirmedOn": "Last confirmed by the doctor: {date}",
+      "share": "Share on WhatsApp",
+      "shareCheck": "Check the latest time before you go:"
     }
   },
   "hospitalsTab": {
