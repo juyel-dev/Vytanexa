@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, MapPin, Phone, Share2 } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Phone, Share2 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useFormatter } from '@/lib/i18n-client';
 import { ChamberPhotoStrip } from './ChamberPhotoStrip';
@@ -78,6 +78,7 @@ export function ChamberDayView({
       </div>
 
       <label className="mt-2 flex items-center justify-center gap-2 text-[12px] font-semibold text-neutral-600">
+        <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
         {t('dayView.pickDate')}
         <input
           type="date"
@@ -85,7 +86,7 @@ export function ChamberDayView({
           min={today}
           max={last}
           onChange={(e) => setPicked(e.target.value || null)}
-          className="h-11 rounded-md border border-neutral-200 bg-white px-2 text-[13px] text-neutral-900"
+          className="h-11 rounded-md border border-neutral-200 bg-white px-2 text-[13px] text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
         />
       </label>
 
