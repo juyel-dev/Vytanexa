@@ -62,6 +62,11 @@ export function DoctorProfileClient({
   const [activeTab, setActiveTabRaw] = useState<(typeof TAB_KEYS)[number]>('info');
   const [appointmentOpen, setAppointmentOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+
+  // A shared visit link (?tab=chambers) opens on the Chambers tab.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tab') === 'chambers') setActiveTabRaw('chambers');
+  }, []);
   const [moreOpen, setMoreOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
 
@@ -223,7 +228,7 @@ export function DoctorProfileClient({
 
       {/* Tab content */}
       {activeTab === 'info' && <InfoTab doctor={doctor} />}
-      {activeTab === 'chambers' && <ChambersTab chambers={doctor.chambers} doctorId={doctor.id} effectiveSchedule={effectiveSchedule} confirmedAt={scheduleConfirmedAt} />}
+      {activeTab === 'chambers' && <ChambersTab chambers={doctor.chambers} doctorId={doctor.id} effectiveSchedule={effectiveSchedule} confirmedAt={scheduleConfirmedAt} doctorName={name} pageUrl={pageUrl} />}
       {activeTab === 'reviews' && (
         <ReviewsTab
           entityType="doctor"

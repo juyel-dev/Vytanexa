@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, MapPin, Phone } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, Phone, Share2 } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useFormatter } from '@/lib/i18n-client';
 import { ChamberPhotoStrip } from './ChamberPhotoStrip';
@@ -9,6 +9,7 @@ import { toChamberPhotos } from '@/lib/chamber-photos';
 import { chamberMapUrl } from '@/lib/chamber-map';
 import { addDays, formatMinutes, istNow } from '@/lib/ist-time';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
+import { chambersTabUrl, visitShareText, whatsappShareUrl } from '@/lib/visit-share';
 import { clampDayKey, lastDayKey, visitsOn, visitState, type VisitState } from '@/lib/day-view';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
 import type { PublicEffectiveScheduleRow } from '@/lib/queries/doctor-schedule-public';
@@ -28,6 +29,8 @@ export function ChamberDayView({
   chamberId,
   onCall,
   confirmedAt,
+  doctorName,
+  pageUrl,
 }: {
   chambers: DoctorDetail['chambers'];
   rows: PublicEffectiveScheduleRow[];
@@ -35,6 +38,8 @@ export function ChamberDayView({
   chamberId: string | null;
   onCall: (chamberId: string) => void;
   confirmedAt?: string | null;
+  doctorName: string;
+  pageUrl: string;
 }) {
   const t = useT('doctor.chambers');
   const format = useFormatter();
@@ -136,6 +141,20 @@ export function ChamberDayView({
                           </a>
                         )}
                       </div>
+                      <a
+                        href={whatsappShareUrl(visitShareText([
+                          `${doctorName} · ${v.chamber_name}`,
+                          `${dateLabel}, ${clock(v.start_min)} – ${clock(v.end_min)}`,
+                          chamber.address_line,
+                          mapUrl && `${t('directions')}: ${mapUrl}`,
+                          `${t('dayView.shareCheck')} ${chambersTabUrl(pageUrl)}`,
+                        ]))}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 flex h-11 items-center justify-center gap-1 rounded-md border border-neutral-200 text-[13px] font-semibold text-neutral-700"
+                      >
+                        <Share2 className="h-4 w-4" aria-hidden /> {t('dayView.share')}
+                      </a>
                     </>
                   )}
                 </>

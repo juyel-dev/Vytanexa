@@ -84,7 +84,9 @@
         "past": "শেষ",
         "cancelled": "বাতিল"
       },
-      "confirmedOn": "ডাক্তার শেষ নিশ্চিত করেছেন: {date}"
+      "confirmedOn": "ডাক্তার শেষ নিশ্চিত করেছেন: {date}",
+      "share": "WhatsApp-এ শেয়ার করুন",
+      "shareCheck": "যাওয়ার আগে সর্বশেষ সময় দেখে নিন:"
     }
   },
   "hospitalsTab": {
