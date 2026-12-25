@@ -85,3 +85,15 @@ export function findNextAvailableVisit<T extends AvailableVisitRow>(
       && (row.on_date > selectedDay || (selectedDay === today && row.on_date === today && row.start_min > currentMinutes)))
     .sort((a, b) => a.on_date.localeCompare(b.on_date) || a.start_min - b.start_min || a.end_min - b.end_min)[0] ?? null;
 }
+
+/** Return the sitting that is happening now, or the next available sitting. */
+export function findCurrentOrNextAvailableVisit<T extends AvailableVisitRow>(
+  rows: T[],
+  today: string,
+  currentMinutes: number,
+): T | null {
+  return rows
+    .filter((row) => row.is_available
+      && (row.on_date > today || (row.on_date === today && row.end_min > currentMinutes)))
+    .sort((a, b) => a.on_date.localeCompare(b.on_date) || a.start_min - b.start_min || a.end_min - b.end_min)[0] ?? null;
+}

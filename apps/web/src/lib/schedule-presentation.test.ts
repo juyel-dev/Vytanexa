@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  findCurrentOrNextAvailableVisit,
   findNextAvailableVisit,
   relatedScheduleChange,
   scheduleChangeKind,
@@ -104,4 +105,29 @@ test('next visit respects selected day and chamber filter', () => {
   ];
   assert.deepEqual(findNextAvailableVisit(rows, '2026-12-25', '2026-12-24', 1200, 'roy'), rows[2]);
   assert.equal(findNextAvailableVisit(rows, '2026-12-26', '2026-12-24', 1200, 'roy'), null);
+});
+
+test('profile preview keeps an active sitting instead of skipping to a later date', () => {
+  const rows = [
+    { on_date: '2026-12-25', chamber_id: 'roy', start_min: 540, end_min: 660, is_available: true },
+    { on_date: '2026-12-25', chamber_id: 'dinhata', start_min: 720, end_min: 840, is_available: true },
+  ];
+  assert.deepEqual(findCurrentOrNextAvailableVisit(rows, '2026-12-25', 600), rows[0]);
+});
+
+test('profile preview skips ended and cancelled sittings', () => {
+  const rows = [
+    { on_date: '2026-12-25', chamber_id: 'roy', start_min: 540, end_min: 600, is_available: true },
+    { on_date: '2026-12-25', chamber_id: 'dinhata', start_min: 720, end_min: 840, is_available: false },
+    { on_date: '2026-12-26', chamber_id: 'roy', start_min: 600, end_min: 720, is_available: true },
+  ];
+  assert.deepEqual(findCurrentOrNextAvailableVisit(rows, '2026-12-25', 600), rows[2]);
+});
+
+test('profile preview returns null when no upcoming or active sitting exists', () => {
+  const rows = [
+    { on_date: '2026-12-25', chamber_id: 'roy', start_min: 540, end_min: 600, is_available: true },
+    { on_date: '2026-12-26', chamber_id: 'dinhata', start_min: 720, end_min: 840, is_available: false },
+  ];
+  assert.equal(findCurrentOrNextAvailableVisit(rows, '2026-12-25', 600), null);
 });

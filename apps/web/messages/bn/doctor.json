@@ -35,6 +35,7 @@
   },
   "chambers": {
     "empty": "এখনো কোনো চেম্বারের তথ্য যোগ হয়নি। সরাসরি যোগাযোগ করুন।",
+    "noUpcomingSittings": "আগামী ৩১ দিনে কোনো বসার সময় তালিকাভুক্ত নেই। জানতে চেম্বারে যোগাযোগ করুন।",
     "primaryBadge": "প্রধান",
     "scheduleLabel": "সাপ্তাহিক নিয়মিত সময়",
     "status": {
@@ -45,7 +46,8 @@
       "selectedDay": "{day}: বসার সময় {times}",
       "selectedNoVisit": "{day}-এ এই চেম্বারে বসার সময় নেই"
     },
-    "visitFee": "💰 ভিজিট ফি: {fee}",
+    "visitFee": "ভিজিট ফি: {fee}",
+    "phoneLabel": "ফোন",
     "callShort": "কল",
     "directions": "দিকনির্দেশনা",
     "timeNotAvailable": "চেম্বারের সময় জানা নেই। জানতে চেম্বারে ফোন করুন।",
@@ -78,12 +80,13 @@
       "prev": "আগের দিন",
       "next": "পরের দিন",
       "pickDate": "তারিখ বাছুন",
+      "specialDayMarker": "বিশেষ সময়সূচির পরিবর্তন",
       "empty": "এই দিনে বসার কোনো সময় দেওয়া নেই।",
       "nextAvailable": "পরের বসার সময় দেখুন",
       "visitsTitle": "চেম্বারে বসার সময়",
       "chamberFilter": "চেম্বার অনুযায়ী দেখুন",
       "allChambers": "সব চেম্বার",
-      "allDetails": "চেম্বারের বিস্তারিত",
+      "allDetails": "চেম্বারের তথ্য",
       "note": "সময় বদলাতে পারে — যাওয়ার আগে ফোন করে নিন।",
       "state": {
         "now": "সময়সূচি অনুযায়ী এখন",
@@ -91,11 +94,11 @@
         "past": "সময় শেষ",
         "cancelled": "বাতিল"
       },
-      "confirmedOn": "ডাক্তার সময়সূচি নিশ্চিত করেছেন: {date}",
+      "confirmedOn": "ডাক্তার সর্বশেষ নিশ্চিত করেছেন: {date}, {time}-এ",
       "share": "WhatsApp-এ শেয়ার করুন",
       "shareCheck": "যাওয়ার আগে সর্বশেষ সময় দেখে নিন:",
       "emptyForChamber": "এই চেম্বারে এই দিনে ডাক্তার বসবেন না।",
-      "timesCanChange": "সময় বদলাতে পারে — যাওয়ার আগে ফোন করে নিন।",
+      "timesCanChange": "সময়সূচি বদলাতে পারে। যাওয়ার আগে চেম্বারে ফোন করে নিশ্চিত করুন।",
       "nextLabel": "পরবর্তী সময়",
       "exceptions": "এই দিনে বিশেষ পরিবর্তন: {types}"
     },
@@ -110,13 +113,14 @@
     "seeDetails": "বিস্তারিত দেখুন →"
   },
   "info": {
-    "about": "📝 সম্পর্কে",
+    "about": "সম্পর্কে",
+    "additionalQualifications": "অতিরিক্ত শিক্ষাগত যোগ্যতা",
     "showLess": "কম দেখুন ▲",
     "showMore": "আরো পড়ুন ▾",
-    "education": "🎓 শিক্ষাগত যোগ্যতা",
-    "expertiseAreas": "🏆 বিশেষজ্ঞতার ক্ষেত্র",
-    "treatsConditions": "💊 যেসব রোগের চিকিৎসা দেন",
-    "languages": "🗣️ ভাষা"
+    "education": "শিক্ষাগত যোগ্যতা",
+    "expertiseAreas": "বিশেষজ্ঞতার ক্ষেত্র",
+    "treatsConditions": "যেসব রোগের চিকিৎসা দেন",
+    "languages": "ভাষা"
   },
   "tabs": {
     "info": "তথ্য",
@@ -127,8 +131,8 @@
   "tabsLabel": "ডাক্তারের প্রোফাইলের বিভাগ",
   "shareAriaLabel": "শেয়ার করুন",
   "seeReviewsCount": "({count} রিভিউ দেখুন)",
-  "popularBadge": "🔥 জনপ্রিয়",
-  "visitFeeLabel": "💰 ভিজিট ফি",
+  "popularBadge": "জনপ্রিয়",
+  "visitFeeLabel": "ভিজিট ফি",
   "appointmentShort": "অ্যাপয়েন্টমেন্ট",
   "sort": {
     "rating": "সেরা রেটিং",
@@ -157,6 +161,9 @@
   "metaDescriptionTemplate": "{name}, একজন {specialty} বিশেষজ্ঞ। {degree}। Vytanexa-এ বিস্তারিত দেখুন ও যোগাযোগ করুন।",
   "cardFeeLabel": "ভিজিট ফি",
   "verifiedBadgeLabel": "Vytanexa-র পর্যালোচিত তালিকা",
+  "verifiedShort": "পর্যালোচিত তালিকা",
+  "registrationLabel": "রেজিস্ট্রেশন",
+  "languagesLabel": "ভাষা",
   "verifiedInfoLink": "✓ ও PRO চিহ্নের অর্থ কী?",
   "proTitle": "ফিচার্ড তালিকা",
   "verification": {
@@ -188,7 +195,22 @@
     "openNow": "এখন চেম্বার খোলা · বন্ধ {time}",
     "opensLater": "আজ বসবেন · {time} থেকে",
     "closedToday": "আজ চেম্বার বসা নেই",
-    "runningLate": "আজ প্রায় {minutes} মিনিট দেরি হচ্ছে"
+    "runningLate": "আজ প্রায় {minutes} মিনিট দেরি হচ্ছে",
+    "nextSittingTitle": "পরবর্তী বসার সময়",
+    "listedNow": "এখন বসছেন",
+    "nextSitting": "আসন্ন",
+    "noFutureSittings": "সামনে বসার কোনো সময় তালিকাভুক্ত নেই। জানতে চেম্বারে যোগাযোগ করুন।",
+    "viewFullSchedule": "সম্পূর্ণ সময়সূচি দেখুন",
+    "callChamber": "চেম্বারে কল করুন",
+    "callShort": "কল",
+    "directions": "দিকনির্দেশনা",
+    "chamberFee": "ভিজিট ফি: {fee}",
+    "primaryFeeLabel": "প্রধান · {name}",
+    "callNamedChamber": "{name}-এ কল করুন",
+    "whatsappNamedChamber": "{name}-এ WhatsApp করুন",
+    "whatsappDoctor": "ডাক্তারকে WhatsApp করুন",
+    "feeVaries": "চেম্বারে নিশ্চিত করুন",
+    "requestShort": "অনুরোধ"
   },
   "visitingToday": "আজ বসছেন"
 }

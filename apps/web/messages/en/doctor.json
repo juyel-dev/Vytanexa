@@ -35,6 +35,7 @@
   },
   "chambers": {
     "empty": "No chamber information added yet. Please contact directly.",
+    "noUpcomingSittings": "No sitting is listed over the next 31 days. Contact the chamber to check availability.",
     "chambersLabel": "Chambers",
     "moreDetails": "Usual hours, photos & special changes",
     "primaryBadge": "Primary",
@@ -47,7 +48,8 @@
       "selectedDay": "{day}: listed hours {times}",
       "selectedNoVisit": "No sitting is listed for {day}"
     },
-    "visitFee": "💰 Visit fee: {fee}",
+    "visitFee": "Visit fee: {fee}",
+    "phoneLabel": "Phone",
     "callShort": "Call",
     "directions": "Directions",
     "timeNotAvailable": "Visiting hours are not available. Please call the chamber.",
@@ -81,16 +83,17 @@
       "prev": "Previous day",
       "next": "Next day",
       "pickDate": "Choose date",
+      "specialDayMarker": "Special schedule change",
       "empty": "No chamber hours are listed for this day.",
       "emptyForChamber": "The doctor is not sitting in this chamber on this day.",
       "nextAvailable": "Show next available sitting",
-      "timesCanChange": "Times can change — call before you go.",
+      "timesCanChange": "Listed hours may change. Please call the chamber before visiting.",
       "nextLabel": "Next",
       "exceptions": "Special schedule changes: {types}",
       "visitsTitle": "Chamber hours",
       "chamberFilter": "Filter by chamber",
       "allChambers": "All chambers",
-      "allDetails": "Chamber details",
+      "allDetails": "Chamber information",
       "note": "Times can change — call before you go.",
       "state": {
         "now": "Listed for this time",
@@ -98,7 +101,7 @@
         "past": "Past sitting",
         "cancelled": "Cancelled"
       },
-      "confirmedOn": "Schedule confirmed by doctor: {date}",
+      "confirmedOn": "Last confirmed by doctor: {date} at {time}",
       "share": "Share on WhatsApp",
       "shareCheck": "Check the latest time before you go:"
     }
@@ -110,13 +113,14 @@
     "seeDetails": "See details →"
   },
   "info": {
-    "about": "📝 About",
+    "about": "About",
+    "additionalQualifications": "Additional qualifications",
     "showLess": "Show less ▲",
     "showMore": "Read more ▾",
-    "education": "🎓 Education",
-    "expertiseAreas": "🏆 Areas of Expertise",
-    "treatsConditions": "💊 Conditions Treated",
-    "languages": "🗣️ Languages"
+    "education": "Education",
+    "expertiseAreas": "Areas of expertise",
+    "treatsConditions": "Conditions treated",
+    "languages": "Languages"
   },
   "tabs": {
     "info": "Info",
@@ -127,8 +131,8 @@
   "tabsLabel": "Doctor profile sections",
   "shareAriaLabel": "Share",
   "seeReviewsCount": "(See {count} reviews)",
-  "popularBadge": "🔥 Popular",
-  "visitFeeLabel": "💰 Visit fee",
+  "popularBadge": "Popular",
+  "visitFeeLabel": "Visit fee",
   "appointmentShort": "Appointment",
   "sort": {
     "rating": "Top rated",
@@ -157,6 +161,9 @@
   "metaDescriptionTemplate": "{name}, a {specialty} specialist. {degree}. See details and contact on Vytanexa.",
   "cardFeeLabel": "Visit fee",
   "verifiedBadgeLabel": "Listing reviewed by Vytanexa",
+  "verifiedShort": "Reviewed listing",
+  "registrationLabel": "Registration",
+  "languagesLabel": "Languages",
   "verifiedInfoLink": "What do the ✓ and PRO marks mean?",
   "proTitle": "Featured listing",
   "verification": {
@@ -188,7 +195,22 @@
     "openNow": "Open now · until {time}",
     "opensLater": "Opens today · {time}",
     "closedToday": "No visit today",
-    "runningLate": "Running about {minutes} min late today"
+    "runningLate": "Running about {minutes} min late today",
+    "nextSittingTitle": "Next available sitting",
+    "listedNow": "Available now",
+    "nextSitting": "Upcoming",
+    "noFutureSittings": "No upcoming sitting is listed. Contact the chamber to check availability.",
+    "viewFullSchedule": "View full schedule",
+    "callChamber": "Call chamber",
+    "callShort": "Call",
+    "directions": "Directions",
+    "chamberFee": "Visit fee: {fee}",
+    "primaryFeeLabel": "Primary · {name}",
+    "callNamedChamber": "Call {name}",
+    "whatsappNamedChamber": "WhatsApp {name}",
+    "whatsappDoctor": "WhatsApp the doctor",
+    "feeVaries": "Confirm with chamber",
+    "requestShort": "Request"
   },
   "visitingToday": "Visiting today"
 }
