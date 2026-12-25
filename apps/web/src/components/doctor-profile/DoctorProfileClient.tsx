@@ -5,7 +5,7 @@ import { FRAME_RING, asPhotoFrame } from '@/lib/photo-frames';
 import { useEffect, useState } from 'react';
 import { ProfileTopBar } from '@/components/layout/ProfileTopBar';
 import { initialsOf } from '@/lib/text-format';
-import { Star, Calendar } from 'lucide-react';
+import { Star, Calendar, Clock3 } from 'lucide-react';
 import Link from 'next/link';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField, useFormatter, SPOKEN_LANGUAGE_LABELS } from '@/lib/i18n-client';
@@ -123,10 +123,10 @@ export function DoctorProfileClient({
       />
 
       {/* Hero — kept compact so it stays in the upper part of a phone screen. */}
-      <div className="-mt-topbar bg-gradient-to-br from-brand-600 to-brand-700 px-5 pb-3 pt-16 text-center">
+      <div className="-mt-topbar bg-gradient-to-br from-brand-600 to-brand-700 px-5 pb-4 pt-14 text-center">
         <div
           className={
-            'relative mx-auto flex h-20 w-20 items-center justify-center rounded-full text-2xl font-bold text-white shadow-lg ' +
+            'relative mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full text-2xl font-bold text-white shadow-lg ' +
             (frame === 'none' ? 'border-4 border-white bg-brand-500' : 'p-1 ' + FRAME_RING[frame])
           }
         >
@@ -150,7 +150,7 @@ export function DoctorProfileClient({
           )}
         </div>
 
-        <h1 className="mt-2 text-[20px] font-bold leading-tight text-white">{name}</h1>
+        <h1 className="mt-2 text-[22px] font-bold leading-tight text-white [overflow-wrap:anywhere]">{name}</h1>
         {specialty && <p className="text-[14px] text-white/90">{specialty}</p>}
         {doctor.degree.length > 0 && (
           <p className="text-[12px] text-white/75">{doctor.degree.slice(0, 3).join(', ')}</p>
@@ -162,32 +162,27 @@ export function DoctorProfileClient({
             <span className="text-[15px] font-bold text-white">{doctor.rating_avg}</span>
             <button
               onClick={() => setActiveTab('reviews')}
-              className="inline-flex min-h-11 items-center px-2 text-[12px] text-white/80 underline"
+              className="inline-flex min-h-11 items-center px-2 text-[13px] text-white/90 underline underline-offset-2 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               {t('seeReviewsCount', { count: doctor.rating_count })}
             </button>
           </div>
         )}
 
-        <div className="mt-1 flex flex-wrap items-center justify-center gap-1.5">
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
           {doctor.is_featured && (
-            <span title={t('proTitle')} className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-brand-600">
+            <span title={t('proTitle')} className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-[12px] font-semibold text-white">
               PRO
             </span>
           )}
           {doctor.rating_count >= 10 && (
-            <span className="rounded-full bg-accent-400 px-2.5 py-1 text-[11px] font-bold text-brand-700">
+            <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-[12px] font-semibold text-white">
               {t('popularBadge')}
             </span>
           )}
-          <span className="rounded-full border border-white/30 bg-white/15 px-2.5 py-1 text-[11px] text-white">
+          <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-[12px] font-medium text-white">
             {t('experience', { years: doctor.experience_years })}
           </span>
-          {lateMinutes && effectiveSchedule?.some((r) => r.on_date === istNow().dateKey && r.is_available && r.end_min > istNow().minutes) && (
-            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-900">
-              {t('availability.runningLate', { minutes: lateMinutes })}
-            </span>
-          )}
         </div>
         <div className="flex justify-center">
           <Link href="/verification" className="inline-flex min-h-11 items-center text-[12px] text-white/80 underline underline-offset-2">
@@ -196,9 +191,16 @@ export function DoctorProfileClient({
         </div>
       </div>
 
+      {lateMinutes && effectiveSchedule?.some((r) => r.on_date === istNow().dateKey && r.is_available && r.end_min > istNow().minutes) && (
+        <div role="status" className="mx-4 mt-3 flex items-start gap-2 rounded-dp-sm border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13px] font-medium leading-5 text-amber-900">
+          <Clock3 aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{t('availability.runningLate', { minutes: lateMinutes })}</span>
+        </div>
+      )}
+
       {/* Trust strip */}
       {(doctor.registration_no || doctor.languages.length > 0) && (
-        <div className="flex flex-wrap gap-4 border-b border-neutral-100 bg-white px-4 py-2.5 text-[12px] text-neutral-600">
+        <div className="flex flex-wrap gap-x-4 gap-y-2 border-b border-neutral-100 bg-white px-4 py-3 text-[12px] leading-5 text-neutral-600">
           {doctor.registration_no && (
             <span>🏛️ {doctor.registration_council ? `${doctor.registration_council}: ` : 'Reg: '}{doctor.registration_no}</span>
           )}
@@ -214,15 +216,16 @@ export function DoctorProfileClient({
       )}
 
       {/* Sticky tab bar */}
-      <div className="sticky top-topbar z-sticky flex border-b border-neutral-200 bg-white">
+      <div role="group" aria-label={t('tabsLabel')} className="sticky top-topbar z-sticky flex overflow-x-auto overscroll-x-contain border-b border-neutral-200 bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TAB_KEYS.map((key) => (
           <button
             key={key}
+            aria-pressed={activeTab === key}
             onClick={() => setActiveTab(key)}
-            className={`flex-1 border-b-2 py-3 text-[14px] font-semibold ${
+            className={`min-h-12 min-w-max flex-1 shrink-0 whitespace-nowrap border-b-[3px] px-3 py-3 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 ${
               activeTab === key
-                ? 'border-brand-600 text-neutral-900'
-                : 'border-transparent text-neutral-500'
+                ? 'border-brand-600 text-brand-700'
+                : 'border-transparent text-neutral-500 hover:bg-brand-50 hover:text-neutral-800'
             }`}
           >
             {tabLabels[key]}
@@ -258,14 +261,14 @@ export function DoctorProfileClient({
       </p>
 
       {/* Sticky bottom action bar */}
-      <div data-install-bottom-surface className="fixed bottom-0 left-1/2 z-navbar flex h-[72px] w-full max-w-[480px] -translate-x-1/2 items-center justify-between border-t border-neutral-200 bg-white px-4 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
-        <div>
+      <div data-install-bottom-surface className="fixed bottom-0 left-1/2 z-navbar flex min-h-[72px] w-full max-w-[480px] -translate-x-1/2 items-center justify-between gap-3 border-t border-neutral-200/80 bg-white/95 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-dp-float backdrop-blur-xl">
+        <div className="min-w-0">
           <p className="text-[12px] text-neutral-500">{t('visitFeeLabel')}</p>
-          <p className="text-[18px] font-bold text-neutral-900">{feeText ?? '—'}</p>
+          <p className="truncate text-[18px] font-bold text-neutral-900">{feeText ?? '—'}</p>
         </div>
         <button
           onClick={() => setAppointmentOpen(true)}
-          className="flex h-12 items-center gap-2 rounded-md bg-brand-600 px-6 text-[15px] font-semibold text-white"
+          className="flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-dp-md bg-brand-600 px-4 text-[14px] font-semibold text-white shadow-dp-rest transition duration-150 hover:bg-brand-700 hover:shadow-dp-raised active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
         >
           <Calendar className="h-4 w-4" /> {t('appointmentShort')}
         </button>
