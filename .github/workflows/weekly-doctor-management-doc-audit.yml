@@ -1,0 +1,75 @@
+name: weekly-doctor-management-doc-audit
+
+on:
+  schedule:
+    # Monday 04:30 UTC = 10:00 Asia/Kolkata.
+    - cron: "30 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: weekly-doctor-management-doc-audit
+  cancel-in-progress: false
+
+jobs:
+  open-weekly-audit-issue:
+    name: Create or refresh the weekly documentation audit issue
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Create or update this week's audit issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUDIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          audit_date="$(date -u +'%Y-%m-%d')"
+          title="[Weekly Docs Audit] Doctor Management — $audit_date"
+
+          body="$(cat <<EOF
+          ## Weekly Doctor Management documentation audit
+
+          - Scheduled: Monday 10:00 Asia/Kolkata
+          - Main commit to inspect: $AUDIT_SHA
+          - Canonical document: docs/doctor-management/README.md
+          - Audit procedure: docs/operations/weekly-doctor-management-doc-audit.md
+
+          ## Checklist
+
+          - [ ] Review main commits since the previous Doctor Management audit.
+          - [ ] Verify claim, name-not-listed, invite, consent, ownership and transfer flows.
+          - [ ] Verify Doctor Dashboard status, visibility, completeness and metrics.
+          - [ ] Verify each self-edit field: immediate persistence, review flag, validation and protected fields.
+          - [ ] Verify registration-change badge behaviour and Admin restoration/revert behaviour.
+          - [ ] Verify profile-photo submission, preview, limits, Admin approval/rejection and publication.
+          - [ ] Verify chamber CRUD, validation, ownership, active/primary visibility and chamber-photo workflow.
+          - [ ] Verify Admin Claims, Listings, Invites, Doctors Manager, Doctor Reviews, Doctor Photos, Chamber Photos and Leads.
+          - [ ] Verify Doctor-side enquiry/appointment/review-reply capabilities and record any new gaps.
+          - [ ] Inspect related SQL/RLS/RPC code and regression tests; do not rely on UI alone.
+          - [ ] Update the canonical document and its audit history through a PR, or record that no implementation change was found.
+          - [ ] Update docs/doctor-verification-standard.md if the verification meaning/process changed.
+          - [ ] Create/link issues for unresolved implementation or documentation gaps.
+
+          ## Evidence
+
+          Add links to inspected commits, files, tests and the documentation PR below. Do not include patient data, credentials, registration evidence or invite tokens.
+          EOF
+          )"
+
+          existing_issue="$(gh issue list --state all --limit 100 --json number,title --jq '.[] | select(.title == "'"$title"'") | .number' | head -n 1)"
+
+          if [ -n "$existing_issue" ]; then
+            current_state="$(gh issue view "$existing_issue" --json state --jq '.state')"
+            if [ "$current_state" = "CLOSED" ]; then
+              gh issue reopen "$existing_issue"
+            fi
+            gh issue edit "$existing_issue" --body "$body"
+            echo "Updated weekly audit issue #$existing_issue"
+          else
+            gh issue create --title "$title" --body "$body"
+            echo "Created weekly audit issue: $title"
+          fi
