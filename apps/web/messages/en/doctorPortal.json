@@ -306,7 +306,8 @@
       "unreadable": "This image could not be read. Try another one.",
       "noWebp": "This browser cannot prepare the photo. Try Chrome.",
       "tooLarge": "The photo is too large. Try another one.",
-      "upload": "The photo could not be uploaded. Please try again.",
+      "upload": "The photo could not be uploaded. Check your connection and try again.",
+      "saveFailed": "The photo was uploaded but could not be saved. Please try again.",
       "tooMany": "Too many uploads today. Please try again tomorrow."
     },
     "cropTitle": "Crop photo",
@@ -890,7 +891,7 @@
     "kind": {
       "signboard": "Signboard",
       "entrance": "Entrance",
-      "inside": "Waiting area"
+      "inside": "Waiting area (inside)"
     },
     "status": {
       "pending": "Waiting for approval",
@@ -903,6 +904,7 @@
     "body": "Patients plan their visit around it. We ask about once a month.",
     "yes": "Yes, it is correct",
     "change": "I need to change it",
+    "later": "Remind me later",
     "done": "Schedule confirmed on {date}",
     "failed": "Could not save. Please try again."
   }

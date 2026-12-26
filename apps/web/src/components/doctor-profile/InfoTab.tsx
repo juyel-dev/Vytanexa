@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Award, FileText, Languages, Pill, GraduationCap } from 'lucide-react';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField, SPOKEN_LANGUAGE_LABELS } from '@/lib/i18n-client';
 import type { DoctorDetail } from '@/lib/queries/doctor-detail';
@@ -27,7 +28,7 @@ export function InfoTab({ doctor }: { doctor: DoctorDetail }) {
     <div className="divide-y divide-neutral-100">
       {bio && (
         <section className="px-4 py-4">
-          <h3 className="mb-2 text-[15px] font-bold text-neutral-800">{t('about')}</h3>
+          <h3 className="mb-2 flex items-center gap-2 text-[15px] font-bold text-neutral-800"><FileText className="h-4 w-4 text-neutral-500" aria-hidden />{t('about')}</h3>
           <p
             className={`text-[14px] leading-relaxed text-neutral-700 ${!bioExpanded ? 'line-clamp-4' : ''}`}
           >
@@ -44,11 +45,11 @@ export function InfoTab({ doctor }: { doctor: DoctorDetail }) {
         </section>
       )}
 
-      {doctor.degree.length > 0 && (
+      {doctor.degree.length > 1 && (
         <section className="px-4 py-4">
-          <h3 className="mb-2 text-[15px] font-bold text-neutral-800">{t('education')}</h3>
-          {doctor.degree.map((d) => (
-            <p key={d} className="flex items-start gap-2 py-1 text-[14px] text-neutral-700">
+          <h3 className="mb-2 flex items-center gap-2 text-[15px] font-bold text-neutral-800"><GraduationCap className="h-4 w-4 text-neutral-500" aria-hidden />{t('additionalQualifications')}</h3>
+          {doctor.degree.slice(1).map((d) => (
+            <p key={d} className="flex items-start gap-2 py-1 text-[14px] leading-5 text-neutral-700">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />
               {d}
             </p>
@@ -58,7 +59,7 @@ export function InfoTab({ doctor }: { doctor: DoctorDetail }) {
 
       {doctor.expertise_tags.length > 0 && (
         <section className="px-4 py-4">
-          <h3 className="mb-2 text-[15px] font-bold text-neutral-800">{t('expertiseAreas')}</h3>
+          <h3 className="mb-2 flex items-center gap-2 text-[15px] font-bold text-neutral-800"><Award className="h-4 w-4 text-neutral-500" aria-hidden />{t('expertiseAreas')}</h3>
           <div className="flex flex-wrap gap-2">
             {doctor.expertise_tags.map((tag) => (
               <span
@@ -74,7 +75,7 @@ export function InfoTab({ doctor }: { doctor: DoctorDetail }) {
 
       {doctor.treats_conditions.length > 0 && (
         <section className="px-4 py-4">
-          <h3 className="mb-2 text-[15px] font-bold text-neutral-800">{t('treatsConditions')}</h3>
+          <h3 className="mb-2 flex items-center gap-2 text-[15px] font-bold text-neutral-800"><Pill className="h-4 w-4 text-neutral-500" aria-hidden />{t('treatsConditions')}</h3>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
             {doctor.treats_conditions.map((c) => (
               <p key={c} className="flex items-start gap-1.5 text-[13px] text-neutral-700">
@@ -87,7 +88,7 @@ export function InfoTab({ doctor }: { doctor: DoctorDetail }) {
 
       {doctor.languages.length > 0 && (
         <section className="px-4 py-4">
-          <h3 className="mb-2 text-[15px] font-bold text-neutral-800">{t('languages')}</h3>
+          <h3 className="mb-2 flex items-center gap-2 text-[15px] font-bold text-neutral-800"><Languages className="h-4 w-4 text-neutral-500" aria-hidden />{t('languages')}</h3>
           <div className="flex flex-wrap gap-2">
             {doctor.languages.map((lang) => (
               <span
