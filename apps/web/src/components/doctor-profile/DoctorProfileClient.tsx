@@ -10,6 +10,7 @@ import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { chamberMapUrl } from '@/lib/chamber-map';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
 import { findCurrentOrNextAvailableVisit } from '@/lib/schedule-presentation';
+import { compactDoctorDegrees } from '@/lib/doctor-profile-presentation';
 import Link from 'next/link';
 import { useT } from '@vytanexa/i18n/client';
 import { useLocalizedField, useFormatter } from '@/lib/i18n-client';
@@ -107,6 +108,8 @@ export function DoctorProfileClient({
   const specialty = doctor.categories
     ? localize(doctor.categories.name_translations)
     : '';
+  // Keep the hero credentials scannable; Info retains the full qualifications.
+  const compactDegrees = compactDoctorDegrees(doctor.degree);
   const initials = initialsOf(name);
   const frame = asPhotoFrame((doctor as { photo_frame?: string }).photo_frame);
   const primaryChamber = doctor.chambers.find((c) => c.is_primary) ?? doctor.chambers[0] ?? null;
@@ -187,8 +190,8 @@ export function DoctorProfileClient({
           <div className="min-w-0 flex-1">
             <h1 className="text-[20px] font-bold leading-tight text-white [overflow-wrap:anywhere]">{name}</h1>
             {specialty && <p className="mt-1 text-[14px] font-medium leading-5 text-white/95">{specialty}</p>}
-            {doctor.degree.length > 0 && (
-              <p className="mt-1 text-[12px] leading-4 text-white/75 [overflow-wrap:anywhere]">{doctor.degree.slice(0, 1).join(', ')}</p>
+            {compactDegrees.length > 0 && (
+              <p className="mt-1 text-[12px] leading-4 text-white/75 [overflow-wrap:anywhere]">{compactDegrees.join(' · ')}</p>
             )}
             {doctor.rating_count > 0 && (
               <button

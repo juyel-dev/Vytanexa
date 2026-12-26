@@ -130,7 +130,7 @@
   },
   "tabsLabel": "Doctor profile sections",
   "shareAriaLabel": "Share",
-  "seeReviewsCount": "(See {count} reviews)",
+  "seeReviewsCount": "({count, plural, one {See # review} other {See # reviews}})",
   "popularBadge": "Popular",
   "visitFeeLabel": "Visit fee",
   "appointmentShort": "Appointment",
