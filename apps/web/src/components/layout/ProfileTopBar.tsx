@@ -29,7 +29,7 @@ export function ProfileTopBar({
   variant?: 'default' | 'doctor-hero';
 }) {
   const solid = useScrolled(120);
-  const btn = `flex shrink-0 items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${variant === 'doctor-hero' ? 'h-9 w-9 rounded-[11px]' : 'h-11 w-11 rounded-full'} ${
+  const btn = `flex shrink-0 items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${variant === 'doctor-hero' ? 'h-11 w-11 rounded-[14px]' : 'h-11 w-11 rounded-full'} ${
     variant === 'doctor-hero'
       ? solid
         ? 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 focus-visible:ring-brand-600 focus-visible:ring-offset-white'
@@ -41,7 +41,7 @@ export function ProfileTopBar({
 
   return (
     <div
-      className={`sticky top-0 z-topbar flex justify-between gap-2 transition-colors ${variant === 'doctor-hero' ? 'h-16 items-start px-5 pt-4 sm:px-6' : 'h-topbar items-center px-2'} ${
+      className={`sticky top-0 z-topbar flex justify-between gap-2 transition-colors ${variant === 'doctor-hero' ? 'h-16 items-start px-5 pt-5 min-[560px]:px-7' : 'h-topbar items-center px-2'} ${
         solid
           ? 'border-b border-neutral-100 bg-white shadow-sm'
           : variant === 'doctor-hero' ? 'bg-transparent' : 'bg-gradient-to-b from-black/40 to-transparent'
@@ -60,10 +60,10 @@ export function ProfileTopBar({
       </p>
       <div className={variant === 'doctor-hero' ? 'flex gap-[10px]' : 'flex gap-2'}>
         <button type="button" onClick={onShare} aria-label={shareLabel} className={btn}>
-          <Share2 className="h-4 w-4" />
+          <Share2 className={variant === 'doctor-hero' ? 'h-5 w-5' : 'h-4 w-4'} />
         </button>
         <button type="button" onClick={onMore} aria-label={moreLabel} className={btn}>
-          <MoreVertical className="h-4 w-4" />
+          <MoreVertical className={variant === 'doctor-hero' ? 'h-5 w-5' : 'h-4 w-4'} />
         </button>
       </div>
     </div>

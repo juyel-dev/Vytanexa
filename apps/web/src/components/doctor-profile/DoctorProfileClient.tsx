@@ -5,7 +5,7 @@ import { FRAME_RING, asPhotoFrame } from '@/lib/photo-frames';
 import { useEffect, useState } from 'react';
 import { ProfileTopBar } from '@/components/layout/ProfileTopBar';
 import { initialsOf } from '@/lib/text-format';
-import { Star, Calendar, Clock3, Phone, MapPin, ArrowRight } from 'lucide-react';
+import { Calendar, Clock3, Phone, MapPin, ArrowRight } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { chamberMapUrl } from '@/lib/chamber-map';
 import { formatClock } from '@/lib/doctor-chamber-schedule';
@@ -158,24 +158,24 @@ export function DoctorProfileClient({
       />
 
       {/* Doctor identity hero follows the approved Main-html.zip composition. */}
-      <section className="-mt-16 relative overflow-hidden rounded-b-[32px] bg-[#0A328A] px-5 pb-[48px] pt-[70px] text-white">
-        <div className="relative flex items-start gap-4 sm:gap-6">
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-3.5">
+      <section className="-mt-16 relative overflow-hidden rounded-b-[32px] bg-[#0A328A] px-5 pb-16 pt-[86px] text-white min-[560px]:px-7">
+        <div className="relative flex items-center gap-4 min-[560px]:gap-6">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <h1 className="mb-1 text-[clamp(28px,6.7vw,40px)] font-extrabold leading-[1.12] tracking-[-0.02em] text-white [overflow-wrap:anywhere]">{name}</h1>
             {specialty && (
-              <p className="text-[14px] font-bold leading-5 text-[#8FF0D0] [overflow-wrap:anywhere]">{specialty}</p>
+              <p className="text-[16px] font-bold leading-6 text-[#8FF0D0] min-[560px]:text-[18px] [overflow-wrap:anywhere]">{specialty}</p>
             )}
-            <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] leading-4 text-[#CFDCFF]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-5 min-[560px]:text-[15px] text-[#CFDCFF]">
               {compactDegrees.length > 0 && <span>{compactDegrees.join(' · ')}</span>}
               {doctor.is_featured && (
-                <span title={t('proTitle')} className="inline-flex items-center rounded-lg bg-[#FFD469] px-3 py-1 text-[12px] font-extrabold leading-4 text-[#3B2A00]">PRO</span>
+                <span title={t('proTitle')} className="inline-flex items-center rounded-[8px] bg-[#FFD469] px-3 py-1 text-[13px] font-extrabold leading-4 text-[#3B2A00]">PRO</span>
               )}
             </div>
           </div>
 
-          <div className="relative aspect-[148/176] w-[clamp(108px,29%,142px)] max-w-[142px] shrink-0">
-            <div className={'h-full w-full overflow-hidden rounded-t-[999px] rounded-b-[24px] ' + (frame === 'none' ? 'bg-[#CFE0FF]' : 'bg-transparent p-1 ' + FRAME_RING[frame])}>
-              <div className={'h-full w-full overflow-hidden rounded-t-[999px] rounded-b-[20px] bg-[#CFE0FF] ' + (frame === 'none' ? '' : 'border-[3px] border-white')}>
+          <div className="relative aspect-[148/176] w-[clamp(108px,29%,148px)] min-[560px]:w-[148px] shrink-0">
+            <div className={'h-full w-full overflow-hidden rounded-t-[74px] rounded-b-[24px] ' + (frame === 'none' ? 'bg-[#CFE0FF]' : 'bg-transparent p-1 ' + FRAME_RING[frame])}>
+              <div className={'h-full w-full overflow-hidden rounded-t-[70px] rounded-b-[20px] bg-[#CFE0FF] ' + (frame === 'none' ? '' : 'border-[3px] border-white')}>
                 {doctor.photo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={doctor.photo_url} alt={name} className="h-full w-full object-cover" />
@@ -199,47 +199,47 @@ export function DoctorProfileClient({
       </section>
 
       {/* Overlapping white metrics card with registration and ownership footer. */}
-      <section className="relative z-[1] mx-5 -mt-[30px] rounded-[22px] bg-white text-[#0D1B3D] shadow-[0_14px_32px_rgba(10,50,138,0.16)]">
-        <div className="grid grid-cols-3 py-2 text-center">
+      <section className="relative z-[1] mx-4 -mt-10 min-[560px]:mx-6 rounded-[22px] bg-white text-[#0D1B3D] shadow-[0_14px_32px_rgba(10,50,138,0.16)] pb-4">
+        <div className="grid grid-cols-3 py-4 text-center">
           <div className="flex min-w-0 flex-col items-center justify-center px-1.5">
             <div
               aria-label={doctor.rating_count > 0 ? `${t('ratingStatLabel')} ${doctor.rating_avg}` : t('unratedStatLabel')}
-              className="flex items-center justify-center gap-1 text-[22px] font-extrabold leading-7 tabular-nums"
+              className="flex items-center justify-center gap-1 text-[24px] font-extrabold leading-[30px] tabular-nums"
             >
-              <Star className="h-5 w-5 fill-[#E8A100] text-[#E8A100]" aria-hidden />
+              <span className="text-[#E8A100]" aria-hidden>★</span>
               <span>{doctor.rating_count > 0 ? doctor.rating_avg : '—'}</span>
             </div>
-            <span className="mt-0.5 text-[12px] leading-4 text-[#52607F] sm:text-[13px]">{t('ratingStatLabel')}</span>
+            <span className="text-[13px] leading-[17px] text-[#52607F]">{t('ratingStatLabel')}</span>
           </div>
           <div className="flex min-w-0 flex-col items-center justify-center border-x border-[#DFE6F5] px-1.5">
-            <span className="text-[22px] font-extrabold leading-7 tabular-nums">{doctor.experience_years}+</span>
-            <span className="mt-0.5 text-[12px] leading-4 text-[#52607F] sm:text-[13px]">{t('yearsExperienceStatLabel')}</span>
+            <span className="text-[24px] font-extrabold leading-[30px] tabular-nums">{doctor.experience_years}+</span>
+            <span className="text-[13px] leading-[17px] text-[#52607F]">{t('yearsExperienceStatLabel')}</span>
           </div>
           <div className="flex min-w-0 flex-col items-center justify-center px-1.5">
-            <span className="text-[22px] font-extrabold leading-7 tabular-nums">{doctor.rating_count}</span>
+            <span className="text-[24px] font-extrabold leading-[30px] tabular-nums">{doctor.rating_count}</span>
             <button
               type="button"
               onClick={() => setActiveTab('reviews')}
               aria-label={t('seeReviewsCount', { count: doctor.rating_count })}
-              className="mt-0.5 min-h-6 text-[11px] font-bold leading-4 text-[#0B46B5] underline underline-offset-2 sm:text-[13px]"
+              className="text-[13px] font-bold leading-[17px] text-[#0B46B5] underline"
             >
               {t('seeReviewsStatLabel')}
             </button>
           </div>
         </div>
 
-        <div className="mx-4 mb-3 flex min-h-[64px] items-center justify-between gap-3 rounded-[14px] bg-[#EEF3FC] px-3 py-3 sm:px-4">
+        <div className="mx-4 flex items-center justify-between gap-3 rounded-[14px] bg-[#EEF3FC] px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] leading-4 text-[#52607F] sm:text-[12px]" title={doctor.registration_council || t('registrationLabel')}>
+            <p className="text-[12px] leading-4 text-[#52607F]" title={doctor.registration_council || t('registrationLabel')}>
               {doctor.registration_council || t('registrationLabel')}
             </p>
-            <p className="text-[16px] font-extrabold leading-5 tracking-[0.02em] text-[#0D1B3D] [overflow-wrap:anywhere] sm:text-[18px]">
+            <p className="text-[16px] font-extrabold leading-6 tracking-[0.02em] text-[#0D1B3D] [overflow-wrap:anywhere] min-[560px]:text-[18px]">
               {doctor.registration_no || '—'}
             </p>
           </div>
           <Link
             href={'/doctor/claim?doctor=' + doctor.slug}
-            className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-[11px] font-bold leading-4 text-[#0B46B5] sm:text-[13px]"
+            className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-[12px] font-bold leading-4 text-[#0B46B5] underline min-[560px]:text-[13px]"
             rel="nofollow"
           >
             {tPortal('cta.isThisYou')}
@@ -247,34 +247,34 @@ export function DoctorProfileClient({
         </div>
       </section>
 
-      <div className="flex justify-center px-4 pb-5 pt-1.5">
+      <div className="flex min-h-[60px] items-center justify-center px-4">
         <Link
           href="/verification"
-          className="inline-flex min-h-8 items-center text-center text-[13px] font-semibold leading-5 text-[#0B46B5] underline underline-offset-2"
+          className="inline-flex min-h-8 items-center text-center text-[14px] font-semibold leading-5 text-[#0B46B5] underline"
         >
-          {t('verifiedInfoLink')}
+          <span aria-hidden className="mr-1">ⓘ</span>{t('verifiedInfoLink')}
         </Link>
       </div>
 
       {lateMinutes && effectiveSchedule?.some((r) => r.on_date === now.dateKey && r.is_available && r.end_min > now.minutes) && (
-        <div role="status" className="mx-4 mt-3 flex items-start gap-2 rounded-dp-sm border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13px] font-medium leading-5 text-amber-900">
+        <div role="status" className="mx-4 mb-3 flex items-start gap-2 rounded-dp-sm border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13px] font-medium leading-5 text-amber-900">
           <Clock3 aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{t('availability.runningLate', { minutes: lateMinutes })}</span>
         </div>
       )}
 
       {/* Four-section navigation card from the approved reference. */}
-      <div role="group" aria-label={t('tabsLabel')} className="mx-5 mb-[18px] grid grid-cols-4 gap-1 rounded-2xl bg-white p-[3px]">
+      <div role="group" aria-label={t('tabsLabel')} className="mx-4 mb-[18px] grid grid-cols-[repeat(4,auto)] gap-1 rounded-2xl bg-white p-[5px] min-[560px]:grid-cols-4 min-[560px]:mx-6">
         {TAB_KEYS.map((key) => (
           <button
             key={key}
             type="button"
             aria-pressed={activeTab === key}
             onClick={() => setActiveTab(key)}
-            className={`flex min-h-9 min-w-0 items-center justify-center rounded-xl px-1 text-[11px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 sm:text-[13px] ${
+            className={`flex min-h-11 min-w-0 items-center justify-center rounded-xl px-2 text-[11px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 min-[560px]:text-[14px] ${
               activeTab === key
-                ? 'bg-[#0A328A] text-white'
-                : 'bg-transparent text-[#52607F] hover:bg-[#EEF3FC] hover:text-[#0D1B3D]'
+                ? 'bg-[#0A328A] font-bold text-white'
+                : 'bg-transparent font-semibold text-[#52607F] hover:bg-[#EEF3FC] hover:text-[#0D1B3D]'
             }`}
           >
             <span className="truncate">
