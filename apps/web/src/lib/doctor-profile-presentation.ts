@@ -10,3 +10,8 @@ export function compactDoctorDegrees(degrees: readonly string[]): string[] {
       .filter(Boolean),
   )];
 }
+
+/** True when one word of the name is too wide for the hero's side-by-side layout at full size. */
+export function hasLongNameWord(name: string): boolean {
+  return name.split(/\s+/).some((word) => [...word].length > 10);
+}

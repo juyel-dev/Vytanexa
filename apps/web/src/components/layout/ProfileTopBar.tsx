@@ -41,7 +41,7 @@ export function ProfileTopBar({
 
   return (
     <div
-      className={`sticky top-0 z-topbar flex justify-between gap-2 transition-colors ${variant === 'doctor-hero' ? 'h-16 items-start px-5 pt-5 min-[560px]:px-7' : 'h-topbar items-center px-2'} ${
+      className={`sticky top-0 z-topbar flex justify-between gap-2 transition-colors ${variant === 'doctor-hero' ? 'h-16 items-start px-5 pt-5 min-[400px]:px-7' : 'h-topbar items-center px-2'} ${
         solid
           ? 'border-b border-neutral-100 bg-white shadow-sm'
           : variant === 'doctor-hero' ? 'bg-transparent' : 'bg-gradient-to-b from-black/40 to-transparent'
