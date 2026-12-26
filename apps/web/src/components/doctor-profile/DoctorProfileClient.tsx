@@ -145,7 +145,7 @@ export function DoctorProfileClient({
   );
 
   return (
-    <div className="pb-8">
+    <div className="min-h-screen bg-[#EEF3FC] pb-8">
       <ProfileTopBar
         backHref="/doctors"
         backLabel={tc('goBack')}
@@ -154,103 +154,106 @@ export function DoctorProfileClient({
         shareLabel={t('shareAriaLabel')}
         onMore={() => setMoreOpen(true)}
         moreLabel={tShared('moreOptions.title')}
+        variant="doctor-hero"
       />
 
-      {/* Compact identity header: doctor first, decorative treatment second. */}
-      <div className="-mt-topbar relative overflow-hidden bg-gradient-to-br from-brand-700 via-brand-700 to-brand-800 px-4 pb-0 pt-14">
-        <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border-[28px] border-white/[0.06]" />
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-white/[0.04] blur-2xl" />
-        <div className="relative flex items-center gap-4 text-left">
-          <div
-            className={
-              'relative flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full text-2xl font-bold text-white shadow-lg ' +
-              (frame === 'none' ? 'border-4 border-white bg-brand-500' : 'p-1 ' + FRAME_RING[frame])
-            }
-          >
-            <span className={'flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-brand-500 ' + (frame === 'none' ? '' : 'border-[3px] border-white')}>
-              {doctor.photo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={doctor.photo_url} alt={name} className="h-full w-full object-cover" />
-              ) : (
-                initials
+      {/* Doctor identity hero follows the approved Main-html.zip composition. */}
+      <section className="-mt-16 relative overflow-hidden rounded-b-[32px] bg-[#0A328A] px-5 pb-[48px] pt-[70px] text-white">
+        <div className="relative flex items-start gap-4 sm:gap-6">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-3.5">
+            <h1 className="mb-1 text-[clamp(28px,6.7vw,40px)] font-extrabold leading-[1.12] tracking-[-0.02em] text-white [overflow-wrap:anywhere]">{name}</h1>
+            {specialty && (
+              <p className="text-[14px] font-bold leading-5 text-[#8FF0D0] [overflow-wrap:anywhere]">{specialty}</p>
+            )}
+            <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] leading-4 text-[#CFDCFF]">
+              {compactDegrees.length > 0 && <span>{compactDegrees.join(' · ')}</span>}
+              {doctor.is_featured && (
+                <span title={t('proTitle')} className="inline-flex items-center rounded-lg bg-[#FFD469] px-3 py-1 text-[12px] font-extrabold leading-4 text-[#3B2A00]">PRO</span>
               )}
-            </span>
+            </div>
+          </div>
+
+          <div className="relative aspect-[148/176] w-[clamp(108px,29%,142px)] max-w-[142px] shrink-0">
+            <div className={'h-full w-full overflow-hidden rounded-t-[999px] rounded-b-[24px] ' + (frame === 'none' ? 'bg-[#CFE0FF]' : 'bg-transparent p-1 ' + FRAME_RING[frame])}>
+              <div className={'h-full w-full overflow-hidden rounded-t-[999px] rounded-b-[20px] bg-[#CFE0FF] ' + (frame === 'none' ? '' : 'border-[3px] border-white')}>
+                {doctor.photo_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={doctor.photo_url} alt={name} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-3xl font-bold text-brand-800">{initials}</div>
+                )}
+              </div>
+            </div>
             {showsVerifiedBadge(doctor) && (
               <span
                 role="img"
                 aria-label={t('verifiedBadgeLabel')}
                 title={t('verifiedBadgeLabel')}
-                className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full border-2 border-brand-800 bg-life-600 text-[12px] text-white"
+                className="absolute -right-1.5 bottom-[14px] flex h-[38px] w-[38px] items-center justify-center rounded-full border-[4px] border-[#0A328A] bg-[#0B7A55] text-[18px] font-extrabold text-white"
               >
                 ✓
               </span>
             )}
           </div>
+        </div>
+      </section>
 
-          <div className="min-w-0 flex-1">
-            <h1 className="text-[20px] font-bold leading-tight text-white [overflow-wrap:anywhere]">{name}</h1>
-            {specialty && <p className="mt-1 text-[14px] font-medium leading-5 text-white/95">{specialty}</p>}
-            {compactDegrees.length > 0 && (
-              <p className="mt-1 text-[12px] leading-4 text-white/75 [overflow-wrap:anywhere]">{compactDegrees.join(' · ')}</p>
-            )}
-            {doctor.rating_count > 0 && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('reviews')}
-                aria-label={t('seeReviewsCount', { count: doctor.rating_count })}
-                className="mt-2 inline-flex min-h-8 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/95 transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <span className="inline-flex items-center gap-1">
-                  <Star className="h-3.5 w-3.5 fill-accent-400 text-accent-400" aria-hidden />
-                  <span className="font-bold tabular-nums">{doctor.rating_avg}</span>
-                </span>
-                <span aria-hidden="true" className="h-3 w-px bg-white/30" />
-                <span className="underline decoration-white/50 underline-offset-2">
-                  {t('seeReviewsCount', { count: doctor.rating_count })}
-                </span>
-              </button>
-            )}
+      {/* Overlapping white metrics card with registration and ownership footer. */}
+      <section className="relative z-[1] mx-5 -mt-[30px] rounded-[22px] bg-white text-[#0D1B3D] shadow-[0_14px_32px_rgba(10,50,138,0.16)]">
+        <div className="grid grid-cols-3 py-2 text-center">
+          <div className="flex min-w-0 flex-col items-center justify-center px-1.5">
+            <div
+              aria-label={doctor.rating_count > 0 ? `${t('ratingStatLabel')} ${doctor.rating_avg}` : t('unratedStatLabel')}
+              className="flex items-center justify-center gap-1 text-[22px] font-extrabold leading-7 tabular-nums"
+            >
+              <Star className="h-5 w-5 fill-[#E8A100] text-[#E8A100]" aria-hidden />
+              <span>{doctor.rating_count > 0 ? doctor.rating_avg : '—'}</span>
+            </div>
+            <span className="mt-0.5 text-[12px] leading-4 text-[#52607F] sm:text-[13px]">{t('ratingStatLabel')}</span>
+          </div>
+          <div className="flex min-w-0 flex-col items-center justify-center border-x border-[#DFE6F5] px-1.5">
+            <span className="text-[22px] font-extrabold leading-7 tabular-nums">{doctor.experience_years}+</span>
+            <span className="mt-0.5 text-[12px] leading-4 text-[#52607F] sm:text-[13px]">{t('yearsExperienceStatLabel')}</span>
+          </div>
+          <div className="flex min-w-0 flex-col items-center justify-center px-1.5">
+            <span className="text-[22px] font-extrabold leading-7 tabular-nums">{doctor.rating_count}</span>
+            <button
+              type="button"
+              onClick={() => setActiveTab('reviews')}
+              aria-label={t('seeReviewsCount', { count: doctor.rating_count })}
+              className="mt-0.5 min-h-6 text-[11px] font-bold leading-4 text-[#0B46B5] underline underline-offset-2 sm:text-[13px]"
+            >
+              {t('seeReviewsStatLabel')}
+            </button>
           </div>
         </div>
 
-        <div className="relative mt-3 flex flex-wrap items-center gap-2 pl-[100px]">
-          {doctor.is_featured && (
-            <span title={t('proTitle')} className="inline-flex min-h-7 items-center rounded-full border border-accent-300/45 bg-accent-400/15 px-3 py-1 text-[11px] font-bold tracking-wide text-white">PRO</span>
-          )}
-          <span className="inline-flex min-h-7 items-center rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-medium text-white/95">
-            {t('experience', { years: doctor.experience_years })}
-          </span>
-          {doctor.rating_count >= 10 && (
-            <span className="inline-flex min-h-7 items-center rounded-full border border-white/20 bg-white/[0.07] px-2.5 py-1 text-[11px] font-medium text-white/85">{t('popularBadge')}</span>
-          )}
-        </div>
-        <div className="relative mt-2">
-          <Link href="/verification" className="inline-flex min-h-9 items-center rounded-md pr-2 text-[12px] font-medium leading-5 text-white/85 underline decoration-white/50 underline-offset-4 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-            {t('verifiedInfoLink')}
-          </Link>
-        </div>
-        <div className="relative mt-2 flex min-h-[52px] items-center gap-3 border-t border-white/15 py-2">
+        <div className="mx-4 mb-3 flex min-h-[64px] items-center justify-between gap-3 rounded-[14px] bg-[#EEF3FC] px-3 py-3 sm:px-4">
           <div className="min-w-0 flex-1">
-            <p
-              className="truncate text-[10px] font-medium leading-4 tracking-[0.02em] text-white/65"
-              title={doctor.registration_council || t('registrationLabel')}
-            >
+            <p className="truncate text-[11px] leading-4 text-[#52607F] sm:text-[12px]" title={doctor.registration_council || t('registrationLabel')}>
               {doctor.registration_council || t('registrationLabel')}
             </p>
-            {doctor.registration_no && (
-              <p className="mt-0.5 whitespace-nowrap text-[12px] font-semibold leading-4 tracking-wide text-white" title={doctor.registration_no}>
-                {doctor.registration_no}
-              </p>
-            )}
+            <p className="text-[16px] font-extrabold leading-5 tracking-[0.02em] text-[#0D1B3D] [overflow-wrap:anywhere] sm:text-[18px]">
+              {doctor.registration_no || '—'}
+            </p>
           </div>
           <Link
-            href={`/doctor/claim?doctor=${doctor.slug}`}
-            className="ml-auto inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-md px-1 text-[11px] font-semibold text-white underline decoration-white/55 underline-offset-4 transition hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            href={'/doctor/claim?doctor=' + doctor.slug}
+            className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-[11px] font-bold leading-4 text-[#0B46B5] sm:text-[13px]"
             rel="nofollow"
           >
             {tPortal('cta.isThisYou')}
           </Link>
         </div>
+      </section>
+
+      <div className="flex justify-center px-4 pb-5 pt-1.5">
+        <Link
+          href="/verification"
+          className="inline-flex min-h-8 items-center text-center text-[13px] font-semibold leading-5 text-[#0B46B5] underline underline-offset-2"
+        >
+          {t('verifiedInfoLink')}
+        </Link>
       </div>
 
       {lateMinutes && effectiveSchedule?.some((r) => r.on_date === now.dateKey && r.is_available && r.end_min > now.minutes) && (
@@ -260,21 +263,24 @@ export function DoctorProfileClient({
         </div>
       )}
 
-      {/* Sticky tab bar */}
-      <div role="group" aria-label={t('tabsLabel')} className="sticky top-topbar z-sticky flex overflow-x-auto overscroll-x-contain border-b border-neutral-200 bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Four-section navigation card from the approved reference. */}
+      <div role="group" aria-label={t('tabsLabel')} className="mx-5 mb-[18px] grid grid-cols-4 gap-1 rounded-2xl bg-white p-[3px]">
         {TAB_KEYS.map((key) => (
           <button
             key={key}
+            type="button"
             aria-pressed={activeTab === key}
             onClick={() => setActiveTab(key)}
-            className={`min-h-12 min-w-max flex-1 shrink-0 whitespace-nowrap border-b-[3px] px-3 py-3 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 ${
+            className={`flex min-h-9 min-w-0 items-center justify-center rounded-xl px-1 text-[11px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600 sm:text-[13px] ${
               activeTab === key
-                ? 'border-brand-600 text-brand-700'
-                : 'border-transparent text-neutral-500 hover:bg-brand-50 hover:text-neutral-800'
+                ? 'bg-[#0A328A] text-white'
+                : 'bg-transparent text-[#52607F] hover:bg-[#EEF3FC] hover:text-[#0D1B3D]'
             }`}
           >
-            {tabLabels[key]}
-            {key === 'reviews' && doctor.rating_count > 0 && ` (${doctor.rating_count})`}
+            <span className="truncate">
+              {tabLabels[key]}
+              {key === 'reviews' && doctor.rating_count > 0 && ` (${doctor.rating_count})`}
+            </span>
           </button>
         ))}
       </div>
